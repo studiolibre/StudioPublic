@@ -1,0 +1,4 @@
+<resources>
+    <string name="app_name">Studio Health</string>
+    <string name="health_permissions_rationale">O Studio Health lê do Health Connect as medidas de saúde e atividade que você autorizar, como passos, sono, frequência cardíaca e treinos. Os dados são coletados para a sua conta, não são vendidos nem repassados a outras empresas.</string>
+</resources>
