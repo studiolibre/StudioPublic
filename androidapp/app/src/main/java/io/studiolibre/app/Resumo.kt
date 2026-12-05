@@ -2,6 +2,7 @@ package io.studiolibre.app
 
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import kotlinx.coroutines.launch
 
 private val SECOES = listOf("hoje" to "Hoje", "semana" to "Semana", "tendencias" to "Tendências", "sono" to "Sono", "recuperacao" to "Recuperação",
     "atividade" to "Atividade", "treinos" to "Treinos", "coracao" to "Coração", "exames" to "Exames", "consultas" to "Consultas", "receitas" to "Receitas")
