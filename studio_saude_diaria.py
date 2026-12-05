@@ -18,6 +18,7 @@ import studio_banco as banco
 SOMA = re.compile(r"^(basal_energy_burned|flights_climbed|walking_running_distance|cycling_distance|swimming_distance|wheelchair_distance|push_count|swimming_stroke_count|"
                   r"apple_exercise_time|apple_move_time|apple_stand_time|apple_stand_hour|time_in_daylight|mindful_minutes|number_of_times_fallen|handwashing|toothbrushing|"
                   r"dietary_.*|carbohydrates|protein|total_fat|saturated_fat|caffeine|fiber|alcohol_consumption|inhaler_usage|insulin_delivery|uv_exposure)$")
+SUBSTITUI = {"x:basal_energy_burned"}   # métricas em que o último envio de cada hora substitui o anterior, em vez de valer o maior
 UNIDADE = {"passos": "count", "energia": "kcal", "fc_repouso": "bpm", "hrv": "ms", "resp": "rpm", "spo2": "%", "spo2_min": "%", "glicose": "mg/dL", "glicose_min": "mg/dL",
            "sono_total": "min", "sono_profundo": "min", "sono_rem": "min", "sono_cama": "min", "sono_acordado": "min", "sono_despertares": "count", "sono_inicio": "min",
            "x:pressao_sistolica": "mmHg", "x:pressao_diastolica": "mmHg"}
@@ -172,8 +173,9 @@ def registros(payload, arq_horas: Path = None) -> list:
                 m["dia"] = max(m["dia"], c["horas"]["00"])
             else:
                 for hh, v in c["horas"].items():
-                    m["h"][hh] = max(m["h"].get(hh, 0.0), v)
-            valor = max(m["dia"], sum(m["h"].values()))
+                    # energia em repouso: vale o último valor recebido da hora (o app já escolhe uma só fonte); assim um valor inflado de um envio antigo é corrigido
+                    m["h"][hh] = v if k in SUBSTITUI else max(m["h"].get(hh, 0.0), v)
+            valor = sum(m["h"].values()) if k in SUBSTITUI else max(m["dia"], sum(m["h"].values()))
         elif c["modo"] in ("ultimo", "minimo"):
             valor = c["soma"]
         else:

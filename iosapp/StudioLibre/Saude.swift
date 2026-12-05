@@ -108,8 +108,14 @@ final class Saude {
 
         for (id, nome, unidade, rotulo) in acumulados {
             guard let tipo = HKQuantityType.quantityType(forIdentifier: id) else { continue }
-            let pontos = try await colecao(tipo, inicio: inicio, intervalo: DateComponents(hour: 1), opcoes: .cumulativeSum) { est in
-                est.sumQuantity()?.doubleValue(for: unidade)
+            // Energia em repouso: o relógio, o iPhone e apps de balança ou de treino podem gravar a mesma hora; com mais de uma fonte a soma ficaria
+            // várias vezes maior. Para ela vale a fonte de maior valor em cada hora, e nunca a soma entre fontes.
+            let porFonte = nome == "basal_energy_burned"
+            let pontos = try await colecao(tipo, inicio: inicio, intervalo: DateComponents(hour: 1), opcoes: porFonte ? [.cumulativeSum, .separateBySource] : .cumulativeSum) { est in
+                if porFonte, let fontes = est.sources, !fontes.isEmpty {
+                    return fontes.compactMap { est.sumQuantity(for: $0)?.doubleValue(for: unidade) }.max()
+                }
+                return est.sumQuantity()?.doubleValue(for: unidade)
             }
             if !pontos.isEmpty {
                 saida.append(["name": nome, "units": rotulo, "data": pontos.map { ["date": Formato.data($0.0), "qty": arredondar($0.1)] }])
