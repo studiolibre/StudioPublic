@@ -313,7 +313,7 @@ struct SugestoesView: View {
             ForEach(lista) { s in
                 Section(s.titulo) {
                     if let d = s.sugerido, !d.isEmpty { Text("Sugerido em \(dataBR(d))") }
-                    Button("Ver sugestão") { aberta = s; abrir = true }.botaoStudio(.principal).accessibilityLabel("Ver sugestão: \(s.titulo)")
+                    Button("Ver sugestão") { aberta = s; abrir = true }.botaoStudio(.principal)
                 }.grupoStudio()
             }
         }
@@ -513,12 +513,12 @@ struct SugestaoDetalheView: View {
             }
             Section("Ações") {
                 Button(sugestao.destino == "evento" ? "Aceitar e criar evento" : "Aceitar e criar lembrete") { Task { await aceitar("", "") } }
-                    .botaoStudio(.principal).disabled(ocupado).accessibilityLabel("Aceitar: \(sugestao.titulo)")
+                    .botaoStudio(.principal).disabled(ocupado)
                 if sugestao.pedeData {
-                    Button("Já marquei") { marcando = true }.botaoStudio(.secundario).disabled(ocupado).accessibilityLabel("Já marquei: \(sugestao.titulo)")
+                    Button("Já marquei") { marcando = true }.botaoStudio(.secundario).disabled(ocupado)
                 }
-                Button("Adiar 14 dias") { Task { await simples("adiar", "Sugestão adiada por 14 dias.") } }.botaoStudio(.secundario).disabled(ocupado).accessibilityLabel("Adiar 14 dias: \(sugestao.titulo)")
-                Button("Recusar") { recusando = true }.botaoStudio(.destrutivo).disabled(ocupado).accessibilityLabel("Recusar: \(sugestao.titulo)")
+                Button("Adiar 14 dias") { Task { await simples("adiar", "Sugestão adiada por 14 dias.") } }.botaoStudio(.secundario).disabled(ocupado)
+                Button("Recusar") { recusando = true }.botaoStudio(.destrutivo).disabled(ocupado)
             }.grupoStudio()
         }
         .temaStudio()

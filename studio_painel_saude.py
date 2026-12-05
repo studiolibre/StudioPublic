@@ -516,9 +516,9 @@ def pg_sugestoes(q: dict) -> tuple:
             else:
                 campos = (_campo(f"data-{sid}", "Data já marcada (opcional; cria evento em vez de lembrete)", "Formato AAAA-MM-DD.") + _campo(f"hora-{sid}", "Hora (opcional)", "Formato HH:MM."))
                 rotulo = "Aceitar e criar lembrete"
-            bloco += _form("/sugestoes/acao", csrf, campos, rotulo, {"id": sid, "acao": "aceitar"}, "Aceitar: " + s["titulo"])
-        bloco += '<p class="linha-acoes">' + design.botao_post("/sugestoes/acao", "Adiar 14 dias", csrf, {"id": sid, "acao": "adiar"}, "Adiar 14 dias: " + s["titulo"]) + "</p>"
-        bloco += '<p class="linha-acoes">' + design.botao_post("/sugestoes/acao", "Recusar", csrf, {"id": sid, "acao": "recusar"}, "Recusar: " + s["titulo"]) + "</p>"
+            bloco += _form("/sugestoes/acao", csrf, campos, rotulo, {"id": sid, "acao": "aceitar"})
+        bloco += '<p class="linha-acoes">' + design.botao_post("/sugestoes/acao", "Adiar 14 dias", csrf, {"id": sid, "acao": "adiar"}) + "</p>"
+        bloco += '<p class="linha-acoes">' + design.botao_post("/sugestoes/acao", "Recusar", csrf, {"id": sid, "acao": "recusar"}) + "</p>"
         # os botões só aparecem depois de abrir a sugestão (como a conferência de documentos): a lista fica curta e quem lê vê o motivo antes de decidir
         corpo += f'<details class="grupo" id="sugestao-{sid}"><summary>{e(s["titulo"])}{tag}</summary>{bloco}</details>'
     tratadas = [s for s in clinico.listar(todas=True) if s["estado"] != "aberta"]

@@ -189,7 +189,7 @@ ex_._escrever(lambda con: con.execute("INSERT INTO sugestoes_saude (chave, tipo,
 ex_._escrever(lambda con: con.execute("INSERT INTO sugestoes_saude (chave, tipo, titulo, motivo, quando) VALUES ('habito|sono|2099-W01','habito','Dormir mais cedo esta semana','m','2099-01-01')"))
 st, corpo, _ = pedir("/sugestoes", ck)
 confere("sugestão com data fixa diz que vira evento; campos de data e hora têm rótulo; hábito só aceita e recusa, sem resposta por texto",
-        "Aceitar e criar evento em 02/12/2099" in corpo and 'for="hora-1"' in corpo and "Guardar resposta" not in corpo and "Dormir mais cedo esta semana" in corpo and 'aria-label="Recusar: Retirada de pontos' in corpo, corpo[:600])
+        "Aceitar e criar evento em 02/12/2099" in corpo and 'for="hora-1"' in corpo and "Guardar resposta" not in corpo and "Dormir mais cedo esta semana" in corpo and 'aria-label="Recusar: ' not in corpo, corpo[:600])
 import re as _re
 _det = _re.search(r'<details class="grupo" id="sugestao-1"><summary>(.*?)</summary>(.*?)</details>', corpo, _re.S)
 confere("sugestão na web: botões só dentro do bloco que abre, com o porquê", bool(_det) and "Por quê e para quê:" in _det.group(2) and "Aceitar" in _det.group(2) and "Recusar" in _det.group(2)
