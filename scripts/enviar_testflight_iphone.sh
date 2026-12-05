@@ -41,3 +41,9 @@ xcodebuild -exportArchive -archivePath build/StudioLibre.xcarchive -exportPath b
   -exportOptionsPlist build/ExportOptions.plist -allowProvisioningUpdates "${AUTH[@]}" 2>&1 | tail -25
 [ "${PIPESTATUS[0]}" = 0 ] || { echo "Falha no envio ao TestFlight."; exit 1; }
 echo "Enviado ao TestFlight (compilação $BUILD). A Apple leva alguns minutos para processar; depois a versão aparece no app TestFlight do iPhone."
+# Android beta: dispara a compilação no StudioPrivate (o APK fica só lá, substituindo o anterior).
+if command -v gh >/dev/null 2>&1; then
+  gh workflow run android-beta.yml -R studiolibre/StudioPrivate -f ref=develop >/dev/null 2>&1 \
+    && echo "Compilação beta do Android iniciada no StudioPrivate." \
+    || echo "Não consegui iniciar a compilação do Android (confira o login do gh)."
+fi

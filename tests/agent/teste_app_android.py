@@ -2,7 +2,7 @@
 """Confere o app Android (Kotlin e Compose, nativo) sem compilar (aqui não há Android SDK): arquivos, regras de projeto e segurança.
 
     python3 tests/agent/teste_app_android.py
-A compilação de verdade acontece no GitHub Actions (.github/workflows/android.yml) ou no Android Studio.
+A compilação de verdade acontece no GitHub Actions (fluxo privado android-beta no StudioPrivate) ou no Android Studio.
 """
 import sys as _sys
 from pathlib import Path as _Path
@@ -27,7 +27,8 @@ fontes = {p.name: p.read_text(encoding="utf-8") for p in FONTES.glob("*.kt")}
 todo = "\n".join(fontes.values())
 manifesto = (APP / "app" / "src" / "main" / "AndroidManifest.xml").read_text(encoding="utf-8")
 gradle = (APP / "app" / "build.gradle.kts").read_text(encoding="utf-8")
-fluxo = (RAIZ / ".github" / "workflows" / "android.yml").read_text(encoding="utf-8")
+fluxo_privado = RAIZ.parent / "StudioPrivate" / ".github" / "workflows" / "android-beta.yml"
+fluxo = fluxo_privado.read_text(encoding="utf-8") if fluxo_privado.exists() else None
 
 confere("projeto Gradle completo", all((APP / f).exists() for f in ("settings.gradle.kts", "build.gradle.kts", "app/build.gradle.kts")))
 confere("arquivos do app presentes", all(f in fontes for f in ("Api.kt", "Coleta.kt", "Agendador.kt", "Cores.kt", "Raiz.kt", "Resumo.kt", "Acompanhamento.kt", "Conta.kt")))
@@ -49,7 +50,10 @@ confere("remoções pedem confirmação (sair da conta)", "AlertDialog" in fonte
 confere("acessibilidade: títulos como heading e avisos em região viva", "heading()" in fontes["Componentes.kt"] and "liveRegion" in fontes["Componentes.kt"])
 confere("guia de dispositivos Xiaomi e Zepp em texto de produto, sem comando", all(t in fontes["Resumo.kt"] for t in ("Mi Fitness", "Zepp Life", "Health Connect", "Amazfit")))
 confere("texto de produto: coleta, nunca envio de dados do app Saúde, e sem variável ou caminho técnico", "enviar dados" not in todo.lower() and "STUDIO_" not in todo)
-confere("fluxo de build do APK no GitHub Actions", "assembleDebug" in fluxo and "androidapp" in fluxo)
+confere("o público não tem fluxo que publique o APK", not (RAIZ / ".github" / "workflows" / "android.yml").exists())
+confere("tipo de compilação beta no Gradle", 'create("beta")' in (APP / "app" / "build.gradle.kts").read_text(encoding="utf-8"))
+if fluxo is not None:
+    confere("fluxo de build do APK beta fica só no repositório privado", "assembleBeta" in fluxo and "androidapp" in fluxo and "android-beta" in fluxo)
 confere("sem segredo no projeto", not re.search(r"(?i)(api[_-]?key|secret|password)\s*=\s*\"[^\"]+\"", todo + gradle))
 print("falhas:", falhas)
 sys.exit(1 if falhas else 0)

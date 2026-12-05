@@ -15,6 +15,12 @@ android {
     }
     buildTypes {
         release { isMinifyEnabled = false }
+        // Versão beta: assinada com a chave local de testes, instalável nos aparelhos de quem testa.
+        create("beta") {
+            initWith(getByName("debug"))
+            versionNameSuffix = "-beta"
+            matchingFallbacks += listOf("debug")
+        }
     }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
