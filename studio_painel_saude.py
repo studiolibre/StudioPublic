@@ -499,11 +499,11 @@ def pg_sugestoes(q: dict) -> tuple:
     for s in abertas:
         sid = s["id"]
         tag = " (proposta pela IA)" if s["origem"] == "modelo" else ""
-        bloco = f'<p><strong>Por quê:</strong> {e(s["motivo"])}</p>'
+        bloco = f'<p><strong>Por quê e para quê:</strong> {e(s["motivo"])}</p>'
         if s.get("contexto"):
             bloco += f'<p><strong>Com base em:</strong> {e(s["contexto"])}.</p>'
-        if s["quando"]:
-            bloco += f'<p><strong>Para:</strong> {e(exames._br(s["quando"]))}.</p>'
+        if (s.get("criado") or "")[:10]:
+            bloco += f'<p><strong>Sugerido em:</strong> {e(exames._br(s["criado"][:10]))}.</p>'
         if not dono:
             bloco += "<p>O Calendário e o Lembretes são do dono deste Mac: aceite pelo app do iPhone, ou recuse ou adie aqui.</p>"
         else:
@@ -937,7 +937,7 @@ class Painel(nuvem.ManipuladorBase):
                     return
                 if chave == "sugestoes":
                     self._json(200, {"ok": True, "modo": "aparelho", "sugestoes": [
-                        {"id": x["id"], "tipo": x["tipo"], "titulo": x["titulo"], "motivo": x["motivo"], "quando": x["quando"] or "", "compromisso": x["compromisso"] or "", "contexto": x.get("contexto", ""),
+                        {"id": x["id"], "tipo": x["tipo"], "titulo": x["titulo"], "motivo": x["motivo"], "quando": x["quando"] or "", "sugerido": (x.get("criado") or "")[:10], "compromisso": x["compromisso"] or "", "contexto": x.get("contexto", ""),
                          "destino": clinico.destino_da_sugestao(x), "pede_data": x["tipo"] in ("consulta", "exame") and not x["compromisso"]}
                         for x in clinico.listar()]})
                     return

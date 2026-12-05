@@ -252,5 +252,19 @@ sql("INSERT INTO sugestoes_saude (chave, tipo, titulo, motivo, quando, base, ori
 cl.atualizar(HOJE, com_modelo=False)
 confere("sugestão da IA baseada só em documento antigo deixa de valer", all(x["chave"] != "modelo|velha" for x in cl.listar(hoje=HOJE)))
 confere("a lista traz o contexto de origem", all("contexto" in x for x in cl.listar(hoje=HOJE)))
+
+# retorno e consulta da mesma especialidade viram uma sugestão só (a de regra vale), com "Para quê"
+a = cl._cand("joelho_retorno|2026-06-20", "consulta", "Verificar o acompanhamento ortopédico após a cirurgia no joelho", "m. Para quê: x", HOJE.isoformat(), [1])
+b = {**cl._cand("modelo|marcar-ortopedista", "consulta", "Marcar consulta com ortopedista", "m", HOJE.isoformat(), [2]), "origem": "modelo"}
+c = {**cl._cand("modelo|avaliacao-posop", "consulta", "Avaliação da evolução pós-operatória", "m", HOJE.isoformat(), [3]), "origem": "modelo"}
+uni = cl.sem_duplicadas([b, c, a])
+confere("retorno, consulta e avaliação pós-operatória do ortopedista viram uma só", len(uni) == 1 and uni[0]["chave"].startswith("joelho_retorno") and sorted(uni[0]["base"]) == [1, 2, 3], uni)
+confere("cirurgia antiga pede verificar, não marcar", "Verificar" in a["titulo"] and "Marcar" not in a["titulo"] and "Para quê" in a["motivo"])
+ger = {**cl._cand("modelo|exame-geral", "exame", "Marcar exame de acompanhamento", "m", HOJE.isoformat(), [4]), "origem": "modelo"}
+fer = {**cl._cand("modelo|ferritina", "exame", "Repetir ferritina", "m", HOJE.isoformat(), [5]), "origem": "modelo"}
+con = cl._cand("conclusao-consulta|ferritina|2026-11-01", "consulta", "Levar o resultado de Ferritina ao médico", "m", HOJE.isoformat(), [])
+saida = cl.sem_duplicadas([ger, fer, con])
+confere("exame genérico ou de valor alterado já tratado não vira sugestão separada", [x["chave"] for x in saida] == ["conclusao-consulta|ferritina|2026-11-01"], saida)
+confere("linha da sugestão diz Sugerido em, não Para", "Sugerido em 25/11/2026" in cl._linha({"id": 1, "titulo": "t", "motivo": "m", "quando": "2026-12-30", "criado": "2026-11-25T10:00:00", "compromisso": "", "tipo": "habito", "origem": "regra", "estado": "aberta", "resposta": ""}))
 print("\n" + ("TUDO OK" if not falhas else f"{falhas} FALHA(S)"))
 raise SystemExit(1 if falhas else 0)

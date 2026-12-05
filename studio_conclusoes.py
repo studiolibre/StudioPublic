@@ -213,7 +213,7 @@ PROMPT = ("Você ajuda uma pessoa a acompanhar e melhorar a própria saúde, a p
           "achado que pede conversa com o médico, exame que melhora ou piora com o que a pessoa vem fazendo, medidas do aparelho que mudam junto com um exame. Proponha até 4 sugestões úteis e oportunas, cada uma ligada a achados: hábito (alimentação, movimento, sol, sono, "
           "hidratação, rotina), consulta ou exame. Regras: nada de diagnóstico; nada de dose; nunca mande começar, suspender, aumentar ou diminuir remédio ou suplemento "
           "(pode sugerir conversar com o médico); não repita o que já está em JA_SUGERIDO; português simples; sem números inventados: cite só os dos achados. "
-          "Cada sugestão: tipo (habito, consulta ou exame), titulo curto, motivo em até 3 frases explicando o achado e o que a ação faz por ele, acao (2 a 5 palavras, "
+          "Cada sugestão: tipo (habito, consulta ou exame), titulo curto, motivo em até 3 frases explicando o achado (por quê) e terminando com 'Para quê:' e a finalidade da ação; consulta e retorno da mesma especialidade são uma sugestão só; cirurgia com mais de 3 meses pede verificação do acompanhamento, não marcação; exame não repete valor alterado que já tem sugestão; acao (2 a 5 palavras, "
           "no infinitivo, para o lembrete), e base (lista dos ids dos achados).\n"
           'Formato: {"sugestoes": [{"tipo": "habito", "titulo": "...", "motivo": "...", "acao": "...", "base": ["a1"]}]}\n\nDADOS:\n')
 
@@ -275,6 +275,8 @@ def com_modelo(hoje: date = None, forcar: bool = False) -> dict:
             continue
         if it["tipo"] == "habito" and not acao:
             continue
+        if "para quê" not in motivo.lower():
+            motivo = cl._limpo(motivo.rstrip(". ") + ". Para quê: acompanhar este resultado e agir com apoio do médico quando for o caso.", 600)
         chave = "modelo|conclusao|" + re.sub(r"[^a-z0-9]+", "-", cl._norm(titulo))[:60]
         c = cl._cand(chave, it["tipo"], titulo, motivo, hoje.isoformat(), [], acao=acao.lower() if it["tipo"] == "habito" else "")
         c["origem"] = "modelo"

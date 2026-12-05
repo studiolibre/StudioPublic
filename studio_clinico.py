@@ -221,19 +221,62 @@ def _tokens(titulo: str) -> set:
     return {w for w in re.findall(r"[a-z0-9]+", _norm(titulo)) if len(w) > 2 and w not in _PALAVRAS_VAZIAS}
 
 
+_ESPECIALIDADES = ("ortoped", "cardio", "endocrin", "dermat", "neuro", "gineco", "urolog", "oftalmo", "otorrino", "psiquiat", "gastro", "reumat", "pneumo", "nefro", "fisiat", "nutri")
+_POSOP = re.compile(r"(?i)p[oó]s[\s\-]*op|cirurg|evolu[cç][aã]o")
+
+
+def _assunto(titulo: str) -> set:
+    """Especialidade citada no título (ortopedia, cardiologia...) e, à parte, o assunto pós-operatório."""
+    n = _norm(titulo)
+    tags = {e for e in _ESPECIALIDADES if e in n}
+    if _POSOP.search(titulo or ""):
+        tags.add("posop")
+    return tags
+
+
+def _mesma_especialidade(a: dict, b: dict) -> bool:
+    """Retorno e consulta da mesma especialidade são a mesma sugestão; o pós-operatório conta como ortopedia."""
+    ta, tb = _assunto(a["titulo"]), _assunto(b["titulo"])
+    if (ta & tb) - {"posop"}:
+        return True
+    return bool(("posop" in ta and "ortoped" in tb) or ("posop" in tb and "ortoped" in ta) or ("posop" in ta and "posop" in tb))
+
+
 def parecidas(a: dict, b: dict) -> bool:
-    """Duas sugestões do mesmo tipo tratam do mesmo assunto: mesma chave ou títulos com quase as mesmas palavras de conteúdo (Cardiologia, Ferritina...)."""
+    """Duas sugestões do mesmo tipo tratam do mesmo assunto: mesma especialidade, mesma chave ou títulos com quase as mesmas palavras de conteúdo (Cardiologia, Ferritina...)."""
     if a["tipo"] != b["tipo"] or a["tipo"] == "habito":
         return False
+    if a["tipo"] == "consulta" and _mesma_especialidade(a, b):
+        return True
     ta, tb = _tokens(a["titulo"]), _tokens(b["titulo"])
     if not ta or not tb:
         return _norm(a["titulo"]) == _norm(b["titulo"])
     return len(ta & tb) / min(len(ta), len(tb)) >= 0.8
 
 
+_EXAME_GENERICO = {"acompanhamento", "controle", "periodico", "rotina", "geral", "laboratorial", "laboratorio", "repetir", "repeticao"}
+
+
+def _sem_exame_sobreposto(cands: list) -> list:
+    """Sugestão de exame do modelo sem exame definido, ou que repete um exame já tratado por uma conclusão de valor alterado, sai: o acompanhamento do valor já cobre."""
+    cobertos = set()
+    for c in cands:
+        if c["chave"].startswith(("conclusao|", "conclusao-consulta|")):
+            cobertos |= _tokens(c["titulo"]) - {"levar", "resultado", "laudo"}
+    saida = []
+    for c in cands:
+        if c["tipo"] == "exame" and c["origem"] == "modelo":
+            t = _tokens(c["titulo"]) - _EXAME_GENERICO
+            if not t or (t & cobertos):
+                continue
+        saida.append(c)
+    return saida
+
+
 def sem_duplicadas(cands: list, existentes: list = ()) -> list:
     """Junta candidatas do mesmo assunto numa só (a de data mais próxima, com os documentos de todas) e descarta a nova que repete uma sugestão já existente."""
     saida = []
+    cands = _sem_exame_sobreposto(cands)
     for c in cands:
         igual = next((o for o in saida if parecidas(o, c) and o["chave"] != c["chave"]), None)
         if igual is None:
@@ -241,8 +284,10 @@ def sem_duplicadas(cands: list, existentes: list = ()) -> list:
             continue
         base = sorted(set(igual["base"]) | set(c["base"]))
         manter, outro = (igual, c) if (igual["quando"] or "9") <= (c["quando"] or "9") else (c, igual)
-        if igual["origem"] == "regra" and c["origem"] != "regra":
+        if igual["origem"].startswith("regra") and not c["origem"].startswith("regra"):
             manter, outro = igual, c
+        elif c["origem"].startswith("regra") and not igual["origem"].startswith("regra"):
+            manter, outro = c, igual
         manter["base"] = base
         saida = [manter if o is igual else o for o in saida]
     chaves = {c["chave"] for c in existentes}
@@ -305,7 +350,7 @@ def _regras(f: dict, hoje: date) -> list:
         if fim <= hoje:
             base_txt += " Esse prazo já passou; se já renovou, recuse."
         cands.append(_cand(f"retorno_receita|{prescritor}|{dia}", "consulta",
-                           f"Marcar retorno com {quem} e pedir a renovação da receita", base_txt + " Conversar com o médico sobre a renovação e o acompanhamento.",
+                           f"Marcar retorno com {quem} e pedir a renovação da receita", base_txt + " Para quê: conversar com o médico sobre a renovação e o acompanhamento, sem ficar sem o remédio.",
                            quando.isoformat(), [r["documento_id"] for r, _, _ in abertos]))
     # 2. joelho e ortopedia: atestado com CID de joelho, fisioterapia, retorno
     fisio = [e for e in f["encaminhamentos"] if e["especialidade"] == "Fisioterapia"]
@@ -316,7 +361,7 @@ def _regras(f: dict, hoje: date) -> list:
         a = joelho_cid[-1]
         cands.append(_cand(f"joelho_fisio|{a['documento_id']}", "consulta", "Perguntar ao médico sobre fisioterapia para o joelho",
                            f"O atestado de {br(a['dia'])} tem CID {a['cid']} (joelho) e ainda não há encaminhamento de fisioterapia registrado. "
-                           "Se houve algum procedimento no joelho, vale perguntar ao médico sobre fisioterapia.",
+                           "Para quê: se houve algum procedimento no joelho, perguntar ao médico se a fisioterapia ajuda na recuperação.",
                            hoje.isoformat(), [a["documento_id"]], acao="perguntar ao médico sobre fisioterapia"))
     for e in [x for x in fisio[-1:] if not _antigo(x["dia"], hoje)]:
         sessoes = re.search(r"(\d+)\s*sess", _norm(e["motivo"]))
@@ -324,15 +369,17 @@ def _regras(f: dict, hoje: date) -> list:
         quando = max(date.fromisoformat(e["dia"]) + timedelta(days=30), hoje) if re.fullmatch(r"\d{4}-\d{2}-\d{2}", e["dia"] or "") else hoje
         cands.append(_cand(f"fisio|{e['documento_id']}", "consulta", "Avaliar a continuação da fisioterapia",
                            f"O último encaminhamento de fisioterapia é de {br(e['dia'])} ({e['motivo']}). Se as sessões{n} terminaram, "
-                           "vale pedir ao médico um novo encaminhamento.", quando.isoformat(), [e["documento_id"]], acao="avaliar novo encaminhamento de fisioterapia"))
+                           "Para quê: pedir ao médico um novo encaminhamento, se ainda houver necessidade.", quando.isoformat(), [e["documento_id"]], acao="avaliar novo encaminhamento de fisioterapia"))
     if posop and (joelho_cid or fisio):
         ultimos = [x["dia"] for x in joelho_cid + fisio + f["laudos"] if x.get("dia")]
         ultimo = max(ultimos) if ultimos else ""
         futura = any(c["dia"] >= hoje.isoformat() and re.search(r"(?i)ortop", c.get("especialidade") or "") for c in f["consultas"])
         if ultimo and not futura and 60 < (hoje - date.fromisoformat(ultimo)).days <= 365:
-            cands.append(_cand("joelho_retorno|" + ultimo, "consulta", "Retorno com o ortopedista para avaliar a evolução do joelho",
-                               f"Os documentos indicam pós-operatório do joelho e o último é de {br(ultimo)}, há mais de 60 dias, sem consulta de ortopedia marcada.",
-                               hoje.isoformat(), [x["documento_id"] for x in joelho_cid + fisio][-3:]))
+            meses = (hoje - date.fromisoformat(ultimo)).days // 30
+            cands.append(_cand("joelho_retorno|" + ultimo, "consulta", "Verificar o acompanhamento ortopédico após a cirurgia no joelho",
+                               f"Os documentos indicam pós-operatório do joelho e o último é de {br(ultimo)}, há cerca de {meses} mês(es), sem consulta de ortopedia marcada. "
+                               "Para quê: conferir se o retorno com o ortopedista já aconteceu ou está acontecendo, se a evolução está satisfatória e se há novos procedimentos previstos, e para quando.",
+                               hoje.isoformat(), [x["documento_id"] for x in joelho_cid + fisio][-3:], acao="verificar o acompanhamento da cirurgia"))
     # 3. pedido de exame sem resultado
     por_dia = {}
     for p in f["pedidos"]:
@@ -352,7 +399,7 @@ def _regras(f: dict, hoje: date) -> list:
         lista = ", ".join(todos[:8]) + (f" e mais {len(todos) - 8}" if len(todos) > 8 else "")
         datas = " e ".join(br(d) for d in sorted({d for d, _, _ in pend}))
         cands.append(_cand(f"pedido_sem_resultado|{doc}", "exame", "Fazer os exames pedidos que ainda não têm resultado",
-                           f"Pedido de {datas} sem resultado registrado depois: {lista}. Se já fez, adicione o laudo em Documentos; se não, faça os exames.",
+                           f"Pedido de {datas} sem resultado registrado depois: {lista}. Para quê: ter o resultado para o médico avaliar. Se já fez, adicione o laudo em Documentos; se não, faça os exames.",
                            hoje.isoformat(), [d for _, d, _ in pend], acao="fazer os exames pedidos"))
     # 4. encaminhamento com data futura e local sugerido (UBS): o local pode ser outro
     convenio = [x["texto"] for x in f["perfil"] if x["tipo"] == "convenio"]
@@ -388,7 +435,9 @@ PROMPT_REVISAO = (ex._ANTI_INJECAO +
                   "Para cada sugestão candidata, diga se mantém e, se quiser, reescreva título e motivo (curtos, em português) levando em conta detalhes sutis: o convênio do perfil, "
                   "o local citado num documento (por exemplo UBS) que pode ser outro serviço, datas que já passaram, coisas que parecem já feitas. "
                   "Documento com mais de 6 meses não sustenta retorno nem consulta: não mantenha nem proponha. Não repita assunto que já está nas candidatas (por exemplo dois encaminhamentos da mesma especialidade viram uma só). "
-                  "O motivo diz em uma ou duas frases por que a sugestão existe, citando o documento e a data. "
+                  "O motivo diz por que a sugestão existe, citando o documento e a data, e termina com 'Para quê:' e a finalidade objetiva. "
+                  "Consulta e retorno da mesma especialidade são uma sugestão só. Cirurgia com mais de 3 meses não é para marcar: peça para verificar se o acompanhamento já ocorreu, como está a evolução e se há novos procedimentos previstos. "
+                  "Sugestão de exame cita o exame e não repete exame cujo valor alterado já tem sugestão. "
                   "Você pode propor até 3 sugestões NOVAS, só com base nos fatos, cada uma com os ids dos documentos (campo documento_id dos fatos) de que veio.\n"
                   'Formato: {"revisadas": [{"chave": "...", "manter": true, "titulo": "...", "motivo": "..."}], '
                   '"novas": [{"tipo": "consulta|exame", "titulo": "...", "motivo": "...", "base": [12]}]}\n\nFATOS E CANDIDATAS:\n')
@@ -447,6 +496,8 @@ def revisar_com_modelo(f: dict, cands: list) -> tuple:
         if not (titulo and motivo and base and _seguro(titulo) and _seguro(motivo)):
             continue
         chave = "modelo|" + re.sub(r"[^a-z0-9]+", "-", _norm(titulo))[:60]
+        if "para quê" not in motivo.lower():
+            motivo = _limpo(motivo.rstrip(". ") + ". Para quê: levar o assunto ao médico ou acompanhar o resultado.", 600)
         c = _cand(chave, it["tipo"], titulo, motivo, f["hoje"], base)
         c["origem"] = "modelo"
         saida.append(c)
@@ -544,7 +595,7 @@ def _sug(sid: int) -> dict:
 
 
 def _linha(s: dict) -> str:
-    quando = f" Para: {ex._br(s['quando'])}." if s["quando"] else ""
+    quando = f" Sugerido em {ex._br((s.get('criado') or '')[:10])}." if (s.get("criado") or "")[:10] else ""
     if s.get("compromisso"):
         quando += f" Compromisso em {ex._br(s['compromisso'])}: ao aceitar, vira evento no Calendário."
     elif s["tipo"] in ("consulta", "exame"):

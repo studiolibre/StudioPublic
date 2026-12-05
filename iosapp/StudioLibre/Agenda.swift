@@ -9,12 +9,13 @@ struct SugestaoApp: Decodable, Identifiable {
     let titulo: String
     let motivo: String
     let quando: String
+    let sugerido: String?
     let compromisso: String
     let destino: String
     let pedeData: Bool
     /// De que documentos a sugestão nasceu (tipo e data), em uma linha; vazio nas sugestões que vêm só das medidas.
     let contexto: String?
-    enum CodingKeys: String, CodingKey { case id, tipo, titulo, motivo, quando, compromisso, destino, pedeData = "pede_data", contexto }
+    enum CodingKeys: String, CodingKey { case id, tipo, titulo, motivo, quando, sugerido, compromisso, destino, pedeData = "pede_data", contexto }
 }
 
 struct RespostaSugestoes: Decodable { let modo: String; let sugestoes: [SugestaoApp] }
@@ -311,7 +312,7 @@ struct SugestoesView: View {
             // A lista mostra só o título e a data; os botões ficam na tela da sugestão, que abre ao tocar (como a conferência de documentos).
             ForEach(lista) { s in
                 Section(s.titulo) {
-                    if !s.quando.isEmpty { Text("Para: \(dataBR(s.quando))") }
+                    if let d = s.sugerido, !d.isEmpty { Text("Sugerido em \(dataBR(d))") }
                     Button("Ver sugestão") { aberta = s; abrir = true }.botaoStudio(.principal).accessibilityLabel("Ver sugestão: \(s.titulo)")
                 }.grupoStudio()
             }
@@ -502,11 +503,11 @@ struct SugestaoDetalheView: View {
 
     var body: some View {
         List {
-            Section("Por quê") { Text(sugestao.motivo) }.grupoStudio()
+            Section("Por quê e para quê") { Text(sugestao.motivo) }.grupoStudio()
             if let c = sugestao.contexto, !c.isEmpty { Section("Com base em") { Text(c) }.grupoStudio() }
-            if !sugestao.quando.isEmpty || !sugestao.compromisso.isEmpty {
+            if !(sugestao.sugerido ?? "").isEmpty || !sugestao.compromisso.isEmpty {
                 Section("Quando") {
-                    if !sugestao.quando.isEmpty { Text("Para: \(dataBR(sugestao.quando))") }
+                    if let d = sugestao.sugerido, !d.isEmpty { Text("Sugerido em \(dataBR(d))") }
                     if !sugestao.compromisso.isEmpty { Text("Compromisso em \(dataBR(sugestao.compromisso))") }
                 }.grupoStudio()
             }

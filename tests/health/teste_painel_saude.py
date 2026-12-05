@@ -192,7 +192,7 @@ confere("sugestão com data fixa diz que vira evento; campos de data e hora têm
         "Aceitar e criar evento em 02/12/2099" in corpo and 'for="hora-1"' in corpo and "Guardar resposta" not in corpo and "Dormir mais cedo esta semana" in corpo and 'aria-label="Recusar: Retirada de pontos' in corpo, corpo[:600])
 import re as _re
 _det = _re.search(r'<details class="grupo" id="sugestao-1"><summary>(.*?)</summary>(.*?)</details>', corpo, _re.S)
-confere("sugestão na web: botões só dentro do bloco que abre, com o porquê", bool(_det) and "Por quê:" in _det.group(2) and "Aceitar" in _det.group(2) and "Recusar" in _det.group(2)
+confere("sugestão na web: botões só dentro do bloco que abre, com o porquê", bool(_det) and "Por quê e para quê:" in _det.group(2) and "Aceitar" in _det.group(2) and "Recusar" in _det.group(2)
         and "Recusar" not in _re.sub(r"<details.*?</details>", "", corpo, flags=_re.S), corpo[:200])
 import studio_agenda as _ag
 _enviados = []
