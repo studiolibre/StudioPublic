@@ -18,6 +18,7 @@ struct RaizView: View {
         case "alertas": subAcompanhamento = 0; aba = 2
         case "sugestoes": subAcompanhamento = 1; aba = 2
         case "agenda": subAcompanhamento = 2; aba = 2
+        case "habitos": subAcompanhamento = 3; aba = 2
         case "documentos": subProntuario = Painel.prontuario.count; aba = 3
         default: break
         }

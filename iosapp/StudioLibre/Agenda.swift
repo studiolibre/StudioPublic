@@ -35,6 +35,26 @@ struct DiaAlimentar: Decodable, Identifiable {
 }
 struct RespostaAlimentacao: Decodable { let dia: String; let grupos: [GrupoAlimentar]; let semana: [DiaAlimentar] }
 
+struct MetaApp: Decodable, Identifiable {
+    let chave: String
+    let rotulo: String
+    let unidade: String
+    let minimo: Double
+    let maximo: Double
+    let passo: Double
+    let sugerida: Double
+    var meta: Double?
+    let progresso: String
+    var id: String { chave }
+}
+struct AndamentoApp: Decodable, Identifiable {
+    let id: Int
+    let titulo: String
+    let situacao: String
+    let texto: String
+}
+struct RespostaHabitos: Decodable { let metas: [MetaApp]; let andamento: [AndamentoApp] }
+
 /// O que o app cria no aparelho (evento no Calendário ou lembrete no app Lembretes).
 struct ItemParaCriar: Decodable {
     let destino: String
@@ -109,6 +129,17 @@ extension Painel {
         let dados = try await chamar("alimentacao")
         guard let r = try? JSONDecoder().decode(RespostaAlimentacao.self, from: dados) else { throw ErroPainel.formato }
         return r
+    }
+
+    static func habitos() async throws -> RespostaHabitos {
+        let dados = try await chamar("habitos")
+        guard let r = try? JSONDecoder().decode(RespostaHabitos.self, from: dados) else { throw ErroPainel.formato }
+        return r
+    }
+
+    /// Define a meta diária de uma métrica (agua, frutas_legumes, passos ou sono); valor nulo remove a meta.
+    static func definirMeta(_ metrica: String, valor: Double?) async throws {
+        _ = try await chamar("metas", corpo: ["metrica": metrica, "valor": valor.map { $0 as Any } ?? ""])
     }
 
     /// Grava as porções do dia de um grupo (frutas, legumes, integrais ou agua).
@@ -247,12 +278,12 @@ extension Estado {
 struct AcompanhamentoView: View {
     @Binding var atual: Int
     var body: some View {
-        SubabasView(titulos: ["Alertas", "Sugestões", "Agenda", "Alimentação"], atual: $atual) { i in
+        SubabasView(titulos: ["Alertas", "Sugestões", "Agenda", "Hábitos"], atual: $atual) { i in
             switch i {
             case 0: RelatorioView(chave: "alertas", titulo: "Alertas").id("alertas")
             case 1: SugestoesView()
             case 2: AgendaView()
-            default: AlimentacaoView()
+            default: HabitosView()
             }
         }
         .navigationTitle("Acompanhamento")
@@ -352,8 +383,10 @@ struct SugestoesView: View {
     }
 }
 
-/// Registro simples do dia: frutas, legumes e verduras, alimentos integrais e copos de água, com os últimos 7 dias logo abaixo.
-struct AlimentacaoView: View {
+/// Hábitos: metas diárias da pessoa, hábitos aceitos em andamento e o registro simples do dia (frutas, legumes e verduras, integrais e copos de água), com os últimos 7 dias.
+struct HabitosView: View {
+    @State private var metas: [MetaApp] = []
+    @State private var andamento: [AndamentoApp] = []
     @State private var grupos: [GrupoAlimentar] = []
     @State private var semana: [DiaAlimentar] = []
     @State private var carregou = false
@@ -367,6 +400,29 @@ struct AlimentacaoView: View {
             if carregou && grupos.isEmpty && erro == nil {
                 Section { Text("Não foi possível carregar o registro de hoje. Puxe a lista para baixo para tentar de novo.") }.grupoStudio()
             }
+            if !metas.isEmpty {
+                Section("Metas") {
+                    Text("Defina quanto quer alcançar por dia. Zero significa sem meta; as sugestões de hábito passam a usar a sua meta.")
+                    ForEach($metas) { $m in
+                        VStack(alignment: .leading) {
+                            Stepper(value: Binding(get: { m.meta ?? 0 }, set: { novo in m.meta = novo == 0 ? nil : novo; Task { await gravarMeta(m.chave, novo == 0 ? nil : novo) } }),
+                                    in: 0...m.maximo, step: m.passo) {
+                                Text(m.meta == nil ? "\(m.rotulo): sem meta" : "\(m.rotulo): \(m.meta!.formatted()) \(m.unidade)")
+                            }.accessibilityLabel("Meta de \(m.rotulo)").accessibilityValue(m.meta == nil ? "sem meta" : "\(m.meta!.formatted()) \(m.unidade)")
+                            Text(m.progresso).font(.footnote)
+                        }
+                    }
+                }.grupoStudio()
+            }
+            Section("Hábitos em andamento") {
+                if andamento.isEmpty {
+                    Text("Ainda não há hábitos aceitos. Quando você aceitar uma sugestão de hábito, o acompanhamento compara a sua média antes e depois e avisa quando houver melhora.")
+                } else {
+                    ForEach(andamento) { h in
+                        VStack(alignment: .leading) { Text(h.titulo).font(.headline); Text(h.texto) }.accessibilityElement(children: .combine)
+                    }
+                }
+            }.grupoStudio()
             if !grupos.isEmpty {
                 Section("Hoje") {
                     Text("Anote as porções do dia: uma fruta, um prato de legumes ou verduras, uma porção de alimento integral e copos de água de 250 mL. Pode ser aproximado.")
@@ -395,10 +451,23 @@ struct AlimentacaoView: View {
         do {
             let r = try await Painel.alimentacao()
             grupos = r.grupos; semana = r.semana; erro = nil
+            if let h = try? await Painel.habitos() { metas = h.metas; andamento = h.andamento }
         } catch {
             erro = (error as? LocalizedError)?.errorDescription ?? error.localizedDescription
         }
         carregou = true
+    }
+
+    private func gravarMeta(_ chave: String, _ valor: Double?) async {
+        do {
+            try await Painel.definirMeta(chave, valor: valor)
+            erro = nil
+            if let h = try? await Painel.habitos() { metas = h.metas }
+        } catch {
+            let m = (error as? LocalizedError)?.errorDescription ?? error.localizedDescription
+            erro = m; anunciar(m)
+            await carregar()
+        }
     }
 
     private func gravar(_ grupo: String, _ n: Int) async {

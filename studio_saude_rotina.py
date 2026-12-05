@@ -142,6 +142,18 @@ def sugestoes_do_dia(hoje: str = None) -> dict:
     return {"feito": True, "novas": r["novas"], "abertas": abertas, "avisou": avisou}
 
 
+def melhoras_do_dia(hoje: str = None) -> dict:
+    """Reconhece, uma única vez, o hábito aceito cuja métrica melhorou (ver studio_metas.reconhecer) e avisa pelo app com o resultado."""
+    import studio_links as links
+    import studio_metas as metas
+    d = datetime.strptime(hoje or datetime.now().strftime("%Y-%m-%d"), "%Y-%m-%d").date()
+    avisadas = 0
+    for h in metas.reconhecer(d):
+        if notificar.enviar(links.com_link({"title": "Studio Health: " + h["titulo"] + ", boa evolução", "body": h["texto"][:200], "group": "saude", "level": "active", "destino": "habitos"}, "saude")):
+            avisadas += 1
+    return {"melhoras": avisadas}
+
+
 PRESENCA_HORA_INICIO, PRESENCA_HORA_FIM = 9, 20   # avisos de presença só em horário diurno
 DOCUMENTOS_INTERVALO_DIAS = 2                     # lembrete de documentos aguardando conferência: no máximo a cada 2 dias
 AUSENCIA_DIAS = 3                                 # sem abrir o app por 3 dias gera um aviso
@@ -205,6 +217,7 @@ def rodar_sugestoes(agora: datetime = None) -> dict:
             with pessoas.definir(p), banco.da_pessoa(p):
                 saida[p] = sugestoes_do_dia(agora.strftime("%Y-%m-%d"))
                 saida[p].update(presenca_do_dia(agora))
+                saida[p].update(melhoras_do_dia(agora.strftime("%Y-%m-%d")))
         except Exception as e:  # noqa: BLE001 - uma pessoa com problema não impede as outras
             sys.stderr.write(f"{time.strftime('%H:%M:%S')} sugestões do dia ({p}): {type(e).__name__}: {str(e)[:120]}\n")
     return saida

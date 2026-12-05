@@ -10,6 +10,7 @@ from datetime import date, datetime, timedelta
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import studio_metas as metas  # noqa: E402
 
 JANELA = 7              # dias olhados para o sinal
 BASE_DIAS = 28          # dias anteriores que formam o normal da pessoa
@@ -61,7 +62,7 @@ def sugestoes(f: dict, hoje: date, cand) -> list:
 
     sono = _serie("sono_total", de)
     m, n = _media(sono, ini, fim)
-    if m is not None and n >= MINIMO_DIAS and m < SONO_BAIXO_MIN and not _em_pausa(f, "sono", hoje):
+    if m is not None and n >= MINIMO_DIAS and m < metas.limite("sono", SONO_BAIXO_MIN) and not _em_pausa(f, "sono", hoje):
         b, nb = _media(sono, base_ini, base_fim)
         ref = f" Nas 4 semanas anteriores a média era {_horas(b)}." if b and nb >= MINIMO_DIAS else ""
         saida.append(cand(f"habito|sono|{semana}", "habito", "Dormir mais cedo esta semana",
@@ -71,7 +72,7 @@ def sugestoes(f: dict, hoje: date, cand) -> list:
 
     passos = _serie("passos", de)
     m, n = _media(passos, ini, fim)
-    if m is not None and n >= MINIMO_DIAS and m < PASSOS_BAIXO and not _em_pausa(f, "caminhada", hoje):
+    if m is not None and n >= MINIMO_DIAS and m < metas.limite("passos", PASSOS_BAIXO) and not _em_pausa(f, "caminhada", hoje):
         luz, nl = _media(_serie("x:time_in_daylight", de), ini, fim)
         extra = " De preferência de dia: a luz natural também ajuda o sono." if luz is not None and nl >= MINIMO_DIAS and luz < LUZ_BAIXA_MIN else ""
         b, nb = _media(passos, base_ini, base_fim)
@@ -83,7 +84,7 @@ def sugestoes(f: dict, hoje: date, cand) -> list:
 
     import studio_alimentacao as alim
     agua, na = _media(alim.agua_ml(de), ini, fim)
-    agua_baixa = agua is not None and na >= MINIMO_DIAS and agua < AGUA_BAIXA_ML
+    agua_baixa = agua is not None and na >= MINIMO_DIAS and agua < metas.limite("agua", AGUA_BAIXA_ML)
     if agua_baixa and not _em_pausa(f, "agua", hoje):
         saida.append(cand(f"habito|agua|{semana}", "habito", "Beber mais água ao longo do dia",
                           f"Nos últimos {na} dias com registro você bebeu em média {agua / 1000:.1f} L de água por dia".replace(".", ",") +
@@ -93,7 +94,7 @@ def sugestoes(f: dict, hoje: date, cand) -> list:
     dias_reg = [d for d in sorted(set(fr) | set(lg)) if ini.isoformat() <= d <= fim.isoformat()]
     if len(dias_reg) >= MINIMO_DIAS and not _em_pausa(f, "alimentacao", hoje):
         media_fl = sum(fr.get(d, 0) + lg.get(d, 0) for d in dias_reg) / len(dias_reg)
-        if media_fl < FRUTAS_LEGUMES_BAIXO:
+        if media_fl < metas.limite("frutas_legumes", FRUTAS_LEGUMES_BAIXO):
             saida.append(cand(f"habito|alimentacao|{semana}", "habito", "Incluir mais frutas e legumes nas refeições",
                               f"Nos últimos {len(dias_reg)} dias com registro você anotou em média {media_fl:.1f} porções de frutas e legumes por dia".replace(".", ",") +
                               ". A orientação geral é de pelo menos cinco por dia; um legume no almoço e no jantar e uma fruta no lanche já aproximam disso.",

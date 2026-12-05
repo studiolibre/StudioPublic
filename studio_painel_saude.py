@@ -69,6 +69,7 @@ import studio_sono as sono_resumo  # noqa: E402  (resumo da última noite: hora 
 import studio_graficos as graficos  # noqa: E402  (gráficos com descrição em texto, sem custo de modelo)
 import studio_clinico as clinico  # noqa: E402  (perfil de saúde e sugestões de acompanhamento)
 import studio_alimentacao as alimentacao  # noqa: E402  (registro simples de alimentação e água)
+import studio_metas as metas  # noqa: E402  (metas da pessoa e hábitos em andamento)
 import studio_app_api as app_api  # noqa: E402  (leitura em JSON para o app do iPhone, com token por pessoa; desligada por padrão)
 
 HOST = os.environ.get("STUDIO_SAUDE_PAINEL_HOST", "127.0.0.1")
@@ -104,12 +105,12 @@ GRUPOS = [("resumo", "Resumo", [("/", "Hoje"), ("/diario", "Dia a dia"), ("/sema
                                   ("/registro-diario", "Registro diário")]),
           ("prontuario", "Prontuário", [("/exames", "Exames"), ("/documentos", "Documentos"), ("/receitas", "Receitas"),
                                         ("/atestados", "Atestados"), ("/consultas", "Consultas")]),
-          ("acompanhamento", "Acompanhamento", [("/sugestoes", "Sugestões"), ("/alimentacao", "Alimentação"), ("/alertas", "Alertas")]),
+          ("acompanhamento", "Acompanhamento", [("/sugestoes", "Sugestões"), ("/habitos", "Hábitos"), ("/alertas", "Alertas")]),
           ("ajustes", "Ajustes", [("/perfil", "Perfil de saúde"), ("/dados", "Estado dos dados"), ("/ajuda", "Ajuda")])]
 SECOES = [(g[2][0][0], g[1]) for g in GRUPOS if g[0] != "ajustes"]   # as abas de cima; Ajustes é botão
 
 
-ALIASES = {"/hoje": "/", "/avisos": "/alertas", "/anomalias": "/alertas", "/laudos": "/atestados", "/eventos": "/registro-diario"}   # endereço antigo da página Hoje: redireciona (301) para a rota atual, regra "rotas sempre atualizadas"
+ALIASES = {"/hoje": "/", "/avisos": "/alertas", "/anomalias": "/alertas", "/laudos": "/atestados", "/eventos": "/registro-diario", "/alimentacao": "/habitos"}   # endereço antigo da página Hoje: redireciona (301) para a rota atual, regra "rotas sempre atualizadas"
 
 
 def localizar(rota: str) -> tuple:
@@ -528,27 +529,47 @@ def pg_sugestoes(q: dict) -> tuple:
     return "Sugestões de acompanhamento", corpo
 
 
-def pg_alimentacao(q: dict) -> tuple:
+def _num(v) -> str:
+    return "" if v is None else f"{v:g}"
+
+
+def pg_habitos(q: dict) -> tuple:
     csrf = (q.get("_csrf") or [""])[0]
     hoje = date.today()
+    # Metas: um campo por meta; vazio remove. O progresso diz em quantos dos últimos 7 dias a meta foi cumprida.
+    prog = metas.progresso(hoje)
+    campos = "".join(f'<p><label for="meta-{p["chave"]}">{e(p["rotulo"])} ({e(p["unidade"])})</label><input type="number" id="meta-{p["chave"]}" name="{p["chave"]}" min="{p["minimo"]:g}" max="{p["maximo"]:g}" step="{p["passo"]:g}" '
+                     f'value="{_num(p["meta"])}" placeholder="Sugestão: {p["sugerida"]:g}" inputmode="decimal"><span> {e(metas.texto_progresso(p))}</span></p>' for p in prog)
+    corpo = design.forms.group("Metas", "<p>Defina quanto quer alcançar por dia. Deixe em branco para não ter meta; as sugestões de hábito passam a usar a sua meta.</p>"
+                               + _form("/habitos/metas", csrf, campos, "Salvar metas", {}, "Metas diárias"))
+    andamento = metas.em_andamento(hoje)
+    if andamento:
+        itens = "".join(f'<li><strong>{e(h["titulo"])}</strong>: {e(h["texto"])}</li>' for h in andamento)
+        corpo += design.forms.group("Hábitos em andamento", f"<ul>{itens}</ul>")
+    else:
+        corpo += design.forms.group("Hábitos em andamento", "<p>Ainda não há hábitos aceitos. Quando você aceitar uma sugestão de hábito, o acompanhamento compara a sua média antes e depois e avisa quando houver melhora.</p>")
     atual = alimentacao.do_dia(hoje=hoje)
-    campos = "".join(f'<p><label for="{g}-alim">{e(r)}</label><input type="number" id="{g}-alim" name="{g}" min="0" max="{alimentacao.MAXIMO}" step="1" value="{atual[g]}" inputmode="numeric"></p>'
-                     for g, r in alimentacao.GRUPOS)
-    corpo = design.forms.group("Hoje", f'<p>Anote as porções do dia: uma fruta, um prato de legumes ou verduras, uma porção de alimento integral e copos de água de {alimentacao.COPO_ML} mL. Pode ser aproximado.</p>'
-                               + _form("/alimentacao/registrar", csrf, campos, "Salvar o dia de hoje", {"dia": hoje.isoformat()}, "Registro de hoje"))
+    reg = "".join(f'<p><label for="{g}-alim">{e(r)}</label><input type="number" id="{g}-alim" name="{g}" min="0" max="{alimentacao.MAXIMO}" step="1" value="{atual[g]}" inputmode="numeric"></p>'
+                  for g, r in alimentacao.GRUPOS)
+    corpo += design.forms.group("Hoje", f'<p>Anote as porções do dia: uma fruta, um prato de legumes ou verduras, uma porção de alimento integral e copos de água de {alimentacao.COPO_ML} mL. Pode ser aproximado.</p>'
+                                + _form("/habitos/registrar", csrf, reg, "Salvar o dia de hoje", {"dia": hoje.isoformat()}, "Registro de hoje"))
     cab = "".join(f'<th scope="col">{e(r)}</th>' for _, r in alimentacao.GRUPOS)
     linhas = "".join(f'<tr><th scope="row">{e(exames._br(d["dia"]))}</th>' + "".join(f'<td>{d[g]}</td>' for g, _ in alimentacao.GRUPOS) + "</tr>" for d in reversed(alimentacao.semana(hoje)))
     corpo += f'<table><caption>Últimos 7 dias</caption><thead><tr><th scope="col">Dia</th>{cab}</tr></thead><tbody>{linhas}</tbody></table>'
-    return "Alimentação", corpo
+    return "Hábitos", corpo
 
 
 def acao_clinica(rota: str, c: dict, dono: bool) -> tuple:
     """Executa a gravação pedida por botão. Devolve (rota de volta, ("ok"|"erro", texto)). Erros de validação viram aviso, nunca página de erro."""
     try:
-        if rota == "/alimentacao/registrar":
+        if rota == "/habitos/registrar":
             for g, _ in alimentacao.GRUPOS:
                 alimentacao.registrar(g, c.get(g, "0") or "0", c.get("dia", ""))
-            return "/alimentacao", ("ok", "Registro do dia salvo.")
+            return "/habitos", ("ok", "Registro do dia salvo.")
+        if rota == "/habitos/metas":
+            for m in metas.METAS:
+                metas.definir(m, (c.get(m) or "").strip())
+            return "/habitos", ("ok", "Metas salvas.")
         if rota == "/perfil/adicionar":
             r = clinico.perfil_adicionar(c.get("tipo", ""), c.get("texto", ""), c.get("desde", "").strip())
             return "/perfil", ("ok", f"Adicionado ao perfil: {r['texto']}.")
@@ -578,11 +599,11 @@ def acao_clinica(rota: str, c: dict, dono: bool) -> tuple:
             r = clinico.adiar(sid, 14)
             return "/sugestoes", ("ok", f"Adiada; volta em {exames._br(r['volta_em'])}.")
         return "/sugestoes", ("erro", "Ação desconhecida.")
-    except (clinico.ErroClinico, exames.ErroExames, alimentacao.ErroAlimentacao, ValueError) as err:
-        return ("/perfil" if rota.startswith("/perfil") else "/alimentacao" if rota.startswith("/alimentacao") else "/sugestoes"), ("erro", str(err)[:300])
+    except (clinico.ErroClinico, exames.ErroExames, alimentacao.ErroAlimentacao, metas.ErroMetas, ValueError) as err:
+        return ("/perfil" if rota.startswith("/perfil") else "/habitos" if rota.startswith("/habitos") else "/sugestoes"), ("erro", str(err)[:300])
 
 
-ROTAS_CLINICAS = ("/perfil/adicionar", "/perfil/remover", "/perfil/concluir", "/perfil/adiar", "/sugestoes/atualizar", "/sugestoes/acao", "/alimentacao/registrar")
+ROTAS_CLINICAS = ("/perfil/adicionar", "/perfil/remover", "/perfil/concluir", "/perfil/adiar", "/sugestoes/atualizar", "/sugestoes/acao", "/habitos/registrar", "/habitos/metas")
 ROTAS_POST = ("/sair", "/alertas/lido", "/perguntar") + ROTAS_CLINICAS
 
 ROTAS = {
@@ -604,7 +625,7 @@ ROTAS = {
     "/consultas": pg_consultas,
     "/perfil": pg_perfil,
     "/sugestoes": pg_sugestoes,
-    "/alimentacao": lambda q: pg_alimentacao(q),
+    "/habitos": pg_habitos,
     "/dados": pg_dados,
     "/ajuda": lambda q: ("Ajuda", __import__("studio_ajuda").ajuda_do_servico("saude", design.base_ajuda())),
 }
@@ -886,7 +907,7 @@ class Painel(nuvem.ManipuladorBase):
         if app_api.ativa() and self.command == "POST" and chave0 == "conferir":
             self._api_conferir()
             return
-        if app_api.ativa() and self.command == "POST" and chave0 in ("sugestoes", "agenda", "perguntar", "alimentacao"):
+        if app_api.ativa() and self.command == "POST" and chave0 in ("sugestoes", "agenda", "perguntar", "alimentacao", "metas"):
             self._api_agenda(chave0)
             return
         if not app_api.ativa() or self.command not in ("GET", "HEAD"):
@@ -922,6 +943,11 @@ class Painel(nuvem.ManipuladorBase):
                     return
                 if chave == "agenda":
                     self._json(200, {"ok": True, "modo": "aparelho", "itens": exames.agenda_do_aparelho()})
+                    return
+                if chave == "habitos":
+                    self._json(200, {"ok": True, "metas": [{k: v for k, v in p.items() if k in ("chave", "rotulo", "unidade", "minimo", "maximo", "passo", "sugerida", "meta", "dias_com_dado", "dias_na_meta")}
+                                                           | {"progresso": metas.texto_progresso(p)} for p in metas.progresso()],
+                                     "andamento": [{"id": h["id"], "titulo": h["titulo"], "situacao": h["situacao"], "texto": h["texto"]} for h in metas.em_andamento()]})
                     return
                 if chave == "alimentacao":
                     hoje_ = date.today().isoformat()
@@ -1172,6 +1198,9 @@ class Painel(nuvem.ManipuladorBase):
                         dono_p = "app:" + pessoa
                         perguntar.iniciar(dono_p, "pergunta", lambda: _responder_e_guardar(dono_p, ctx, q_, pessoa), q_)
                         self._json(200, {"ok": True})
+                elif quem == "metas":
+                    r = metas.definir(str(dado.get("metrica", "")), dado.get("valor"))
+                    self._json(200, {"ok": True, **r})
                 elif quem == "alimentacao":
                     r = alimentacao.registrar(str(dado.get("grupo", "")), dado.get("porcoes"), str(dado.get("dia") or "")[:10])
                     self._json(200, {"ok": True, **r})
@@ -1193,7 +1222,7 @@ class Painel(nuvem.ManipuladorBase):
                     self._json(200, {"ok": True, **clinico.adiar(sid, 14)})
                 else:
                     self._json(400, {"ok": False, "motivo": "ação desconhecida"})
-        except (clinico.ErroClinico, exames.ErroExames, alimentacao.ErroAlimentacao) as ex:
+        except (clinico.ErroClinico, exames.ErroExames, alimentacao.ErroAlimentacao, metas.ErroMetas) as ex:
             self._json(400, {"ok": False, "motivo": str(ex)[:200]})
         except Exception as ex:  # noqa: BLE001
             sys.stderr.write(f"{time.strftime('%H:%M:%S')} erro na agenda pelo app: {type(ex).__name__}: {str(ex)[:200]}\n")

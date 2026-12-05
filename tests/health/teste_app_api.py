@@ -399,6 +399,18 @@ st, j = pedir("/api/app/v1/alimentacao", tok_doc)
 confere("alimentação: o registro de uma pessoa não aparece para outra", st == 200 and {g["chave"]: g["porcoes"] for g in j["grupos"]}["frutas"] == 0, (st, str(j)[:200]))
 st, j = pedir("/api/app/v1/alimentacao", None)
 confere("alimentação: sem token é recusada", st == 401, st)
+# ----- metas e hábitos em andamento
+st, j = pedir("/api/app/v1/metas", tok4, metodo="POST", corpo={"metrica": "agua", "valor": 8})
+confere("metas: definir a meta de água", st == 200 and j.get("valor") == 8, (st, j))
+st, j = pedir("/api/app/v1/metas", tok4, metodo="POST", corpo={"metrica": "agua", "valor": 99})
+confere("metas: valor fora do limite é recusado", st == 400, (st, j))
+st, j = pedir("/api/app/v1/habitos", tok4)
+confere("hábitos: leitura traz as quatro metas, com a meta de água e o progresso", st == 200 and [m["chave"] for m in j.get("metas", [])] == ["agua", "frutas_legumes", "passos", "sono"]
+        and j["metas"][0]["meta"] == 8 and "progresso" in j["metas"][0] and isinstance(j["andamento"], list), (st, str(j)[:300]))
+st, j = pedir("/api/app/v1/habitos", tok_doc)
+confere("metas: a meta de uma pessoa não aparece para outra", st == 200 and j["metas"][0]["meta"] is None, (st, str(j)[:200]))
+st, j = pedir("/api/app/v1/habitos", None)
+confere("hábitos: sem token é recusada", st == 401, st)
 
 print("Tudo certo." if not falhas else f"{falhas} falha(s).")
 sys.exit(1 if falhas else 0)
