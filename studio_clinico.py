@@ -465,6 +465,8 @@ PROMPT_REVISAO = (ex._ANTI_INJECAO +
                   "O motivo diz por que a sugestão existe, citando o documento e a data, e termina com 'Para quê:' e a finalidade objetiva. "
                   "Consulta e retorno da mesma especialidade são uma sugestão só. Cirurgia com mais de 3 meses não é para marcar: peça para verificar se o acompanhamento já ocorreu, como está a evolução e se há novos procedimentos previstos. "
                   "Sugestão de exame cita o exame e não repete exame cujo valor alterado já tem sugestão. "
+                  "Use o contexto_da_pessoa (remédios tomados com a hora, lembretes, humor por período do dia, sono, sintomas, metas e historico_de_sugestoes) para raciocinar por condição: "
+                  "cruze os dados e só proponha o que eles sustentam. Nunca proponha de novo o que consta como recusado pela pessoa, nem o mesmo assunto de uma sugestão aceita ou aberta recentemente. "
                   "Você pode propor até 3 sugestões NOVAS, só com base nos fatos, cada uma com os ids dos documentos (campo documento_id dos fatos) de que veio.\n"
                   'Formato: {"revisadas": [{"chave": "...", "manter": true, "titulo": "...", "motivo": "..."}], '
                   '"novas": [{"tipo": "consulta|exame", "titulo": "...", "motivo": "...", "base": [12]}]}\n\nFATOS E CANDIDATAS:\n')
@@ -503,11 +505,24 @@ def _fatos_para_modelo(f: dict, cands: list) -> str:
             dados["sintomas_recentes_registrados"] = sx
     except Exception:
         pass
-    return json.dumps(dados, ensure_ascii=False)[:14000]
+    try:
+        import studio_contexto_saude as _ctx
+        dados["contexto_da_pessoa"] = _ctx.dados(date.fromisoformat(f["hoje"]))
+    except Exception:
+        pass
+    return json.dumps(dados, ensure_ascii=False)[:18000]
 
 
 def _seguro(texto: str) -> bool:
     return not _BANIDO.search(texto or "")
+
+
+def _ctx_filtro(c: dict) -> bool:
+    try:
+        import studio_contexto_saude as _ctx
+        return _ctx.filtrar_sugestao(c)
+    except Exception:
+        return True
 
 
 def revisar_com_modelo(f: dict, cands: list) -> tuple:
@@ -546,6 +561,8 @@ def revisar_com_modelo(f: dict, cands: list) -> tuple:
             motivo = _limpo(motivo.rstrip(". ") + ". Para quê: levar o assunto ao médico ou acompanhar o resultado.", 600)
         c = _cand(chave, it["tipo"], titulo, motivo, f["hoje"], base)
         c["origem"] = "modelo"
+        if not _ctx_filtro(c):
+            continue
         saida.append(c)
     return saida, avisos
 

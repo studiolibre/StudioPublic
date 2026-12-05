@@ -41,7 +41,8 @@ struct SintomaDia: Decodable, Identifiable { let id: Int; let dia: String; let s
 struct IntensidadeSintoma: Decodable, Identifiable { let nivel: Int; let rotulo: String; var id: Int { nivel } }
 struct RespostaSintomas: Decodable { let dia: String; let catalogo: [String]; let intensidades: [IntensidadeSintoma]; let semana: [SintomaDia] }
 struct RespostaRegistroSintoma: Decodable { let alerta: String? }
-struct RemedioApp: Decodable, Identifiable { let chave: String; let nome: String; let origem: String; let detalhe: String; let id: Int; let tomado: Bool; let doses: Int? }
+struct RemedioApp: Decodable, Identifiable { let chave: String; let nome: String; let origem: String; let detalhe: String; let id: Int; let tomado: Bool; let doses: Int?; let tomadoTexto: String?
+    enum CodingKeys: String, CodingKey { case chave, nome, origem, detalhe, id, tomado, doses, tomadoTexto = "tomado_texto" } }
 struct RespostaRemedios: Decodable { let dia: String; let remedios: [RemedioApp] }
 struct RespostaAlimentacao: Decodable { let dia: String; let grupos: [GrupoAlimentar]; let semana: [DiaAlimentar] }
 
@@ -548,10 +549,10 @@ struct HabitosView: View {
                 }
                 ForEach(remedios) { r in
                     Toggle(isOn: Binding(get: { r.tomado }, set: { novo in Task { await gravarRemedio(r.chave, novo) } })) {
-                        VStack(alignment: .leading) { Text(r.nome); Text(r.detalhe + ((r.doses ?? 0) > 0 ? ", \(r.doses ?? 0) dose(s) hoje" : "")).font(.footnote) }
+                        VStack(alignment: .leading) { Text(r.nome); Text(r.detalhe + ((r.tomadoTexto ?? "").isEmpty ? "" : ", " + (r.tomadoTexto ?? ""))).font(.footnote) }
                     }
                     if (r.doses ?? 0) > 0 {
-                        Button("Registrar outra dose") { Task { await gravarRemedio(r.chave, true) } }.botaoStudio(.secundario)
+                        Button("Tomei de novo") { Task { await gravarRemedio(r.chave, true) } }.botaoStudio(.secundario)
                     }
                 }
             }.grupoStudio()

@@ -100,5 +100,25 @@ confere("C: direção já recusada (mesmo meses antes) não volta, e a outra dir
 ex._escrever(lambda con: con.execute("INSERT INTO sugestoes_saude (chave, tipo, titulo, estado, atualizado, criado) VALUES (?,?,?,?,?,?)",
                                      (f"habito|horario-sono|{z}|2026-W47", "consulta", "t", "aberta", "2026-11-25T10:00:00", "2026-11-25T10:00:00")))
 confere("C: direção ainda em aberto há menos de 56 dias não é repetida", not any("horario-sono|" in k for k in horario()))
+# texto sem a palavra dose e contexto único para a IA
+op = [o for o in rem.opcoes(HOJE) if o["chave"] == x][0]
+confere("texto da tomada em horas, sem a palavra dose", rem.texto_horas(["06:00", "14:30"]) == "tomado às 06h e 14h30" and "dose" not in op["tomado_texto"], op["tomado_texto"])
+import studio_contexto_saude as ctx  # noqa: E402
+c = ctx.dados(HOJE)
+confere("contexto único traz remédios com hora, humor por período, sono e histórico de sugestões",
+        any(r["remedio"] == "Sertralina" and r["tomado_nos_ultimos_14_dias"] for r in c["remedios"]) and c["humor"]["media_por_periodo_do_dia_em_14_dias"]["tarde"]["registros"] >= 3
+        and "sono" in c and any(h["situacao"] == "recusada pela pessoa" for h in c["historico_de_sugestoes"]), str(c)[:300])
+ex._escrever(lambda con: con.execute("INSERT INTO sugestoes_saude (chave, tipo, titulo, estado, atualizado, criado) VALUES (?,?,?,?,?,?)",
+                                     ("habito|x|1", "consulta", "Conversar com o médico sobre o horário de Sertralina", "recusada", "2026-09-01T10:00:00", "2026-09-01T10:00:00")))
+confere("IA: título parecido com o recusado é barrado", not ctx.filtrar_sugestao({"titulo": "Perguntar ao médico sobre mudar o horário da Sertralina"}))
+confere("IA: assunto diferente passa", ctx.filtrar_sugestao({"titulo": "Caminhada de 20 minutos pela manhã"}))
+import studio_conclusoes as conc  # noqa: E402
+confere("IA: o contexto sozinho já basta para a camada de conclusões rodar", conc._tem_contexto(HOJE))
+import json as _json  # noqa: E402
+txt = cl._fatos_para_modelo(cl._fatos(HOJE), [])
+confere("a revisão por IA recebe o contexto da pessoa com o histórico", "contexto_da_pessoa" in txt and "historico_de_sugestoes" in txt)
+confere("o pedido da camada de conclusões leva o CONTEXTO e permite citá-lo como base", "CONTEXTO" in conc._dados_do_modelo({"exames": [], "series": [], "perfil": [], "documentos": {}}, [])[0] and "ctx:humor" in conc._dados_do_modelo({"exames": [], "series": [], "perfil": [], "documentos": {}}, [])[1])
+import studio_painel_saude as _ps  # noqa: E402
+confere("o Perguntar recebe os registros e o histórico de sugestões", "historico_de_sugestoes" in _ps.contexto_saude() and "recusado" in _ps.SISTEMA_SAUDE)
 print("falhas:", falhas)
 _sys.exit(1 if falhas else 0)

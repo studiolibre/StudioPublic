@@ -209,6 +209,9 @@ def condutas(exames: list, hoje: date, cand) -> list:
 # ----------------------------------------------------------------------------------------
 PROMPT = ("Você ajuda uma pessoa a acompanhar e melhorar a própria saúde, a partir de ACHADOS reais dos dados dela (exames fora da faixa e sua evolução, "
           "mudanças nas medidas do aparelho) e do HISTORICO de documentos (receitas, encaminhamentos, laudos, consultas, pedidos de exame, atestados). "
+          "Cruze também o CONTEXTO (remédios tomados com a hora e horários de lembrete, humor por período do dia, sono, sintomas, metas e historico_de_sugestoes) e raciocine por condição, "
+          "por exemplo: se um dado de um período do dia ou de um horário só melhora quando outro muda, sugira conversar com o médico sobre isso, citando o remédio pelo nome; cite em base os ids ctx:... usados. "
+          "Nunca sugira de novo o que no historico_de_sugestoes consta como recusada pela pessoa, nem o mesmo assunto de uma aceita ou aberta recente. "
           "Cruze tudo: remédio de uso contínuo sem consulta ou exame de acompanhamento recentes, encaminhamento sem consulta, pedido de exame sem resultado, laudo com "
           "achado que pede conversa com o médico, exame que melhora ou piora com o que a pessoa vem fazendo, medidas do aparelho que mudam junto com um exame. Proponha até 4 sugestões úteis e oportunas, cada uma ligada a achados: hábito (alimentação, movimento, sol, sono, "
           "hidratação, rotina), consulta ou exame. Regras: nada de diagnóstico; nada de dose; nunca mande começar, suspender, aumentar ou diminuir remédio ou suplemento "
@@ -232,7 +235,16 @@ def _dados_do_modelo(achados: dict, ja: list) -> tuple:
         for r in linhas:
             ids[f"a{len(ids) + 1}"] = r
     dados = {"perfil": achados["perfil"], "achados": itens, "HISTORICO": {k: v for k, v in achados.get("documentos", {}).items() if v}, "JA_SUGERIDO": ja}
-    return json.dumps(dados, ensure_ascii=False)[:9000], ids
+    try:
+        import studio_contexto_saude as ctx
+        c = ctx.dados()
+        dados["CONTEXTO"] = c
+        for k, v in c.items():       # cada bloco do contexto pode ser citado como base (ctx:humor, ctx:remedios...)
+            if k not in ("hoje", "historico_de_sugestoes"):
+                ids[f"ctx:{k}"] = v
+    except Exception:  # noqa: BLE001
+        pass
+    return json.dumps(dados, ensure_ascii=False)[:13000], ids
 
 
 def achados(hoje: date) -> dict:
@@ -247,6 +259,17 @@ def _assinatura(a: dict) -> str:
     return hashlib.sha1(base.encode()).hexdigest()[:16]
 
 
+def _tem_contexto(hoje: date) -> bool:
+    """Há registros da pessoa (remédio tomado com hora, humor, sono) que a IA pode cruzar mesmo sem achado de exame, série ou documento."""
+    try:
+        import studio_contexto_saude as c
+        d = c.dados(hoje)
+        humor = (d.get("humor") or {}).get("media_por_periodo_do_dia_em_14_dias", {})
+        return bool(any(r["tomado_nos_ultimos_14_dias"] for r in d.get("remedios", [])) or any(v["registros"] for v in humor.values()) or d.get("sono"))
+    except Exception:  # noqa: BLE001
+        return False
+
+
 def com_modelo(hoje: date = None, forcar: bool = False) -> dict:
     """Pede ao modelo sugestões para os achados que as regras não cobrem. Só roda quando os achados mudaram. Devolve {novas, motivo}."""
     import studio_exames as ex
@@ -255,9 +278,17 @@ def com_modelo(hoje: date = None, forcar: bool = False) -> dict:
     if not ex.USAR_MODELO:
         return {"novas": 0, "motivo": "modelo desligado"}
     a = achados(hoje)
-    if not a["exames"] and not a["series"] and not any(a["documentos"].values()):
+    if not a["exames"] and not a["series"] and not any(a["documentos"].values()) and not _tem_contexto(hoje):
         return {"novas": 0, "motivo": "sem achados"}
     sig = _assinatura(a)
+    try:   # o contexto (humor por período, horários dos remédios, sugestões recusadas) também faz a IA rodar de novo quando muda
+        import studio_contexto_saude as _c
+        cx = _c.dados(hoje)
+        resumo = [cx.get("humor", {}), [(r["remedio"], sorted(r["tomado_nos_ultimos_14_dias"].values())[:3]) for r in cx.get("remedios", [])],
+                  cx.get("sono", {}).get("media_ultimos_7_dias"), len([h for h in cx.get("historico_de_sugestoes", []) if h["situacao"] != "aberta"])]
+        sig = hashlib.sha1((sig + json.dumps(resumo, sort_keys=True, default=str)).encode()).hexdigest()[:16]
+    except Exception:  # noqa: BLE001
+        pass
     if not forcar and cl._ajuste("conclusoes_assinatura") == sig:
         return {"novas": 0, "motivo": "achados iguais aos da última vez"}
     ja = [{"titulo": s["titulo"]} for s in cl.listar(todas=True, hoje=hoje)][:40]
@@ -274,6 +305,8 @@ def com_modelo(hoje: date = None, forcar: bool = False) -> dict:
         if not (titulo and motivo and base and cl._seguro(titulo) and cl._seguro(motivo) and cl._seguro(acao)):
             continue
         if it["tipo"] == "habito" and not acao:
+            continue
+        if not cl._ctx_filtro({"titulo": titulo, "motivo": motivo}):
             continue
         if "para quê" not in motivo.lower():
             motivo = cl._limpo(motivo.rstrip(". ") + ". Para quê: acompanhar este resultado e agir com apoio do médico quando for o caso.", 600)

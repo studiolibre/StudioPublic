@@ -88,7 +88,8 @@ fun Habitos() {
             lista.forEach { m ->
                 Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
                     Checkbox(m.optBoolean("tomado"), { v -> acao(if (v) "Remédio marcado como tomado." else "Marca removida.") { Painel.marcarRemedio(c, m.optString("chave"), v) } })
-                    Text(m.optString("nome") + m.optString("detalhe").let { if (it.isEmpty()) "" else ", $it" }, Modifier.weight(1f))
+                    Text(m.optString("nome") + m.optString("detalhe").let { if (it.isEmpty()) "" else ", $it" } + m.optString("tomado_texto").let { if (it.isEmpty()) "" else ", $it" }, Modifier.weight(1f))
+                    if (m.optBoolean("tomado")) TextButton(onClick = { acao("Remédio registrado de novo.") { Painel.marcarRemedio(c, m.optString("chave"), true) } }) { Text("Tomei de novo") }
                     if (m.optString("origem") == "manual") TextButton(onClick = { acao("Remédio removido.") { Painel.removerRemedio(c, m.optInt("id")) } }) { Text("Remover") }
                 }
             }

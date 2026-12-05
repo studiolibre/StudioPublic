@@ -66,7 +66,17 @@ def opcoes(hoje: date = None) -> list:
         o["tomado"] = o["chave"] in tomados
         o["doses"] = max(len(doses.get(o["chave"], [])), 1 if o["tomado"] else 0)
         o["ultima_dose"] = next((h for h in reversed(doses.get(o["chave"], [])) if h), "")
+        o["horas"] = [h for h in doses.get(o["chave"], []) if h]
+        o["tomado_texto"] = texto_horas(o["horas"])
     return saida
+
+
+def texto_horas(horas: list) -> str:
+    """"tomado às 06h e 14h30" (vazio sem hora): o texto que a pessoa lê no lugar de contar tomadas."""
+    h = [(x[:2] + "h" + (x[3:5] if x[3:5] != "00" else "")) for x in horas if re.fullmatch(r"\d\d:\d\d", x or "")]
+    if not h:
+        return ""
+    return "tomado às " + (h[0] if len(h) == 1 else ", ".join(h[:-1]) + " e " + h[-1])
 
 
 def adicionar(nome: str) -> dict:

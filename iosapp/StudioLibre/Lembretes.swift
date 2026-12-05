@@ -83,7 +83,7 @@ enum Lembretes {
         }
     }
 
-    /// Resposta aos botões da notificação de remédio. Cada Tomei registra uma dose, com a hora (remédio de 6 em 6 ou de 8 em 8 horas tem várias por dia).
+    /// Resposta aos botões da notificação de remédio. Cada Tomei guarda a hora em que o remédio foi tomado (remédio de 6 em 6 ou de 8 em 8 horas tem vários por dia).
     static func responder(_ acao: String, _ info: [AnyHashable: Any], _ conteudo: UNNotificationContent) async {
         if acao == "tomei" {
             if let alvo = info["alvo"] as? String, !alvo.isEmpty {
