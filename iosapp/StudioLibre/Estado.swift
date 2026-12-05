@@ -61,6 +61,8 @@ final class Estado: ObservableObject {
     @Published var mensagem: String?
     /// Sugestões de acompanhamento abertas: vira o selo da aba Acompanhamento e o aviso no Resumo.
     @Published var sugestoesAbertas = 0
+    /// O perfil registra o ciclo menstrual: a subaba Ciclo aparece em Acompanhamento.
+    @Published var cicloAtivo = false
     /// Tela que o toque numa notificação pede (resumo, alertas, sugestoes, agenda ou documentos); a tela inicial a abre e limpa.
     @Published var destino: String?
     /// Sugestão que o toque na notificação pediu para abrir direto (id); a lista de sugestões a abre e limpa o valor.

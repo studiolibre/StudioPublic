@@ -37,6 +37,10 @@ struct DiaAlimentar: Decodable, Identifiable {
 struct NivelHumor: Decodable, Identifiable { let nivel: Int; let rotulo: String; var id: Int { nivel } }
 struct DiaHumor: Decodable, Identifiable { let dia: String; let nivel: Int; let rotulo: String; var id: String { dia } }
 struct RespostaHumor: Decodable { let dia: String; let nivel: Int; let niveis: [NivelHumor]; let semana: [DiaHumor] }
+struct SintomaDia: Decodable, Identifiable { let id: Int; let dia: String; let sintoma: String; let intensidade: Int; let rotulo: String }
+struct IntensidadeSintoma: Decodable, Identifiable { let nivel: Int; let rotulo: String; var id: Int { nivel } }
+struct RespostaSintomas: Decodable { let dia: String; let catalogo: [String]; let intensidades: [IntensidadeSintoma]; let semana: [SintomaDia] }
+struct RespostaRegistroSintoma: Decodable { let alerta: String? }
 struct RemedioApp: Decodable, Identifiable { let chave: String; let nome: String; let origem: String; let detalhe: String; let id: Int; let tomado: Bool }
 struct RespostaRemedios: Decodable { let dia: String; let remedios: [RemedioApp] }
 struct RespostaAlimentacao: Decodable { let dia: String; let grupos: [GrupoAlimentar]; let semana: [DiaAlimentar] }
@@ -146,6 +150,22 @@ extension Painel {
     /// Grava o humor de hoje (1 a 5).
     static func registrarHumor(_ nivel: Int) async throws {
         _ = try await chamar("humor", corpo: ["nivel": nivel])
+    }
+
+    static func sintomas() async throws -> RespostaSintomas {
+        let dados = try await chamar("sintomas")
+        guard let r = try? JSONDecoder().decode(RespostaSintomas.self, from: dados) else { throw ErroPainel.formato }
+        return r
+    }
+
+    /// Registra um sintoma de hoje com intensidade 1 (leve) a 3 (forte). Devolve o aviso de urgência, quando houver.
+    static func registrarSintoma(_ nome: String, intensidade: Int) async throws -> String? {
+        let dados = try await chamar("sintomas", corpo: ["acao": "registrar", "sintoma": nome, "intensidade": intensidade])
+        return (try? JSONDecoder().decode(RespostaRegistroSintoma.self, from: dados))?.alerta.flatMap { $0.isEmpty ? nil : $0 }
+    }
+
+    static func removerSintoma(_ id: Int) async throws {
+        _ = try await chamar("sintomas", corpo: ["acao": "remover", "id": id])
     }
 
     static func remedios() async throws -> RespostaRemedios {
@@ -314,15 +334,18 @@ extension Estado {
 /// Acompanhamento: alertas, sugestões e agenda. `atual` é a subaba aberta (o aviso do Resumo leva direto às Sugestões).
 struct AcompanhamentoView: View {
     @Binding var atual: Int
+    @EnvironmentObject private var estado: Estado
     var body: some View {
-        SubabasView(titulos: ["Alertas", "Sugestões", "Agenda", "Hábitos"], atual: $atual) { i in
+        SubabasView(titulos: ["Alertas", "Sugestões", "Agenda", "Hábitos"] + (estado.cicloAtivo ? ["Ciclo"] : []), atual: $atual) { i in
             switch i {
             case 0: RelatorioView(chave: "alertas", titulo: "Alertas").id("alertas")
             case 1: SugestoesView()
             case 2: AgendaView()
-            default: HabitosView()
+            case 3: HabitosView()
+            default: CicloView()
             }
         }
+        .task { if let r = try? await Painel.perfil() { estado.cicloAtivo = r.cicloAtivo } }
         .navigationTitle("Acompanhamento")
         .navigationBarTitleDisplayMode(.inline)
         .topoPadrao()
@@ -435,6 +458,11 @@ struct HabitosView: View {
     @State private var grupos: [GrupoAlimentar] = []
     @State private var semana: [DiaAlimentar] = []
     @State private var humor: RespostaHumor?
+    @State private var sintomas: RespostaSintomas?
+    @State private var sintomaEscolhido = ""
+    @State private var sintomaOutro = ""
+    @State private var intensidadeSintoma = 2
+    @State private var removendoSintoma: SintomaDia?
     @State private var remedios: [RemedioApp] = []
     @State private var novoRemedio = ""
     @State private var removendo: RemedioApp?
@@ -493,6 +521,25 @@ struct HabitosView: View {
                     ForEach(h.semana.reversed()) { d in Text("\(dataBR(d.dia)): \(d.rotulo)") }
                 }.grupoStudio()
             }
+            if let sx = sintomas {
+                Section("Registrar sintoma") {
+                    Picker("Sintoma", selection: $sintomaEscolhido) {
+                        Text("Escolha o sintoma").tag("")
+                        ForEach(sx.catalogo, id: \.self) { Text($0).tag($0) }
+                    }
+                    TextField("Outro sintoma, se não estiver na lista", text: $sintomaOutro)
+                    Picker("Intensidade", selection: $intensidadeSintoma) {
+                        ForEach(sx.intensidades) { Text($0.rotulo).tag($0.nivel) }
+                    }
+                    Button("Registrar sintoma") { Task { await registrarSintoma() } }.botaoStudio()
+                }.grupoStudio()
+                Section("Sintomas dos últimos 7 dias") {
+                    if sx.semana.isEmpty { Text("Nenhum sintoma registrado nos últimos 7 dias. Quando sentir algo, registre acima: o histórico ajuda na conversa com o médico.") }
+                    ForEach(sx.semana) { d in
+                        HStack { Text("\(dataBR(d.dia)): \(d.sintoma), \(d.rotulo.lowercased())"); Spacer(); Button("Remover") { removendoSintoma = d }.botaoStudio() }
+                    }
+                }.grupoStudio()
+            }
             Section("Remédios de hoje") {
                 if remedios.isEmpty {
                     Text("Ainda não há remédios para marcar. Os remédios das suas receitas aparecem aqui sozinhos; para um remédio sem receita, use Adicionar remédio sem receita.")
@@ -524,12 +571,34 @@ struct HabitosView: View {
         }
         .temaStudio()
         .avisoTemporario($aviso)
+        .confirmationDialog("Remover este registro de sintoma?", isPresented: Binding(get: { removendoSintoma != nil }, set: { if !$0 { removendoSintoma = nil } }), titleVisibility: .visible) {
+            Button("Remover", role: .destructive) { if let d = removendoSintoma { Task { await removerSintoma(d) } } }
+            Button("Cancelar", role: .cancel) { removendoSintoma = nil }
+        }
         .confirmationDialog("Remover este remédio da lista? Os registros de tomada dele também são apagados.", isPresented: Binding(get: { removendo != nil }, set: { if !$0 { removendo = nil } }), titleVisibility: .visible) {
             Button("Remover", role: .destructive) { if let r = removendo { Task { await removerRemedio(r) } } }
             Button("Cancelar", role: .cancel) { removendo = nil }
         }
         .task { await carregar() }
         .refreshable { await carregar() }
+    }
+
+    private func registrarSintoma() async {
+        let nome = sintomaOutro.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? sintomaEscolhido : sintomaOutro
+        do {
+            let alerta = try await Painel.registrarSintoma(nome, intensidade: intensidadeSintoma)
+            sintomaEscolhido = ""; sintomaOutro = ""; erro = nil
+            let t = "Sintoma registrado." + (alerta.map { " " + $0 } ?? "")
+            aviso = t; anunciar(t)
+        } catch { let m = (error as? LocalizedError)?.errorDescription ?? error.localizedDescription; erro = m; anunciar(m) }
+        sintomas = try? await Painel.sintomas()
+    }
+
+    private func removerSintoma(_ d: SintomaDia) async {
+        removendoSintoma = nil
+        do { try await Painel.removerSintoma(d.id); erro = nil; aviso = "Registro de sintoma removido." }
+        catch { let m = (error as? LocalizedError)?.errorDescription ?? error.localizedDescription; erro = m; anunciar(m) }
+        sintomas = try? await Painel.sintomas()
     }
 
     private func gravarRemedio(_ chave: String, _ tomado: Bool) async {
@@ -560,6 +629,7 @@ struct HabitosView: View {
             grupos = r.grupos; semana = r.semana; erro = nil
             humor = try? await Painel.humor()
             remedios = (try? await Painel.remedios().remedios) ?? remedios
+            sintomas = try? await Painel.sintomas()
             if let h = try? await Painel.habitos() { metas = h.metas; andamento = h.andamento }
         } catch {
             erro = (error as? LocalizedError)?.errorDescription ?? error.localizedDescription

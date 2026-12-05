@@ -204,6 +204,7 @@ struct ContaView: View {
                 Text("Carregando.")
             }
             Section {
+                NavigationLink("Perfil de saúde") { PerfilView() }
                 NavigationLink("Ajustes") { AjustesView() }
             }.grupoStudio()
             Section {

@@ -445,6 +445,8 @@ def _regras(f: dict, hoje: date) -> list:
                            max(date.fromisoformat(val) - timedelta(days=14), hoje).isoformat(), [e["documento_id"]], acao=f"marcar consulta de {esp}"))
     # 5. hábitos periódicos a partir dos dados de saúde (sono, passos, luz do dia)
     cands += habitos.sugestoes(f, hoje, _cand)
+    import studio_perfil as perfil_saude
+    cands += perfil_saude.sugestoes(f, hoje, _cand)   # gestação, ciclo menstrual e consulta de rotina por sexo e fase da vida
     import studio_conclusoes as conclusoes
     cands += conclusoes.condutas(conclusoes.exames_fora_da_faixa(hoje), hoje, _cand)   # do exame fora da faixa à ação (alimentação, hábito, consulta)
     return cands
@@ -482,10 +484,22 @@ def _fatos_para_modelo(f: dict, cands: list) -> str:
         "candidatas": [{k: c[k] for k in ("chave", "tipo", "titulo", "motivo", "quando")} for c in cands],
     }
     try:
+        import studio_perfil as _per
+        dados["perfil_pessoal"] = _per.resumo_para_modelo(date.fromisoformat(f["hoje"]))
+    except Exception:
+        pass
+    try:
         import studio_remedios as _rem
         reg = _rem.resumo_para_modelo(date.fromisoformat(f["hoje"]))
         if any(r["dias_com_tomada_em_14"] for r in reg) or any(r["origem"] == "manual" for r in reg):
             dados["remedios_registrados_pela_pessoa"] = reg
+    except Exception:
+        pass
+    try:
+        import studio_sintomas as _sin
+        sx = _sin.resumo_para_modelo(date.fromisoformat(f["hoje"]))
+        if sx:
+            dados["sintomas_recentes_registrados"] = sx
     except Exception:
         pass
     return json.dumps(dados, ensure_ascii=False)[:14000]

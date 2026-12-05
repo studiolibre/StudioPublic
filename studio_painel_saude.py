@@ -70,6 +70,8 @@ import studio_graficos as graficos  # noqa: E402  (gráficos com descrição em 
 import studio_clinico as clinico  # noqa: E402  (perfil de saúde e sugestões de acompanhamento)
 import studio_humor as humor  # noqa: E402
 import studio_remedios as remedios  # noqa: E402
+import studio_sintomas as sintomas  # noqa: E402
+import studio_perfil as perfil_saude  # noqa: E402
 import studio_alimentacao as alimentacao  # noqa: E402  (registro simples de alimentação e água)
 import studio_metas as metas  # noqa: E402  (metas da pessoa e hábitos em andamento)
 import studio_app_api as app_api  # noqa: E402  (leitura em JSON para o app do iPhone, com token por pessoa; desligada por padrão)
@@ -107,12 +109,17 @@ GRUPOS = [("resumo", "Resumo", [("/", "Hoje"), ("/diario", "Dia a dia"), ("/sema
                                   ("/registro-diario", "Registro diário")]),
           ("prontuario", "Prontuário", [("/exames", "Exames"), ("/documentos", "Documentos"), ("/receitas", "Receitas"),
                                         ("/atestados", "Atestados"), ("/consultas", "Consultas")]),
-          ("acompanhamento", "Acompanhamento", [("/sugestoes", "Sugestões"), ("/habitos", "Hábitos"), ("/alertas", "Alertas")]),
+          ("acompanhamento", "Acompanhamento", [("/sugestoes", "Sugestões"), ("/habitos", "Hábitos"), ("/ciclo", "Ciclo"), ("/alertas", "Alertas")]),
           ("ajustes", "Ajustes", [("/perfil", "Perfil de saúde"), ("/dados", "Estado dos dados"), ("/ajuda", "Ajuda")])]
 SECOES = [(g[2][0][0], g[1]) for g in GRUPOS if g[0] != "ajustes"]   # as abas de cima; Ajustes é botão
 
 
 ALIASES = {"/hoje": "/", "/avisos": "/alertas", "/anomalias": "/alertas", "/laudos": "/atestados", "/eventos": "/registro-diario", "/alimentacao": "/habitos"}   # endereço antigo da página Hoje: redireciona (301) para a rota atual, regra "rotas sempre atualizadas"
+
+
+def subabas(grupo: tuple) -> list:
+    """As subabas do grupo; a subaba Ciclo só existe quando o perfil registra o ciclo menstrual (feminino, ou 'prefiro não informar' com a caixa marcada)."""
+    return [x for x in grupo[2] if x[0] != "/ciclo" or perfil_saude.ciclo_ativo()]
 
 
 def localizar(rota: str) -> tuple:
@@ -469,6 +476,24 @@ def pg_perfil(q: dict) -> tuple:
     pendente = clinico.perfil_pendente()
     concluido = bool(clinico._ajuste("perfil_concluido"))
     corpo = ""
+    pp = perfil_saude.ler()
+    op = perfil_saude.opcoes(pp)
+
+    def _sel(id_, rotulo, nome, itens, atual):
+        return f'<p><label for="{id_}">{e(rotulo)}</label><select id="{id_}" name="{nome}">' + "".join(f'<option value="{e(v)}"{" selected" if v == atual else ""}>{e(r)}</option>' for v, r in itens) + "</select></p>"
+    campos = (_sel("perfil-sexo", "Sexo", "sexo", [(x["valor"], x["rotulo"]) for x in op["sexos"]], pp["sexo"])
+              + f'<p><label for="perfil-nascimento">Data de nascimento (AAAA-MM-DD)</label><input type="text" id="perfil-nascimento" name="nascimento" value="{e(pp["nascimento"])}" inputmode="numeric" autocomplete="off" maxlength="10"></p>'
+              + _sel("perfil-sangue", "Tipo sanguíneo", "sangue", [("", "Prefiro não informar")] + [(x, x) for x in op["sangue"]], pp["sangue"])
+              + _sel("perfil-atividade", "Atividade sexual", "atividade", [(x["valor"], x["rotulo"]) for x in op["atividade"]], pp["atividade"]))
+    corpo += design.forms.group("Dados pessoais", "<p>Sexo, nascimento e tipo sanguíneo também podem vir da ficha de saúde do iPhone; o que você preencher aqui vale mais.</p>"
+                                + _form("/perfil/dados", csrf, campos, "Salvar dados pessoais", {}, "Dados pessoais"))
+    campos2 = _sel("perfil-fase", "Fase da vida", "fase", [(x["valor"], x["rotulo"]) for x in op["fases"]], pp["fase"])
+    if op["mostrar_caixa_ciclo"]:
+        campos2 += f'<p><input type="checkbox" id="perfil-ciclo" name="ciclo" value="1"{" checked" if pp["ciclo"] == "1" else ""}><label for="perfil-ciclo">Registrar ciclo menstrual</label></p>'
+    if op["mostrar_gestacao"]:
+        campos2 += _sel("perfil-gestacao", "Gestação", "gestacao", [(x["valor"], x["rotulo"]) for x in op["gestacao"]], pp["gestacao"])
+    corpo += design.forms.group("Fase da vida", _form("/perfil/dados", csrf, campos2, "Salvar fase da vida", {"parte": "fase"}, "Fase da vida")
+                                + ("<p>O ciclo menstrual aparece como subaba em Acompanhamento.</p>" if perfil_saude.ciclo_ativo(pp) else ""))
     if pendente:
         corpo += '<p role="status">Primeiro acesso: informe o que quiser sobre a sua saúde. Nada é obrigatório e você pode mudar tudo depois.</p>'
     if itens:
@@ -488,6 +513,34 @@ def pg_perfil(q: dict) -> tuple:
                                     + (design.botao_post("/perfil/adiar", "Preencher depois", csrf) if pendente else "") + "</p>"
                                     + "<p>Concluir encerra o convite do primeiro acesso. O perfil continua disponível em Ajustes, na subaba Perfil de saúde.</p>")
     return "Perfil de saúde", corpo
+
+
+def pg_ciclo(q: dict) -> tuple:
+    csrf = (q.get("_csrf") or [""])[0]
+    if not perfil_saude.ciclo_ativo():
+        return "Ciclo menstrual", "<p>O ciclo menstrual não está ativo. Para registrar, escolha Feminino em Ajustes, Perfil de saúde, ou marque Registrar ciclo menstrual quando preferir não informar o sexo.</p>"
+    hoje = date.today()
+    fl = "".join(f'<option value="{n}"{" selected" if n == 2 else ""}>{e(r)}</option>' for n, r in perfil_saude.FLUXOS)
+    corpo = design.forms.group("Registrar menstruação", _form("/ciclo/registrar", csrf,
+                               f'<p><label for="ciclo-dia">Dia (AAAA-MM-DD)</label><input type="text" id="ciclo-dia" name="dia" value="{hoje.isoformat()}" inputmode="numeric" maxlength="10"></p>'
+                               f'<p><label for="ciclo-fluxo">Fluxo</label><select id="ciclo-fluxo" name="fluxo">{fl}</select></p>', "Registrar dia de fluxo", {}, "Registrar menstruação"))
+    c = perfil_saude.ciclos(hoje)
+    if c["inicios"]:
+        resumo = f"Último início: {exames._br(c['ultimo_inicio'])}."
+        if c["media"]:
+            resumo += f" Duração média do ciclo: {c['media']} dias."
+        if c["proximo_previsto"]:
+            resumo += f" Próximo início previsto: {exames._br(c['proximo_previsto'])}, uma estimativa pela média dos últimos ciclos."
+        corpo += design.forms.group("Seus ciclos", f"<p>{e(resumo)}</p>")
+    else:
+        corpo += design.forms.group("Seus ciclos", "<p>Ainda não há menstruações registradas. Registre o primeiro dia de fluxo acima; com três ou mais ciclos o acompanhamento mostra a duração média e a previsão do próximo.</p>")
+    dias = [d for d in perfil_saude.dias_de_fluxo((hoje - timedelta(days=90)).isoformat())]
+    if dias:
+        rot = dict(perfil_saude.FLUXOS)
+        linhas = "".join(f'<tr><th scope="row">{e(exames._br(d["dia"]))}</th><td>{e(rot.get(d["fluxo"], ""))}</td><td>'
+                         + design.botao_post("/ciclo/remover", "Remover", csrf, {"dia": d["dia"]}, confirmar=f"Remover o registro de {exames._br(d['dia'])}?") + "</td></tr>" for d in reversed(dias))
+        corpo += f'<table><caption>Dias de fluxo dos últimos 90 dias</caption><thead><tr><th scope="col">Dia</th><th scope="col">Fluxo</th><th scope="col">Ação</th></tr></thead><tbody>{linhas}</tbody></table>'
+    return "Ciclo menstrual", corpo
 
 
 def pg_sugestoes(q: dict) -> tuple:
@@ -561,6 +614,20 @@ def pg_habitos(q: dict) -> tuple:
                                                        "Salvar humor", {"dia": hoje.isoformat()}, "Humor de hoje"))
     hl = "".join(f'<tr><th scope="row">{e(exames._br(d["dia"]))}</th><td>{e(d["rotulo"])}</td></tr>' for d in reversed(humor.semana(hoje)))
     corpo += f'<table><caption>Humor dos últimos 7 dias</caption><thead><tr><th scope="col">Dia</th><th scope="col">Humor</th></tr></thead><tbody>{hl}</tbody></table>'
+    sops = '<option value="">Escolha o sintoma</option>' + "".join(f'<option>{e(c)}</option>' for c in sintomas.CATALOGO)
+    iops = "".join(f'<option value="{n}"{" selected" if n == 2 else ""}>{e(r)}</option>' for n, r in sintomas.INTENSIDADES)
+    corpo += design.forms.group("Registrar sintoma", _form("/habitos/sintoma", csrf,
+                                f'<p><label for="sintoma-lista">Sintoma</label><select id="sintoma-lista" name="sintoma">{sops}</select></p>'
+                                '<p><label for="sintoma-outro">Outro sintoma, se não estiver na lista</label><input type="text" id="sintoma-outro" name="outro" maxlength="60" autocomplete="off"></p>'
+                                f'<p><label for="sintoma-intensidade">Intensidade</label><select id="sintoma-intensidade" name="intensidade">{iops}</select></p>',
+                                "Registrar sintoma", {"dia": hoje.isoformat()}, "Registrar sintoma"))
+    sw = sintomas.semana(hoje)
+    if sw:
+        sl = "".join(f'<tr><th scope="row">{e(exames._br(d["dia"]))}</th><td>{e(d["sintoma"])}</td><td>{e(d["rotulo"])}</td><td>'
+                     + design.botao_post("/habitos/sintoma-remover", "Remover", csrf, {"id": str(d["id"])}, confirmar=f"Remover o registro de {d['sintoma']} de {exames._br(d['dia'])}?") + "</td></tr>" for d in sw)
+        corpo += f'<table><caption>Sintomas dos últimos 7 dias</caption><thead><tr><th scope="col">Dia</th><th scope="col">Sintoma</th><th scope="col">Intensidade</th><th scope="col">Ação</th></tr></thead><tbody>{sl}</tbody></table>'
+    else:
+        corpo += design.forms.group("Sintomas dos últimos 7 dias", "<p>Nenhum sintoma registrado nos últimos 7 dias. Quando sentir algo, registre acima: o histórico ajuda na conversa com o médico.</p>")
     ops = remedios.opcoes(hoje)
     if ops:
         cks = "".join(f'<p><input type="checkbox" id="rem-{e(o["chave"])}" name="r_{e(o["chave"])}" value="1"{" checked" if o["tomado"] else ""}>'
@@ -590,6 +657,31 @@ def acao_clinica(rota: str, c: dict, dono: bool) -> tuple:
         if rota == "/habitos/humor":
             r = humor.registrar(c.get("nivel", ""), c.get("dia", ""))
             return "/habitos", ("ok", f"Humor de hoje salvo: {r['rotulo']}.")
+        if rota == "/perfil/dados":
+            if c.get("parte") == "fase":
+                perfil_saude.definir("fase", c.get("fase", "nenhuma"))
+                if "gestacao" in c:
+                    perfil_saude.definir("gestacao", c.get("gestacao", "nao"))
+                if perfil_saude.opcoes()["mostrar_caixa_ciclo"]:
+                    perfil_saude.definir("ciclo", "1" if c.get("ciclo") else "0")
+            else:
+                perfil_saude.definir("sexo", c.get("sexo", "nao_informado"))
+                perfil_saude.definir("nascimento", c.get("nascimento", ""))
+                perfil_saude.definir("sangue", c.get("sangue", ""))
+                perfil_saude.definir("atividade", c.get("atividade", "nao_informado"))
+            return "/perfil", ("ok", "Perfil salvo.")
+        if rota == "/ciclo/registrar":
+            r = perfil_saude.registrar_fluxo(c.get("dia", ""), c.get("fluxo", "2"))
+            return "/ciclo", ("ok", f"Fluxo registrado em {exames._br(r['dia'])}: {r['rotulo'].lower()}.")
+        if rota == "/ciclo/remover":
+            perfil_saude.remover_fluxo(c.get("dia", ""))
+            return "/ciclo", ("ok", "Registro removido.")
+        if rota == "/habitos/sintoma":
+            r = sintomas.registrar((c.get("outro") or "").strip() or c.get("sintoma", ""), c.get("intensidade", "2"), c.get("dia", ""))
+            return "/habitos", ("erro" if r["alerta"] else "ok", f"Sintoma registrado: {r['sintoma'].lower()}, {r['rotulo'].lower()}." + (" " + r["alerta"] if r["alerta"] else ""))
+        if rota == "/habitos/sintoma-remover":
+            sintomas.remover(c.get("id", ""))
+            return "/habitos", ("ok", "Registro de sintoma removido.")
         if rota == "/habitos/remedios":
             n = remedios.marcar_varios({o["chave"] for o in remedios.opcoes() if c.get("r_" + o["chave"])}, c.get("dia", ""))
             return "/habitos", ("ok", f"Remédios de hoje salvos: {n} marcado(s).")
@@ -632,11 +724,11 @@ def acao_clinica(rota: str, c: dict, dono: bool) -> tuple:
             r = clinico.adiar(sid, 14)
             return "/sugestoes", ("ok", f"Adiada; volta em {exames._br(r['volta_em'])}.")
         return "/sugestoes", ("erro", "Ação desconhecida.")
-    except (clinico.ErroClinico, exames.ErroExames, alimentacao.ErroAlimentacao, humor.ErroHumor, remedios.ErroRemedios, metas.ErroMetas, ValueError) as err:
-        return ("/perfil" if rota.startswith("/perfil") else "/habitos" if rota.startswith("/habitos") else "/sugestoes"), ("erro", str(err)[:300])
+    except (clinico.ErroClinico, exames.ErroExames, alimentacao.ErroAlimentacao, humor.ErroHumor, remedios.ErroRemedios, sintomas.ErroSintomas, perfil_saude.ErroPerfil, metas.ErroMetas, ValueError) as err:
+        return ("/perfil" if rota.startswith("/perfil") else "/ciclo" if rota.startswith("/ciclo") else "/habitos" if rota.startswith("/habitos") else "/sugestoes"), ("erro", str(err)[:300])
 
 
-ROTAS_CLINICAS = ("/perfil/adicionar", "/perfil/remover", "/perfil/concluir", "/perfil/adiar", "/sugestoes/atualizar", "/sugestoes/acao", "/habitos/registrar", "/habitos/metas", "/habitos/humor", "/habitos/remedios", "/habitos/remedio-adicionar", "/habitos/remedio-remover")
+ROTAS_CLINICAS = ("/perfil/dados", "/ciclo/registrar", "/ciclo/remover", "/perfil/adicionar", "/perfil/remover", "/perfil/concluir", "/perfil/adiar", "/sugestoes/atualizar", "/sugestoes/acao", "/habitos/registrar", "/habitos/metas", "/habitos/humor", "/habitos/sintoma", "/habitos/sintoma-remover", "/habitos/remedios", "/habitos/remedio-adicionar", "/habitos/remedio-remover")
 ROTAS_POST = ("/sair", "/alertas/lido", "/perguntar") + ROTAS_CLINICAS
 
 ROTAS = {
@@ -657,6 +749,7 @@ ROTAS = {
     "/atestados": pg_laudos,
     "/consultas": pg_consultas,
     "/perfil": pg_perfil,
+    "/ciclo": pg_ciclo,
     "/sugestoes": pg_sugestoes,
     "/habitos": pg_habitos,
     "/dados": pg_dados,
@@ -682,9 +775,9 @@ def pagina(titulo: str, corpo: str, sess: dict = None, atual: str = "", recarreg
         sair = (f'<form class="linha" method="post" action="/sair"><input type="hidden" name="csrf" value="{e(sess["csrf"])}"><button type="submit">Sair</button></form>')
         interno = conteudo + ("" if atual == "/ajuda" else _bloco_perguntar(sess, atual))   # a Ajuda não tem dados pessoais para perguntar
         if em_ajustes:   # tela sem abas de cima: botão para voltar e as subabas dos ajustes
-            conteudo = design.com_subabas(grupo[2], sub, interno, "Seções dos Ajustes")
-        elif grupo and len(grupo[2]) > 1:   # subabas: a aba de cima não é parada do Tab, a subaba é a primeira parada do painel
-            conteudo = design.com_abas(SECOES, a, design.com_subabas(grupo[2], sub, interno, f"Seções de {grupo[1]}"), foco=False)
+            conteudo = design.com_subabas(subabas(grupo), sub, interno, "Seções dos Ajustes")
+        elif grupo and len(subabas(grupo)) > 1:   # subabas: a aba de cima não é parada do Tab, a subaba é a primeira parada do painel
+            conteudo = design.com_abas(SECOES, a, design.com_subabas(subabas(grupo), sub, interno, f"Seções de {grupo[1]}"), foco=False)
         else:
             conteudo = design.com_abas(SECOES, a, interno)
         scripts = design.script()
@@ -940,7 +1033,7 @@ class Painel(nuvem.ManipuladorBase):
         if app_api.ativa() and self.command == "POST" and chave0 == "conferir":
             self._api_conferir()
             return
-        if app_api.ativa() and self.command == "POST" and chave0 in ("sugestoes", "agenda", "perguntar", "alimentacao", "metas", "humor", "remedios"):
+        if app_api.ativa() and self.command == "POST" and chave0 in ("sugestoes", "agenda", "perguntar", "alimentacao", "metas", "humor", "remedios", "sintomas", "perfil", "ciclo"):
             self._api_agenda(chave0)
             return
         if not app_api.ativa() or self.command not in ("GET", "HEAD"):
@@ -984,6 +1077,19 @@ class Painel(nuvem.ManipuladorBase):
                     return
                 if chave == "humor":
                     self._json(200, {"ok": True, "dia": date.today().isoformat(), "nivel": humor.do_dia(), "niveis": [{"nivel": n, "rotulo": r} for n, r in humor.NIVEIS], "semana": humor.semana()})
+                    return
+                if chave == "perfil":
+                    pp = perfil_saude.ler()
+                    self._json(200, {"ok": True, "perfil": {k: pp[k] for k in perfil_saude.CAMPOS}, "idade": perfil_saude.idade(pp), "ciclo_ativo": perfil_saude.ciclo_ativo(pp), "opcoes": perfil_saude.opcoes(pp),
+                                     "itens": [{"id": r["id"], "tipo": r["tipo"], "texto": r["texto"], "desde": r["desde"]} for r in clinico.perfil_listar()]})
+                    return
+                if chave == "ciclo":
+                    hoje_ = date.today()
+                    self._json(200, {"ok": True, "ativo": perfil_saude.ciclo_ativo(), "fluxos": [{"nivel": n, "rotulo": r} for n, r in perfil_saude.FLUXOS],
+                                     "resumo": perfil_saude.ciclos(hoje_), "dias": perfil_saude.dias_de_fluxo((hoje_ - timedelta(days=90)).isoformat())})
+                    return
+                if chave == "sintomas":
+                    self._json(200, {"ok": True, "dia": date.today().isoformat(), "catalogo": list(sintomas.CATALOGO), "intensidades": [{"nivel": n, "rotulo": r} for n, r in sintomas.INTENSIDADES], "semana": sintomas.semana()})
                     return
                 if chave == "remedios":
                     self._json(200, {"ok": True, "dia": date.today().isoformat(), "remedios": [{k: o[k] for k in ("chave", "nome", "origem", "detalhe", "id", "tomado")} for o in remedios.opcoes()]})
@@ -1243,6 +1349,28 @@ class Painel(nuvem.ManipuladorBase):
                 elif quem == "humor":
                     r = humor.registrar(dado.get("nivel"), str(dado.get("dia") or "")[:10])
                     self._json(200, {"ok": True, **r})
+                elif quem == "perfil":
+                    if isinstance(dado.get("aparelho"), dict):
+                        r = perfil_saude.aplicar_aparelho(dado["aparelho"])
+                        r = {"aplicados": r["aplicados"]}
+                    else:
+                        perfil_saude.definir(str(dado.get("campo", "")), dado.get("valor"))
+                        r = {}
+                    self._json(200, {"ok": True, **r})
+                elif quem == "ciclo":
+                    if str(dado.get("acao", "registrar")) == "remover":
+                        perfil_saude.remover_fluxo(str(dado.get("dia", "")))
+                        r = {}
+                    else:
+                        r = perfil_saude.registrar_fluxo(str(dado.get("dia") or "")[:10], dado.get("fluxo", 2))
+                    self._json(200, {"ok": True, **r})
+                elif quem == "sintomas":
+                    if str(dado.get("acao", "registrar")) == "remover":
+                        sintomas.remover(dado.get("id"))
+                        r = {}
+                    else:
+                        r = sintomas.registrar(str(dado.get("sintoma", "")), dado.get("intensidade", 2), str(dado.get("dia") or "")[:10])
+                    self._json(200, {"ok": True, **r})
                 elif quem == "remedios":
                     acao_ = str(dado.get("acao", "marcar"))
                     if acao_ == "adicionar":
@@ -1274,7 +1402,7 @@ class Painel(nuvem.ManipuladorBase):
                     self._json(200, {"ok": True, **clinico.adiar(sid, 14)})
                 else:
                     self._json(400, {"ok": False, "motivo": "ação desconhecida"})
-        except (clinico.ErroClinico, exames.ErroExames, alimentacao.ErroAlimentacao, humor.ErroHumor, remedios.ErroRemedios, metas.ErroMetas) as ex:
+        except (clinico.ErroClinico, exames.ErroExames, alimentacao.ErroAlimentacao, humor.ErroHumor, remedios.ErroRemedios, sintomas.ErroSintomas, perfil_saude.ErroPerfil, metas.ErroMetas) as ex:
             self._json(400, {"ok": False, "motivo": str(ex)[:200]})
         except Exception as ex:  # noqa: BLE001
             sys.stderr.write(f"{time.strftime('%H:%M:%S')} erro na agenda pelo app: {type(ex).__name__}: {str(ex)[:200]}\n")

@@ -60,6 +60,8 @@ final class Saude {
         s.insert(freqCardiaca)
         s.insert(sono)
         s.insert(HKObjectType.workoutType())
+        // Ficha de saúde do aparelho: sexo biológico, nascimento e tipo sanguíneo (usados no Perfil de saúde).
+        for c in [HKCharacteristicTypeIdentifier.biologicalSex, .dateOfBirth, .bloodType] { if let t = HKObjectType.characteristicType(forIdentifier: c) { s.insert(t) } }
         return s
     }
 

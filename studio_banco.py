@@ -413,6 +413,22 @@ CREATE TABLE IF NOT EXISTS alimentacao_diaria (
     PRIMARY KEY (dia, grupo)
 );
 
+CREATE TABLE IF NOT EXISTS ciclo_menstrual (
+    dia TEXT PRIMARY KEY,                       -- AAAA-MM-DD com fluxo
+    fluxo INTEGER NOT NULL DEFAULT 2,           -- 1 leve, 2 moderado, 3 intenso
+    atualizado TEXT NOT NULL DEFAULT ''
+);
+
+CREATE TABLE IF NOT EXISTS sintomas_registro (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    dia TEXT NOT NULL,                          -- AAAA-MM-DD
+    chave TEXT NOT NULL,
+    sintoma TEXT NOT NULL,
+    intensidade INTEGER NOT NULL DEFAULT 2,     -- 1 leve, 2 moderada, 3 forte
+    atualizado TEXT NOT NULL DEFAULT '',
+    UNIQUE (dia, chave)
+);
+
 CREATE TABLE IF NOT EXISTS remedios_manuais (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     nome TEXT NOT NULL,                         -- remédio que a pessoa toma sem receita registrada, cadastrado por ela

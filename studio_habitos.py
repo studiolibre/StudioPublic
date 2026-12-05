@@ -131,6 +131,7 @@ def sugestoes(f: dict, hoje: date, cand) -> list:
                           hoje.isoformat(), [], acao="reservar um tempo para o bem-estar"))
 
     saida.extend(_regra_remedios(f, hoje, ini, fim, semana, cand))
+    saida.extend(_regra_sintomas(f, hoje, ini, fim, semana, cand))
 
     exer, ne = _media(_serie("x:apple_exercise_time", de), ini, fim)
     if exer is not None and ne >= MINIMO_DIAS and exer < EXERCICIO_BAIXO_MIN and not _em_pausa(f, "exercicio", hoje):
@@ -186,4 +187,27 @@ def _regra_remedios(f: dict, hoje: date, ini: date, fim: date, semana: str, cand
                               f"Nos últimos {len(ativos)} dias com registro de remédios, {o['nome']} aparece como tomado em {n}. "
                               f"Para quê: se foram esquecimentos, um alarme diário ajuda; se há dificuldade para tomar, vale conversar com o médico ou o farmacêutico. Não pare nem troque o remédio por conta própria.",
                               hoje.isoformat(), [], acao="conferir o uso do remédio"))
+    return saida
+
+
+SINTOMA_DIAS = 4               # dias com o mesmo sintoma na janela para sugerir conversar com o médico
+
+
+def _regra_sintomas(f: dict, hoje: date, ini: date, fim: date, semana: str, cand) -> list:
+    """Sintoma que se repete em vários dias vira a sugestão de conversar com o médico, sem nomear doença nem orientar remédio.
+    Dor no peito e falta de ar fortes recebem o aviso de urgência no próprio texto."""
+    import studio_sintomas as sint
+    if _em_pausa(f, "sintomas", hoje):
+        return []
+    saida = []
+    for nome, dias in sint.dias_por_sintoma(ini.isoformat()).items():
+        ate = [d for d in dias if ini.isoformat() <= d <= fim.isoformat()]
+        if len(ate) < SINTOMA_DIAS:
+            continue
+        forte = any(dias[d] >= 3 for d in ate)
+        urgente = (" " + sint.TEXTO_ALERTA) if forte and sint.ALERTA.search(nome) else ""
+        saida.append(cand(f"habito|sintoma|{sint._chave(nome)}|{semana}", "consulta", f"Conversar com o médico sobre {nome.lower()} frequente",
+                          f"Nos últimos {len(ate)} dias com registro você anotou {nome.lower()}{', com episódios fortes' if forte else ''}. "
+                          "Para quê: levar ao médico o histórico dos dias e da intensidade ajuda a entender o que está acontecendo e a combinar o acompanhamento." + urgente,
+                          hoje.isoformat(), [], acao="conversar com o médico sobre o sintoma"))
     return saida

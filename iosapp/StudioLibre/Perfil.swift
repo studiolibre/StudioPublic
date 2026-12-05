@@ -1,0 +1,224 @@
+import SwiftUI
+import HealthKit
+
+struct OpcaoPerfil: Decodable, Identifiable { let valor: String; let rotulo: String; var id: String { valor } }
+struct OpcoesPerfil: Decodable {
+    let mostrarCaixaCiclo: Bool
+    let mostrarGestacao: Bool
+    let fases: [OpcaoPerfil]
+    let sexos: [OpcaoPerfil]
+    let atividade: [OpcaoPerfil]
+    let gestacao: [OpcaoPerfil]
+    let sangue: [String]
+    enum CodingKeys: String, CodingKey { case mostrarCaixaCiclo = "mostrar_caixa_ciclo", mostrarGestacao = "mostrar_gestacao", fases, sexos, atividade, gestacao, sangue }
+}
+struct CamposPerfil: Decodable { let sexo: String; let ciclo: String; let nascimento: String; let sangue: String; let atividade: String; let fase: String; let gestacao: String }
+struct ItemPerfilApp: Decodable, Identifiable { let id: Int; let tipo: String; let texto: String; let desde: String }
+struct RespostaPerfil: Decodable {
+    let perfil: CamposPerfil
+    let idade: Int
+    let cicloAtivo: Bool
+    let opcoes: OpcoesPerfil
+    let itens: [ItemPerfilApp]
+    enum CodingKeys: String, CodingKey { case perfil, idade, cicloAtivo = "ciclo_ativo", opcoes, itens }
+}
+struct FluxoApp: Decodable, Identifiable { let nivel: Int; let rotulo: String; var id: Int { nivel } }
+struct DiaFluxo: Decodable, Identifiable { let dia: String; let fluxo: Int; var id: String { dia } }
+struct ResumoCiclo: Decodable {
+    let ultimoInicio: String
+    let media: Int
+    let proximoPrevisto: String
+    enum CodingKeys: String, CodingKey { case ultimoInicio = "ultimo_inicio", media, proximoPrevisto = "proximo_previsto" }
+}
+struct RespostaCiclo: Decodable { let ativo: Bool; let fluxos: [FluxoApp]; let resumo: ResumoCiclo; let dias: [DiaFluxo] }
+
+extension Painel {
+    static func perfil() async throws -> RespostaPerfil {
+        let dados = try await chamar("perfil")
+        guard let r = try? JSONDecoder().decode(RespostaPerfil.self, from: dados) else { throw ErroPainel.formato }
+        return r
+    }
+
+    static func definirPerfil(_ campo: String, _ valor: String) async throws {
+        _ = try await chamar("perfil", corpo: ["campo": campo, "valor": valor])
+    }
+
+    /// Envia a ficha de saúde do aparelho (sexo biológico, nascimento e tipo sanguíneo); o servidor só completa o que a pessoa ainda não preencheu.
+    static func enviarFichaDoAparelho(_ ficha: [String: String]) async {
+        _ = try? await chamar("perfil", corpo: ["aparelho": ficha])
+    }
+
+    static func ciclo() async throws -> RespostaCiclo {
+        let dados = try await chamar("ciclo")
+        guard let r = try? JSONDecoder().decode(RespostaCiclo.self, from: dados) else { throw ErroPainel.formato }
+        return r
+    }
+
+    static func registrarFluxo(dia: String, fluxo: Int) async throws {
+        _ = try await chamar("ciclo", corpo: ["acao": "registrar", "dia": dia, "fluxo": fluxo])
+    }
+
+    static func removerFluxo(_ dia: String) async throws {
+        _ = try await chamar("ciclo", corpo: ["acao": "remover", "dia": dia])
+    }
+}
+
+/// Lê da ficha de saúde do aparelho só o que o iOS libera (sexo biológico, nascimento e tipo sanguíneo). Condições, alergias e medicamentos da ficha médica não são acessíveis a apps.
+enum FichaAparelho {
+    static func ler() -> [String: String] {
+        guard HKHealthStore.isHealthDataAvailable() else { return [:] }
+        let loja = HKHealthStore()
+        var r: [String: String] = [:]
+        if let s = try? loja.biologicalSex().biologicalSex {
+            switch s { case .female: r["sexo"] = "feminino"; case .male: r["sexo"] = "masculino"; default: break }
+        }
+        if let c = try? loja.dateOfBirthComponents(), let d = Calendar.current.date(from: c) {
+            let f = DateFormatter(); f.locale = Locale(identifier: "en_US_POSIX"); f.dateFormat = "yyyy-MM-dd"
+            r["nascimento"] = f.string(from: d)
+        }
+        if let t = try? loja.bloodType().bloodType {
+            let m: [HKBloodType: String] = [.aPositive: "A+", .aNegative: "A-", .bPositive: "B+", .bNegative: "B-", .abPositive: "AB+", .abNegative: "AB-", .oPositive: "O+", .oNegative: "O-"]
+            if let v = m[t] { r["sangue"] = v }
+        }
+        return r
+    }
+}
+
+/// Perfil de saúde (Conta): dados pessoais, fase da vida, gestação e ciclo, e as condições, cirurgias e alergias. Entra nas sugestões e nas conclusões.
+struct PerfilView: View {
+    @State private var dados: RespostaPerfil?
+    @State private var erro: String?
+    @State private var aviso: String?
+    @State private var nascimento = ""
+
+    var body: some View {
+        Form {
+            if let erro = erro { Section("Alerta") { Text(erro).foregroundColor(Cor.erro) }.grupoStudio() }
+            if let d = dados {
+                Section("Dados pessoais") {
+                    Picker("Sexo", selection: ligacao("sexo", d.perfil.sexo)) { ForEach(d.opcoes.sexos) { Text($0.rotulo).tag($0.valor) } }
+                    TextField("Data de nascimento (AAAA-MM-DD)", text: $nascimento).keyboardType(.numbersAndPunctuation)
+                        .onSubmit { Task { await gravar("nascimento", nascimento) } }
+                    Picker("Tipo sanguíneo", selection: ligacao("sangue", d.perfil.sangue)) {
+                        Text("Prefiro não informar").tag("")
+                        ForEach(d.opcoes.sangue, id: \.self) { Text($0).tag($0) }
+                    }
+                    Picker("Atividade sexual", selection: ligacao("atividade", d.perfil.atividade)) { ForEach(d.opcoes.atividade) { Text($0.rotulo).tag($0.valor) } }
+                    Button("Salvar data de nascimento") { Task { await gravar("nascimento", nascimento) } }.botaoStudio()
+                }.grupoStudio()
+                Section("Fase da vida") {
+                    Picker("Fase da vida", selection: ligacao("fase", d.perfil.fase)) { ForEach(d.opcoes.fases) { Text($0.rotulo).tag($0.valor) } }
+                    if d.opcoes.mostrarCaixaCiclo {
+                        Toggle("Registrar ciclo menstrual", isOn: Binding(get: { d.perfil.ciclo == "1" }, set: { v in Task { await gravar("ciclo", v ? "1" : "0") } }))
+                    }
+                    if d.opcoes.mostrarGestacao {
+                        Picker("Gestação", selection: ligacao("gestacao", d.perfil.gestacao)) { ForEach(d.opcoes.gestacao) { Text($0.rotulo).tag($0.valor) } }
+                    }
+                }.grupoStudio()
+                Section("Condições, cirurgias e alergias") {
+                    if d.itens.isEmpty { Text("Nada informado. Adicione pelo Studio Health na web, em Ajustes, Perfil de saúde.") }
+                    ForEach(d.itens) { i in Text(i.desde.isEmpty ? i.texto : "\(i.texto) (desde \(i.desde))") }
+                }.grupoStudio()
+            } else if erro == nil {
+                Text("Carregando.")
+            }
+        }
+        .temaStudio()
+        .navigationTitle("Perfil de saúde")
+        .avisoTemporario($aviso)
+        .task { await carregar(aplicarFicha: true) }
+        .refreshable { await carregar(aplicarFicha: false) }
+    }
+
+    private func ligacao(_ campo: String, _ atual: String) -> Binding<String> {
+        Binding(get: { atual }, set: { novo in Task { await gravar(campo, novo) } })
+    }
+
+    private func carregar(aplicarFicha: Bool) async {
+        if aplicarFicha {
+            let ficha = FichaAparelho.ler()
+            if !ficha.isEmpty { await Painel.enviarFichaDoAparelho(ficha) }
+        }
+        do {
+            let r = try await Painel.perfil()
+            dados = r; nascimento = r.perfil.nascimento; erro = nil
+            Estado.compartilhado.cicloAtivo = r.cicloAtivo
+        } catch { erro = (error as? LocalizedError)?.errorDescription ?? error.localizedDescription }
+    }
+
+    private func gravar(_ campo: String, _ valor: String) async {
+        do { try await Painel.definirPerfil(campo, valor); erro = nil; aviso = "Perfil salvo."; anunciar("Perfil salvo.") }
+        catch { let m = (error as? LocalizedError)?.errorDescription ?? error.localizedDescription; erro = m; anunciar(m) }
+        await carregar(aplicarFicha: false)
+    }
+}
+
+/// Ciclo menstrual (subaba de Acompanhamento, só quando o perfil registra o ciclo): registro de fluxo, ciclos e previsão.
+struct CicloView: View {
+    @State private var dados: RespostaCiclo?
+    @State private var dia = ""
+    @State private var fluxo = 2
+    @State private var removendo: DiaFluxo?
+    @State private var erro: String?
+    @State private var aviso: String?
+
+    var body: some View {
+        Form {
+            if let erro = erro { Section("Alerta") { Text(erro).foregroundColor(Cor.erro) }.grupoStudio() }
+            if let d = dados {
+                Section("Registrar menstruação") {
+                    TextField("Dia (AAAA-MM-DD)", text: $dia).keyboardType(.numbersAndPunctuation)
+                    Picker("Fluxo", selection: $fluxo) { ForEach(d.fluxos) { Text($0.rotulo).tag($0.nivel) } }
+                    Button("Registrar dia de fluxo") { Task { await registrar() } }.botaoStudio()
+                }.grupoStudio()
+                Section("Seus ciclos") {
+                    if d.resumo.ultimoInicio.isEmpty {
+                        Text("Ainda não há menstruações registradas. Registre o primeiro dia de fluxo acima; com três ou mais ciclos o acompanhamento mostra a duração média e a previsão do próximo.")
+                    } else {
+                        Text("Último início: \(dataBR(d.resumo.ultimoInicio))")
+                        if d.resumo.media > 0 { Text("Duração média do ciclo: \(d.resumo.media) dias") }
+                        if !d.resumo.proximoPrevisto.isEmpty { Text("Próximo início previsto: \(dataBR(d.resumo.proximoPrevisto)), uma estimativa pela média dos últimos ciclos") }
+                    }
+                }.grupoStudio()
+                if !d.dias.isEmpty {
+                    Section("Dias de fluxo dos últimos 90 dias") {
+                        ForEach(d.dias.reversed()) { x in
+                            HStack { Text("\(dataBR(x.dia)): \(d.fluxos.first(where: { $0.nivel == x.fluxo })?.rotulo.lowercased() ?? "")"); Spacer(); Button("Remover") { removendo = x }.botaoStudio() }
+                        }
+                    }.grupoStudio()
+                }
+            } else if erro == nil {
+                Text("Carregando.")
+            }
+        }
+        .temaStudio()
+        .avisoTemporario($aviso)
+        .confirmationDialog("Remover este dia de fluxo?", isPresented: Binding(get: { removendo != nil }, set: { if !$0 { removendo = nil } }), titleVisibility: .visible) {
+            Button("Remover", role: .destructive) { if let x = removendo { Task { await remover(x) } } }
+            Button("Cancelar", role: .cancel) { removendo = nil }
+        }
+        .task {
+            let f = DateFormatter(); f.locale = Locale(identifier: "en_US_POSIX"); f.dateFormat = "yyyy-MM-dd"
+            dia = f.string(from: Date())
+            await carregar()
+        }
+        .refreshable { await carregar() }
+    }
+
+    private func carregar() async {
+        do { dados = try await Painel.ciclo(); erro = nil } catch { erro = (error as? LocalizedError)?.errorDescription ?? error.localizedDescription }
+    }
+
+    private func registrar() async {
+        do { try await Painel.registrarFluxo(dia: dia, fluxo: fluxo); erro = nil; aviso = "Fluxo registrado."; anunciar("Fluxo registrado.") }
+        catch { let m = (error as? LocalizedError)?.errorDescription ?? error.localizedDescription; erro = m; anunciar(m) }
+        await carregar()
+    }
+
+    private func remover(_ x: DiaFluxo) async {
+        removendo = nil
+        do { try await Painel.removerFluxo(x.dia); erro = nil; aviso = "Registro removido."; anunciar("Registro removido.") }
+        catch { let m = (error as? LocalizedError)?.errorDescription ?? error.localizedDescription; erro = m; anunciar(m) }
+        await carregar()
+    }
+}
