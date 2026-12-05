@@ -69,6 +69,7 @@ import studio_sono as sono_resumo  # noqa: E402  (resumo da última noite: hora 
 import studio_graficos as graficos  # noqa: E402  (gráficos com descrição em texto, sem custo de modelo)
 import studio_clinico as clinico  # noqa: E402  (perfil de saúde e sugestões de acompanhamento)
 import studio_humor as humor  # noqa: E402
+import studio_remedios as remedios  # noqa: E402
 import studio_alimentacao as alimentacao  # noqa: E402  (registro simples de alimentação e água)
 import studio_metas as metas  # noqa: E402  (metas da pessoa e hábitos em andamento)
 import studio_app_api as app_api  # noqa: E402  (leitura em JSON para o app do iPhone, com token por pessoa; desligada por padrão)
@@ -560,6 +561,19 @@ def pg_habitos(q: dict) -> tuple:
                                                        "Salvar humor", {"dia": hoje.isoformat()}, "Humor de hoje"))
     hl = "".join(f'<tr><th scope="row">{e(exames._br(d["dia"]))}</th><td>{e(d["rotulo"])}</td></tr>' for d in reversed(humor.semana(hoje)))
     corpo += f'<table><caption>Humor dos últimos 7 dias</caption><thead><tr><th scope="col">Dia</th><th scope="col">Humor</th></tr></thead><tbody>{hl}</tbody></table>'
+    ops = remedios.opcoes(hoje)
+    if ops:
+        cks = "".join(f'<p><input type="checkbox" id="rem-{e(o["chave"])}" name="r_{e(o["chave"])}" value="1"{" checked" if o["tomado"] else ""}>'
+                      f'<label for="rem-{e(o["chave"])}">{e(o["nome"])} ({e(o["detalhe"])})</label></p>' for o in ops)
+        corpo += design.forms.group("Remédios de hoje", _form("/habitos/remedios", csrf, cks, "Salvar remédios de hoje", {"dia": hoje.isoformat()}, "Remédios de hoje"))
+    else:
+        corpo += design.forms.group("Remédios de hoje", "<p>Ainda não há remédios para marcar. Os remédios das suas receitas aparecem aqui sozinhos; para um remédio sem receita, use Adicionar remédio sem receita.</p>")
+    corpo += design.forms.group("Adicionar remédio sem receita", _form("/habitos/remedio-adicionar", csrf, '<p><label for="remedio-nome">Nome do remédio</label><input type="text" id="remedio-nome" name="nome" maxlength="80" autocomplete="off"></p>',
+                                                                        "Adicionar remédio", {}, "Adicionar remédio sem receita"))
+    manuais = [o for o in ops if o["origem"] == "manual"]
+    if manuais:
+        rm = "".join(f'<li>{e(o["nome"])} ' + design.botao_post("/habitos/remedio-remover", "Remover", csrf, {"id": str(o["id"])}, confirmar=f"Remover {o['nome']} da lista? Os registros de tomada dele também são apagados.") + "</li>" for o in manuais)
+        corpo += design.forms.group("Remédios cadastrados por você", f"<ul>{rm}</ul>")
     cab = "".join(f'<th scope="col">{e(r)}</th>' for _, r in alimentacao.GRUPOS)
     linhas = "".join(f'<tr><th scope="row">{e(exames._br(d["dia"]))}</th>' + "".join(f'<td>{d[g]}</td>' for g, _ in alimentacao.GRUPOS) + "</tr>" for d in reversed(alimentacao.semana(hoje)))
     corpo += f'<table><caption>Últimos 7 dias</caption><thead><tr><th scope="col">Dia</th>{cab}</tr></thead><tbody>{linhas}</tbody></table>'
@@ -576,6 +590,15 @@ def acao_clinica(rota: str, c: dict, dono: bool) -> tuple:
         if rota == "/habitos/humor":
             r = humor.registrar(c.get("nivel", ""), c.get("dia", ""))
             return "/habitos", ("ok", f"Humor de hoje salvo: {r['rotulo']}.")
+        if rota == "/habitos/remedios":
+            n = remedios.marcar_varios({o["chave"] for o in remedios.opcoes() if c.get("r_" + o["chave"])}, c.get("dia", ""))
+            return "/habitos", ("ok", f"Remédios de hoje salvos: {n} marcado(s).")
+        if rota == "/habitos/remedio-adicionar":
+            r = remedios.adicionar(c.get("nome", ""))
+            return "/habitos", ("ok", f"Remédio adicionado: {r['nome']}. Ele já aparece em Remédios de hoje.")
+        if rota == "/habitos/remedio-remover":
+            remedios.remover(c.get("id", ""))
+            return "/habitos", ("ok", "Remédio removido da lista.")
         if rota == "/habitos/metas":
             for m in metas.METAS:
                 metas.definir(m, (c.get(m) or "").strip())
@@ -609,11 +632,11 @@ def acao_clinica(rota: str, c: dict, dono: bool) -> tuple:
             r = clinico.adiar(sid, 14)
             return "/sugestoes", ("ok", f"Adiada; volta em {exames._br(r['volta_em'])}.")
         return "/sugestoes", ("erro", "Ação desconhecida.")
-    except (clinico.ErroClinico, exames.ErroExames, alimentacao.ErroAlimentacao, humor.ErroHumor, metas.ErroMetas, ValueError) as err:
+    except (clinico.ErroClinico, exames.ErroExames, alimentacao.ErroAlimentacao, humor.ErroHumor, remedios.ErroRemedios, metas.ErroMetas, ValueError) as err:
         return ("/perfil" if rota.startswith("/perfil") else "/habitos" if rota.startswith("/habitos") else "/sugestoes"), ("erro", str(err)[:300])
 
 
-ROTAS_CLINICAS = ("/perfil/adicionar", "/perfil/remover", "/perfil/concluir", "/perfil/adiar", "/sugestoes/atualizar", "/sugestoes/acao", "/habitos/registrar", "/habitos/metas", "/habitos/humor")
+ROTAS_CLINICAS = ("/perfil/adicionar", "/perfil/remover", "/perfil/concluir", "/perfil/adiar", "/sugestoes/atualizar", "/sugestoes/acao", "/habitos/registrar", "/habitos/metas", "/habitos/humor", "/habitos/remedios", "/habitos/remedio-adicionar", "/habitos/remedio-remover")
 ROTAS_POST = ("/sair", "/alertas/lido", "/perguntar") + ROTAS_CLINICAS
 
 ROTAS = {
@@ -917,7 +940,7 @@ class Painel(nuvem.ManipuladorBase):
         if app_api.ativa() and self.command == "POST" and chave0 == "conferir":
             self._api_conferir()
             return
-        if app_api.ativa() and self.command == "POST" and chave0 in ("sugestoes", "agenda", "perguntar", "alimentacao", "metas", "humor"):
+        if app_api.ativa() and self.command == "POST" and chave0 in ("sugestoes", "agenda", "perguntar", "alimentacao", "metas", "humor", "remedios"):
             self._api_agenda(chave0)
             return
         if not app_api.ativa() or self.command not in ("GET", "HEAD"):
@@ -961,6 +984,9 @@ class Painel(nuvem.ManipuladorBase):
                     return
                 if chave == "humor":
                     self._json(200, {"ok": True, "dia": date.today().isoformat(), "nivel": humor.do_dia(), "niveis": [{"nivel": n, "rotulo": r} for n, r in humor.NIVEIS], "semana": humor.semana()})
+                    return
+                if chave == "remedios":
+                    self._json(200, {"ok": True, "dia": date.today().isoformat(), "remedios": [{k: o[k] for k in ("chave", "nome", "origem", "detalhe", "id", "tomado")} for o in remedios.opcoes()]})
                     return
                 if chave == "alimentacao":
                     hoje_ = date.today().isoformat()
@@ -1217,6 +1243,16 @@ class Painel(nuvem.ManipuladorBase):
                 elif quem == "humor":
                     r = humor.registrar(dado.get("nivel"), str(dado.get("dia") or "")[:10])
                     self._json(200, {"ok": True, **r})
+                elif quem == "remedios":
+                    acao_ = str(dado.get("acao", "marcar"))
+                    if acao_ == "adicionar":
+                        r = remedios.adicionar(str(dado.get("nome", "")))
+                    elif acao_ == "remover":
+                        remedios.remover(dado.get("id"))
+                        r = {}
+                    else:
+                        r = remedios.marcar(str(dado.get("chave", "")), dado.get("tomado"), str(dado.get("dia") or "")[:10])
+                    self._json(200, {"ok": True, **r})
                 elif quem == "alimentacao":
                     r = alimentacao.registrar(str(dado.get("grupo", "")), dado.get("porcoes"), str(dado.get("dia") or "")[:10])
                     self._json(200, {"ok": True, **r})
@@ -1238,7 +1274,7 @@ class Painel(nuvem.ManipuladorBase):
                     self._json(200, {"ok": True, **clinico.adiar(sid, 14)})
                 else:
                     self._json(400, {"ok": False, "motivo": "ação desconhecida"})
-        except (clinico.ErroClinico, exames.ErroExames, alimentacao.ErroAlimentacao, humor.ErroHumor, metas.ErroMetas) as ex:
+        except (clinico.ErroClinico, exames.ErroExames, alimentacao.ErroAlimentacao, humor.ErroHumor, remedios.ErroRemedios, metas.ErroMetas) as ex:
             self._json(400, {"ok": False, "motivo": str(ex)[:200]})
         except Exception as ex:  # noqa: BLE001
             sys.stderr.write(f"{time.strftime('%H:%M:%S')} erro na agenda pelo app: {type(ex).__name__}: {str(ex)[:200]}\n")

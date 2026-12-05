@@ -365,11 +365,20 @@ def _regras(f: dict, hoje: date) -> list:
                            hoje.isoformat(), [a["documento_id"]], acao="perguntar ao médico sobre fisioterapia"))
     for e in [x for x in fisio[-1:] if not _antigo(x["dia"], hoje)]:
         sessoes = re.search(r"(\d+)\s*sess", _norm(e["motivo"]))
-        n = f" previstas ({sessoes.group(1)} sessões)" if sessoes else ""
-        quando = max(date.fromisoformat(e["dia"]) + timedelta(days=30), hoje) if re.fullmatch(r"\d{4}-\d{2}-\d{2}", e["dia"] or "") else hoje
-        cands.append(_cand(f"fisio|{e['documento_id']}", "consulta", "Avaliar a continuação da fisioterapia",
-                           f"O último encaminhamento de fisioterapia é de {br(e['dia'])} ({e['motivo']}). Se as sessões{n} terminaram, "
-                           "Para quê: pedir ao médico um novo encaminhamento, se ainda houver necessidade.", quando.isoformat(), [e["documento_id"]], acao="avaliar novo encaminhamento de fisioterapia"))
+        dia_ok = re.fullmatch(r"\d{4}-\d{2}-\d{2}", e["dia"] or "")
+        if sessoes and dia_ok and int(sessoes.group(1)) > 0:
+            # Estimativa de término: duas sessões por semana, a contar da data do encaminhamento (a pessoa confere com o fisioterapeuta).
+            total = int(sessoes.group(1))
+            fim = date.fromisoformat(e["dia"]) + timedelta(weeks=-(-total // 2))
+            quando = max(fim, hoje)
+            situacao = (f"a previsão de término foi em {br(fim.isoformat())}" if fim < hoje else f"a previsão de término é {br(fim.isoformat())}")
+            texto = (f"O último encaminhamento de fisioterapia é de {br(e['dia'])}, com {total} sessões. Com duas sessões por semana, {situacao}. "
+                     "Para quê: perguntar ao médico se há necessidade de novas sessões depois do fim do ciclo.")
+        else:
+            quando = max(date.fromisoformat(e["dia"]) + timedelta(days=30), hoje) if dia_ok else hoje
+            texto = (f"O último encaminhamento de fisioterapia é de {br(e['dia'])} ({e['motivo']}). Se as sessões terminaram, "
+                     "Para quê: pedir ao médico um novo encaminhamento, se ainda houver necessidade.")
+        cands.append(_cand(f"fisio|{e['documento_id']}", "consulta", "Avaliar a continuação da fisioterapia", texto, quando.isoformat(), [e["documento_id"]], acao="avaliar novo encaminhamento de fisioterapia"))
     if posop and (joelho_cid or fisio):
         ultimos = [x["dia"] for x in joelho_cid + fisio + f["laudos"] if x.get("dia")]
         ultimo = max(ultimos) if ultimos else ""
@@ -472,6 +481,13 @@ def _fatos_para_modelo(f: dict, cands: list) -> str:
         "consultas": enxuto(f["consultas"], ("dia", "especialidade", "medico")),
         "candidatas": [{k: c[k] for k in ("chave", "tipo", "titulo", "motivo", "quando")} for c in cands],
     }
+    try:
+        import studio_remedios as _rem
+        reg = _rem.resumo_para_modelo(date.fromisoformat(f["hoje"]))
+        if any(r["dias_com_tomada_em_14"] for r in reg) or any(r["origem"] == "manual" for r in reg):
+            dados["remedios_registrados_pela_pessoa"] = reg
+    except Exception:
+        pass
     return json.dumps(dados, ensure_ascii=False)[:14000]
 
 

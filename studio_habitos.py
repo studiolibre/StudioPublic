@@ -5,11 +5,13 @@ Cada sugestão nasce de um sinal real nos dados dos últimos 7 dias, comparado c
 não há sugestão. Nunca é diagnóstico nem orientação sobre remédio. A chave leva a semana ISO: no máximo uma sugestão por hábito por semana, e um
 hábito que a pessoa recusou não volta por 28 dias. Aceitar vira lembrete na semana útil, só depois do aceite (ver studio_clinico.preparar_aceite).
 """
+import re
 import sys
 from datetime import date, datetime, timedelta
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import studio_banco as banco  # noqa: E402
 import studio_metas as metas  # noqa: E402
 
 JANELA = 7              # dias olhados para o sinal
@@ -128,6 +130,8 @@ def sugestoes(f: dict, hoje: date, cand) -> list:
                           " Uma pausa no dia, um passeio ou uma conversa com alguém de confiança ajudam; se esse humor continuar, vale conversar com um profissional de saúde.",
                           hoje.isoformat(), [], acao="reservar um tempo para o bem-estar"))
 
+    saida.extend(_regra_remedios(f, hoje, ini, fim, semana, cand))
+
     exer, ne = _media(_serie("x:apple_exercise_time", de), ini, fim)
     if exer is not None and ne >= MINIMO_DIAS and exer < EXERCICIO_BAIXO_MIN and not _em_pausa(f, "exercicio", hoje):
         saida.append(cand(f"habito|exercicio|{semana}", "habito", "Fazer uma atividade física moderada",
@@ -152,4 +156,34 @@ def sugestoes(f: dict, hoje: date, cand) -> list:
             saida.append(cand(f"habito|recuperacao|{semana}", "habito", "Dar à semana um dia de descanso",
                               f"Sua variabilidade cardíaca está em média {int(round(hv))} ms, abaixo dos {int(round(bhv))} ms das 4 semanas anteriores. "
                               "Isso costuma acompanhar cansaço ou estresse. Um dia mais leve ajuda a recuperar.", hoje.isoformat(), [], acao="descansar"))
+    return saida
+
+
+def _regra_remedios(f: dict, hoje: date, ini: date, fim: date, semana: str, cand) -> list:
+    """Esquecimentos no registro de remédios de receita: só com registro ativo (dias com alguma tomada) e remédio de uso contínuo (a receita não diz "se necessário").
+    Nunca fala de dose nem orienta suspender ou trocar remédio; a conversa é com o médico ou o farmacêutico."""
+    import studio_remedios as rem
+    if _em_pausa(f, "remedios", hoje):
+        return []
+    t = rem.tomadas_por_dia(ini.isoformat())
+    ativos = {d for dias in t.values() for d in dias if ini.isoformat() <= d <= fim.isoformat()}
+    if len(ativos) < MINIMO_DIAS:
+        return []
+    con = banco.conectar()
+    try:
+        pos = {}
+        for r in con.execute("SELECT medicamento, posologia FROM receitas ORDER BY dia DESC, id DESC"):
+            pos.setdefault(rem._chave(r["medicamento"]), r["posologia"] or "")
+    finally:
+        con.close()
+    saida = []
+    for o in rem.opcoes(hoje):
+        if o["origem"] != "receita" or re.search(r"(?i)necess|\bsos\b|se dor|quando precis", pos.get(o["chave"], "")):
+            continue
+        n = len(t.get(o["chave"], set()) & ativos)
+        if n * 2 < len(ativos):
+            saida.append(cand(f"habito|remedio|{o['chave']}|{semana}", "habito", f"Conferir o uso de {o['nome']}",
+                              f"Nos últimos {len(ativos)} dias com registro de remédios, {o['nome']} aparece como tomado em {n}. "
+                              f"Para quê: se foram esquecimentos, um alarme diário ajuda; se há dificuldade para tomar, vale conversar com o médico ou o farmacêutico. Não pare nem troque o remédio por conta própria.",
+                              hoje.isoformat(), [], acao="conferir o uso do remédio"))
     return saida

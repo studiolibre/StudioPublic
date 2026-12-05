@@ -413,6 +413,21 @@ CREATE TABLE IF NOT EXISTS alimentacao_diaria (
     PRIMARY KEY (dia, grupo)
 );
 
+CREATE TABLE IF NOT EXISTS remedios_manuais (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    nome TEXT NOT NULL,                         -- remédio que a pessoa toma sem receita registrada, cadastrado por ela
+    chave TEXT NOT NULL UNIQUE,
+    criado TEXT NOT NULL DEFAULT ''
+);
+
+CREATE TABLE IF NOT EXISTS remedios_tomados (
+    dia TEXT NOT NULL,                          -- AAAA-MM-DD
+    chave TEXT NOT NULL,                        -- ver studio_remedios._chave
+    nome TEXT NOT NULL DEFAULT '',
+    atualizado TEXT NOT NULL DEFAULT '',
+    PRIMARY KEY (dia, chave)
+);
+
 CREATE TABLE IF NOT EXISTS humor_diario (
     dia TEXT PRIMARY KEY,                       -- AAAA-MM-DD
     nivel INTEGER NOT NULL,                     -- 1 (muito baixo) a 5 (muito bom), registrado pela própria pessoa

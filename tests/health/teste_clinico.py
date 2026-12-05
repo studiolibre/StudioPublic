@@ -75,6 +75,7 @@ confere("classe do remédio", cl.classe_do_medicamento("Marcax (escitalopram)")[
 sql("INSERT INTO encaminhamentos (documento_id, dia, especialidade, motivo, prescritor, cid) VALUES (6,'2026-08-13','Fisioterapia','10 SESSÕES DE FISIOTERAPIA; hipótese diagnóstica: PÓS OP. DE RECONSTRUÇÃO DO LCA DE JOELHO D','BELTRANO EXEMPLO','M23')")
 cands = {c["chave"]: c for c in cl._regras(cl._fatos(HOJE), HOJE)}
 confere("com encaminhamento de fisio: pergunta sobre as sessões, sem a pergunta do atestado", "fisio|6" in cands and "10 sessões" in cands["fisio|6"]["motivo"] and "joelho_fisio|4" not in cands, list(cands))
+confere("fisioterapia: 10 sessões, 2 por semana, previsão de término 5 semanas após o encaminhamento e 'Para quê'", "17/09/2026" in cands["fisio|6"]["motivo"] and "Para quê" in cands["fisio|6"]["motivo"], cands["fisio|6"]["motivo"])
 confere("pós-operatório há mais de 60 dias sem consulta: sugere retorno ao ortopedista", any(k.startswith("joelho_retorno") for k in cands), list(cands))
 sql("INSERT INTO consultas (documento_id, dia, hora, medico, especialidade, local) VALUES (0,'2026-12-10','10:00','X','Ortopedia','Y')")
 cands = {c["chave"]: c for c in cl._regras(cl._fatos(HOJE), HOJE)}
