@@ -315,7 +315,7 @@ confere("adicionar convidado grava no .env com os serviços marcados", s == 303 
 s, corpo, _ = req("GET", "/usuarios", cookie=token)
 confere("o convidado aparece com os serviços marcados, Salvar acessos e Remover com confirmação; o aviso de mudança liga o Recarregar",
         "<legend>Acessos de ana@x.com</legend>" in corpo and 'value="chat" checked' in corpo and 'value="jogos" checked' in corpo and 'value="news" checked' not in corpo and 'aria-label="Salvar acessos de ana@x.com"' in corpo
-        and 'aria-label="Remover ana@x.com"' in corpo and "data-confirma=" in corpo and "salvo." in corpo and "data-mudou" in corpo)
+        and '>Remover<' in corpo and "data-confirma=" in corpo and "salvo." in corpo and "data-mudou" in corpo)
 s, corpo, _ = req("POST", "/usuarios/salvar", {"csrf": CSRF, "email": "ana@x.com", "servico": ["news"]}, cookie=token, extra={"Origin": "null"})
 confere("trocar os acessos: marcar e desmarcar serviços de um convidado existente", s == 303 and "STUDIO_CFACCESS_CONVIDADOS='ana@x.com=news'" in hcf.ARQUIVO.read_text(), hcf.ARQUIVO.read_text())
 s, corpo, _ = req("POST", "/usuarios/salvar", {"csrf": CSRF, "email": "ana@x.com"}, cookie=token, extra={"Origin": "null"})

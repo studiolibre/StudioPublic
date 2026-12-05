@@ -60,10 +60,10 @@ def _item(it: dict, csrf: str, volta: str) -> str:
     params = {"id": it["id"], "volta": volta}
     aceitar = dados.cria_agenda(it)
     botoes = [design.botao_post("/pendentes/aceitar", "Aceitar", csrf, params, ("Aceitar e agendar: " if aceitar else "Aceitar: ") + it["titulo"])]
-    botoes.append(design.botao_post("/pendentes/adiar", "Adiar", csrf, params, "Adiar por um dia: " + it["titulo"]))
-    botoes.append(design.botao_post("/pendentes/ignorar", "Ignorar", csrf, params, "Ignorar: " + it["titulo"]))
+    botoes.append(design.botao_post("/pendentes/adiar", "Adiar", csrf, params))
+    botoes.append(design.botao_post("/pendentes/ignorar", "Ignorar", csrf, params))
     if dados.e_boleto(it) and dados.finance_ativo():
-        botoes.append(design.botao_post("/abrir/finance", "Abrir no Studio Finance", csrf, None, "Abrir no Studio Finance: " + it["titulo"]))
+        botoes.append(design.botao_post("/abrir/finance", "Abrir no Studio Finance", csrf, None))
     resumo = f'<p>{e(it["resumo"])}</p>' if it["resumo"] else ""
     return f'<article class="item"><h2>{e(it["titulo"])}</h2><p class="meta">{e(meta)}</p>{termo}{resumo}<div class="acoes">{"".join(botoes)}</div></article>'
 

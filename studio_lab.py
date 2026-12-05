@@ -611,7 +611,7 @@ def pg_s3_bucket(sess: dict, bucket: str, prefixo: str) -> str:
         if k == prefixo:
             continue
         linhas += (f'<tr><td>{e(k)}</td><td>{o.get("Size", 0)}</td><td>{e(str(o.get("LastModified", ""))[:19])}</td><td>'
-                   + design.botao("/s3/baixar", "Baixar", {"bucket": bucket, "chave": k}, f"Baixar {k}") +
+                   + design.botao("/s3/baixar", "Baixar", {"bucket": bucket, "chave": k}) +
                    f'<form class="linha" method="post" action="/s3/apagar-objeto" data-confirma="Apagar o objeto {e(k)}? Não é possível desfazer.">{csrf(sess)}<input type="hidden" name="bucket" value="{e(bucket)}">'
                    f'<input type="hidden" name="chave" value="{e(k)}"><input type="hidden" name="prefixo" value="{e(prefixo)}">'
                    f'<button type="submit">Apagar {e(k)}</button></form></td></tr>')

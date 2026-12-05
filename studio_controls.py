@@ -442,7 +442,7 @@ def _linha_config(i: int, nome: str, valor: str, padrao: str = "", definida: boo
     inicial = valor if definida else padrao
     if config.e_segredo(nome):
         campo = (f'<span class="campo-segredo"><input type="password" id="cfg-{i}" name="valor" value="{e(inicial)}"{ref} autocomplete="new-password" autocapitalize="off" spellcheck="false">'
-                 f'<button type="button" data-mostrar="cfg-{i}" aria-pressed="false" aria-label="Mostrar o valor de {e(nome)}">Mostrar</button></span>')
+                 f'<button type="button" data-mostrar="cfg-{i}" aria-pressed="false">Mostrar</button></span>')
     else:
         campo = f'<input type="text" id="cfg-{i}" name="valor" value="{e(inicial)}"{ref} autocomplete="off" autocapitalize="off" spellcheck="false">'
     return (f'<li data-nome="{e(nome.lower())}"><form class="linha" data-cfg><input type="hidden" name="nome" value="{e(nome)}">'
@@ -520,7 +520,7 @@ def pg_usuarios(q: dict, sess: dict) -> tuple:
     for em, sv in st["convidados"].items():
         salvar = f.form("/usuarios/salvar", csrf, f.hidden(email=em) + f.checks("servico", opcoes, sv), button="Salvar acessos",
                         accessible_name=f"Salvar acessos de {em}", legend=f"Acessos de {em}")
-        remover = design.botao_post("/usuarios/remover", "Remover", csrf, {"email": em}, f"Remover {em}",
+        remover = design.botao_post("/usuarios/remover", "Remover", csrf, {"email": em},
                                     confirmar=f"Remover {em}? A pessoa perde o acesso a todos os serviços.")
         convidados.append(salvar + remover)
     lista = "".join(convidados) if convidados else '<p class="vazio">Nenhum convidado. Adicione um e-mail em Adicionar convidado para dar acesso.</p>'

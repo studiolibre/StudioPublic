@@ -383,7 +383,7 @@ struct ConferirDocumento: View {
                         if fora.contains(it.numero) { Text("Este item não será guardado.").font(.footnote) }
                         Button("Editar") { editar(it) }
                             .botaoStudio(.secundario).disabled(ocupado)
-                            .accessibilityLabel("Editar: \(String(it.texto.prefix(60)))")
+                            
                         Button(fora.contains(it.numero) ? "Incluir de novo" : "Deixar de fora") {
                             if fora.contains(it.numero) { fora.remove(it.numero) } else { fora.insert(it.numero) }
                         }

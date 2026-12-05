@@ -80,7 +80,7 @@ def pg_mesa(ctx):
                   '<label for="tipo">Tipo</label><select id="tipo" name="tipo"><option value="mercado">A mercado (preço atual)</option><option value="limite">Limitada (preço máximo ou mínimo)</option></select>'
                   '<label for="limite">Preço limite (só na ordem limitada)</label><input id="limite" name="limite" type="text" inputmode="decimal" maxlength="12">'
                   '<button type="submit" name="lado" value="C">Comprar</button><button type="submit" name="lado" value="V">Vender</button></fieldset></form>')
-        corpo += design.botao_post("/fechar", "Fechar posição", ctx.csrf, {"ticker": t}, f"Fechar posição de {t}", confirmar=f"Fechar a posição de {t}?")
+        corpo += design.botao_post("/fechar", "Fechar posição", ctx.csrf, {"ticker": t}, confirmar=f"Fechar a posição de {t}?")
     corpo += design.botao_post("/cancelar-todas", "Cancelar ordens abertas", ctx.csrf, {"ticker": t} if t else None, confirmar="Cancelar todas as ordens abertas" + (f" de {t}" if t else "") + "?")
     return "Mesa", corpo
 
@@ -144,7 +144,7 @@ def pg_lista(ctx):
             '<button type="submit">Acompanhar</button></fieldset></form>')
     if not lista:
         return "Acompanhamento", form + '<p role="status">Nenhum ativo em acompanhamento. Informe um código de ativo acima para acompanhar.</p>'
-    lis = "".join(f'<li>{e(t)} ' + design.botao_post("/acompanhamento/remover", "Remover", ctx.csrf, {"ticker": t}, f"Remover {t} do acompanhamento", confirmar=f"Remover {t} do acompanhamento?") + design.botao("/mesa", "Abrir na mesa", {"t": t}, f"Abrir {t} na mesa") + "</li>" for t in lista)
+    lis = "".join(f'<li>{e(t)} ' + design.botao_post("/acompanhamento/remover", "Remover", ctx.csrf, {"ticker": t}, confirmar=f"Remover {t} do acompanhamento?") + design.botao("/mesa", "Abrir na mesa", {"t": t}, f"Abrir {t} na mesa") + "</li>" for t in lista)
     return "Acompanhamento", form + f'<ul class="lista">{lis}</ul>'
 
 

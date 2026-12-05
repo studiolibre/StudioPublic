@@ -472,7 +472,7 @@ def pg_perfil(q: dict) -> tuple:
     if itens:
         cab = "".join(f'<th scope="col">{c}</th>' for c in ("Tipo", "Informação", "Desde", "Ação"))
         linhas = "".join(f'<tr><th scope="row">{e(clinico.PERFIL_TIPOS.get(r["tipo"], r["tipo"]).capitalize())}</th><td>{e(r["texto"])}</td><td>{e(r["desde"])}</td>'
-                         f'<td>{design.botao_post("/perfil/remover", "Remover", csrf, {"id": r["id"]}, "Remover do perfil: " + r["texto"], confirmar="Remover este item do perfil de saúde?")}</td></tr>' for r in itens)
+                         f'<td>{design.botao_post("/perfil/remover", "Remover", csrf, {"id": r["id"]}, confirmar="Remover este item do perfil de saúde?")}</td></tr>' for r in itens)
         corpo += f'<table><caption>Itens do perfil ({len(itens)})</caption><thead><tr>{cab}</tr></thead><tbody>{linhas}</tbody></table>'
     else:
         corpo += "<p>O perfil ainda está vazio. Adicione condições, cirurgias, alergias ou o convênio no formulário abaixo para o acompanhamento ficar mais preciso.</p>"

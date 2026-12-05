@@ -217,6 +217,6 @@ def pagina(avisos: list, csrf: str, acao: str = "/avisos/lido", nome: str = "Avi
         i = f"aviso-{a['id']}"
         estado = "lido" if a["lido"] else "não lido"
         botao = "" if a["lido"] else (f'<form method="post" action="{e(acao)}"><input type="hidden" name="csrf" value="{e(csrf)}"><input type="hidden" name="id" value="{a["id"]}">'
-                                      f'<button type="submit" aria-label="Marcar como lido: {e(a["titulo"])}">Marcar como lido</button></form>')
+                                      f'<button type="submit">Marcar como lido</button></form>')
         partes.append(f'<section aria-labelledby="{i}"><h2 id="{i}">{e(a["titulo"])} ({estado})</h2><p>{e(_data_br(a["criado"]))}</p>{_paragrafos(a["texto"])}{botao}</section>')
     return "".join(partes)

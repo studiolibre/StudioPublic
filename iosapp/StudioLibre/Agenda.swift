@@ -594,7 +594,7 @@ struct AgendaView: View {
                         VStack(alignment: .leading, spacing: 8) {
                             Text(rotulo(it))
                             Button("Adicionar ao Calendário") { Task { await adicionar(it) } }
-                                .botaoStudio(.principal).disabled(ocupado).accessibilityLabel("Adicionar ao Calendário: \(it.titulo)")
+                                .botaoStudio(.principal).disabled(ocupado)
                         }
                     }
                 }.grupoStudio()

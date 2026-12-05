@@ -72,7 +72,7 @@ def pg_planilhas(con, sess: dict, pasta: Path) -> tuple:
                          f'<form method="post" action="/planilhas/duvida">{_oculto(sess, id=d["id"])}{"".join(campos)}'
                          f'<label for="d{d["id"]}-nome">Nome do conjunto (opcional)</label><input id="d{d["id"]}-nome" name="nome" type="text" maxlength="60">'
                          f'<button type="submit">Responder e importar</button></form>'
-                         f'<form method="post" action="/planilhas/duvida/descartar" data-confirma="Descartar esta planilha? Nada será importado.">{_oculto(sess, id=d["id"])}<button type="submit" aria-label="Descartar a planilha {e(d["arquivo"])}">Descartar esta planilha</button></form></div>')
+                         f'<form method="post" action="/planilhas/duvida/descartar" data-confirma="Descartar esta planilha? Nada será importado.">{_oculto(sess, id=d["id"])}<button type="submit">Descartar esta planilha</button></form></div>')
     cs = fp.conjuntos(con)
     if cs:
         linhas = [[f'<a href="/conjunto?id={c["id"]}">{e(c["nome"])}</a>', e(fp.TIPOS.get(c["tipo"], c["tipo"])), str(c["n"]), e(c["ultimo"] or "")] for c in cs]
@@ -189,14 +189,14 @@ def pg_visao(con, q: dict, sess: dict) -> tuple:
     for i, k in enumerate(cols):
         def acao(rotulo, a):
             return (f'<form class="acao" method="post" action="/visao/coluna">{_oculto(sess, id=v["id"], chave=k, acao=a)}'
-                    f'<button type="submit" aria-label="{e(rotulo)}: {e(nomes[k])}">{e(rotulo)}</button></form>')
+                    f'<button type="submit">{e(rotulo)}</button></form>')
         botoes = (acao("Mover para cima", "acima") if i > 0 else "") + (acao("Mover para baixo", "abaixo") if i < len(cols) - 1 else "") + (acao("Tirar da visão", "tirar") if len(cols) > 1 else "")
         linhas.append([str(i + 1), e(nomes[k]), botoes])
     corpo.append("<h2>Colunas da visão, na ordem em que aparecem</h2>" + tabela("Colunas da visão", ["Posição", "Coluna", "Ações"], linhas, {0}))
     fora = [k for k in nomes if k not in cols]
     if fora:
         corpo.append("<h2>Colunas fora da visão</h2>" + tabela("Colunas fora da visão", ["Coluna", "Ação"], [[e(nomes[k]), (
-            f'<form class="acao" method="post" action="/visao/coluna">{_oculto(sess, id=v["id"], chave=k, acao="incluir")}<button type="submit" aria-label="Incluir na visão: {e(nomes[k])}">Incluir no fim da visão</button></form>')] for k in fora]))
+            f'<form class="acao" method="post" action="/visao/coluna">{_oculto(sess, id=v["id"], chave=k, acao="incluir")}<button type="submit">Incluir no fim da visão</button></form>')] for k in fora]))
     todas = [(k, n) for k, n in nomes.items()]
     corpo.append(f'<h2>Ordenar, filtrar e agrupar</h2><form method="post" action="/visao/regras">{_oculto(sess, id=v["id"])}'
                  f'<label for="o">Ordenar por</label><select id="o" name="ordem">{_opcoes(todas, cfg.get("ordem", ""), "Ordem original")}</select>'
@@ -207,7 +207,7 @@ def pg_visao(con, q: dict, sess: dict) -> tuple:
                  f'<label for="so">Somar a coluna (em cada grupo)</label><select id="so" name="somar">{_opcoes(todas, cfg.get("somar", ""), "Não somar")}</select>'
                  '<button type="submit">Salvar ordenação, filtro e agrupamento</button></form>')
     corpo.append("<h2>Como a visão fica agora</h2>" + _tabela_visao(con, c["id"], cfg, v["nome"]))
-    corpo.append(f'<form method="post" action="/visao/apagar" data-confirma="Apagar esta visão? As linhas da planilha são mantidas.">{_oculto(sess, id=v["id"])}<button type="submit" aria-label="Apagar a visão {e(v["nome"])}">Apagar esta visão</button></form>'
+    corpo.append(f'<form method="post" action="/visao/apagar" data-confirma="Apagar esta visão? As linhas da planilha são mantidas.">{_oculto(sess, id=v["id"])}<button type="submit">Apagar esta visão</button></form>'
                  '<p class="sub">Apagar a visão não apaga nenhuma linha da planilha.</p>')
     return f"Visão {v['nome']}", "".join(corpo)
 

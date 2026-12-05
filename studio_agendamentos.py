@@ -140,7 +140,7 @@ def formulario(csrf: str) -> str:
     if c.get("lembretes"):
         li = "".join(f'<li>{e(i.get("nome") or SERVICOS[i["servico"]][0])}: {e(FREQUENCIAS.get(i["frequencia"], ""))}. '
                      f'<form class="acao" method="post" action="/ajustes/fontes/{CHAVE}/remover" data-confirma="Remover este lembrete de agendamento?"><input type="hidden" name="csrf" value="{e(csrf)}"><input type="hidden" name="id" value="{e(i["id"])}">'
-                     f'<button type="submit" aria-label="Remover lembrete de {e(i.get("nome") or SERVICOS[i["servico"]][0])}">Remover</button></form></li>' for i in c["lembretes"])
+                     f'<button type="submit">Remover</button></form></li>' for i in c["lembretes"])
         saida.append(f"<h3>Lembretes registrados</h3><ol>{li}</ol>")
     saida.append(f'<form method="post" action="/ajustes/fontes/{CHAVE}"><input type="hidden" name="csrf" value="{e(csrf)}"><h3>Notícias oficiais e e-mail de liberação</h3>{sites}'
                  f'<p><label for="apag">Outras páginas oficiais de notícias (endereço https, um por linha)</label><br><textarea id="apag" name="paginas" rows="2" cols="40">{e(chr(10).join(c.get("paginas", [])))}</textarea></p>'
