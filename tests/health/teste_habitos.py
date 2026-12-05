@@ -174,6 +174,13 @@ confere("poucas frutas e legumes anotados geram o hábito, com a média real e s
 for i in range(1, 7):
     alim.registrar("legumes", 4, (HOJE - timedelta(days=i)).isoformat(), HOJE)
 confere("com frutas e legumes suficientes a sugestão deixa de existir", "habito|alimentacao|2026-W49" not in chaves())
+for i in range(1, 6):
+    alim.registrar("integrais", 1, (HOJE - timedelta(days=i)).isoformat(), HOJE)
+f1 = chaves().get("habito|fibras|2026-W49")
+confere("poucos alimentos integrais anotados geram o hábito de fibras, com a média real", f1 and "1,0 porções" in f1["motivo"] and cl._seguro(f1["titulo"] + f1["motivo"]), f1)
+for i in range(1, 6):
+    alim.registrar("integrais", 3, (HOJE - timedelta(days=i)).isoformat(), HOJE)
+confere("com integrais suficientes a sugestão de fibras deixa de existir", "habito|fibras|2026-W49" not in chaves())
 for ruim, msg in (("frutas", "grupo"), ("outro", "inválido")):
     try:
         alim.registrar(ruim, 99, "", HOJE)

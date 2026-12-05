@@ -24,6 +24,7 @@ FC_SOBE_BPM = 4                # pulso em repouso pelo menos 4 bpm acima do norm
 HRV_CAI_PCT = 0.20             # variabilidade pelo menos 20% abaixo do normal da pessoa
 AGUA_BAIXA_ML = 1500           # média abaixo de 1,5 L de água por dia (registro da pessoa ou app Saúde)
 FRUTAS_LEGUMES_BAIXO = 3       # média abaixo de 3 porções de frutas e legumes por dia (a orientação geral é de pelo menos 5)
+INTEGRAIS_BAIXO = 2            # média abaixo de 2 porções de alimentos integrais por dia
 TREINO_ALTO_MIN = 45           # média de exercício que pede reforço de hidratação
 
 
@@ -99,6 +100,16 @@ def sugestoes(f: dict, hoje: date, cand) -> list:
                               f"Nos últimos {len(dias_reg)} dias com registro você anotou em média {media_fl:.1f} porções de frutas e legumes por dia".replace(".", ",") +
                               ". A orientação geral é de pelo menos cinco por dia; um legume no almoço e no jantar e uma fruta no lanche já aproximam disso.",
                               hoje.isoformat(), [], acao="incluir frutas e legumes"))
+
+    integ = alim.serie("integrais", de)
+    dias_int = [d for d in sorted(integ) if ini.isoformat() <= d <= fim.isoformat()]
+    if len(dias_int) >= MINIMO_DIAS and not _em_pausa(f, "fibras", hoje):
+        media_int = sum(integ[d] for d in dias_int) / len(dias_int)
+        if media_int < metas.limite("integrais", INTEGRAIS_BAIXO):
+            saida.append(cand(f"habito|fibras|{semana}", "habito", "Incluir mais alimentos integrais e fibras",
+                              f"Nos últimos {len(dias_int)} dias com registro você anotou em média {media_int:.1f} porções de alimentos integrais por dia".replace(".", ",") +
+                              ". Pão, arroz e massas integrais, aveia e leguminosas são fontes de fibras, que ajudam a digestão e o controle do açúcar e do colesterol no sangue.",
+                              hoje.isoformat(), [], acao="incluir alimentos integrais"))
 
     exer, ne = _media(_serie("x:apple_exercise_time", de), ini, fim)
     if exer is not None and ne >= MINIMO_DIAS and exer < EXERCICIO_BAIXO_MIN and not _em_pausa(f, "exercicio", hoje):

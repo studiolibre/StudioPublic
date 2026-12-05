@@ -266,5 +266,13 @@ con = cl._cand("conclusao-consulta|ferritina|2026-11-01", "consulta", "Levar o r
 saida = cl.sem_duplicadas([ger, fer, con])
 confere("exame genérico ou de valor alterado já tratado não vira sugestão separada", [x["chave"] for x in saida] == ["conclusao-consulta|ferritina|2026-11-01"], saida)
 confere("linha da sugestão diz Sugerido em, não Para", "Sugerido em 25/11/2026" in cl._linha({"id": 1, "titulo": "t", "motivo": "m", "quando": "2026-12-30", "criado": "2026-11-25T10:00:00", "compromisso": "", "tipo": "habito", "origem": "regra", "estado": "aberta", "resposta": ""}))
+
+sql("INSERT INTO documentos_saude (hash, tipo, arquivo, estado, criado, atualizado) VALUES ('enc9','encaminhamento','e.pdf','confirmado','2026-11-01T00:00:00','2026-11-01T00:00:00')")
+did9 = ex._ler("SELECT id FROM documentos_saude WHERE hash='enc9'")[0]["id"]
+sql("INSERT INTO encaminhamentos (documento_id, dia, especialidade, motivo, validade) VALUES (?, '2026-11-10', 'Cardiologia', 'avaliação', '2026-12-20')", did9)
+vs = [c for c in cl._regras(cl._fatos(HOJE), HOJE) if c["chave"].startswith("encaminhamento_validade|")]
+confere("encaminhamento com validade futura e sem consulta gera sugestão com a validade e o para quê", len(vs) == 1 and "20/12/2026" in vs[0]["motivo"] and "Para quê" in vs[0]["motivo"] and vs[0]["quando"] == "2026-12-06", vs)
+sql("INSERT INTO consultas (documento_id, dia, especialidade) VALUES (?, '2026-11-20', 'Cardiologia')", did9)
+confere("com consulta da especialidade depois do encaminhamento a sugestão some", not [c for c in cl._regras(cl._fatos(HOJE), HOJE) if c["chave"].startswith("encaminhamento_validade|")])
 print("\n" + ("TUDO OK" if not falhas else f"{falhas} FALHA(S)"))
 raise SystemExit(1 if falhas else 0)

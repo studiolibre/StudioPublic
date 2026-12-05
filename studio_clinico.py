@@ -419,6 +419,21 @@ def _regras(f: dict, hoje: date) -> list:
                            f"O encaminhamento pede a retirada de pontos em {br(alvo.isoformat())} e cita a UBS, mas o local pode ser outro serviço." + extra,
                            max(alvo - timedelta(days=3), hoje).isoformat(), [e["documento_id"]],
                            compromisso=alvo.isoformat(), acao="retirada de pontos"))
+    # 4b. encaminhamento com validade: a consulta ou o exame pedido precisa ser feito antes de vencer
+    for e in f["encaminhamentos"]:
+        esp = (e.get("especialidade") or "").strip()
+        if not esp or re.search(r"(?i)fisioterap|retirada de pontos", esp) or _antigo(e["dia"], hoje):
+            continue
+        val = e.get("validade") or ""
+        if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", val) or val < hoje.isoformat():
+            continue
+        if any(c.get("dia", "") >= e["dia"] and _norm(esp)[:6] in _norm(c.get("especialidade") or "") for c in f["consultas"]):
+            continue   # já houve consulta da especialidade depois do encaminhamento
+        faltam = (date.fromisoformat(val) - hoje).days
+        cands.append(_cand(f"encaminhamento_validade|{e['documento_id']}|{_norm(esp)[:20]}", "consulta", f"Usar o encaminhamento de {esp} antes de vencer",
+                           f"O encaminhamento de {br(e['dia'])} para {esp} vale até {br(val)} (faltam {faltam} dia(s)) e não há consulta dessa especialidade registrada depois dele. "
+                           "Para quê: marcar a consulta dentro da validade, sem precisar pedir um novo encaminhamento.",
+                           max(date.fromisoformat(val) - timedelta(days=14), hoje).isoformat(), [e["documento_id"]], acao=f"marcar consulta de {esp}"))
     # 5. hábitos periódicos a partir dos dados de saúde (sono, passos, luz do dia)
     cands += habitos.sugestoes(f, hoje, _cand)
     import studio_conclusoes as conclusoes
