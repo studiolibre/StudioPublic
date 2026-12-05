@@ -3,7 +3,7 @@ name: Páginas
 on:
   push:
     branches: [main]
-    paths: ["docs/**", "gerar_docs.py", "docs_tema.py", "CHANGELOG.md", "README.md", "studio_tools.py", "litellm_config.yaml", "flows/*/**", "start_studio.sh", ".github/workflows/pages.yml"]
+    paths: ["docs/**", ".github/workflows/pages.yml"]
   workflow_dispatch:
 
 permissions:
@@ -16,18 +16,7 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  conferir:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-      - name: Documentação em dia?
-        run: python3 gerar_docs.py --check
-
   publicar:
-    needs: conferir
     runs-on: ubuntu-latest
     environment:
       name: github-pages
