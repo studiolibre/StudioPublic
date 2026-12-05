@@ -57,7 +57,7 @@ struct RaizView: View {
                 .tabItem { Label("Prontuário", systemImage: "doc.text") }.tag(3)
         }
         .task { await prepararNotificacoes(); await estado.atualizarSugestoes() }
-        .onChange(of: fase) { nova in if nova == .active { Task { await estado.atualizarSugestoes() } } }
+        .onChange(of: fase) { nova in if nova == .active { Task { await estado.atualizarSugestoes(); await Lembretes.reagendar() } } }
         .onChange(of: estado.destino) { _ in abrirDestino() }
         .onAppear { abrirDestino() }
     }

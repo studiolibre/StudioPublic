@@ -27,7 +27,7 @@ def _ler(sql: str, p: tuple = ()) -> list:
         con.close()
 
 
-def registrar(nivel, dia: str = "", hoje: date = None) -> dict:
+def registrar(nivel, dia: str = "", hoje: date = None, acrescentar: bool = False) -> dict:
     hoje = hoje or date.today()
     try:
         n = int(nivel)
@@ -41,14 +41,27 @@ def registrar(nivel, dia: str = "", hoje: date = None) -> dict:
         raise ErroHumor("Data inválida.") from None
     if d > hoje or (hoje - d).days > DIAS_EDITAVEIS:
         raise ErroHumor(f"Só dá para registrar o dia de hoje e os {DIAS_EDITAVEIS} dias anteriores.")
+    agora = datetime.now().isoformat(timespec="seconds")
     con = banco.conectar()
     try:
+        # Sem acrescentar, a nota substitui o dia inteiro; acrescentando (lembretes de várias leituras por dia), a nota do dia é a média das leituras.
+        if not acrescentar:
+            con.execute("DELETE FROM humor_leituras WHERE dia = ?", (d.isoformat(),))
+        con.execute("INSERT INTO humor_leituras (dia, nivel, criado) VALUES (?,?,?)", (d.isoformat(), n, agora))
+        medias = [r[0] for r in con.execute("SELECT nivel FROM humor_leituras WHERE dia = ?", (d.isoformat(),)).fetchall()]
+        nota = min(5, max(1, int(sum(medias) / len(medias) + 0.5)))
         con.execute("INSERT INTO humor_diario (dia, nivel, atualizado) VALUES (?,?,?) ON CONFLICT(dia) DO UPDATE SET nivel=excluded.nivel, atualizado=excluded.atualizado",
-                    (d.isoformat(), n, datetime.now().isoformat(timespec="seconds")))
+                    (d.isoformat(), nota, agora))
         con.commit()
     finally:
         con.close()
-    return {"dia": d.isoformat(), "nivel": n, "rotulo": ROTULOS[n]}
+    return {"dia": d.isoformat(), "nivel": nota, "rotulo": ROTULOS[nota], "leituras": len(medias)}
+
+
+def leituras_do_dia(dia: str = "", hoje: date = None) -> int:
+    """Quantas leituras de humor há no dia (cada lembrete n/N conta uma)."""
+    d = dia or (hoje or date.today()).isoformat()
+    return int(_ler("SELECT COUNT(*) AS n FROM humor_leituras WHERE dia = ?", (d,))[0]["n"])
 
 
 def do_dia(dia: str = "", hoje: date = None) -> int:

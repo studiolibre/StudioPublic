@@ -150,6 +150,7 @@ extension Painel {
     /// Grava o humor de hoje (1 a 5).
     static func registrarHumor(_ nivel: Int) async throws {
         _ = try await chamar("humor", corpo: ["nivel": nivel])
+        Task { await Lembretes.reagendar() }
     }
 
     static func sintomas() async throws -> RespostaSintomas {
@@ -177,6 +178,7 @@ extension Painel {
     /// Marca ou desmarca o remédio tomado hoje.
     static func marcarRemedio(_ chave: String, tomado: Bool) async throws {
         _ = try await chamar("remedios", corpo: ["acao": "marcar", "chave": chave, "tomado": tomado])
+        Task { await Lembretes.reagendar() }
     }
 
     /// Cadastra um remédio sem receita; ele entra na lista na hora.

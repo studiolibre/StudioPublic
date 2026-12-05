@@ -87,7 +87,7 @@ confere("no máximo 5 abas e uma palavra em cada", len(re.findall(r"\.tabItem", 
 confere("subabas no topo de cada aba", "SubabasView" in fontes["Telas.swift"] and "GrupoView" in fontes["Telas.swift"] and "UISegmentedControl" in fontes["Telas.swift"])
 confere("menu Conta à esquerda e Perguntar à direita, com Ajustes dentro de Conta", "BotaoConta" in fontes["Telas.swift"] and "navigationBarLeading" in fontes["Telas.swift"] and "BotaoPerguntar()" in fontes["Telas.swift"] and 'NavigationLink("Ajustes")' in fontes["Telas.swift"] and "/api/app/v1/conta" in todo)
 confere("Sair da conta pede confirmação", "Sair deste aparelho" in fontes["Telas.swift"] and "confirmationDialog" in fontes["Telas.swift"])
-confere("Ajustes com subabas e Ajuda por último", '["Dados", "Avisos", "Ajuda"]' in fontes["Ajustes.swift"])
+confere("Ajustes com subabas e Ajuda por último", '["Dados", "Avisos", "Lembretes", "Ajuda"]' in fontes["Ajustes.swift"])
 confere("nenhum campo de token digitado em Ajustes", "TokenGrupo" not in fontes["Ajustes.swift"] and "Token" not in fontes["Ajustes.swift"] and "ServidorGrupo" not in fontes["Ajustes.swift"])
 confere("coleta, não envio, nos textos do app", "Coletar agora" in fontes["Ajustes.swift"] and "Enviar agora" not in todo and "Dados enviados" not in todo)
 confere("Ajuda diz que os dados não são vendidos nem repassados", "não são vendidos" in fontes["Ajustes.swift"])
@@ -145,5 +145,9 @@ confere("humor do dia no app: seletor em Hábitos, com a semana, pela API do app
 confere("água do app Saúde é lida e a alimentação tem registro simples no app, com a descrição de permissão atualizada",
         "DietaryWater" in fontes["Saude.swift"] and '"dietary_water"' in fontes["Saude.swift"] and "struct HabitosView" in fontes["Agenda.swift"] and "registrarAlimentacao" in fontes["Agenda.swift"] and 'chamar("habitos")' in fontes["Agenda.swift"] and 'chamar("metas"' in fontes["Agenda.swift"] and 'case "habitos": subAcompanhamento = 3' in fontes["Telas.swift"]
         and "água" in yml.split("NSHealthShareUsageDescription")[1].split("\n")[0])
+confere("lembretes do Studio Health no app: notificações locais agendadas do servidor, botões Tomei e Adiar em segundo plano, tela em Ajustes (Ajuda por último)",
+        "struct LembretesView" in fontes["Lembretes.swift"] and "UNCalendarNotificationTrigger" in fontes["Lembretes.swift"] and 'chamar("lembretes"' in fontes["Lembretes.swift"] and 'identifier: "tomei"' in fontes["Lembretes.swift"] and 'identifier: "adiar"' in fontes["Lembretes.swift"]
+        and "beginBackgroundTask" in fontes["StudioApp.swift"] and "Lembretes.registrarCategorias()" in fontes["StudioApp.swift"] and 'titulos = ["Dados", "Avisos", "Lembretes", "Ajuda"]' in fontes["Ajustes.swift"]
+        and "Lembretes.reagendar()" in fontes["Agenda.swift"] and "Lembretes.reagendar()" in fontes["Telas.swift"] and "Incluir no Lembretes" not in todo)
 print("falhas:", falhas)
 sys.exit(1 if falhas else 0)

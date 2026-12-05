@@ -70,6 +70,7 @@ import studio_graficos as graficos  # noqa: E402  (gráficos com descrição em 
 import studio_clinico as clinico  # noqa: E402  (perfil de saúde e sugestões de acompanhamento)
 import studio_humor as humor  # noqa: E402
 import studio_remedios as remedios  # noqa: E402
+import studio_lembretes as lembretes  # noqa: E402
 import studio_sintomas as sintomas  # noqa: E402
 import studio_perfil as perfil_saude  # noqa: E402
 import studio_alimentacao as alimentacao  # noqa: E402  (registro simples de alimentação e água)
@@ -110,7 +111,7 @@ GRUPOS = [("resumo", "Resumo", [("/", "Hoje"), ("/diario", "Dia a dia"), ("/sema
           ("prontuario", "Prontuário", [("/exames", "Exames"), ("/documentos", "Documentos"), ("/receitas", "Receitas"),
                                         ("/atestados", "Atestados"), ("/consultas", "Consultas")]),
           ("acompanhamento", "Acompanhamento", [("/sugestoes", "Sugestões"), ("/habitos", "Hábitos"), ("/ciclo", "Ciclo"), ("/alertas", "Alertas")]),
-          ("ajustes", "Ajustes", [("/perfil", "Perfil de saúde"), ("/dados", "Estado dos dados"), ("/ajuda", "Ajuda")])]
+          ("ajustes", "Ajustes", [("/perfil", "Perfil de saúde"), ("/lembretes", "Lembretes"), ("/dados", "Estado dos dados"), ("/ajuda", "Ajuda")])]
 SECOES = [(g[2][0][0], g[1]) for g in GRUPOS if g[0] != "ajustes"]   # as abas de cima; Ajustes é botão
 
 
@@ -515,6 +516,26 @@ def pg_perfil(q: dict) -> tuple:
     return "Perfil de saúde", corpo
 
 
+def pg_lembretes(q: dict) -> tuple:
+    """Ajustes, Lembretes: um grupo por lembrete, com ligar, horários, dias da semana e (nos remédios) mostrar o nome na notificação."""
+    csrf = (q.get("_csrf") or [""])[0]
+    corpo = ""
+    itens = lembretes.listar()
+    if not any(i["tipo"] == "remedio" for i in itens):
+        corpo += design.forms.group("Remédios", "<p>Os lembretes de remédio aparecem aqui quando há remédios nas suas receitas ou cadastrados em Acompanhamento, Hábitos.</p>")
+    for i in itens:
+        slots = list(i["horarios"]) + [""] * (i["maximo"] - len(i["horarios"]))
+        ident = re.sub(r"[^a-z0-9]+", "-", (i["tipo"] + "-" + i["alvo"]).lower()).strip("-")
+        campos = (f'<p><input type="checkbox" id="lem-{ident}-ativo" name="ativo" value="1"{" checked" if i["ativo"] else ""}><label for="lem-{ident}-ativo">Lembrar</label></p>'
+                  + "".join(f'<p><label for="lem-{ident}-h{n}">Horário {n}</label><input type="time" id="lem-{ident}-h{n}" name="h{n}" value="{e(h)}"></p>' for n, h in enumerate(slots, start=1))
+                  + "".join(f'<p><input type="checkbox" id="lem-{ident}-d{n}" name="d{n}" value="1"{" checked" if str(n) in i["dias"] else ""}><label for="lem-{ident}-d{n}">{e(nome.capitalize())}</label></p>' for n, nome in enumerate(lembretes.DIAS_SEMANA)))
+        if i["tipo"] == "remedio":
+            campos += f'<p><input type="checkbox" id="lem-{ident}-nome" name="mostrar_nome" value="1"{" checked" if i["mostrar_nome"] else ""}><label for="lem-{ident}-nome">Mostrar o nome do remédio na notificação</label></p>'
+        legenda = i["rotulo"] if i["tipo"] == "remedio" else ("Humor, com a contagem de cada registro do dia" if i["tipo"] == "humor" else i["rotulo"])
+        corpo += design.forms.group(legenda, _form("/lembretes/salvar", csrf, campos, "Salvar lembrete", {"tipo": i["tipo"], "alvo": i["alvo"], "maximo": str(i["maximo"])}, legenda))
+    return "Lembretes", corpo
+
+
 def pg_ciclo(q: dict) -> tuple:
     csrf = (q.get("_csrf") or [""])[0]
     if not perfil_saude.ciclo_ativo():
@@ -650,12 +671,17 @@ def pg_habitos(q: dict) -> tuple:
 def acao_clinica(rota: str, c: dict, dono: bool) -> tuple:
     """Executa a gravação pedida por botão. Devolve (rota de volta, ("ok"|"erro", texto)). Erros de validação viram aviso, nunca página de erro."""
     try:
+        if rota == "/lembretes/salvar":
+            maximo = int(c.get("maximo", "6") or 6)
+            r = lembretes.definir(c.get("tipo", ""), c.get("alvo", ""), bool(c.get("ativo")), [c.get(f"h{n}", "") for n in range(1, maximo + 1)],
+                                  "".join(str(n) for n in range(7) if c.get(f"d{n}")), bool(c.get("mostrar_nome")))
+            return "/lembretes", ("ok", "Lembrete salvo." if r["ativo"] else "Lembrete salvo e desligado.")
         if rota == "/habitos/registrar":
             for g, _ in alimentacao.GRUPOS:
                 alimentacao.registrar(g, c.get(g, "0") or "0", c.get("dia", ""))
             return "/habitos", ("ok", "Registro do dia salvo.")
         if rota == "/habitos/humor":
-            r = humor.registrar(c.get("nivel", ""), c.get("dia", ""))
+            r = humor.registrar(c.get("nivel", ""), c.get("dia", ""), acrescentar=lembretes.humor_por_periodos())
             return "/habitos", ("ok", f"Humor de hoje salvo: {r['rotulo']}.")
         if rota == "/perfil/dados":
             if c.get("parte") == "fase":
@@ -724,11 +750,11 @@ def acao_clinica(rota: str, c: dict, dono: bool) -> tuple:
             r = clinico.adiar(sid, 14)
             return "/sugestoes", ("ok", f"Adiada; volta em {exames._br(r['volta_em'])}.")
         return "/sugestoes", ("erro", "Ação desconhecida.")
-    except (clinico.ErroClinico, exames.ErroExames, alimentacao.ErroAlimentacao, humor.ErroHumor, remedios.ErroRemedios, sintomas.ErroSintomas, perfil_saude.ErroPerfil, metas.ErroMetas, ValueError) as err:
+    except (clinico.ErroClinico, exames.ErroExames, alimentacao.ErroAlimentacao, humor.ErroHumor, remedios.ErroRemedios, sintomas.ErroSintomas, perfil_saude.ErroPerfil, metas.ErroMetas, lembretes.ErroLembretes, ValueError) as err:
         return ("/perfil" if rota.startswith("/perfil") else "/ciclo" if rota.startswith("/ciclo") else "/habitos" if rota.startswith("/habitos") else "/sugestoes"), ("erro", str(err)[:300])
 
 
-ROTAS_CLINICAS = ("/perfil/dados", "/ciclo/registrar", "/ciclo/remover", "/perfil/adicionar", "/perfil/remover", "/perfil/concluir", "/perfil/adiar", "/sugestoes/atualizar", "/sugestoes/acao", "/habitos/registrar", "/habitos/metas", "/habitos/humor", "/habitos/sintoma", "/habitos/sintoma-remover", "/habitos/remedios", "/habitos/remedio-adicionar", "/habitos/remedio-remover")
+ROTAS_CLINICAS = ("/lembretes/salvar", "/perfil/dados", "/ciclo/registrar", "/ciclo/remover", "/perfil/adicionar", "/perfil/remover", "/perfil/concluir", "/perfil/adiar", "/sugestoes/atualizar", "/sugestoes/acao", "/habitos/registrar", "/habitos/metas", "/habitos/humor", "/habitos/sintoma", "/habitos/sintoma-remover", "/habitos/remedios", "/habitos/remedio-adicionar", "/habitos/remedio-remover")
 ROTAS_POST = ("/sair", "/alertas/lido", "/perguntar") + ROTAS_CLINICAS
 
 ROTAS = {
@@ -750,6 +776,7 @@ ROTAS = {
     "/consultas": pg_consultas,
     "/perfil": pg_perfil,
     "/ciclo": pg_ciclo,
+    "/lembretes": pg_lembretes,
     "/sugestoes": pg_sugestoes,
     "/habitos": pg_habitos,
     "/dados": pg_dados,
@@ -1033,7 +1060,7 @@ class Painel(nuvem.ManipuladorBase):
         if app_api.ativa() and self.command == "POST" and chave0 == "conferir":
             self._api_conferir()
             return
-        if app_api.ativa() and self.command == "POST" and chave0 in ("sugestoes", "agenda", "perguntar", "alimentacao", "metas", "humor", "remedios", "sintomas", "perfil", "ciclo"):
+        if app_api.ativa() and self.command == "POST" and chave0 in ("sugestoes", "agenda", "perguntar", "alimentacao", "metas", "humor", "remedios", "sintomas", "perfil", "ciclo", "lembretes"):
             self._api_agenda(chave0)
             return
         if not app_api.ativa() or self.command not in ("GET", "HEAD"):
@@ -1090,6 +1117,10 @@ class Painel(nuvem.ManipuladorBase):
                     return
                 if chave == "sintomas":
                     self._json(200, {"ok": True, "dia": date.today().isoformat(), "catalogo": list(sintomas.CATALOGO), "intensidades": [{"nivel": n, "rotulo": r} for n, r in sintomas.INTENSIDADES], "semana": sintomas.semana()})
+                    return
+                if chave == "lembretes":
+                    self._json(200, {"ok": True, "lembretes": lembretes.listar(), "proximos": lembretes.proximos(),
+                                     "dias": list(lembretes.DIAS_SEMANA)})
                     return
                 if chave == "remedios":
                     self._json(200, {"ok": True, "dia": date.today().isoformat(), "remedios": [{k: o[k] for k in ("chave", "nome", "origem", "detalhe", "id", "tomado")} for o in remedios.opcoes()]})
@@ -1346,8 +1377,11 @@ class Painel(nuvem.ManipuladorBase):
                 elif quem == "metas":
                     r = metas.definir(str(dado.get("metrica", "")), dado.get("valor"))
                     self._json(200, {"ok": True, **r})
+                elif quem == "lembretes":
+                    r = lembretes.definir(str(dado.get("tipo", "")), str(dado.get("alvo", "")), dado.get("ativo"), dado.get("horarios") or [], dado.get("dias", "0123456"), dado.get("mostrar_nome", True))
+                    self._json(200, {"ok": True, **r})
                 elif quem == "humor":
-                    r = humor.registrar(dado.get("nivel"), str(dado.get("dia") or "")[:10])
+                    r = humor.registrar(dado.get("nivel"), str(dado.get("dia") or "")[:10], acrescentar=lembretes.humor_por_periodos())
                     self._json(200, {"ok": True, **r})
                 elif quem == "perfil":
                     if isinstance(dado.get("aparelho"), dict):
@@ -1402,7 +1436,7 @@ class Painel(nuvem.ManipuladorBase):
                     self._json(200, {"ok": True, **clinico.adiar(sid, 14)})
                 else:
                     self._json(400, {"ok": False, "motivo": "ação desconhecida"})
-        except (clinico.ErroClinico, exames.ErroExames, alimentacao.ErroAlimentacao, humor.ErroHumor, remedios.ErroRemedios, sintomas.ErroSintomas, perfil_saude.ErroPerfil, metas.ErroMetas) as ex:
+        except (clinico.ErroClinico, exames.ErroExames, alimentacao.ErroAlimentacao, humor.ErroHumor, remedios.ErroRemedios, sintomas.ErroSintomas, perfil_saude.ErroPerfil, metas.ErroMetas, lembretes.ErroLembretes) as ex:
             self._json(400, {"ok": False, "motivo": str(ex)[:200]})
         except Exception as ex:  # noqa: BLE001
             sys.stderr.write(f"{time.strftime('%H:%M:%S')} erro na agenda pelo app: {type(ex).__name__}: {str(ex)[:200]}\n")

@@ -1,16 +1,17 @@
 import SwiftUI
 import UIKit
 
-/// Ajustes: botão no topo, nunca aba. As subabas ficam no topo da tela: Dados, Avisos e Ajuda (Ajuda por último).
+/// Ajustes: botão no topo, nunca aba. As subabas ficam no topo da tela: Dados, Avisos, Lembretes e Ajuda (Ajuda por último).
 struct AjustesView: View {
     @State private var atual = 0
-    private let titulos = ["Dados", "Avisos", "Ajuda"]
+    private let titulos = ["Dados", "Avisos", "Lembretes", "Ajuda"]
 
     var body: some View {
         SubabasView(titulos: titulos, atual: $atual) { i in
             switch i {
             case 0: DadosView()
             case 1: AvisosView()
+            case 2: LembretesView()
             default: AjudaView()
             }
         }

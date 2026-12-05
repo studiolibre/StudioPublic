@@ -19,6 +19,8 @@ final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCent
     func application(_ application: UIApplication,
                      didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]? = nil) -> Bool {
         UNUserNotificationCenter.current().delegate = self
+        Lembretes.registrarCategorias()
+        Task { await Lembretes.reagendar() }
         if Estado.compartilhado.envioAutomatico {
             Saude.compartilhado.iniciarObservadores()
         }
@@ -37,7 +39,20 @@ final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCent
     /// O toque na notificação leva direto à tela da informação (o servidor manda `destino`; o app abre a aba e a subaba certas).
     func userNotificationCenter(_ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse,
                                 withCompletionHandler completionHandler: @escaping () -> Void) {
-        if let d = response.notification.request.content.userInfo["destino"] as? String {
+        let conteudo = response.notification.request.content
+        let acao = response.actionIdentifier
+        if acao == "tomei" || acao == "adiar" {
+            // Botão da notificação de remédio: resolve em segundo plano, sem abrir o app.
+            var tarefa = UIBackgroundTaskIdentifier.invalid
+            tarefa = UIApplication.shared.beginBackgroundTask { UIApplication.shared.endBackgroundTask(tarefa) }
+            Task {
+                await Lembretes.responder(acao, conteudo.userInfo, conteudo)
+                UIApplication.shared.endBackgroundTask(tarefa)
+                completionHandler()
+            }
+            return
+        }
+        if let d = conteudo.userInfo["destino"] as? String {
             Task { @MainActor in Estado.compartilhado.destino = d }
         }
         completionHandler()

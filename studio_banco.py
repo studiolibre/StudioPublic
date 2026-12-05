@@ -450,6 +450,25 @@ CREATE TABLE IF NOT EXISTS humor_diario (
     atualizado TEXT NOT NULL DEFAULT ''
 );
 
+CREATE TABLE IF NOT EXISTS humor_leituras (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    dia TEXT NOT NULL,                          -- AAAA-MM-DD
+    nivel INTEGER NOT NULL,                     -- 1 a 5; um dia pode ter várias leituras (manhã, tarde, noite)
+    criado TEXT NOT NULL DEFAULT ''
+);
+CREATE INDEX IF NOT EXISTS ix_humor_leituras_dia ON humor_leituras (dia);
+
+CREATE TABLE IF NOT EXISTS lembretes (
+    tipo TEXT NOT NULL,                         -- remedio | humor (ver studio_lembretes.TIPOS)
+    alvo TEXT NOT NULL DEFAULT '',              -- chave do remédio; vazio nos tipos gerais
+    ativo INTEGER NOT NULL DEFAULT 0,
+    horarios TEXT NOT NULL DEFAULT '',          -- HH:MM separados por vírgula
+    dias TEXT NOT NULL DEFAULT '0123456',       -- dias da semana (0 segunda a 6 domingo)
+    mostrar_nome INTEGER NOT NULL DEFAULT 1,    -- mostrar o nome do remédio na notificação
+    atualizado TEXT NOT NULL DEFAULT '',
+    PRIMARY KEY (tipo, alvo)
+);
+
 CREATE TABLE IF NOT EXISTS agenda_saude (
     chave TEXT PRIMARY KEY,                     -- tipo|origem|dia: o mesmo item nunca vira dois eventos
     tipo TEXT NOT NULL,                         -- consulta, renovacao_receita (ver studio_agenda.DESTINOS)
