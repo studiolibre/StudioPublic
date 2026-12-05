@@ -139,6 +139,7 @@ confere("toque na notificação abre a tela da informação: delegado de notific
 confere("sugestões: a lista só tem Ver sugestão e os botões ficam na tela da sugestão, com o porquê e a origem",
         "SugestaoDetalheView" in fontes["Agenda.swift"] and 'Button("Ver sugestão")' in fontes["Agenda.swift"] and 'Section("Por quê e para quê")' in fontes["Agenda.swift"] and 'Sugerido em' in fontes["Agenda.swift"] and 'Para: ' not in fontes["Agenda.swift"] and 'accessibilityLabel("Recusar: ' not in fontes["Agenda.swift"] and 'accessibilityLabel("Aceitar: ' not in fontes["Agenda.swift"] and 'Section("Com base em")' in fontes["Agenda.swift"]
         and "navigationDestination(item" not in fontes["Agenda.swift"])
+confere("humor do dia no app: seletor em Hábitos, com a semana, pela API do app", "registrarHumor" in fontes["Agenda.swift"] and 'Section("Humor de hoje")' in fontes["Agenda.swift"] and 'chamar("humor"' in fontes["Agenda.swift"])
 confere("água do app Saúde é lida e a alimentação tem registro simples no app, com a descrição de permissão atualizada",
         "DietaryWater" in fontes["Saude.swift"] and '"dietary_water"' in fontes["Saude.swift"] and "struct HabitosView" in fontes["Agenda.swift"] and "registrarAlimentacao" in fontes["Agenda.swift"] and 'chamar("habitos")' in fontes["Agenda.swift"] and 'chamar("metas"' in fontes["Agenda.swift"] and 'case "habitos": subAcompanhamento = 3' in fontes["Telas.swift"]
         and "água" in yml.split("NSHealthShareUsageDescription")[1].split("\n")[0])

@@ -86,7 +86,7 @@ FAQ = {
         ("Como funcionam as sugestões de acompanhamento?",
          "Elas nascem dos seus documentos, exames e medidas. A lista mostra só o título; ao abrir uma sugestão você vê por que ela existe e de quais documentos veio, e só então escolhe Aceitar, Adiar ou Recusar. Nada vira lembrete ou evento sem o seu aceite."),
         ("Para que serve o registro de alimentação?",
-         "Em Acompanhamento, na subaba Hábitos, você define metas diárias (água, frutas e legumes, passos e sono), anota por dia as porções de frutas, de legumes e verduras, de alimentos integrais e os copos de água. A água do app Saúde também é lida. Com esses dados o Health sugere hábitos, como beber mais água ou incluir mais frutas e legumes, quando o seu registro indica essa necessidade. Com metas definidas, as sugestões usam o seu valor e a subaba mostra em quantos dos últimos 7 dias a meta foi cumprida. Depois de 14 dias de um hábito aceito, o Health compara a sua média antes e depois e avisa quando houve melhora."),
+         "Em Acompanhamento, na subaba Hábitos, você define metas diárias (água, frutas e legumes, passos e sono), anota por dia as porções de frutas, de legumes e verduras, de alimentos integrais e os copos de água, e registra o humor do dia de 1 a 5. A água do app Saúde também é lida. Com esses dados o Health sugere hábitos, como beber mais água ou incluir mais frutas e legumes, quando o seu registro indica essa necessidade. Com metas definidas, as sugestões usam o seu valor e a subaba mostra em quantos dos últimos 7 dias a meta foi cumprida. Depois de 14 dias de um hábito aceito, o Health compara a sua média antes e depois e avisa quando houve melhora."),
     ],
     "news": [
         ("De onde vêm as notícias?",

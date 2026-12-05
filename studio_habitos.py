@@ -25,6 +25,7 @@ HRV_CAI_PCT = 0.20             # variabilidade pelo menos 20% abaixo do normal d
 AGUA_BAIXA_ML = 1500           # média abaixo de 1,5 L de água por dia (registro da pessoa ou app Saúde)
 FRUTAS_LEGUMES_BAIXO = 3       # média abaixo de 3 porções de frutas e legumes por dia (a orientação geral é de pelo menos 5)
 INTEGRAIS_BAIXO = 2            # média abaixo de 2 porções de alimentos integrais por dia
+HUMOR_BAIXO = 2.5              # média de humor (1 a 5) igual ou abaixo de 2,5
 TREINO_ALTO_MIN = 45           # média de exercício que pede reforço de hidratação
 
 
@@ -51,6 +52,11 @@ def _semana(hoje: date) -> str:
 def _em_pausa(f: dict, habito: str, hoje: date) -> bool:
     corte = (hoje - timedelta(days=PAUSA_RECUSA)).isoformat()
     return any(r["chave"].startswith(f"habito|{habito}|") and (r.get("atualizado") or "")[:10] >= corte for r in f.get("habitos_recusados", []))
+
+
+def m_sono_baixo(sono: dict, ini: date, fim: date) -> bool:
+    m, n = _media(sono, ini, fim)
+    return m is not None and n >= MINIMO_DIAS and m < metas.limite("sono", SONO_BAIXO_MIN)
 
 
 def sugestoes(f: dict, hoje: date, cand) -> list:
@@ -110,6 +116,17 @@ def sugestoes(f: dict, hoje: date, cand) -> list:
                               f"Nos últimos {len(dias_int)} dias com registro você anotou em média {media_int:.1f} porções de alimentos integrais por dia".replace(".", ",") +
                               ". Pão, arroz e massas integrais, aveia e leguminosas são fontes de fibras, que ajudam a digestão e o controle do açúcar e do colesterol no sangue.",
                               hoje.isoformat(), [], acao="incluir alimentos integrais"))
+
+    import studio_humor as humor
+    hm, nh_ = _media(humor.serie(de), ini, fim)
+    if hm is not None and nh_ >= MINIMO_DIAS and hm <= HUMOR_BAIXO and not _em_pausa(f, "humor", hoje):
+        cruz = ""
+        if m_sono_baixo(sono, ini, fim):
+            cruz = " No mesmo período o sono também ficou curto, e dormir pouco costuma pesar no humor."
+        saida.append(cand(f"habito|humor|{semana}", "habito", "Reservar um tempo para o bem-estar esta semana",
+                          f"Nos últimos {nh_} dias com registro o seu humor ficou em média {hm:.1f} de 5".replace(".", ",") + "." + cruz +
+                          " Uma pausa no dia, um passeio ou uma conversa com alguém de confiança ajudam; se esse humor continuar, vale conversar com um profissional de saúde.",
+                          hoje.isoformat(), [], acao="reservar um tempo para o bem-estar"))
 
     exer, ne = _media(_serie("x:apple_exercise_time", de), ini, fim)
     if exer is not None and ne >= MINIMO_DIAS and exer < EXERCICIO_BAIXO_MIN and not _em_pausa(f, "exercicio", hoje):

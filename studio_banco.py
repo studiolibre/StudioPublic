@@ -413,6 +413,12 @@ CREATE TABLE IF NOT EXISTS alimentacao_diaria (
     PRIMARY KEY (dia, grupo)
 );
 
+CREATE TABLE IF NOT EXISTS humor_diario (
+    dia TEXT PRIMARY KEY,                       -- AAAA-MM-DD
+    nivel INTEGER NOT NULL,                     -- 1 (muito baixo) a 5 (muito bom), registrado pela própria pessoa
+    atualizado TEXT NOT NULL DEFAULT ''
+);
+
 CREATE TABLE IF NOT EXISTS agenda_saude (
     chave TEXT PRIMARY KEY,                     -- tipo|origem|dia: o mesmo item nunca vira dois eventos
     tipo TEXT NOT NULL,                         -- consulta, renovacao_receita (ver studio_agenda.DESTINOS)

@@ -34,6 +34,9 @@ struct DiaAlimentar: Decodable, Identifiable {
     let agua: Int
     var id: String { dia }
 }
+struct NivelHumor: Decodable, Identifiable { let nivel: Int; let rotulo: String; var id: Int { nivel } }
+struct DiaHumor: Decodable, Identifiable { let dia: String; let nivel: Int; let rotulo: String; var id: String { dia } }
+struct RespostaHumor: Decodable { let dia: String; let nivel: Int; let niveis: [NivelHumor]; let semana: [DiaHumor] }
 struct RespostaAlimentacao: Decodable { let dia: String; let grupos: [GrupoAlimentar]; let semana: [DiaAlimentar] }
 
 struct MetaApp: Decodable, Identifiable {
@@ -130,6 +133,17 @@ extension Painel {
         let dados = try await chamar("alimentacao")
         guard let r = try? JSONDecoder().decode(RespostaAlimentacao.self, from: dados) else { throw ErroPainel.formato }
         return r
+    }
+
+    static func humor() async throws -> RespostaHumor {
+        let dados = try await chamar("humor")
+        guard let r = try? JSONDecoder().decode(RespostaHumor.self, from: dados) else { throw ErroPainel.formato }
+        return r
+    }
+
+    /// Grava o humor de hoje (1 a 5).
+    static func registrarHumor(_ nivel: Int) async throws {
+        _ = try await chamar("humor", corpo: ["nivel": nivel])
     }
 
     static func habitos() async throws -> RespostaHabitos {
@@ -398,6 +412,7 @@ struct HabitosView: View {
     @State private var andamento: [AndamentoApp] = []
     @State private var grupos: [GrupoAlimentar] = []
     @State private var semana: [DiaAlimentar] = []
+    @State private var humor: RespostaHumor?
     @State private var carregou = false
     @State private var aviso: String?
     @State private var erro: String?
@@ -442,6 +457,17 @@ struct HabitosView: View {
                     }
                 }.grupoStudio()
             }
+            if let h = humor {
+                Section("Humor de hoje") {
+                    Picker("Como você está hoje", selection: Binding(get: { h.nivel }, set: { novo in Task { await gravarHumor(novo) } })) {
+                        Text("Escolha o seu humor").tag(0)
+                        ForEach(h.niveis) { n in Text("\(n.nivel) - \(n.rotulo)").tag(n.nivel) }
+                    }
+                }.grupoStudio()
+                Section("Humor dos últimos 7 dias") {
+                    ForEach(h.semana.reversed()) { d in Text("\(dataBR(d.dia)): \(d.rotulo)") }
+                }.grupoStudio()
+            }
             if !semana.isEmpty {
                 Section("Últimos 7 dias") {
                     ForEach(semana.reversed()) { d in
@@ -460,6 +486,7 @@ struct HabitosView: View {
         do {
             let r = try await Painel.alimentacao()
             grupos = r.grupos; semana = r.semana; erro = nil
+            humor = try? await Painel.humor()
             if let h = try? await Painel.habitos() { metas = h.metas; andamento = h.andamento }
         } catch {
             erro = (error as? LocalizedError)?.errorDescription ?? error.localizedDescription
@@ -472,6 +499,19 @@ struct HabitosView: View {
             try await Painel.definirMeta(chave, valor: valor)
             erro = nil
             if let h = try? await Painel.habitos() { metas = h.metas }
+        } catch {
+            let m = (error as? LocalizedError)?.errorDescription ?? error.localizedDescription
+            erro = m; anunciar(m)
+            await carregar()
+        }
+    }
+
+    private func gravarHumor(_ nivel: Int) async {
+        guard nivel > 0 else { return }
+        do {
+            try await Painel.registrarHumor(nivel)
+            erro = nil
+            humor = try? await Painel.humor()
         } catch {
             let m = (error as? LocalizedError)?.errorDescription ?? error.localizedDescription
             erro = m; anunciar(m)
