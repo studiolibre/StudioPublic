@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 """Lembretes do próprio Studio Health: a pessoa escolhe, por tipo, os horários e os dias em que quer ser lembrada.
 
-Tipos (fase 1): remedio (um lembrete por remédio, horários fixos, sem contagem) e humor (de 1 a 5 leituras por dia, com a contagem n/N no texto).
+Tipos (fase 1): remedio (um lembrete por remédio, horários fixos, sem contagem) e humor (de 1 a 3 leituras por dia, com a contagem n/N no texto).
 O servidor guarda a configuração e calcula as notificações dos próximos dias com o texto pronto; o app do iPhone as agenda no próprio aparelho
-(funcionam sem internet) e os demais clientes reaproveitam o mesmo cálculo. Remédio já marcado como tomado e leitura de humor já feita não geram
-aviso no dia. O horário é sempre escolhido pela pessoa: o app não deduz horário nem dose a partir de receita.
+(funcionam sem internet) e os demais clientes reaproveitam o mesmo cálculo. Horário de remédio já coberto por uma dose registrada (a 2ª dose cobre o 2º horário) e leitura de humor já feita não geram
+aviso no dia. O horário é sempre escolhido pela pessoa (um remédio pode ter até 6 por dia, como 6 em 6 horas); o app não deduz horário nem dose a partir
+de receita. Só os dias da semana podem vir sugeridos, quando a posologia da receita os diz de forma explícita (segunda a sexta, fins de semana).
 """
 import re
 import sys
@@ -19,7 +20,7 @@ import studio_remedios as remedios  # noqa: E402
 # contagem: a notificação diz n/N (só nos hábitos que se anotam várias vezes ao dia); maximo: quantos horários por dia.
 TIPOS = {
     "remedio": {"rotulo": "Remédio", "por_alvo": True, "contagem": False, "maximo": 6},
-    "humor": {"rotulo": "Humor", "por_alvo": False, "contagem": True, "maximo": 5},
+    "humor": {"rotulo": "Humor", "por_alvo": False, "contagem": True, "maximo": 3},
 }
 DIAS_SEMANA = ("segunda", "terça", "quarta", "quinta", "sexta", "sábado", "domingo")
 JANELA_DIAS = 3
@@ -58,6 +59,39 @@ def _dias(valor) -> str:
         valor = "".join(str(x) for x in valor)
     d = "".join(sorted({c for c in str(valor or "") if c in "0123456"}))
     return d
+
+
+_ORDEM_DIAS = {"segunda": 0, "2a": 0, "terca": 1, "3a": 1, "quarta": 2, "4a": 2, "quinta": 3, "5a": 3,
+               "sexta": 4, "6a": 4, "sabado": 5, "domingo": 6}
+
+
+def dias_da_posologia(texto: str) -> str:
+    """Dias da semana ditos de forma explícita na posologia da receita ("segunda a sexta", "aos sábados e domingos", "dias úteis"); vazio quando não há."""
+    import unicodedata
+    t = unicodedata.normalize("NFKD", str(texto or "")).encode("ascii", "ignore").decode().lower()
+    t = re.sub(r"(\d)\s*[ªº]", r"\1a", t).replace("-feira", "").replace("feira", "")
+    nomes = "|".join(sorted(_ORDEM_DIAS, key=len, reverse=True))
+    if re.search(r"dias? uteis", t):
+        return "01234"
+    if re.search(r"fins? de semana|final de semana", t):
+        return "56"
+    m = re.search(rf"\b({nomes})s?\s*(?:a|ate|-)\s*({nomes})s?\b", t)
+    if m:
+        a, b = _ORDEM_DIAS[m.group(1)], _ORDEM_DIAS[m.group(2)]
+        return "".join(sorted(str(i) for i in (range(a, b + 1) if a <= b else list(range(a, 7)) + list(range(0, b + 1)))))
+    achados = sorted({_ORDEM_DIAS[x] for x in re.findall(rf"\b({nomes})s?\b", t)})
+    return "".join(str(i) for i in achados) if achados and re.search(r"\bs?(?:aos?|nas?|nos?|toda|todo|todas|todos|e)\b", t) else ""
+
+
+def _sugestao_dias(chave: str) -> str:
+    con = banco.conectar()
+    try:
+        for x in con.execute("SELECT medicamento, posologia FROM receitas ORDER BY dia DESC, id DESC"):
+            if remedios._chave(x["medicamento"]) == chave:
+                return dias_da_posologia(x["posologia"])
+    finally:
+        con.close()
+    return ""
 
 
 def _alvos(tipo: str) -> list:
@@ -103,10 +137,11 @@ def listar() -> list:
     for tipo, info in TIPOS.items():
         for alvo, nome in _alvos(tipo):
             r = salvos.get((tipo, alvo))
+            sug = _sugestao_dias(alvo) if tipo == "remedio" else ""
             saida.append({
                 "tipo": tipo, "alvo": alvo, "rotulo": nome or info["rotulo"], "grupo": info["rotulo"],
                 "ativo": bool(r and r["ativo"]), "horarios": [h for h in (r["horarios"] if r else "").split(",") if h],
-                "dias": r["dias"] if r else "0123456", "mostrar_nome": bool(r["mostrar_nome"]) if r else True,
+                "dias": r["dias"] if r else (sug or "0123456"), "dias_sugeridos": sug, "mostrar_nome": bool(r["mostrar_nome"]) if r else True,
                 "maximo": info["maximo"], "contagem": info["contagem"],
             })
     return saida
@@ -128,7 +163,7 @@ def _texto(item: dict, h: str, n: int, total: int) -> str:
 def proximos(agora: datetime = None, dias: int = JANELA_DIAS) -> list:
     """Notificações dos próximos dias (a partir de agora), com o texto pronto e o destino no app, em ordem de horário."""
     agora = agora or datetime.now()
-    tomados = {o["chave"] for o in remedios.opcoes(agora.date()) if o["tomado"]}
+    doses = {o["chave"]: o["doses"] for o in remedios.opcoes(agora.date())}
     feitas_humor = humor.leituras_do_dia(hoje=agora.date())
     saida = []
     for item in listar():
@@ -143,7 +178,7 @@ def proximos(agora: datetime = None, dias: int = JANELA_DIAS) -> list:
                 quando = datetime.combine(d, datetime.strptime(h, "%H:%M").time())
                 if quando <= agora:
                     continue
-                if delta == 0 and item["tipo"] == "remedio" and item["alvo"] in tomados:
+                if delta == 0 and item["tipo"] == "remedio" and doses.get(item["alvo"], 0) >= n:
                     continue
                 if delta == 0 and item["tipo"] == "humor" and feitas_humor >= n:
                     continue

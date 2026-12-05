@@ -252,43 +252,43 @@ confere("conferência sem token: 401", st == 401, (st, j))
 import studio_clinico as _cl  # noqa: E402
 amanha = (datetime.now() + timedelta(days=20)).strftime("%Y-%m-%d")
 with banco.da_pessoa(PC):
-    for ch, tp, ti in (("t-cons", "consulta", "Consulta de retorno"), ("t-perg", "habito", "Dormir mais cedo esta semana")):
+    for ch, tp, ti in (("modelo|t-cons", "consulta", "Consulta de retorno"), ("modelo|t-perg", "habito", "Dormir mais cedo esta semana")):
         ex._escrever(lambda con, ch=ch, tp=tp, ti=ti: con.execute(
             "INSERT INTO sugestoes_saude (chave, tipo, titulo, motivo, quando, base, origem, estado, criado, atualizado, compromisso, acao) VALUES (?,?,?,?,?,?,?,'aberta',?,?,?,?)",
             (ch, tp, ti, "Motivo de teste", "", "", "regra", agora, agora, "", "marcar consulta" if tp == "consulta" else "dormir mais cedo")))
     ids_s = {r["chave"]: r["id"] for r in ex._ler("SELECT id, chave FROM sugestoes_saude")}
 st, j = pedir("/api/app/v1/sugestoes", tok4)
-confere("convidado lista as sugestões abertas no modo aparelho", st == 200 and j.get("modo") == "aparelho" and {ids_s["t-cons"], ids_s["t-perg"]} <= {x["id"] for x in j.get("sugestoes", [])}, (st, str(j)[:300]))
+confere("convidado lista as sugestões abertas no modo aparelho", st == 200 and j.get("modo") == "aparelho" and {ids_s["modelo|t-cons"], ids_s["modelo|t-perg"]} <= {x["id"] for x in j.get("sugestoes", [])}, (st, str(j)[:300]))
 st, j = pedir("/api/app/v1/sugestoes", tok_doc)
 confere("a lista do dono não traz as sugestões do convidado", st == 200 and j.get("modo") == "aparelho" and all(x["titulo"] != "Consulta de retorno" for x in j["sugestoes"]), (st, str(j)[:200]))
 st, j = pedir("/api/app/v1/sugestoes", None)
 confere("sugestões sem token: 401", st == 401, (st, j))
-st, j = pedir("/api/app/v1/sugestoes", tok4, metodo="POST", corpo={"id": ids_s["t-cons"], "acao": "aceitar", "data": amanha, "hora": "14:30"})
+st, j = pedir("/api/app/v1/sugestoes", tok4, metodo="POST", corpo={"id": ids_s["modelo|t-cons"], "acao": "aceitar", "data": amanha, "hora": "14:30"})
 cr = j.get("criar", {})
 confere("aceitar no convidado só prepara: devolve o evento para o app criar", st == 200 and j.get("modo") == "aparelho" and cr.get("destino") == "evento" and cr.get("dia") == amanha and cr.get("hora") == "14:30" and "Studio Health" in cr.get("titulo", ""), (st, j))
 with banco.da_pessoa(PC):
-    estado = ex._ler("SELECT estado FROM sugestoes_saude WHERE id = ?", (ids_s["t-cons"],))[0]["estado"]
+    estado = ex._ler("SELECT estado FROM sugestoes_saude WHERE id = ?", (ids_s["modelo|t-cons"],))[0]["estado"]
 confere("preparar não muda o estado da sugestão", estado == "aberta", estado)
-st, j = pedir("/api/app/v1/sugestoes", tok4, metodo="POST", corpo={"id": ids_s["t-cons"], "acao": "aceitar", "data": "2020-01-01"})
+st, j = pedir("/api/app/v1/sugestoes", tok4, metodo="POST", corpo={"id": ids_s["modelo|t-cons"], "acao": "aceitar", "data": "2020-01-01"})
 confere("data passada é recusada", st == 400 and "motivo" in j, (st, j))
-st, j = pedir("/api/app/v1/sugestoes", tok4, metodo="POST", corpo={"id": ids_s["t-cons"], "acao": "aceitar"})
+st, j = pedir("/api/app/v1/sugestoes", tok4, metodo="POST", corpo={"id": ids_s["modelo|t-cons"], "acao": "aceitar"})
 confere("sem data a consulta vira lembrete", st == 200 and j.get("criar", {}).get("destino") == "lembrete", (st, j))
-st, j = pedir("/api/app/v1/sugestoes", tok4, metodo="POST", corpo={"id": ids_s["t-cons"], "acao": "concluir"})
+st, j = pedir("/api/app/v1/sugestoes", tok4, metodo="POST", corpo={"id": ids_s["modelo|t-cons"], "acao": "concluir"})
 confere("concluir marca como aceita", st == 200 and j.get("estado") == "aceita", (st, j))
-st, j = pedir("/api/app/v1/sugestoes", tok4, metodo="POST", corpo={"id": ids_s["t-cons"], "acao": "concluir"})
+st, j = pedir("/api/app/v1/sugestoes", tok4, metodo="POST", corpo={"id": ids_s["modelo|t-cons"], "acao": "concluir"})
 confere("concluir duas vezes é aceito sem efeito (idempotente)", st == 200 and j.get("estado") == "aceita", (st, j))
-st, j = pedir("/api/app/v1/sugestoes", tok4, metodo="POST", corpo={"id": ids_s["t-cons"], "acao": "recusar"})
+st, j = pedir("/api/app/v1/sugestoes", tok4, metodo="POST", corpo={"id": ids_s["modelo|t-cons"], "acao": "recusar"})
 confere("sugestão já aceita não é recusada depois", st == 400, (st, j))
-st, j = pedir("/api/app/v1/sugestoes", tok4, metodo="POST", corpo={"id": ids_s["t-perg"], "acao": "aceitar"})
+st, j = pedir("/api/app/v1/sugestoes", tok4, metodo="POST", corpo={"id": ids_s["modelo|t-perg"], "acao": "aceitar"})
 cr = j.get("criar", {})
 confere("aceitar um hábito prepara um lembrete às 21h num dia útil, sem pedir data", st == 200 and cr.get("destino") == "lembrete" and cr.get("hora") == "21:00"
         and datetime.strptime(cr.get("dia", "2000-01-01"), "%Y-%m-%d").weekday() < 5, (st, j))
-st, j = pedir("/api/app/v1/sugestoes", tok4, metodo="POST", corpo={"id": ids_s["t-perg"], "acao": "responder", "texto": "x"})
+st, j = pedir("/api/app/v1/sugestoes", tok4, metodo="POST", corpo={"id": ids_s["modelo|t-perg"], "acao": "responder", "texto": "x"})
 confere("responder por texto não existe mais", st == 400, (st, j))
-st, j = pedir("/api/app/v1/sugestoes", tok4, metodo="POST", corpo={"id": ids_s["t-perg"], "acao": "concluir"})
+st, j = pedir("/api/app/v1/sugestoes", tok4, metodo="POST", corpo={"id": ids_s["modelo|t-perg"], "acao": "concluir"})
 confere("concluir o hábito marca como aceito", st == 200 and j.get("estado") == "aceita", (st, j))
 st, j = pedir("/api/app/v1/sugestoes", tok4)
-confere("as tratadas saem da lista", st == 200 and not ({ids_s["t-cons"], ids_s["t-perg"]} & {x["id"] for x in j.get("sugestoes", [])}), (st, str(j)[:200]))
+confere("as tratadas saem da lista", st == 200 and not ({ids_s["modelo|t-cons"], ids_s["modelo|t-perg"]} & {x["id"] for x in j.get("sugestoes", [])}), (st, str(j)[:200]))
 st, j = pedir("/api/app/v1/sugestoes", tok4, metodo="POST", corpo={"id": 99999, "acao": "recusar"})
 confere("sugestão inexistente: 400 sem terminal", st == 400 and "studio" not in j.get("motivo", ""), (st, j))
 st, j = pedir("/api/app/v1/sugestoes", tok4, metodo="POST", corpo={"id": 1, "acao": "voar"})

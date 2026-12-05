@@ -132,6 +132,7 @@ def sugestoes(f: dict, hoje: date, cand) -> list:
 
     saida.extend(_regra_remedios(f, hoje, ini, fim, semana, cand))
     saida.extend(_regra_sintomas(f, hoje, ini, fim, semana, cand))
+    saida.extend(_regra_horario_remedios(f, hoje, ini, fim, semana, cand))
 
     exer, ne = _media(_serie("x:apple_exercise_time", de), ini, fim)
     if exer is not None and ne >= MINIMO_DIAS and exer < EXERCICIO_BAIXO_MIN and not _em_pausa(f, "exercicio", hoje):
@@ -210,4 +211,104 @@ def _regra_sintomas(f: dict, hoje: date, ini: date, fim: date, semana: str, cand
                           f"Nos últimos {len(ate)} dias com registro você anotou {nome.lower()}{', com episódios fortes' if forte else ''}. "
                           "Para quê: levar ao médico o histórico dos dias e da intensidade ajuda a entender o que está acontecendo e a combinar o acompanhamento." + urgente,
                           hoje.isoformat(), [], acao="conversar com o médico sobre o sintoma"))
+    return saida
+
+
+# ---- Horário do remédio: conversas com o médico a partir do cruzamento de dados (nunca mexe em dose nem em remédio por conta própria) ----
+ANTIDEPRESSIVOS = ("sertralina", "fluoxetina", "escitalopram", "citalopram", "paroxetina", "venlafaxina", "desvenlafaxina", "duloxetina",
+                   "bupropiona", "mirtazapina", "vortioxetina", "amitriptilina", "nortriptilina", "fluvoxamina", "clomipramina", "imipramina")
+PARA_DORMIR = ("zolpidem", "zopiclona", "eszopiclona", "melatonina", "trazodona", "flurazepam", "doxepina")
+HUMOR_MIN_LEITURAS = 3         # leituras de humor em cada período para valer
+HUMOR_BOM = 3.5                # média "boa"
+HUMOR_RUIM = 2.5               # média "baixa"
+DOSES_MINIMAS = 3              # doses registradas, com hora, para saber o horário em que o remédio costuma ser tomado
+HORA_TARDE_ANTIDEPRESSIVO = 10 * 60   # tomado a partir das 10h: dá para conversar sobre tomar mais cedo
+HORA_TARDE_SONO = 23 * 60             # remédio para dormir tomado a partir das 23h
+HISTORICO_BLOQUEIO = 56               # dias sem repetir uma direção que a pessoa já aceitou ou deixou em aberto
+
+
+def _minutos(hhmm: str) -> int:
+    h, m = hhmm.split(":")
+    return int(h) * 60 + int(m)
+
+
+def _mediana(v: list):
+    v = sorted(v)
+    return v[len(v) // 2] if v else None
+
+
+def direcao_ja_tratada(f: dict, direcao: str, hoje: date) -> bool:
+    """Regra C: uma direção de sugestão (ex.: horario-humor|sertralina) que a pessoa recusou em qualquer época não volta; a aceita ou ainda aberta
+    só volta depois de 56 dias. Vale para toda sugestão desse tipo: olhar o histórico de aceites e recusas antes de sugerir."""
+    corte = (hoje - timedelta(days=HISTORICO_BLOQUEIO)).isoformat()
+    for r in f.get("horarios_historico", []):
+        if not r["chave"].startswith(f"habito|{direcao}|"):
+            continue
+        if r["estado"] == "recusada":
+            return True
+        if (r.get("atualizado") or "")[:10] >= corte:
+            return True
+    return False
+
+
+def humor_por_periodo(de: str) -> dict:
+    """{manha, tarde, noite: (média, leituras)} das leituras de humor com hora, desde a data."""
+    con = banco.conectar()
+    try:
+        linhas = con.execute("SELECT nivel, criado FROM humor_leituras WHERE dia >= ?", (de,)).fetchall()
+    finally:
+        con.close()
+    grupos = {"manha": [], "tarde": [], "noite": []}
+    for n, criado in linhas:
+        try:
+            h = int(str(criado)[11:13])
+        except ValueError:
+            continue
+        grupos["manha" if h < 12 else "tarde" if h < 18 else "noite"].append(n)
+    return {k: ((sum(v) / len(v)) if v else None, len(v)) for k, v in grupos.items()}
+
+
+def _regra_horario_remedios(f: dict, hoje: date, ini: date, fim: date, semana: str, cand) -> list:
+    """A) humor baixo de manhã e bom à tarde e à noite, com antidepressivo tomado tarde: conversar com o médico sobre tomar mais cedo.
+    B) sono curto com remédio para dormir tomado tarde: conversar com o médico sobre tomar mais cedo.
+    Só com dado real (leituras de humor por período, horas das doses, noites de sono) e sem repetir direção já recusada (regra C)."""
+    import studio_remedios as rem
+    saida = []
+    de14 = (hoje - timedelta(days=14)).isoformat()
+    opcoes = rem.opcoes(hoje)
+    # A
+    per = humor_por_periodo(de14)
+    (mm, nm), (mt, nt), (mn, nn) = per["manha"], per["tarde"], per["noite"]
+    if mm is not None and mt is not None and nm >= HUMOR_MIN_LEITURAS and nt >= HUMOR_MIN_LEITURAS \
+            and mm <= HUMOR_RUIM and mt >= HUMOR_BOM and (mn is None or mn >= mt):
+        for o in opcoes:
+            if not any(a in rem._chave(o["nome"]) for a in ANTIDEPRESSIVOS):
+                continue
+            horas = [_minutos(h) for h in rem.horas_das_doses(o["chave"], de14)]
+            mediana = _mediana(horas)
+            direcao = f"horario-humor|{o['chave']}"
+            if len(horas) < DOSES_MINIMAS or mediana < HORA_TARDE_ANTIDEPRESSIVO or direcao_ja_tratada(f, direcao, hoje):
+                continue
+            noite = f" e {mn:.1f} à noite" if mn is not None else ""
+            saida.append(cand(f"habito|{direcao}|{semana}", "consulta", f"Conversar com o médico sobre o horário de {o['nome']}",
+                              f"Nos últimos 14 dias, seu humor ficou em média {mm:.1f} de manhã e {mt:.1f} à tarde{noite}, e você costuma tomar {o['nome']} por volta das "
+                              f"{mediana // 60:02d}h{mediana % 60:02d}. Para quê: vale perguntar ao médico se tomar mais cedo no dia faz sentido. Não mude o horário nem o remédio por conta própria.",
+                              hoje.isoformat(), [], acao="conversar com o médico sobre o horário do remédio"))
+    # B
+    sono = _serie("sono_total", (fim - timedelta(days=JANELA + BASE_DIAS)).isoformat())
+    ms, ns = _media(sono, ini, fim)
+    if ms is not None and ns >= MINIMO_DIAS and ms < metas.limite("sono", SONO_BAIXO_MIN):
+        for o in opcoes:
+            if not any(a in rem._chave(o["nome"]) for a in PARA_DORMIR):
+                continue
+            horas = [(_minutos(h) + (24 * 60 if _minutos(h) < 5 * 60 else 0)) for h in rem.horas_das_doses(o["chave"], de14)]
+            mediana = _mediana(horas)
+            direcao = f"horario-sono|{o['chave']}"
+            if len(horas) < DOSES_MINIMAS or mediana < HORA_TARDE_SONO or direcao_ja_tratada(f, direcao, hoje):
+                continue
+            mh = mediana % (24 * 60)
+            saida.append(cand(f"habito|{direcao}|{semana}", "consulta", f"Conversar com o médico sobre o horário de {o['nome']}",
+                              f"Nos últimos {ns} dias com registro, você dormiu em média {_horas(ms)} por noite e costuma tomar {o['nome']} por volta das {mh // 60:02d}h{mh % 60:02d}. "
+                              "Para quê: vale perguntar ao médico se tomar mais cedo ajuda no sono. Não mude o horário nem o remédio por conta própria.",
+                              hoje.isoformat(), [], acao="conversar com o médico sobre o horário do remédio"))
     return saida

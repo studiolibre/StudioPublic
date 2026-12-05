@@ -67,10 +67,10 @@ confere("dias da semana: quarta fica de fora", not [x for x in lem.proximos(date
 confere("passou do horário, o aviso de hoje não é gerado", not [x for x in lem.proximos(datetime(2026, 12, 21, 23, 0), 1) if x["tipo"] == "humor"])
 html = painel.pg_lembretes({"_csrf": ["x"]})[1]
 confere("página de Ajustes: grupo por lembrete, horários com campo de hora, dias e opção de nome", "<legend>Vitamina D</legend>" in html and 'type="time"' in html and "Mostrar o nome do remédio" in html and "Segunda" in html)
-volta, aviso = painel.acao_clinica("/lembretes/salvar", {"tipo": "humor", "alvo": "", "maximo": "5", "ativo": "1", "h1": "07:30", "h2": "21:00", "d0": "1", "d3": "1"}, True)
+volta, aviso = painel.acao_clinica("/lembretes/salvar", {"tipo": "humor", "alvo": "", "maximo": "3", "ativo": "1", "h1": "07:30", "h2": "21:00", "d0": "1", "d3": "1"}, True)
 salvo = [i for i in lem.listar() if i["tipo"] == "humor"][0]
 confere("formulário da web salva horários e dias", volta == "/lembretes" and aviso[0] == "ok" and salvo["horarios"] == ["07:30", "21:00"] and salvo["dias"] == "03" and salvo["ativo"])
-volta, aviso = painel.acao_clinica("/lembretes/salvar", {"tipo": "humor", "alvo": "", "maximo": "5", "ativo": "1"}, True)
+volta, aviso = painel.acao_clinica("/lembretes/salvar", {"tipo": "humor", "alvo": "", "maximo": "3", "ativo": "1"}, True)
 confere("formulário sem horário volta com aviso de erro, sem página de erro", aviso[0] == "erro")
 print("falhas:", falhas)
 sys.exit(1 if falhas else 0)

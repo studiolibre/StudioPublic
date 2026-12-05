@@ -195,6 +195,7 @@ def _fatos(hoje: date) -> dict:
         "consultas": ex._ler("SELECT * FROM consultas ORDER BY dia, id"),
         "resultados": ex._ler("SELECT chave, MAX(dia) AS dia FROM exames_resultados GROUP BY chave"),
         "perfil": perfil_listar(),
+        "horarios_historico": ex._ler("SELECT chave, estado, atualizado FROM sugestoes_saude WHERE chave LIKE 'habito|horario-%'"),
         "habitos_recusados": ex._ler("SELECT chave, atualizado FROM sugestoes_saude WHERE chave LIKE 'habito|%' AND estado = 'recusada' AND resposta = ''"),
     }
 

@@ -12,11 +12,12 @@ struct LembreteApp: Decodable, Identifiable {
     var ativo: Bool
     var horarios: [String]
     var dias: String
+    var diasSugeridos: String?
     var mostrarNome: Bool
     let maximo: Int
     let contagem: Bool
     var id: String { tipo + ":" + alvo }
-    enum CodingKeys: String, CodingKey { case tipo, alvo, rotulo, grupo, ativo, horarios, dias, mostrarNome = "mostrar_nome", maximo, contagem }
+    enum CodingKeys: String, CodingKey { case tipo, alvo, rotulo, grupo, ativo, horarios, dias, diasSugeridos = "dias_sugeridos", mostrarNome = "mostrar_nome", maximo, contagem }
 }
 
 struct ProximoLembrete: Decodable {
@@ -82,10 +83,10 @@ enum Lembretes {
         }
     }
 
-    /// Resposta aos botões da notificação de remédio. Tomei só registra no último horário do dia (o registro é por dia).
+    /// Resposta aos botões da notificação de remédio. Cada Tomei registra uma dose, com a hora (remédio de 6 em 6 ou de 8 em 8 horas tem várias por dia).
     static func responder(_ acao: String, _ info: [AnyHashable: Any], _ conteudo: UNNotificationContent) async {
         if acao == "tomei" {
-            if (info["ultima"] as? Bool) == true, let alvo = info["alvo"] as? String, !alvo.isEmpty {
+            if let alvo = info["alvo"] as? String, !alvo.isEmpty {
                 try? await Painel.marcarRemedio(alvo, tomado: true)
             }
             await reagendar()
@@ -163,6 +164,9 @@ struct LembreteEditorView: View {
                     .botaoStudio(.secundario).disabled(horas.count >= lembrete.maximo)
             }.grupoStudio()
             Section("Dias da semana") {
+                if let sug = lembrete.diasSugeridos, !sug.isEmpty {
+                    Text("A receita indica: " + sug.compactMap { Int(String($0)) }.map { nomesDias[$0] }.joined(separator: ", ") + ". Ajuste se precisar.")
+                }
                 ForEach(0..<7, id: \.self) { n in
                     Toggle(nomesDias[n], isOn: Binding(
                         get: { lembrete.dias.contains(String(n)) },

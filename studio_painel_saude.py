@@ -530,6 +530,8 @@ def pg_lembretes(q: dict) -> tuple:
                   + "".join(f'<p><label for="lem-{ident}-h{n}">Horário {n}</label><input type="time" id="lem-{ident}-h{n}" name="h{n}" value="{e(h)}"></p>' for n, h in enumerate(slots, start=1))
                   + "".join(f'<p><input type="checkbox" id="lem-{ident}-d{n}" name="d{n}" value="1"{" checked" if str(n) in i["dias"] else ""}><label for="lem-{ident}-d{n}">{e(nome.capitalize())}</label></p>' for n, nome in enumerate(lembretes.DIAS_SEMANA)))
         if i["tipo"] == "remedio":
+            if i.get("dias_sugeridos"):
+                campos = f'<p>A receita indica: {e(", ".join(lembretes.DIAS_SEMANA[int(n)] for n in i["dias_sugeridos"]))}. Ajuste se precisar.</p>' + campos
             campos += f'<p><input type="checkbox" id="lem-{ident}-nome" name="mostrar_nome" value="1"{" checked" if i["mostrar_nome"] else ""}><label for="lem-{ident}-nome">Mostrar o nome do remédio na notificação</label></p>'
         legenda = i["rotulo"] if i["tipo"] == "remedio" else ("Humor, com a contagem de cada registro do dia" if i["tipo"] == "humor" else i["rotulo"])
         corpo += design.forms.group(legenda, _form("/lembretes/salvar", csrf, campos, "Salvar lembrete", {"tipo": i["tipo"], "alvo": i["alvo"], "maximo": str(i["maximo"])}, legenda))
@@ -652,8 +654,11 @@ def pg_habitos(q: dict) -> tuple:
     ops = remedios.opcoes(hoje)
     if ops:
         cks = "".join(f'<p><input type="checkbox" id="rem-{e(o["chave"])}" name="r_{e(o["chave"])}" value="1"{" checked" if o["tomado"] else ""}>'
-                      f'<label for="rem-{e(o["chave"])}">{e(o["nome"])} ({e(o["detalhe"])})</label></p>' for o in ops)
+                      f'<label for="rem-{e(o["chave"])}">{e(o["nome"])} ({e(o["detalhe"])}){e(f", {o["doses"]} dose(s) hoje" if o["doses"] else "")}</label></p>' for o in ops)
         corpo += design.forms.group("Remédios de hoje", _form("/habitos/remedios", csrf, cks, "Salvar remédios de hoje", {"dia": hoje.isoformat()}, "Remédios de hoje"))
+        outras = "".join(f'<li>{e(o["nome"])} ' + design.botao_post("/habitos/remedio-dose", "Registrar outra dose", csrf, {"chave": o["chave"]}) + "</li>" for o in ops if o["doses"])
+        if outras:
+            corpo += design.forms.group("Mais de uma dose no dia", f"<ul>{outras}</ul>")
     else:
         corpo += design.forms.group("Remédios de hoje", "<p>Ainda não há remédios para marcar. Os remédios das suas receitas aparecem aqui sozinhos; para um remédio sem receita, use Adicionar remédio sem receita.</p>")
     corpo += design.forms.group("Adicionar remédio sem receita", _form("/habitos/remedio-adicionar", csrf, '<p><label for="remedio-nome">Nome do remédio</label><input type="text" id="remedio-nome" name="nome" maxlength="80" autocomplete="off"></p>',
@@ -711,6 +716,9 @@ def acao_clinica(rota: str, c: dict, dono: bool) -> tuple:
         if rota == "/habitos/remedios":
             n = remedios.marcar_varios({o["chave"] for o in remedios.opcoes() if c.get("r_" + o["chave"])}, c.get("dia", ""))
             return "/habitos", ("ok", f"Remédios de hoje salvos: {n} marcado(s).")
+        if rota == "/habitos/remedio-dose":
+            r = remedios.marcar(c.get("chave", ""), True)
+            return "/habitos", ("ok", f"Dose registrada: {r['nome']}, {r['doses']} hoje.")
         if rota == "/habitos/remedio-adicionar":
             r = remedios.adicionar(c.get("nome", ""))
             return "/habitos", ("ok", f"Remédio adicionado: {r['nome']}. Ele já aparece em Remédios de hoje.")
@@ -754,7 +762,7 @@ def acao_clinica(rota: str, c: dict, dono: bool) -> tuple:
         return ("/perfil" if rota.startswith("/perfil") else "/ciclo" if rota.startswith("/ciclo") else "/habitos" if rota.startswith("/habitos") else "/sugestoes"), ("erro", str(err)[:300])
 
 
-ROTAS_CLINICAS = ("/lembretes/salvar", "/perfil/dados", "/ciclo/registrar", "/ciclo/remover", "/perfil/adicionar", "/perfil/remover", "/perfil/concluir", "/perfil/adiar", "/sugestoes/atualizar", "/sugestoes/acao", "/habitos/registrar", "/habitos/metas", "/habitos/humor", "/habitos/sintoma", "/habitos/sintoma-remover", "/habitos/remedios", "/habitos/remedio-adicionar", "/habitos/remedio-remover")
+ROTAS_CLINICAS = ("/lembretes/salvar", "/perfil/dados", "/ciclo/registrar", "/ciclo/remover", "/perfil/adicionar", "/perfil/remover", "/perfil/concluir", "/perfil/adiar", "/sugestoes/atualizar", "/sugestoes/acao", "/habitos/registrar", "/habitos/metas", "/habitos/humor", "/habitos/sintoma", "/habitos/sintoma-remover", "/habitos/remedios", "/habitos/remedio-adicionar", "/habitos/remedio-remover", "/habitos/remedio-dose")
 ROTAS_POST = ("/sair", "/alertas/lido", "/perguntar") + ROTAS_CLINICAS
 
 ROTAS = {

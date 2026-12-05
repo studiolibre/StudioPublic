@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
-"""Registro do remédio tomado, por dia, feito pela própria pessoa (app ou web).
+"""Registro do remédio tomado, dose a dose, feito pela própria pessoa (app ou web).
 
 As opções vêm dos remédios das receitas já registradas (a receita mais recente de cada um, dos últimos 12 meses) e dos remédios que a pessoa cadastra à mão
-quando não há receita. O registro é só de tomada ("tomei hoje"): não guarda nem sugere dose, nem orienta suspender ou trocar remédio. O acompanhamento usa o
+quando não há receita. Cada "Tomei" de hoje registra uma dose com a hora (remédio de 6 em 6 horas ou de 8 em 8 horas tem várias por dia); o dia fica marcado como tomado.
+O registro guarda só a tomada e a hora: não guarda nem sugere dose, nem orienta suspender ou trocar remédio. O acompanhamento usa o
 registro para notar esquecimentos (studio_habitos) e para o modelo cruzar o que a pessoa toma com exames e sintomas (studio_clinico, studio_conclusoes).
 """
 import re
@@ -58,8 +59,13 @@ def opcoes(hoje: date = None) -> list:
         vistos.add(m["chave"])
         saida.append({"chave": m["chave"], "nome": m["nome"], "origem": "manual", "detalhe": "cadastrado por você, sem receita", "id": m["id"]})
     tomados = {r["chave"] for r in _ler("SELECT chave FROM remedios_tomados WHERE dia = ?", (hoje.isoformat(),))}
+    doses = {}
+    for r in _ler("SELECT chave, hora FROM remedios_doses WHERE dia = ? ORDER BY id", (hoje.isoformat(),)):
+        doses.setdefault(r["chave"], []).append(r["hora"])
     for o in saida:
         o["tomado"] = o["chave"] in tomados
+        o["doses"] = max(len(doses.get(o["chave"], [])), 1 if o["tomado"] else 0)
+        o["ultima_dose"] = next((h for h in reversed(doses.get(o["chave"], [])) if h), "")
     return saida
 
 
@@ -96,14 +102,18 @@ def remover(mid) -> None:
     con = banco.conectar()
     try:
         con.execute("DELETE FROM remedios_tomados WHERE chave = ?", (r[0]["chave"],))
+        con.execute("DELETE FROM remedios_doses WHERE chave = ?", (r[0]["chave"],))
         con.execute("DELETE FROM remedios_manuais WHERE id = ?", (i,))
         con.commit()
     finally:
         con.close()
 
 
-def marcar(chave: str, tomado, dia: str = "", hoje: date = None) -> dict:
-    hoje = hoje or date.today()
+def marcar(chave: str, tomado, dia: str = "", hoje: date = None, agora: datetime = None) -> dict:
+    """Tomei: cada chamada com tomado verdadeiro, no dia de hoje, registra mais uma dose com a hora. Em dia anterior, marca o dia (uma dose sem hora).
+    Com tomado falso, desfaz a última dose do dia; sem doses restantes, o dia fica desmarcado."""
+    agora = agora or datetime.now()
+    hoje = hoje or agora.date()
     try:
         d = date.fromisoformat(dia) if dia else hoje
     except ValueError:
@@ -114,25 +124,59 @@ def marcar(chave: str, tomado, dia: str = "", hoje: date = None) -> dict:
     if not op:
         raise ErroRemedios("Remédio não encontrado na lista.")
     sim = tomado in (True, 1, "1", "true", "on", "sim")
+    stamp = agora.isoformat(timespec="seconds")
     con = banco.conectar()
     try:
         if sim:
+            n = con.execute("SELECT COUNT(*) FROM remedios_doses WHERE dia = ? AND chave = ?", (d.isoformat(), chave)).fetchone()[0]
+            if d == hoje or n == 0:
+                con.execute("INSERT INTO remedios_doses (dia, chave, nome, hora, criado) VALUES (?,?,?,?,?)",
+                            (d.isoformat(), chave, op["nome"], agora.strftime("%H:%M") if d == hoje else "", stamp))
             con.execute("INSERT INTO remedios_tomados (dia, chave, nome, atualizado) VALUES (?,?,?,?) ON CONFLICT(dia, chave) DO UPDATE SET atualizado=excluded.atualizado",
-                        (d.isoformat(), chave, op["nome"], datetime.now().isoformat(timespec="seconds")))
+                        (d.isoformat(), chave, op["nome"], stamp))
         else:
-            con.execute("DELETE FROM remedios_tomados WHERE dia = ? AND chave = ?", (d.isoformat(), chave))
+            ultima = con.execute("SELECT id FROM remedios_doses WHERE dia = ? AND chave = ? ORDER BY id DESC LIMIT 1", (d.isoformat(), chave)).fetchone()
+            if ultima:
+                con.execute("DELETE FROM remedios_doses WHERE id = ?", (ultima[0],))
+            restantes = con.execute("SELECT COUNT(*) FROM remedios_doses WHERE dia = ? AND chave = ?", (d.isoformat(), chave)).fetchone()[0]
+            if restantes == 0:
+                con.execute("DELETE FROM remedios_tomados WHERE dia = ? AND chave = ?", (d.isoformat(), chave))
         con.commit()
     finally:
         con.close()
-    return {"dia": d.isoformat(), "chave": chave, "nome": op["nome"], "tomado": sim}
+    atual = next((o for o in opcoes(hoje) if o["chave"] == chave), {}) if d == hoje else {}
+    return {"dia": d.isoformat(), "chave": chave, "nome": op["nome"], "tomado": sim, "doses": atual.get("doses", 1 if sim else 0)}
+
+
+def doses_do_dia(dia: str = "", hoje: date = None) -> list:
+    """Doses registradas no dia: [{chave, nome, hora}] em ordem."""
+    d = dia or (hoje or date.today()).isoformat()
+    return _ler("SELECT chave, nome, hora FROM remedios_doses WHERE dia = ? ORDER BY id", (d,))
+
+
+def horas_das_doses(chave: str, de: str) -> list:
+    """Horas (HH:MM) das doses registradas desde a data, para o acompanhamento notar o horário em que o remédio costuma ser tomado."""
+    return [r["hora"] for r in _ler("SELECT hora FROM remedios_doses WHERE chave = ? AND dia >= ? AND hora != '' ORDER BY id", (chave, de))]
 
 
 def marcar_varios(tomados: set, dia: str = "", hoje: date = None) -> int:
-    """Grava o dia inteiro: os remédios em `tomados` ficam marcados e os demais, desmarcados."""
+    """Formulário do dia: o remédio marcado e ainda não tomado ganha uma dose; o desmarcado tem o dia limpo (todas as doses). Quem já estava tomado e segue marcado não muda."""
     n = 0
     for o in opcoes(hoje):
-        marcar(o["chave"], o["chave"] in tomados, dia, hoje)
-        n += o["chave"] in tomados
+        d = dia or (hoje or date.today()).isoformat()
+        ja = bool(_ler("SELECT 1 FROM remedios_tomados WHERE dia = ? AND chave = ?", (d, o["chave"])))
+        if o["chave"] in tomados:
+            if not ja:
+                marcar(o["chave"], True, dia, hoje)
+            n += 1
+        elif ja:
+            con = banco.conectar()
+            try:
+                con.execute("DELETE FROM remedios_doses WHERE dia = ? AND chave = ?", (d, o["chave"]))
+                con.execute("DELETE FROM remedios_tomados WHERE dia = ? AND chave = ?", (d, o["chave"]))
+                con.commit()
+            finally:
+                con.close()
     return n
 
 
