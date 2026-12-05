@@ -13,6 +13,10 @@ struct RaizView: View {
     /// Abre a tela pedida pela notificação em que a pessoa tocou.
     private func abrirDestino() {
         guard let d = estado.destino else { return }
+        if d.hasPrefix("sugestao:"), let id = Int(d.dropFirst("sugestao:".count)) {
+            estado.sugestaoParaAbrir = id; subAcompanhamento = 1; aba = 2; estado.destino = nil
+            return
+        }
         switch d {
         case "resumo": aba = 0
         case "alertas": subAcompanhamento = 0; aba = 2

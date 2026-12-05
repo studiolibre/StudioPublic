@@ -113,6 +113,14 @@ ex._escrever(lambda con: con.execute("DELETE FROM sugestoes_saude"))
 estender("sono_total", date(2026, 12, 11), date(2026, 12, 14), 335)
 r3 = rot.sugestoes_do_dia((HOJE + timedelta(days=10)).isoformat())
 confere("depois do intervalo volta a avisar", r3["avisou"] and len(enviadas) == 2, r3)
+import studio_clinico as _cl  # noqa: E402
+_at, _li = _cl.atualizar, _cl.listar
+_cl.atualizar = lambda *a, **k: {"novas": 1}
+_cl.listar = lambda *a, **k: [{"id": 77, "titulo": "Consulta de retorno", "motivo": "Retorno indicado no documento."}]
+_cl._definir_ajuste("sugestoes_procuradas", ""); _cl._definir_ajuste("sugestoes_avisada", "")
+rot.sugestoes_do_dia((HOJE + timedelta(days=30)).isoformat())
+confere("com uma só sugestão o toque abre a própria sugestão", enviadas[-1]["destino"] == "sugestao:77", enviadas[-1])
+_cl.atualizar, _cl.listar = _at, _li
 confere("antes das 8h a rotina não roda", rot.rodar_sugestoes(datetime(2026, 12, 20, 6, 0)) == {})
 
 # novos sinais: exercício, recuperação (pulso e variabilidade) e hidratação

@@ -134,9 +134,11 @@ def sugestoes_do_dia(hoje: str = None) -> dict:
         lista = clinico.listar(hoje=datetime.strptime(hoje, "%Y-%m-%d").date())
         if len(lista) == 1:
             titulo, corpo = "Studio Health: " + lista[0]["titulo"], lista[0]["motivo"]
+            destino = f"sugestao:{lista[0]['id']}"   # uma só: o toque abre a própria sugestão
         else:
+            destino = "sugestoes"
             titulo, corpo = f"Studio Health: {len(lista)} sugestões de acompanhamento", "; ".join(s["titulo"] for s in lista[:4])
-        avisou = notificar.enviar(links.com_link({"title": titulo, "body": corpo[:200], "group": "saude", "level": "active", "destino": "sugestoes"}, "saude"))
+        avisou = notificar.enviar(links.com_link({"title": titulo, "body": corpo[:200], "group": "saude", "level": "active", "destino": destino}, "saude"))
         if avisou:
             clinico._definir_ajuste("sugestoes_avisada", hoje)
     return {"feito": True, "novas": r["novas"], "abertas": abertas, "avisou": avisou}

@@ -63,6 +63,8 @@ final class Estado: ObservableObject {
     @Published var sugestoesAbertas = 0
     /// Tela que o toque numa notificação pede (resumo, alertas, sugestoes, agenda ou documentos); a tela inicial a abre e limpa.
     @Published var destino: String?
+    /// Sugestão que o toque na notificação pediu para abrir direto (id); a lista de sugestões a abre e limpa o valor.
+    @Published var sugestaoParaAbrir: Int?
     @Published var erro: String?
     @Published var enviando = false
     @Published var permissaoPedida: Bool { didSet { padroes.set(permissaoPedida, forKey: "permissaoPedida") } }

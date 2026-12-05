@@ -318,8 +318,9 @@ struct SugestoesView: View {
         }
         .temaStudio()
         .avisoTemporario($aviso)
-        .task { await carregar() }
+        .task { await carregar(); abrirPedida() }
         .refreshable { await carregar() }
+        .onChange(of: Estado.compartilhado.sugestaoParaAbrir) { _ in abrirPedida() }
         .navigationDestination(isPresented: $abrir) {
             if let s = aberta {
                 SugestaoDetalheView(sugestao: s, ocupado: ocupado,
@@ -327,6 +328,13 @@ struct SugestoesView: View {
                                     simples: { acao, texto in await simples(s, acao, texto) })
             }
         }
+    }
+
+    /// O toque na notificação de uma sugestão abre a tela dela, sem passar pela lista.
+    private func abrirPedida() {
+        guard let id = Estado.compartilhado.sugestaoParaAbrir, carregou else { return }
+        if let s = lista.first(where: { $0.id == id }) { aberta = s; abrir = true }
+        Estado.compartilhado.sugestaoParaAbrir = nil
     }
 
     private func carregar(manter: Bool = false) async {
