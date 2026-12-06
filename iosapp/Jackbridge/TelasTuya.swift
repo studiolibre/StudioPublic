@@ -3,7 +3,9 @@ import SwiftUI
 /// Entrada da conta dos aparelhos (criar conta ou entrar).
 struct ContaTuyaView: View {
     @EnvironmentObject var tuya: Tuya
-    @State private var modo = 0
+    @Environment(\.dismiss) private var fechar
+    /// 0 = criar conta, 1 = entrar.
+    let modo: Int
     @State private var nome = ""
     @State private var email = ""
     @State private var senha = ""
@@ -28,12 +30,6 @@ struct ContaTuyaView: View {
 
     var body: some View {
         List {
-            Section {
-                Picker("Já tenho conta?", selection: $modo) {
-                    Text("Criar conta").tag(0)
-                    Text("Entrar").tag(1)
-                }.pickerStyle(.segmented)
-            }.grupoStudio()
             if modo == 0 {
                 Section("Seus dados") {
                     TextField("Nome", text: $nome).textContentType(.name)
@@ -68,19 +64,37 @@ struct ContaTuyaView: View {
         }
         .temaStudio()
         .navigationTitle(modo == 0 ? "Criar conta" : "Entrar")
+        .onAppear { tuya.aviso = ""; tuya.codigoEnviado = false }
+        .onChange(of: tuya.logado) { entrou in if entrou { fechar() } }
+    }
+}
+
+/// Escolha entre criar conta e entrar, sem formulário na mesma tela.
+struct EscolhaDeContaTuya: View {
+    var body: some View {
+        NavigationLink("Criar conta") { ContaTuyaView(modo: 0) }
+        NavigationLink("Entrar em conta existente") { ContaTuyaView(modo: 1) }
     }
 }
 
 /// Parear uma lâmpada nova pela rede Wi-Fi de 2,4 GHz.
 struct AdicionarLampadaTuyaView: View {
     @EnvironmentObject var tuya: Tuya
+    @StateObject private var wifi = RedeWifi()
     @State private var rede = ""
     @State private var senha = ""
 
     var body: some View {
         Group {
             if !tuya.logado {
-                ContaTuyaView()
+                List {
+                    Section("Conta do Jackbridge") {
+                        Text("Para adicionar lâmpadas, crie uma conta ou entre na sua.").foregroundColor(Cor.suave)
+                        EscolhaDeContaTuya()
+                    }.grupoStudio()
+                }
+                .temaStudio()
+                .navigationTitle("Adicionar lâmpada")
             } else {
                 List {
                     Section("Preparar a lâmpada") {
@@ -88,8 +102,14 @@ struct AdicionarLampadaTuyaView: View {
                             .foregroundColor(Cor.suave)
                     }.grupoStudio()
                     Section("Rede Wi-Fi") {
+                        if !wifi.nome.isEmpty {
+                            Button("Usar a rede atual: \(wifi.nome)") { rede = wifi.nome }.botaoStudio(.secundario)
+                        } else if wifi.negada {
+                            Text("Sem acesso à rede atual. Para o app preencher o nome sozinho, permita a localização nos Ajustes do iPhone, ou digite o nome abaixo.").foregroundColor(Cor.suave)
+                        }
                         TextField("Nome da rede", text: $rede).autocorrectionDisabled().textInputAutocapitalization(.never)
                         SecureField("Senha da rede", text: $senha)
+                        Text("O iPhone não permite listar as redes próximas. O app usa a rede em que você está conectado; ela precisa ser de 2,4 GHz.").font(.footnote).foregroundColor(Cor.suave)
                         if tuya.pareando {
                             Button("Cancelar pareamento") { tuya.cancelarPareamento() }.botaoStudio(.secundario)
                         } else {
@@ -103,6 +123,8 @@ struct AdicionarLampadaTuyaView: View {
                 }
                 .temaStudio()
                 .navigationTitle("Adicionar lâmpada")
+                .onAppear { wifi.atualizar() }
+                .onChange(of: wifi.nome) { novo in if rede.isEmpty { rede = novo } }
             }
         }
     }
@@ -116,7 +138,7 @@ struct SecaoDeLampadasTuya: View {
     var body: some View {
         Section("Lâmpadas") {
             if !tuya.logado {
-                NavigationLink("Entrar na conta dos aparelhos") { ContaTuyaView() }
+                EscolhaDeContaTuya()
             } else if tuya.lampadas.isEmpty {
                 Text("Nenhuma lâmpada na conta. Use a aba Adicionar, Lâmpada Wi-Fi.").foregroundColor(Cor.suave)
             }
@@ -124,6 +146,7 @@ struct SecaoDeLampadasTuya: View {
                 LinhaLampadaTuya(lampada: l, remover: { removendo = l })
             }
             if tuya.logado {
+                Text("Conta: \(tuya.email)").font(.footnote).foregroundColor(Cor.suave)
                 Button("Sair da conta dos aparelhos") { tuya.sair() }.botaoStudio(.secundario)
             }
         }

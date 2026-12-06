@@ -53,5 +53,7 @@ confere("as chaves de aparelhos vêm do Info.plist na compilação, nunca escrit
 confere("o Podfile só integra o alvo Jackbridge e a parte privada do SDK fica fora do repositório", "target 'Jackbridge'" in podfile and "STUDIO_TUYA_SDK" in podfile and "target 'StudioLibre'" not in podfile)
 confere("lâmpadas Wi-Fi: conta, pareamento em 2,4 GHz, controle e remoção com confirmação", all(x in tuya + telas_tuya for x in ("register(byEmail", "startConfigWiFi", "publishDps", "confirmationDialog", "Cancelar pareamento")))
 confere("a senha só aparece em SecureField na conta e na rede, e nunca é guardada pelo app", telas_tuya.count("SecureField") == 4 and "UserDefaults.standard.set(senha" not in tuya)
+confere("a conta fecha sozinha ao entrar e o formulário é de um modo só", "dismiss" in telas_tuya and "EscolhaDeContaTuya" in telas_tuya and "Picker" not in telas_tuya)
+confere("o pareamento sugere a rede atual do iPhone", "NEHotspotNetwork.fetchCurrent" in open(RAIZ / "iosapp" / "Jackbridge" / "RedeWifi.swift", encoding="utf-8").read() and "wifi-info" in open(RAIZ / "iosapp" / "project.yml", encoding="utf-8").read())
 print("falhas: %d" % falhas)
 raise SystemExit(1 if falhas else 0)

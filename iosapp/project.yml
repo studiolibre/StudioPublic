@@ -72,6 +72,7 @@ targets:
           - UIInterfaceOrientationPortrait
         NSHomeKitUsageDescription: O Studio Jackbridge mostra e controla, pela Apple Casa, as lâmpadas, a televisão e o robô aspirador da sua casa. Nada sai do seu iPhone.
         NSLocalNetworkUsageDescription: O Studio Jackbridge procura e controla, pela rede Wi-Fi da sua casa, aparelhos como a televisão. Nada sai da sua rede.
+        NSLocationWhenInUseUsageDescription: O Studio Jackbridge usa a localização apenas para descobrir o nome da rede Wi-Fi em que o iPhone está conectado, ao parear uma lâmpada. A localização não é guardada nem enviada.
         NSCameraUsageDescription: O Studio Jackbridge usa a câmera para ler em voz alta o texto da tela da televisão, como o endereço da rede. As imagens não são guardadas nem enviadas.
         NSAppTransportSecurity:
           NSAllowsLocalNetworking: true
@@ -85,6 +86,7 @@ targets:
       path: Jackbridge/Jackbridge.entitlements
       properties:
         com.apple.developer.homekit: true
+        com.apple.developer.networking.wifi-info: true
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: io.studiolibre.jackbridge
