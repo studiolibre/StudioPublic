@@ -6,29 +6,16 @@ struct CasaView: View {
 
     var body: some View {
         NavigationStack {
-            Group {
-                switch casa.situacao {
-                case .carregando:
-                    ProgressView("Carregando a casa").frame(maxWidth: .infinity, maxHeight: .infinity)
-                case .semPermissao:
-                    Aviso(titulo: "Acesso à casa não permitido",
-                          texto: "O Jackbridge precisa do acesso à Casa para mostrar e controlar os aparelhos. Permita em Ajustes do iPhone, Privacidade e Segurança, Casa.")
-                case .semCasa:
-                    Aviso(titulo: "Nenhuma casa encontrada",
-                          texto: "Crie uma casa no app Casa da Apple. Depois, adicione aqui as lâmpadas, a televisão e o robô aspirador.",
-                          acao: ("Adicionar aparelho", { Task { await casa.adicionarAparelho() } }))
-                case .pronta:
-                    Lista()
-                }
-            }
-            .temaStudio()
-            .navigationTitle("Jackbridge")
+            Lista()
+                .temaStudio()
+                .navigationTitle("Jackbridge")
         }
     }
 }
 
 private struct Lista: View {
     @EnvironmentObject var casa: Casa
+    @EnvironmentObject var tv: Televisao
 
     private var comodos: [String] { Array(Set(casa.aparelhos.map { $0.comodo })).sorted() }
 
@@ -38,10 +25,41 @@ private struct Lista: View {
                 Text(casa.aviso).foregroundColor(Cor.erro).accessibilityAddTraits(.isStaticText)
                     .grupoStudio()
             }
-            if casa.aparelhos.isEmpty {
-                Section {
-                    Text("A casa ainda não tem aparelhos. Use Adicionar aparelho para encontrar lâmpadas, televisões e aspiradores compatíveis com Matter ou Apple Casa.")
-                        .foregroundColor(Cor.texto).grupoStudio()
+            Section("Televisão") {
+                if let d = tv.dados {
+                    NavigationLink {
+                        ControleTVView()
+                    } label: {
+                        VStack(alignment: .leading) {
+                            Text(d.nome).foregroundColor(Cor.texto)
+                            Text("Televisão Samsung, \(tv.ligada == nil ? "estado desconhecido" : (tv.ligada == true ? "ligada" : "desligada"))")
+                                .font(.footnote).foregroundColor(Cor.suave)
+                        }
+                    }
+                    if !tv.pareada {
+                        NavigationLink("Concluir a conexão com a TV") { AdicionarTVView() }
+                    }
+                } else {
+                    NavigationLink("Adicionar televisão Samsung") { AdicionarTVView() }
+                }
+            }.grupoStudio()
+            switch casa.situacao {
+            case .semPermissao:
+                Section("Apple Casa") {
+                    Text("Para mostrar os aparelhos da Apple Casa, permita o acesso em Ajustes do iPhone, Privacidade e Segurança, Casa.")
+                        .foregroundColor(Cor.suave)
+                }.grupoStudio()
+            case .semCasa:
+                Section("Apple Casa") {
+                    Text("Nenhuma casa foi encontrada na Apple Casa. Crie uma no app Casa para usar aparelhos Matter e HomeKit aqui.")
+                        .foregroundColor(Cor.suave)
+                }.grupoStudio()
+            default:
+                if casa.aparelhos.isEmpty && casa.situacao == .pronta {
+                    Section("Apple Casa") {
+                        Text("A Apple Casa ainda não tem aparelhos. Use Adicionar aparelho da Apple Casa para aparelhos compatíveis com Matter ou HomeKit.")
+                            .foregroundColor(Cor.suave)
+                    }.grupoStudio()
                 }
             }
             ForEach(comodos, id: \.self) { comodo in
@@ -52,13 +70,13 @@ private struct Lista: View {
                 }
             }
             Section {
-                Button("Adicionar aparelho") { Task { await casa.adicionarAparelho() } }.botaoStudio(.principal)
+                Button("Adicionar aparelho da Apple Casa") { Task { await casa.adicionarAparelho() } }.botaoStudio(.principal)
                     .listRowBackground(Color.clear)
             }
         }
         .temaStudio()
-        .refreshable { await casa.reler() }
-        .task { await casa.reler() }
+        .refreshable { await casa.reler(); await tv.atualizarEstado() }
+        .task { await casa.reler(); await tv.atualizarEstado() }
     }
 }
 

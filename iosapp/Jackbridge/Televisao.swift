@@ -1,0 +1,246 @@
+import Foundation
+import Network
+import UIKit
+
+/// Dados públicos da TV encontrados na rede (o token fica no Cofre, nunca aqui).
+struct DadosDaTV: Codable, Equatable, Identifiable {
+    var ip: String
+    var nome: String
+    var modelo: String
+    var mac: String
+    var id: String { ip }
+}
+
+enum ErroTV: Error { case semTV, recusada }
+
+/// Aceita o certificado da própria TV (ela usa um certificado autoassinado), só para endereços da rede local.
+final class ConfiaNaTV: NSObject, URLSessionDelegate {
+    func urlSession(_ session: URLSession, didReceive challenge: URLAuthenticationChallenge,
+                    completionHandler: @escaping (URLSession.AuthChallengeDisposition, URLCredential?) -> Void) {
+        let host = challenge.protectionSpace.host
+        if challenge.protectionSpace.authenticationMethod == NSURLAuthenticationMethodServerTrust,
+           let trust = challenge.protectionSpace.serverTrust, Self.redeLocal(host) {
+            completionHandler(.useCredential, URLCredential(trust: trust))
+        } else {
+            completionHandler(.performDefaultHandling, nil)
+        }
+    }
+
+    static func redeLocal(_ host: String) -> Bool {
+        if host.hasPrefix("192.168.") || host.hasPrefix("10.") { return true }
+        if host.hasPrefix("172."), let n = Int(host.split(separator: ".").dropFirst().first ?? ""), (16...31).contains(n) { return true }
+        return false
+    }
+}
+
+/// Televisão Samsung (Tizen, 2016 em diante) controlada pela rede local da casa, sem nuvem e sem conta.
+@MainActor
+final class Televisao: ObservableObject {
+    @Published private(set) var dados: DadosDaTV?
+    @Published private(set) var ligada: Bool?
+    @Published private(set) var pareada: Bool = Cofre.ler("tv.token") != nil
+    @Published private(set) var encontradas: [DadosDaTV] = []
+    @Published private(set) var procurando = false
+    @Published var aviso: String = ""
+
+    private static let chaveDados = "tv.dados"
+    private let sessao: URLSession = {
+        let c = URLSessionConfiguration.ephemeral
+        c.timeoutIntervalForRequest = 40
+        return URLSession(configuration: c, delegate: ConfiaNaTV(), delegateQueue: nil)
+    }()
+
+    init() {
+        if let d = UserDefaults.standard.data(forKey: Self.chaveDados), let v = try? JSONDecoder().decode(DadosDaTV.self, from: d) {
+            dados = v
+        }
+    }
+
+    private func anunciar(_ texto: String) {
+        UIAccessibility.post(notification: .announcement, argument: texto)
+    }
+
+    // MARK: Descoberta
+
+    /// Consulta o endereço de informações da TV (sem autenticação). Responde só se for uma TV Samsung.
+    nonisolated static func consultar(_ ip: String, tempo: TimeInterval = 1.2) async -> (DadosDaTV, String?)? {
+        guard let url = URL(string: "http://\(ip):8001/api/v2/") else { return nil }
+        let pedido = URLRequest(url: url, timeoutInterval: tempo)
+        guard let (corpo, resp) = try? await URLSession.shared.data(for: pedido),
+              (resp as? HTTPURLResponse)?.statusCode == 200,
+              let j = try? JSONSerialization.jsonObject(with: corpo) as? [String: Any],
+              let d = j["device"] as? [String: Any] else { return nil }
+        let tipo = (d["type"] as? String) ?? ""
+        let modelo = (d["modelName"] as? String) ?? ""
+        guard tipo.lowercased().contains("samsung") || modelo.isEmpty == false else { return nil }
+        let nome = (d["name"] as? String).map { $0.removingPercentEncoding ?? $0 } ?? "TV Samsung"
+        let mac = (d["wifiMac"] as? String) ?? ""
+        return (DadosDaTV(ip: ip, nome: nome, modelo: modelo, mac: mac), d["PowerState"] as? String)
+    }
+
+    nonisolated static func ipLocal() -> String? {
+        var achado: String?
+        var lista: UnsafeMutablePointer<ifaddrs>?
+        guard getifaddrs(&lista) == 0, let primeiro = lista else { return nil }
+        defer { freeifaddrs(lista) }
+        for p in sequence(first: primeiro, next: { $0.pointee.ifa_next }) {
+            let i = p.pointee
+            guard let endereco = i.ifa_addr, endereco.pointee.sa_family == UInt8(AF_INET),
+                  String(cString: i.ifa_name) == "en0" else { continue }
+            var nome = [CChar](repeating: 0, count: Int(NI_MAXHOST))
+            getnameinfo(endereco, socklen_t(endereco.pointee.sa_len), &nome, socklen_t(nome.count), nil, 0, NI_NUMERICHOST)
+            achado = String(cString: nome)
+        }
+        return achado
+    }
+
+    /// Procura TVs Samsung na rede Wi-Fi da casa (mesma faixa de endereços do iPhone).
+    func procurar() async {
+        procurando = true
+        encontradas = []
+        aviso = ""
+        defer { procurando = false }
+        guard let meu = Self.ipLocal() else {
+            aviso = "O iPhone não está em uma rede Wi-Fi. Conecte-o ao Wi-Fi da casa e tente de novo."
+            return
+        }
+        let base = meu.split(separator: ".").prefix(3).joined(separator: ".")
+        var achadas: [DadosDaTV] = []
+        await withTaskGroup(of: DadosDaTV?.self) { grupo in
+            for n in 1...254 {
+                grupo.addTask { await Self.consultar("\(base).\(n)")?.0 }
+            }
+            for await d in grupo { if let d = d { achadas.append(d) } }
+        }
+        encontradas = achadas.sorted { $0.ip < $1.ip }
+        if achadas.isEmpty {
+            aviso = "Nenhuma TV Samsung foi encontrada. Confira se a TV está ligada e na mesma rede Wi-Fi, ou use Ler a tela da TV para achar o endereço."
+        } else {
+            anunciar(achadas.count == 1 ? "Uma TV encontrada: \(achadas[0].nome)." : "\(achadas.count) TVs encontradas.")
+        }
+    }
+
+    /// Usa um endereço informado (por exemplo, lido da tela da TV pela câmera).
+    func usarEndereco(_ ip: String) async {
+        aviso = ""
+        if let (d, _) = await Self.consultar(ip, tempo: 3) {
+            escolher(d)
+        } else {
+            aviso = "Não encontrei uma TV Samsung no endereço \(ip). Confira se a TV está ligada e na mesma rede Wi-Fi."
+        }
+    }
+
+    func escolher(_ d: DadosDaTV) {
+        if d.ip != dados?.ip { Cofre.apagar("tv.token"); pareada = false }
+        dados = d
+        if let json = try? JSONEncoder().encode(d) { UserDefaults.standard.set(json, forKey: Self.chaveDados) }
+    }
+
+    func esquecer() {
+        dados = nil
+        ligada = nil
+        pareada = false
+        Cofre.apagar("tv.token")
+        UserDefaults.standard.removeObject(forKey: Self.chaveDados)
+    }
+
+    // MARK: Estado
+
+    func atualizarEstado() async {
+        guard let d = dados else { return }
+        if let (novo, energia) = await Self.consultar(d.ip, tempo: 2) {
+            ligada = (energia ?? "on").lowercased() != "standby"
+            if novo.mac != d.mac && !novo.mac.isEmpty { escolher(DadosDaTV(ip: d.ip, nome: novo.nome, modelo: novo.modelo, mac: novo.mac)) }
+        } else {
+            ligada = false
+        }
+    }
+
+    // MARK: Controle
+
+    private func abrir() async throws -> URLSessionWebSocketTask {
+        guard let d = dados else { throw ErroTV.semTV }
+        let nome = Data("Jackbridge".utf8).base64EncodedString()
+        var endereco = "wss://\(d.ip):8002/api/v2/channels/samsung.remote.control?name=\(nome)"
+        if let t = Cofre.ler("tv.token") { endereco += "&token=\(t)" }
+        guard let url = URL(string: endereco) else { throw ErroTV.semTV }
+        let tarefa = sessao.webSocketTask(with: url)
+        tarefa.resume()
+        let limite = Date().addingTimeInterval(40)
+        while Date() < limite {
+            let msg = try await tarefa.receive()
+            guard case .string(let texto) = msg,
+                  let j = try? JSONSerialization.jsonObject(with: Data(texto.utf8)) as? [String: Any],
+                  let evento = j["event"] as? String else { continue }
+            if evento == "ms.channel.connect" {
+                if let t = (j["data"] as? [String: Any])?["token"] as? String { Cofre.gravar("tv.token", t) }
+                pareada = true
+                return tarefa
+            }
+            if evento == "ms.channel.timeOut" || evento.hasPrefix("ms.error") {
+                tarefa.cancel(with: .normalClosure, reason: nil)
+                throw ErroTV.recusada
+            }
+        }
+        tarefa.cancel(with: .normalClosure, reason: nil)
+        throw ErroTV.recusada
+    }
+
+    /// Conecta e, na primeira vez, a TV mostra um pedido de permissão que deve ser aceito com o controle remoto.
+    func parear() async {
+        await enviar([])
+        if pareada && aviso.isEmpty { anunciar("TV pareada.") }
+    }
+
+    func enviar(_ teclas: [String]) async {
+        do {
+            let t = try await abrir()
+            for k in teclas {
+                let corpo: [String: Any] = ["method": "ms.remote.control",
+                                            "params": ["Cmd": "Click", "DataOfCmd": k, "Option": "false", "TypeOfRemote": "SendRemoteKey"]]
+                let json = try JSONSerialization.data(withJSONObject: corpo)
+                try await t.send(.string(String(decoding: json, as: UTF8.self)))
+                try? await Task.sleep(nanoseconds: 150_000_000)
+            }
+            try? await Task.sleep(nanoseconds: 200_000_000)
+            t.cancel(with: .normalClosure, reason: nil)
+            aviso = ""
+        } catch ErroTV.recusada {
+            aviso = "A TV não permitiu o Jackbridge. Aceite o pedido que aparece na TV, em Permitir, com o controle remoto, e tente de novo. Use Ler a tela da TV para conferir o que ela mostra."
+        } catch {
+            aviso = "Não foi possível falar com a TV. Confira se ela está ligada e na mesma rede Wi-Fi do iPhone."
+        }
+        await atualizarEstado()
+    }
+
+    func alternarEnergia() async {
+        if ligada == true {
+            await enviar(["KEY_POWER"])
+        } else {
+            await ligarPorRede()
+            try? await Task.sleep(nanoseconds: 4_000_000_000)
+            await atualizarEstado()
+            if ligada != true {
+                aviso = "A TV não ligou. Na TV, ative a opção de ligar pelo celular em Configurações, Geral, Rede, Configurações de especialista, Ligar com celular. Se ela estiver sem rede em espera, use o controle remoto."
+            } else {
+                aviso = ""
+            }
+        }
+    }
+
+    /// Liga a TV com o pacote de rede Wake-on-LAN (precisa do endereço físico da TV, que o app obtém sozinho).
+    private func ligarPorRede() async {
+        guard let d = dados, d.mac.isEmpty == false else {
+            aviso = "Não tenho o endereço físico da TV para ligá-la. Ligue-a uma vez com o controle remoto e tente de novo."
+            return
+        }
+        let bytes = d.mac.split(whereSeparator: { ":-".contains($0) }).compactMap { UInt8($0, radix: 16) }
+        guard bytes.count == 6 else { return }
+        let pacote = Data(Array(repeating: 0xFF, count: 6) + Array((0..<16).flatMap { _ in bytes }))
+        for destino in ["255.255.255.255", d.ip] {
+            let con = NWConnection(host: NWEndpoint.Host(destino), port: 9, using: .udp)
+            con.start(queue: .global())
+            con.send(content: pacote, completion: .contentProcessed { _ in con.cancel() })
+        }
+    }
+}

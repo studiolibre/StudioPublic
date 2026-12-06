@@ -32,7 +32,12 @@ confere("usa a Apple Casa pelo próprio aparelho", "HMHomeManager" in codigo)
 confere("adiciona aparelho pelo fluxo da Apple", "HMAccessorySetupManager" in codigo)
 confere("não define cor por código (só Cor.*)", not re.search(r"UIColor\(|Color\(red|Color\(\.|Color\.(red|green|blue|gray)", codigo.replace('Color("', "")), "")
 confere("controle de brilho tem rótulo e valor para o VoiceOver", "accessibilityLabel" in codigo and "accessibilityValue" in codigo)
-confere("o app não envia dado a servidor", "URLSession" not in codigo and "http://" not in codigo and "https://" not in codigo)
+import re as _re
+externos = [u for u in _re.findall(r"(?:https?|wss?)://[^\s\"]+", codigo) if not u.startswith(("http://\\(ip)", "wss://\\(d.ip)"))]
+confere("o app só fala com a rede local (nenhum endereço de servidor externo)", not externos, str(externos))
+confere("o token da TV fica no Keychain, não em UserDefaults", "Cofre.gravar(\"tv.token\"" in codigo and "UserDefaults.standard.set(t" not in codigo)
+confere("permissões de rede local e câmera declaradas", "NSLocalNetworkUsageDescription" in projeto and "NSCameraUsageDescription" in projeto)
+confere("a TV Samsung tem controle, leitura da tela por câmera e confirmação ao esquecer", all((J / n).exists() for n in ("Televisao.swift", "LeitorDeTela.swift", "TelasTV.swift")) and "confirmationDialog" in codigo)
 confere("não há link Pular para o conteúdo nem Voltar ao início (app nativo)", "Pular para o conteúdo" not in codigo and "Voltar ao início" not in codigo)
 print("falhas: %d" % falhas)
 raise SystemExit(1 if falhas else 0)
