@@ -53,6 +53,35 @@ targets:
         GENERATE_INFOPLIST_FILE: NO
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+  Jackbridge:
+    type: application
+    platform: iOS
+    sources:
+      - Jackbridge
+      - StudioLibre/Tema.swift
+    info:
+      path: Jackbridge/Info.plist
+      properties:
+        CFBundleDisplayName: Studio Jackbridge
+        CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
+        CFBundleShortVersionString: "$(MARKETING_VERSION)"
+        CFBundleDevelopmentRegion: pt-BR
+        UILaunchScreen: {}
+        ITSAppUsesNonExemptEncryption: false
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+        NSHomeKitUsageDescription: O Studio Jackbridge mostra e controla, pela Apple Casa, as lâmpadas, a televisão e o robô aspirador da sua casa. Nada sai do seu iPhone.
+    entitlements:
+      path: Jackbridge/Jackbridge.entitlements
+      properties:
+        com.apple.developer.homekit: true
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: io.studiolibre.jackbridge
+        TARGETED_DEVICE_FAMILY: "1"
+        GENERATE_INFOPLIST_FILE: NO
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
   StudioCompartilhar:
     type: app-extension
     platform: iOS
