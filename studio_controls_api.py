@@ -113,8 +113,10 @@ def mensagens_de_suporte(registros: list, servicos_nomes: dict, assuntos: dict, 
 
 def usuarios_de(situacao: dict, nomes_servicos: dict, opcoes: list = None) -> dict:
     """Donos e convidados. "servicos" traz os nomes (para ler) e "ids" as chaves (para editar); "opcoes" são os serviços que um convidado pode receber."""
+    nomes = situacao.get("nomes", {})
     return {"donos": list(situacao.get("donos", [])),
-            "convidados": [{"email": e, "servicos": [nomes_servicos.get(s, s) for s in sv], "ids": list(sv)} for e, sv in sorted(situacao.get("convidados", {}).items())],
+            "donos_nomes": [{"email": e, "nome": nomes.get(e, "")} for e in situacao.get("donos", [])],
+            "convidados": [{"email": e, "nome": nomes.get(e, ""), "servicos": [nomes_servicos.get(s, s) for s in sv], "ids": list(sv)} for e, sv in sorted(situacao.get("convidados", {}).items())],
             "opcoes": [{"id": k, "nome": n} for k, n in (opcoes or [])]}
 
 

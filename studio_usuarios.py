@@ -18,18 +18,18 @@ import studio_config as config
 
 BASE = "https://api.cloudflare.com/client/v4"
 EMAIL = re.compile(r"^[A-Za-z0-9._%+-]{1,64}@[A-Za-z0-9.-]{1,190}\.[A-Za-z]{2,24}$")
-# chave -> (nome, variável com o(s) endereço(s) públicos, subdomínio padrão, pode ser dado a convidado)
+# chave -> (nome, variável com o(s) endereço(s) públicos, subdomínio padrão, pode ser dado a convidado: só os que são produto)
 SERVICOS = {
-    "lab": ("Lab", "STUDIO_LAB_HOSTS", "lab", True),
+    "lab": ("Lab", "STUDIO_LAB_HOSTS", "lab", False),
     "learn": ("Learn", "STUDIO_LEARN_HOSTS", "learn", True),
     "trading": ("Trading", "STUDIO_TRADING_HOSTS", "trading", True),
     "miner": ("Miner", "STUDIO_MINER_HOSTS", "miner", True),
     "memory": ("Hub", "STUDIO_HUB_HOSTS", "hub", True),
     "news": ("News", "STUDIO_NEWS_HOSTS", "news", True),
     "jogos": ("Games", "STUDIO_JOGOS_HOSTS", "games", True),
-    "chat": ("Chat", "STUDIO_WEBUI_HOST", "chat", True),
-    "saude": ("Health", "STUDIO_SAUDE_PAINEL_HOSTS", "health", False),
-    "finance": ("Finance", "STUDIO_FINANCE_HOSTS", "finance", False),
+    "chat": ("Chat", "STUDIO_WEBUI_HOST", "chat", False),   # o Chat é só do dono
+    "saude": ("Health", "STUDIO_SAUDE_PAINEL_HOSTS", "health", True),
+    "finance": ("Finance", "STUDIO_FINANCE_HOSTS", "finance", True),
     "controls": ("Controls", "STUDIO_CONTROLS_HOSTS", "controls", False),
     "flows": ("Flows", "STUDIO_N8N_HOSTS", "flows", False),
     "status": ("Status", "STUDIO_KUMA_HOSTS", "status", False),
@@ -67,7 +67,40 @@ def situacao() -> dict:
             sv = sorted({x.strip().lower() for x in s.split("+") if re.fullmatch(r"[a-z0-9]{1,20}", x.strip().lower()) and SERVICOS.get(x.strip().lower(), (0, 0, 0, True))[3]})
             if e.strip() and sv:
                 conv[e.strip().lower()] = sv
-    return {"donos": _lista(env.get("STUDIO_CFACCESS_EMAILS", "")), "convidados": conv}
+    return {"donos": _lista(env.get("STUDIO_CFACCESS_EMAILS", "")), "convidados": conv, "nomes": nomes()}
+
+
+def nomes() -> dict:
+    """Do .env (STUDIO_CFACCESS_NOMES = "ana@x.com=Ana Souza;dono@x.com=Maria"): {e-mail: nome}, de donos e convidados."""
+    r = {}
+    for item in _env().get("STUDIO_CFACCESS_NOMES", "").split(";"):
+        if "=" in item:
+            e, n = item.split("=", 1)
+            if e.strip() and n.strip():
+                r[e.strip().lower()] = n.strip()
+    return r
+
+
+def _gravar_nomes(n: dict) -> str:
+    texto = ";".join(f"{e}={v}" for e, v in sorted(n.items()))
+    return config.remover("STUDIO_CFACCESS_NOMES") if not texto else config.salvar("STUDIO_CFACCESS_NOMES", texto)
+
+
+def nomear(email: str, nome: str) -> str:
+    """Guarda o nome de um dono ou convidado. Nome vazio apaga o nome. Devolve "" ou o motivo de recusar."""
+    email = (email or "").strip().lower()
+    s = situacao()
+    if email not in s["donos"] and email not in s["convidados"]:
+        return "esse e-mail não está na lista de usuários"
+    limpo = re.sub(r"\s+", " ", re.sub(r"[;='\"\\\x00-\x1f]", " ", nome or "")).strip()
+    if len(limpo) > 80:
+        return "o nome pode ter até 80 caracteres"
+    n = nomes()
+    if limpo:
+        n[email] = limpo
+    else:
+        n.pop(email, None)
+    return _gravar_nomes(n)
 
 
 def _gravar_convidados(conv: dict) -> str:
@@ -101,6 +134,10 @@ def remover(email: str, quem: str = "") -> str:
     if email not in s["convidados"]:
         return "esse e-mail não é de convidado"
     del s["convidados"][email]
+    n = nomes()
+    if email in n:
+        del n[email]
+        _gravar_nomes(n)
     return _gravar_convidados(s["convidados"])
 
 

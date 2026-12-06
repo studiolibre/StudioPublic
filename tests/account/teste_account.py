@@ -69,7 +69,7 @@ confere("cabeçalhos: CSP com nonce de estilo, sem cache, nosniff", "style-src '
 nonce = re.search(r"style-src 'nonce-([\w-]+)'", hd["content-security-policy"]).group(1)
 confere("o nonce do CSP é o da tag de estilo", f'<style nonce="{nonce}">' in b)
 s, hd, b = pedir("/", jwt="tokana")
-confere("convidado: só os serviços dele; nada de Controls, Finance, n8n, Kuma, Chat", all(x in b for x in ("Studio Games", "Studio News")) and not any(x in b for x in ("Controls", "Studio Finance", "n8n", "Uptime Kuma", "Open WebUI", "Studio Health")), b[:200])
+confere("convidado: só os serviços dele; Health liberado, nada de Controls, Finance, n8n, Kuma, Chat", all(x in b for x in ("Studio Games", "Studio News", "Studio Health")) and not any(x in b for x in ("Controls", "Studio Finance", "n8n", "Uptime Kuma", "Open WebUI")), b[:200])
 s, hd, b = pedir("/", jwt="tokxss")
 confere("nome malicioso vindo da Microsoft é escapado", "<img src=x" not in b and "&lt;img" in b)
 

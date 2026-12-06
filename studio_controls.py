@@ -182,6 +182,7 @@ SECOES = [("/", "Resumo"), ("/terminal", "Terminal"), ("/servicos", "Serviços")
 SUBABAS = {"/nuvem": [("/nuvem", "Continuidade"), ("/monitor", "Consumo de IA")],
            "/servicos": [("/servicos", "Ligar e desligar"), ("/manutencao", "Manutenção")]}
 ABA_DE = {r: aba for aba, itens in SUBABAS.items() for r, _ in itens}
+ABA_DE["/usuarios/novo"] = "/usuarios"
 # Ajustes (botão no topo): as variáveis do .env e, por último, o Suporte (o dono recebe o suporte; a Ajuda é dos usuários, no Account). As variáveis têm script próprio: a subaba carrega a página inteira.
 AJUSTES = [("/ajustes", "Variáveis"), ("/suporte", "Suporte")]
 
@@ -520,20 +521,31 @@ def pg_configuracoes(q: dict, sess: dict) -> tuple:
     return "Ajustes", corpo
 
 
+def _rotulo_usuario(em: str, nomes: dict) -> str:
+    return f"{nomes[em]} ({em})" if nomes.get(em) else em
+
+
 def pg_usuarios(q: dict, sess: dict) -> tuple:
-    """Donos (só leitura), adicionar convidado, os acessos de cada convidado (marcar, desmarcar e remover) e o Cloudflare (plano e aplicar)."""
+    """Donos com nome, botão Adicionar usuário (tela própria), os acessos de cada convidado (marcar, desmarcar e remover) e o Cloudflare (plano e aplicar)."""
     st = usuarios.situacao()
+    nomes = st.get("nomes", {})
     csrf = sess["csrf"]
     f = design.forms
     opcoes = [(k, v[0]) for k, v in usuarios.SERVICOS.items() if v[3]]
+    donos = []
+    for em in st["donos"]:
+        donos.append(f.form("/usuarios/nome", csrf, f.hidden(email=em) + f.field(f"nome-{abs(hash(em)) % 10**6}", f"Nome de {em}", "nome", "text", nomes.get(em, ""), autocomplete="name"),
+                            button="Salvar nome", accessible_name=f"Salvar nome de {em}", legend=f"Dono {em}"))
+    donos_html = "".join(donos) or "<p>Nenhum dono cadastrado. Informe STUDIO_CFACCESS_EMAILS em Ajustes.</p>"
     convidados = []
     for em, sv in st["convidados"].items():
-        salvar = f.form("/usuarios/salvar", csrf, f.hidden(email=em) + f.checks("servico", opcoes, sv), button="Salvar acessos",
-                        accessible_name=f"Salvar acessos de {em}", legend=f"Acessos de {em}")
+        campo_nome = f.field(f"nome-{abs(hash(em)) % 10**6}", f"Nome de {em}", "nome", "text", nomes.get(em, ""), autocomplete="name")
+        salvar = f.form("/usuarios/salvar", csrf, f.hidden(email=em) + campo_nome + f.checks("servico", opcoes, sv), button="Salvar acessos",
+                        accessible_name=f"Salvar acessos de {em}", legend=f"Acessos de {_rotulo_usuario(em, nomes)}")
         remover = design.botao_post("/usuarios/remover", "Remover", csrf, {"email": em},
-                                    confirmar=f"Remover {em}? A pessoa perde o acesso a todos os serviços.")
+                                    confirmar=f"Remover {_rotulo_usuario(em, nomes)}? A pessoa perde o acesso a todos os serviços.")
         convidados.append(salvar + remover)
-    lista = "".join(convidados) if convidados else '<p class="vazio">Nenhum convidado. Adicione um e-mail em Adicionar convidado para dar acesso.</p>'
+    lista = "".join(convidados) if convidados else '<p class="vazio">Nenhum convidado. Use Adicionar usuário para dar acesso a alguém.</p>'
     falta = usuarios.configurado()
     if falta:
         cf = f'<p class="nota">Cloudflare ainda não configurado: {e(falta)}. Sem isso a lista só vale no StudioLibre; o Access não é alterado.</p>'
@@ -544,14 +556,25 @@ def pg_usuarios(q: dict, sess: dict) -> tuple:
               + design.botao_post("/usuarios/cloudflare", "Aplicar no Cloudflare", csrf, {"acao": "aplicar"},
                                   confirmar="Aplicar no Cloudflare? Cria ou atualiza as políticas e os aplicativos e revoga as sessões de quem saiu da lista."))
     marca = '<span data-mudou hidden></span>' if sess.pop("_mudou_usuarios", False) else ""
-    corpo = (marca + "<p>Os donos entram em todos os serviços. Convidados entram só nos serviços marcados; Health, Finance e Controls são só de donos. "
+    corpo = (marca + "<p>Os donos entram em todos os serviços. Convidados entram só nos serviços marcados, que são os produtos; Chat, Lab e os serviços de apoio são só de donos. "
              "A lista vale no StudioLibre depois de reiniciar (botão Recarregar StudioLibre, no fim da página) e no Cloudflare depois de Aplicar.</p>"
-             + f.group("Donos", f"<p>{e(', '.join(st['donos']) or 'Nenhum dono cadastrado. Informe STUDIO_CFACCESS_EMAILS em Ajustes.')}</p>")
-             + f.form("/usuarios/salvar", csrf, f.field("usr-email", "E-mail do convidado (o mesmo da conta Microsoft ou do código por e-mail)", "email", "email", required=True)
-                      + f.checks("servico", opcoes), button="Adicionar convidado", legend="Adicionar convidado")
+             + design.botao("/usuarios/novo", "Adicionar usuário")
+             + f.group("Donos", donos_html)
              + f.group("Convidados", lista)
              + f.group("Cloudflare Access", cf))
     return "Usuários", corpo
+
+
+def pg_usuario_novo(q: dict, sess: dict) -> tuple:
+    """Tela para adicionar um usuário: nome, e-mail e os produtos liberados."""
+    f = design.forms
+    opcoes = [(k, v[0]) for k, v in usuarios.SERVICOS.items() if v[3]]
+    corpo = (f.form("/usuarios/salvar", sess["csrf"], f.hidden(novo="1")
+                    + f.field("usr-nome", "Nome", "nome", "text", required=True, autocomplete="name")
+                    + f.field("usr-email", "E-mail (o mesmo da conta Microsoft ou do código por e-mail)", "email", "email", required=True, autocomplete="email")
+                    + f.checks("servico", opcoes), button="Adicionar usuário", legend="Novo usuário")
+             + '<p><a href="/usuarios">Voltar para Usuários</a></p>')
+    return "Novo usuário", corpo
 
 
 SITUACAO_LIMITE = {"below_limit": "abaixo do limite", "above_limit": "limite atingido"}
@@ -672,7 +695,7 @@ def pg_monitor(q: dict, sess: dict) -> tuple:
     return "Consumo de IA na nuvem", corpo
 
 
-ROTAS = {"/": pg_inicio, "/terminal": pg_terminal, "/servicos": pg_servicos, "/monitor": pg_monitor, "/usuarios": pg_usuarios, "/nuvem": pg_nuvem, "/ajustes": pg_configuracoes, "/manutencao": pg_manutencao,
+ROTAS = {"/": pg_inicio, "/terminal": pg_terminal, "/servicos": pg_servicos, "/monitor": pg_monitor, "/usuarios": pg_usuarios, "/usuarios/novo": pg_usuario_novo, "/nuvem": pg_nuvem, "/ajustes": pg_configuracoes, "/manutencao": pg_manutencao,
          "/suporte": lambda q, sess: ("Suporte", __import__("studio_ajuda").ajuda_do_servico("controls", design.base_ajuda(), dono=True))}
 
 SCRIPT = r"""
@@ -1268,12 +1291,24 @@ class Painel(nuvem.ManipuladorBase):
                 self._json(200, {"ok": not motivo, "mensagem": (motivo or (f"{nome} removida do .env." if acao == "remover" else f"{nome} salva.")
                            + " Vale quando o serviço que usa for reiniciado.")})
                 return
+            elif rota == "/usuarios/nome":
+                motivo = usuarios.nomear(campos.get("email", ""), campos.get("nome", ""))
+                auditar(ip, "usuários: nomear", campos.get("email", "") + ("" if not motivo else " (recusado)"))
+                sess["flash"] = ("erro", motivo) if motivo else ("ok", "Nome salvo.")
+                self._ir("/usuarios")
+                return
             elif rota == "/usuarios/salvar":
-                motivo = usuarios.definir(campos.get("email", ""), getattr(self, "_multi", {}).get("servico", []))
+                novo = bool(campos.get("novo"))
+                if novo and not campos.get("nome", "").strip():
+                    motivo = "informe o nome"
+                else:
+                    motivo = usuarios.definir(campos.get("email", ""), getattr(self, "_multi", {}).get("servico", []))
+                    if not motivo and "nome" in campos:
+                        motivo = usuarios.nomear(campos.get("email", ""), campos.get("nome", ""))
                 auditar(ip, "usuários: salvar convidado", campos.get("email", "") + ("" if not motivo else " (recusado)"))
                 sess["flash"] = ("erro", motivo) if motivo else ("ok", f"{campos.get('email', '').strip().lower()} salvo. Para valer no Cloudflare, use Aplicar no Cloudflare; no StudioLibre, Recarregar StudioLibre.")
                 sess["_mudou_usuarios"] = not motivo
-                self._ir("/usuarios")
+                self._ir("/usuarios/novo" if (motivo and novo) else "/usuarios")
                 return
             elif rota == "/usuarios/remover":
                 motivo = usuarios.remover(campos.get("email", ""), (sess.get("_quem") or ("", ""))[0])
@@ -1528,7 +1563,7 @@ class Painel(nuvem.ManipuladorBase):
         elif sub.startswith("terminal"):
             if exige("terminal"):
                 self._api_terminal(metodo, sub, ip)
-        elif sub in ("usuarios/salvar", "usuarios/remover", "usuarios/cloudflare") and metodo == "POST":
+        elif sub in ("usuarios/salvar", "usuarios/remover", "usuarios/cloudflare", "usuarios/nome") and metodo == "POST":
             if exige("usuarios.alterar"):
                 self._api_usuarios(sub, reg, ip)
         elif sub.startswith("variaveis"):
@@ -1596,9 +1631,19 @@ class Painel(nuvem.ManipuladorBase):
     def _api_usuarios(self, sub: str, reg: dict, ip: str) -> None:
         c = self._api_corpo()
         email = str(c.get("email", ""))[:200]
-        if sub == "usuarios/salvar":
+        if sub == "usuarios/nome":
+            motivo = usuarios.nomear(email, str(c.get("nome", ""))[:200])
+            auditar(ip, "app: usuários nomear", email + ("" if not motivo else " (recusado)"))
+            self._json(200 if not motivo else 400, {"ok": not motivo, "mensagem": motivo or "Nome salvo."})
+        elif sub == "usuarios/salvar":
             ids = [str(x)[:40] for x in (c.get("servicos") or []) if isinstance(x, str)]
+            nome = str(c.get("nome", ""))[:200]
+            if c.get("novo") and not nome.strip():
+                self._json(400, {"ok": False, "mensagem": "informe o nome"})
+                return
             motivo = usuarios.definir(email, ids)
+            if not motivo and "nome" in c:
+                motivo = usuarios.nomear(email, nome)
             auditar(ip, "app: usuários salvar convidado", email + ("" if not motivo else " (recusado)"))
             self._json(200 if not motivo else 400, {"ok": not motivo, "mensagem": motivo or "Convidado salvo. Para valer no Cloudflare, use Aplicar no Cloudflare; no StudioLibre, reinicie em Manutenção."})
         elif sub == "usuarios/remover":

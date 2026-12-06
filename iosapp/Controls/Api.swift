@@ -64,9 +64,10 @@ struct EstadoTerminal: Decodable {
     let blocos: [BlocoTerminal]
 }
 
-struct ConvidadoControls: Decodable, Identifiable { let email: String; let servicos: [String]; let ids: [String]; var id: String { email } }
+struct ConvidadoControls: Decodable, Identifiable { let email: String; let nome: String?; let servicos: [String]; let ids: [String]; var id: String { email } }
+struct DonoControls: Decodable, Identifiable { let email: String; let nome: String?; var id: String { email } }
 struct OpcaoServico: Decodable, Identifiable { let id: String; let nome: String }
-struct UsuariosControls: Decodable { let donos: [String]; let convidados: [ConvidadoControls]; let opcoes: [OpcaoServico]; let cloudflare_pendente: String? }
+struct UsuariosControls: Decodable { let donos: [String]; let donos_nomes: [DonoControls]?; let convidados: [ConvidadoControls]; let opcoes: [OpcaoServico]; let cloudflare_pendente: String? }
 
 struct VariavelControls: Decodable, Identifiable {
     let nome: String

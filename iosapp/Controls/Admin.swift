@@ -37,8 +37,6 @@ struct UsuariosView: View {
     @EnvironmentObject var sessao: Sessao
     let podeAlterar: Bool
     @State private var carga: Carga<UsuariosControls> = .carregando
-    @State private var novoEmail = ""
-    @State private var novosServicos: Set<String> = []
     @State private var resultado = ""
     @State private var plano: [String] = []
     @State private var confirmaAplicar = false
@@ -50,19 +48,21 @@ struct UsuariosView: View {
             case .carregando: Section { ProgressView("Carregando").accessibilityLabel("Carregando, aguarde") }.grupoStudio()
             case .erro(let m): ErroLinha(mensagem: m) { await recarregar() }
             case .pronta(let u):
-                Section("Donos") { ForEach(u.donos, id: \.self) { Text($0) } }.grupoStudio()
                 if podeAlterar {
-                    Section("Adicionar convidado") {
-                        TextField("E-mail do convidado", text: $novoEmail)
-                            .keyboardType(.emailAddress).textInputAutocapitalization(.never).autocorrectionDisabled().textContentType(.emailAddress)
-                        ForEach(u.opcoes) { o in Toggle(o.nome, isOn: marcado(o.id)) }
-                        Button("Adicionar convidado") { Task { await adicionar() } }
-                            .botaoStudio().disabled(novoEmail.trimmingCharacters(in: .whitespaces).isEmpty)
+                    Section {
+                        NavigationLink("Adicionar usuário") { NovoUsuarioView(opcoes: u.opcoes) { await recarregar() }.temaStudio().navigationTitle("Novo usuário") }
                     }.grupoStudio()
                 }
+                Section("Donos") {
+                    ForEach(u.donos_nomes ?? u.donos.map { DonoControls(email: $0, nome: nil) }) { d in
+                        if podeAlterar {
+                            NavigationLink { NomeView(email: d.email, nomeAtual: d.nome ?? "", titulo: "Dono") { await recarregar() } } label: { rotulo(d.nome, d.email) }
+                        } else { rotulo(d.nome, d.email) }
+                    }
+                }.grupoStudio()
                 Section("Convidados") {
                     if u.convidados.isEmpty {
-                        Text("Nenhum convidado. Use Adicionar convidado para dar acesso a alguém.").foregroundColor(Cor.suave)
+                        Text("Nenhum convidado. Use Adicionar usuário para dar acesso a alguém.").foregroundColor(Cor.suave)
                     }
                     ForEach(u.convidados) { c in
                         if podeAlterar {
@@ -95,22 +95,17 @@ struct UsuariosView: View {
 
     private func linha(_ c: ConvidadoControls) -> some View {
         VStack(alignment: .leading) {
-            Text(c.email).foregroundColor(Cor.texto)
+            Text(c.nome?.isEmpty == false ? c.nome! : c.email).foregroundColor(Cor.texto)
+            if c.nome?.isEmpty == false { Text(c.email).font(.footnote).foregroundColor(Cor.suave) }
             Text(c.servicos.isEmpty ? "Sem serviços liberados" : c.servicos.joined(separator: ", ")).font(.footnote).foregroundColor(Cor.suave)
         }
     }
 
-    private func marcado(_ id: String) -> Binding<Bool> {
-        Binding(get: { novosServicos.contains(id) }, set: { if $0 { novosServicos.insert(id) } else { novosServicos.remove(id) } })
-    }
-
-    private func adicionar() async {
-        do {
-            resultado = try await sessao.acao("usuarios/salvar", ["email": novoEmail, "servicos": Array(novosServicos)])
-            anunciar(resultado)
-            novoEmail = ""; novosServicos = []
-            await recarregar()
-        } catch { resultado = (error as? LocalizedError)?.errorDescription ?? "Não foi possível adicionar."; anunciar(resultado) }
+    private func rotulo(_ nome: String?, _ email: String) -> some View {
+        VStack(alignment: .leading) {
+            Text(nome?.isEmpty == false ? nome! : email).foregroundColor(Cor.texto)
+            if nome?.isEmpty == false { Text(email).font(.footnote).foregroundColor(Cor.suave) }
+        }
     }
 
     private func ver() async {
@@ -138,13 +133,18 @@ struct ConvidadoView: View {
     let opcoes: [OpcaoServico]
     let aoMudar: () async -> Void
     @State private var marcados: Set<String> = []
+    @State private var nome = ""
     @State private var resultado = ""
     @State private var confirmaRemover = false
 
     var body: some View {
         List {
             if !resultado.isEmpty { Text(resultado).foregroundColor(Cor.texto).grupoStudio() }
-            Section("Serviços liberados") {
+            Section("Usuário") {
+                TextField("Nome", text: $nome).textContentType(.name)
+                Text(convidado.email).foregroundColor(Cor.suave)
+            }.grupoStudio()
+            Section("Produtos liberados") {
                 ForEach(opcoes) { o in
                     Toggle(o.nome, isOn: Binding(get: { marcados.contains(o.id) }, set: { if $0 { marcados.insert(o.id) } else { marcados.remove(o.id) } }))
                 }
@@ -155,17 +155,17 @@ struct ConvidadoView: View {
             }.grupoStudio()
         }
         .temaStudio()
-        .navigationTitle(convidado.email)
-        .onAppear { marcados = Set(convidado.ids) }
+        .navigationTitle(convidado.nome?.isEmpty == false ? convidado.nome! : convidado.email)
+        .onAppear { marcados = Set(convidado.ids); nome = convidado.nome ?? "" }
         .confirmationDialog("Remover \(convidado.email)?", isPresented: $confirmaRemover, titleVisibility: .visible) {
             Button("Remover", role: .destructive) { Task { await remover() } }
             Button("Cancelar", role: .cancel) {}
-        } message: { Text("A pessoa perde o acesso a todos os serviços.") }
+        } message: { Text("A pessoa perde o acesso a todos os produtos.") }
     }
 
     private func salvar() async {
         do {
-            resultado = try await sessao.acao("usuarios/salvar", ["email": convidado.email, "servicos": Array(marcados)])
+            resultado = try await sessao.acao("usuarios/salvar", ["email": convidado.email, "nome": nome, "servicos": Array(marcados)])
             anunciar(resultado)
             await aoMudar()
         } catch { resultado = (error as? LocalizedError)?.errorDescription ?? "Não foi possível salvar."; anunciar(resultado) }
@@ -178,6 +178,81 @@ struct ConvidadoView: View {
             await aoMudar()
             voltar()
         } catch { resultado = (error as? LocalizedError)?.errorDescription ?? "Não foi possível remover."; anunciar(resultado) }
+    }
+}
+
+struct NovoUsuarioView: View {
+    @EnvironmentObject var sessao: Sessao
+    @Environment(\.dismiss) private var voltar
+    let opcoes: [OpcaoServico]
+    let aoMudar: () async -> Void
+    @State private var nome = ""
+    @State private var email = ""
+    @State private var marcados: Set<String> = []
+    @State private var resultado = ""
+
+    private var incompleto: Bool { nome.trimmingCharacters(in: .whitespaces).isEmpty || email.trimmingCharacters(in: .whitespaces).isEmpty }
+
+    var body: some View {
+        List {
+            if !resultado.isEmpty { Text(resultado).foregroundColor(Cor.texto).grupoStudio() }
+            Section("Novo usuário") {
+                TextField("Nome", text: $nome).textContentType(.name)
+                TextField("E-mail (o mesmo da conta Microsoft ou do código por e-mail)", text: $email)
+                    .keyboardType(.emailAddress).textInputAutocapitalization(.never).autocorrectionDisabled().textContentType(.emailAddress)
+            }.grupoStudio()
+            Section("Produtos liberados") {
+                ForEach(opcoes) { o in
+                    Toggle(o.nome, isOn: Binding(get: { marcados.contains(o.id) }, set: { if $0 { marcados.insert(o.id) } else { marcados.remove(o.id) } }))
+                }
+            }.grupoStudio()
+            Section {
+                Button("Adicionar usuário") { Task { await adicionar() } }.botaoStudio(.principal).disabled(incompleto)
+            }.grupoStudio()
+        }
+    }
+
+    private func adicionar() async {
+        do {
+            _ = try await sessao.acao("usuarios/salvar", ["email": email, "nome": nome, "novo": true, "servicos": Array(marcados)])
+            anunciar("Usuário adicionado.")
+            await aoMudar()
+            voltar()
+        } catch { resultado = (error as? LocalizedError)?.errorDescription ?? "Não foi possível adicionar."; anunciar(resultado) }
+    }
+}
+
+struct NomeView: View {
+    @EnvironmentObject var sessao: Sessao
+    @Environment(\.dismiss) private var voltar
+    let email: String
+    let nomeAtual: String
+    let titulo: String
+    let aoMudar: () async -> Void
+    @State private var nome = ""
+    @State private var resultado = ""
+
+    var body: some View {
+        List {
+            if !resultado.isEmpty { Text(resultado).foregroundColor(Cor.texto).grupoStudio() }
+            Section(titulo) {
+                TextField("Nome", text: $nome).textContentType(.name)
+                Text(email).foregroundColor(Cor.suave)
+                Button("Salvar nome") { Task { await salvar() } }.botaoStudio(.principal)
+            }.grupoStudio()
+        }
+        .temaStudio()
+        .navigationTitle(nomeAtual.isEmpty ? email : nomeAtual)
+        .onAppear { nome = nomeAtual }
+    }
+
+    private func salvar() async {
+        do {
+            _ = try await sessao.acao("usuarios/nome", ["email": email, "nome": nome])
+            anunciar("Nome salvo.")
+            await aoMudar()
+            voltar()
+        } catch { resultado = (error as? LocalizedError)?.errorDescription ?? "Não foi possível salvar."; anunciar(resultado) }
     }
 }
 

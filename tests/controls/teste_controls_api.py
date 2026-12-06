@@ -116,10 +116,11 @@ salvos = []
 hcx.usuarios.situacao = lambda: reg_u
 hcx.usuarios.definir = lambda em, ids: (salvos.append((em, ids)), "" if "@" in em else "e-mail inválido")[1]
 hcx.usuarios.remover = lambda em, quem="": "você não pode remover o seu próprio e-mail" if em == quem else (salvos.append(("rm", em)), "")[1]
+hcx.usuarios.nomear = lambda em, nome: (salvos.append(("nome", em, nome)), "")[1]
 hcx.usuarios.configurado = lambda: ""
 hcx.usuarios.plano = lambda: [{"texto": "News: sem mudança", "acao": "nada"}]
 hcx.usuarios.aplicar = lambda pl: ["aplicado"]
-for rota, corpo in (("usuarios/salvar", {"email": "b@exemplo.com", "servicos": ["news"]}), ("usuarios/remover", {"email": "a@exemplo.com"}), ("usuarios/cloudflare", {"acao": "ver"}),
+for rota, corpo in (("usuarios/salvar", {"email": "b@exemplo.com", "servicos": ["news"]}), ("usuarios/nome", {"email": "a@exemplo.com", "nome": "A"}), ("usuarios/remover", {"email": "a@exemplo.com"}), ("usuarios/cloudflare", {"acao": "ver"}),
                     ("variaveis/salvar", {"nome": "STUDIO_X", "valor": "1"}), ("nuvem/acao", {"acao": "ligar"}), ("manutencao/acao", {"acao": "restart"})):
     confere(f"leitor e administrador não usam {rota}", req("POST", "/api/app/v1/" + rota, corpo, token=t_leitor)[0] == 403 and req("POST", "/api/app/v1/" + rota, corpo, token=t_adm)[0] == 403)
 for rota in ("variaveis", "nuvem", "manutencao"):
@@ -128,6 +129,14 @@ s_, d = req("GET", "/api/app/v1/usuarios", token=t_dono)
 confere("usuários trazem opções e ids para editar", s_ == 200 and d["convidados"][0]["ids"] == ["news"] and d["opcoes"] and "id" in d["opcoes"][0], d)
 s_, d = req("POST", "/api/app/v1/usuarios/salvar", {"email": "b@exemplo.com", "servicos": ["news", "lab"]}, token=t_dono)
 confere("dono cria convidado", s_ == 200 and salvos[-1] == ("b@exemplo.com", ["news", "lab"]), (s_, d))
+s_, d = req("POST", "/api/app/v1/usuarios/salvar", {"email": "c@exemplo.com", "servicos": ["saude"], "nome": "Carla Dias", "novo": True}, token=t_dono)
+confere("novo usuário traz nome e é gravado com ele", s_ == 200 and salvos[-2] == ("c@exemplo.com", ["saude"]) and salvos[-1] == ("nome", "c@exemplo.com", "Carla Dias"), (s_, d, salvos[-2:]))
+s_, d = req("POST", "/api/app/v1/usuarios/salvar", {"email": "d@exemplo.com", "servicos": ["saude"], "nome": " ", "novo": True}, token=t_dono)
+confere("novo usuário sem nome é recusado antes de gravar", s_ == 400 and "nome" in d["mensagem"] and salvos[-1] != ("d@exemplo.com", ["saude"]), (s_, d))
+s_, d = req("POST", "/api/app/v1/usuarios/nome", {"email": "dono@exemplo.com", "nome": "Maria"}, token=t_dono)
+confere("o dono também ganha nome", s_ == 200 and salvos[-1] == ("nome", "dono@exemplo.com", "Maria"), (s_, d))
+s_, d = req("GET", "/api/app/v1/usuarios", token=t_dono)
+confere("a lista traz os donos com nome", s_ == 200 and d["donos_nomes"] == [{"email": "dono@exemplo.com", "nome": ""}] and d["convidados"][0]["nome"] == "", d)
 confere("e-mail inválido é recusado", req("POST", "/api/app/v1/usuarios/salvar", {"email": "xx", "servicos": []}, token=t_dono)[0] == 400)
 confere("dono remove convidado", req("POST", "/api/app/v1/usuarios/remover", {"email": "a@exemplo.com"}, token=t_dono)[0] == 200 and salvos[-1] == ("rm", "a@exemplo.com"))
 confere("dono não remove o próprio e-mail", req("POST", "/api/app/v1/usuarios/remover", {"email": "dono@exemplo.com"}, token=t_dono)[0] == 400)

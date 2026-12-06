@@ -307,15 +307,24 @@ confere("remover tira do .env", json.loads(corpo)["ok"] and "STUDIO_TESTE" not i
 # --- usuários
 hcf.ARQUIVO.write_text("STUDIO_CFACCESS_EMAILS='dono@x.com'\n", encoding="utf-8")
 s, corpo, _ = req("GET", "/usuarios", cookie=token)
-confere("usuários: grupos Donos, Adicionar convidado, Convidados e Cloudflare; e-mail rotulado e serviços liberáveis, sem Health nem Finance na escolha",
-        s == 200 and "dono@x.com" in corpo and 'for="usr-email"' in corpo and 'value="jogos"' in corpo and 'value="saude"' not in corpo and "<h1>Usuários</h1>" in corpo and "Cloudflare ainda não configurado" in corpo
-        and all(f"<legend>{x}</legend>" in corpo for x in ("Donos", "Adicionar convidado", "Convidados", "Cloudflare Access")) and "Nenhum convidado. Adicione" in corpo, corpo[:100])
-s, corpo, r = req("POST", "/usuarios/salvar", {"csrf": CSRF, "email": "ana@x.com", "servico": ["jogos", "chat"]}, cookie=token, extra={"Origin": "null"})
-confere("adicionar convidado grava no .env com os serviços marcados", s == 303 and "STUDIO_CFACCESS_CONVIDADOS='ana@x.com=chat+jogos'" in hcf.ARQUIVO.read_text(), hcf.ARQUIVO.read_text())
+confere("usuários: botão Adicionar usuário, grupos Donos, Convidados e Cloudflare; o dono tem campo de nome",
+        s == 200 and "dono@x.com" in corpo and 'action="/usuarios/novo"' in corpo and ">Adicionar usuário<" in corpo and "<h1>Usuários</h1>" in corpo and "Cloudflare ainda não configurado" in corpo
+        and 'for="usr-email"' not in corpo and 'name="nome"' in corpo and ">Salvar nome<" in corpo
+        and all(f"<legend>{x}</legend>" in corpo for x in ("Donos", "Convidados", "Cloudflare Access")) and "Nenhum convidado. Use Adicionar usuário" in corpo, corpo[:100])
+s, corpo, _ = req("GET", "/usuarios/novo", cookie=token)
+confere("nova tela: campos Nome e E-mail rotulados, produtos liberáveis com Health e Finance, e Voltar para Usuários no fim",
+        s == 200 and "<h1>Novo usuário</h1>" in corpo and 'for="usr-nome"' in corpo and 'for="usr-email"' in corpo and 'value="saude"' in corpo and 'value="finance"' in corpo and 'value="jogos"' in corpo
+        and 'value="chat"' not in corpo and 'value="controls"' not in corpo and 'value="lab"' not in corpo and ">Voltar para Usuários<" in corpo and "<legend>Novo usuário</legend>" in corpo, corpo[:100])
+s, corpo, r = req("POST", "/usuarios/salvar", {"csrf": CSRF, "novo": "1", "nome": "", "email": "ana@x.com", "servico": ["jogos"]}, cookie=token, extra={"Origin": "null"})
+confere("novo usuário sem nome é recusado e nada é gravado", s == 303 and "ana@x.com" not in hcf.ARQUIVO.read_text(), hcf.ARQUIVO.read_text())
+s, corpo, r = req("POST", "/usuarios/salvar", {"csrf": CSRF, "novo": "1", "nome": "Ana Souza", "email": "ana@x.com", "servico": ["jogos", "saude"]}, cookie=token, extra={"Origin": "null"})
+confere("adicionar usuário grava e-mail, serviços e nome no .env", s == 303 and "STUDIO_CFACCESS_CONVIDADOS='ana@x.com=jogos+saude'" in hcf.ARQUIVO.read_text() and "STUDIO_CFACCESS_NOMES='ana@x.com=Ana Souza'" in hcf.ARQUIVO.read_text(), hcf.ARQUIVO.read_text())
+s, corpo, r = req("POST", "/usuarios/nome", {"csrf": CSRF, "email": "dono@x.com", "nome": "Maria"}, cookie=token, extra={"Origin": "null"})
+confere("o dono também tem nome", s == 303 and "dono@x.com=Maria" in hcf.ARQUIVO.read_text(), hcf.ARQUIVO.read_text())
 s, corpo, _ = req("GET", "/usuarios", cookie=token)
-confere("o convidado aparece com os serviços marcados, Salvar acessos e Remover com confirmação; o aviso de mudança liga o Recarregar",
-        "<legend>Acessos de ana@x.com</legend>" in corpo and 'value="chat" checked' in corpo and 'value="jogos" checked' in corpo and 'value="news" checked' not in corpo and 'aria-label="Salvar acessos de ana@x.com"' in corpo
-        and '>Remover<' in corpo and "data-confirma=" in corpo and "salvo." in corpo and "data-mudou" in corpo)
+confere("o convidado aparece com nome, serviços marcados, Salvar acessos e Remover com confirmação; o aviso de mudança liga o Recarregar",
+        "<legend>Acessos de Ana Souza (ana@x.com)</legend>" in corpo and 'value="saude" checked' in corpo and 'value="jogos" checked' in corpo and 'value="news" checked' not in corpo and 'aria-label="Salvar acessos de ana@x.com"' in corpo
+        and '>Remover<' in corpo and "data-confirma=" in corpo and "Maria" in corpo and "data-mudou" in corpo)
 s, corpo, _ = req("POST", "/usuarios/salvar", {"csrf": CSRF, "email": "ana@x.com", "servico": ["news"]}, cookie=token, extra={"Origin": "null"})
 confere("trocar os acessos: marcar e desmarcar serviços de um convidado existente", s == 303 and "STUDIO_CFACCESS_CONVIDADOS='ana@x.com=news'" in hcf.ARQUIVO.read_text(), hcf.ARQUIVO.read_text())
 s, corpo, _ = req("POST", "/usuarios/salvar", {"csrf": CSRF, "email": "ana@x.com"}, cookie=token, extra={"Origin": "null"})
