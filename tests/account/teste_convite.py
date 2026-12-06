@@ -25,6 +25,13 @@ confere("saudação com o nome e lista só dos produtos liberáveis, em ordem", 
         and "- Studio Health: https://health.studiolibre.io" in texto and "Studio Chat" not in texto and "Studio Lab" not in texto and texto.index("Finance") < texto.index("Health"), texto[:300])
 confere("o passo a passo cobre conta Microsoft, Authenticator no iPhone e no Android e verificação em duas etapas",
         "account.microsoft.com" in texto and "App Store" in texto and "Google Play" in texto and "Verificação em duas etapas" in texto and "ana@x.com" in texto)
+# instalação: iPhone pelo TestFlight; Android com o link do APK só para quem tem produto com app Android
+import studio_apk as _apk
+_, t_saude, h_saude = cv.montar("Ana", "a@x.com", ["saude"])
+_, t_news, h_news = cv.montar("Ana", "a@x.com", ["news"])
+confere("convite com Health: passo de instalação com TestFlight e link do APK (texto e HTML)", "TestFlight" in t_saude and _apk.link() in t_saude and f'href="{_apk.link()}"' in h_saude and "Android" in t_saude, t_saude[-600:])
+confere("convite sem produto Android: só o iPhone, sem link de APK", "TestFlight" in t_news and "/baixar/android" not in t_news and "/baixar/android" not in h_news)
+
 confere("sem nome a saudação é genérica e um produto usa o singular", cv.montar("", "a@x.com", ["jogos"])[1].startswith("Olá!\n\nVocê foi convidado para testar o aplicativo a seguir:"))
 confere("o HTML escapa o nome e traz os links", "<script>" not in cv.montar("<script>", "a@x.com", ["news"])[2] and 'href="https://news.studiolibre.io"' in cv.montar("A", "a@x.com", ["news"])[2])
 confere("o texto não leva senha nem chave", "senha:" not in texto.lower() and "token" not in texto.lower())

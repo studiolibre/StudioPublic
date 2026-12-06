@@ -55,6 +55,8 @@ import studio_conta_info as info  # noqa: E402
 import studiolibre_design as design  # noqa: E402
 import studio_integracoes as integ  # noqa: E402
 import studio_ajuda as ajuda  # noqa: E402  (perguntas frequentes, suporte e políticas)
+import studio_apk as apk  # noqa: E402  (APK de teste do Android)
+import studio_usuarios as usuarios_mod  # noqa: E402
 
 e = html.escape
 PORT = int(os.environ.get("STUDIO_ACCOUNT_PORT", "8018"))
@@ -229,6 +231,21 @@ class Account(nuvem.ManipuladorBase):
                 return self._responder(401, json.dumps({"logado": False}).encode(), "application/json", cors=True)
             return self._responder(200, json.dumps(dados_quem(p), ensure_ascii=False).encode("utf-8"), "application/json; charset=utf-8", cors=True)
         autorizado = bool(p) and (host in LOCAIS or bool(p.get("access")))
+        if caminho == apk.CAMINHO and autorizado:
+            liberado = p.get("papel") == "dono" or apk.disponivel_para(usuarios_mod.situacao()["convidados"].get(p.get("email", ""), []))
+            arq = apk.caminho() if liberado else None
+            if arq is None:
+                return self._responder(404, "O aplicativo de teste não está disponível para esta conta.".encode(), "text/plain; charset=utf-8")
+            dados = arq.read_bytes()
+            self.send_response(200)
+            self.send_header("Content-Type", "application/vnd.android.package-archive")
+            self.send_header("Content-Disposition", f'attachment; filename="{arq.name}"')
+            self.send_header("Content-Length", str(len(dados)))
+            self._base()
+            self.end_headers()
+            if self.command != "HEAD":
+                self.wfile.write(dados)
+            return
         if caminho not in ("/", "/integracoes", "/ajuda", "/termos-de-uso", "/politica-de-privacidade", "/suporte/mensagens"):
             if not autorizado:
                 return self._responder(404, "Não encontrado.".encode(), "text/plain; charset=utf-8")

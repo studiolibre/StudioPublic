@@ -142,6 +142,20 @@ s, hd, b = pedir("/integracoes/saude/ativar", jwt="tokdono", metodo="POST", orig
 confere("com a caixa desligada, ativar é recusado com mensagem clara", s == 400 and "desligada" in b)
 confere("nome da pessoa na caixa: dono usa o nome combinado; convidado, o e-mail reduzido", integ.usuario_de({"papel": "dono"}, amb) == "murillo" and integ.usuario_de({"papel": "convidado", "email": "Ana.Souza@x.com"}, amb) == "ana-souza-x-com")
 confere("nome longo ganha sufixo e cabe em 32 caracteres", len(integ.usuario_de({"papel": "convidado", "email": "a" * 80 + "@x.com"}, amb)) <= 32)
+# download do APK de teste: só quem entrou pelo Access e tem o produto liberado
+import tempfile
+import studio_apk as _apk
+_apk.PASTA = _Path(tempfile.mkdtemp())
+(_apk.PASTA / "app.apk").write_bytes(b"PK-apk")
+_apk.atualizar = lambda: ""
+s, hd, b = pedir("/baixar/android", jwt="tokana")
+confere("APK: convidado com o produto recebe o arquivo como anexo", s == 200 and b == "PK-apk" and hd.get("content-type") == "application/vnd.android.package-archive" and "attachment" in hd.get("content-disposition", ""), f"{s} {hd}")
+s, hd, b = pedir("/baixar/android", jwt="tokxss")
+confere("APK: convidado sem o produto não recebe", s == 404, s)
+s, hd, b = pedir("/baixar/android")
+confere("APK: sem Access não recebe", s in (403, 404), s)
+s, hd, b = pedir("/baixar/android", jwt="tokdono")
+confere("APK: dono recebe", s == 200, s)
 
 srv.shutdown()
 print("\nFALHAS: %d" % falhas if falhas else "\nTUDO OK")

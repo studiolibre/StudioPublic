@@ -3,8 +3,10 @@
 Microsoft com verificação em duas etapas (Microsoft Authenticator) e ensina o passo a passo. Sai de convite@studiolibre.io, com nome Equipe StudioLibre e
 resposta para ajuda@studiolibre.io, pelo mesmo envio de e-mail da Ajuda. O texto não leva senha, chave nem link de acesso pessoal."""
 import html as _html
+import re
 
 import studio_ajuda as ajuda
+import studio_apk as apk
 import studio_usuarios as usuarios
 
 DOMINIO = "studiolibre.io"
@@ -47,6 +49,15 @@ def _passos() -> list:
     ]
 
 
+def _instalar(chaves: list) -> tuple:
+    """Passo de instalação do app: iPhone pelo convite do TestFlight e, havendo APK de teste para os produtos, o link de download para Android."""
+    linhas = ["iPhone: a Apple envia, para este mesmo e-mail, o convite do TestFlight. Instale o aplicativo TestFlight pela App Store, abra o convite e toque em Instalar."]
+    if apk.disponivel_para(chaves):
+        linhas.append(f"Android: abra o link a seguir no celular, entre com a conta Microsoft convidada, baixe o arquivo APK e abra-o para instalar: {apk.link()}")
+        linhas.append("No Android, o sistema pode pedir para permitir a instalação de aplicativos desta origem; permita só para o navegador usado no download.")
+    return ("5. Instale o aplicativo de teste", linhas)
+
+
 def montar(nome: str, email: str, chaves: list) -> tuple:
     """(assunto, texto, html) do convite. Sem nome, a saudação é genérica."""
     prod = _produtos(chaves)
@@ -56,14 +67,14 @@ def montar(nome: str, email: str, chaves: list) -> tuple:
              "feita pelo aplicativo Microsoft Authenticator. Sem isso, o acesso não é liberado. Veja abaixo como preparar.")
     fim = [f"Em caso de dúvida, responda a este e-mail ou escreva para {ajuda.EMAIL_AJUDA}.", "Equipe StudioLibre"]
     t = [ola, "", intro, ""] + [f"- {n}: {u}" for n, u in prod] + ["", aviso, ""]
-    for tit, linhas in _passos():
+    for tit, linhas in _passos() + [_instalar(chaves)]:
         t += [tit] + [f"   - {x}" for x in linhas] + [""]
     t += fim
     e = _html.escape
     h = [f"<p>{e(ola)}</p>", f"<p>{e(intro)}</p>", "<ul>" + "".join(f'<li><strong>{e(n)}</strong>: <a href="{e(u)}">{e(u)}</a></li>' for n, u in prod) + "</ul>",
          f"<p>{e(aviso)}</p>"]
-    for tit, linhas in _passos():
-        h.append(f"<h2>{e(tit)}</h2><ul>" + "".join(f"<li>{e(x)}</li>" for x in linhas) + "</ul>")
+    for tit, linhas in _passos() + [_instalar(chaves)]:
+        h.append(f"<h2>{e(tit)}</h2><ul>" + "".join("<li>" + re.sub(r"(https://[^\s<]+)", r'<a href="\1">\1</a>', e(x)) + "</li>" for x in linhas) + "</ul>")
     h += [f"<p>{e(fim[0])}</p>", f"<p>{e(fim[1])}</p>"]
     corpo_html = '<!DOCTYPE html><html lang="pt-BR"><body style="font-family:-apple-system,Helvetica,Arial,sans-serif;line-height:1.5;color:#1b1f3b;max-width:640px">' + "".join(h) + "</body></html>"
     return ASSUNTO, "\n".join(t), corpo_html

@@ -69,6 +69,7 @@ import studio_controls_api as capi  # noqa: E402
 import studio_shell as hshell  # noqa: E402
 import studio_usuarios as usuarios
 import studio_convite as convite
+import studio_testflight as testflight
 import studio_versoes as versoes  # noqa: E402
 
 HOST = os.environ.get("STUDIO_CONTROLS_HOST", "127.0.0.1")
@@ -528,6 +529,13 @@ def _acesso_automatico(email: str, novo: bool = False, convidar: bool = False) -
     linhas = usuarios.sincronizar()
     falhou = any(("NÃO deu" in x) or ("não alterado" in x) or ("Não consegui" in x) for x in linhas)
     ok = not falhou
+    st = usuarios.situacao()
+    if email in st.get("convidados", {}):   # inclui no TestFlight (idempotente); a falha dele não impede o convite por e-mail, mas aparece
+        tf = testflight.adicionar(email, st.get("nomes", {}).get(email, ""), st["convidados"][email])
+        linhas += tf
+        ok = ok and not any("NÃO deu" in x for x in tf)
+    elif email:
+        linhas += testflight.retirar(email)
     if convidar:
         if falhou:
             linhas.append("Convite não enviado: o acesso na Cloudflare não foi aplicado. Corrija e use Enviar convite por e-mail.")
