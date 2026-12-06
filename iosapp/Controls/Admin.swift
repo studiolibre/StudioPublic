@@ -220,17 +220,17 @@ struct NovoUsuarioView: View {
                 }
             }.grupoStudio()
             Section {
-                Button("Adicionar usuário") { Task { await adicionar() } }.botaoStudio(.principal).disabled(incompleto)
+                Button("Adicionar e convidar") { Task { await adicionar() } }.botaoStudio(.principal).disabled(incompleto)
             }.grupoStudio()
         }
     }
 
     private func adicionar() async {
         do {
-            _ = try await sessao.acao("usuarios/salvar", ["email": email, "nome": nome, "novo": true, "servicos": Array(marcados)])
-            anunciar("Usuário adicionado.")
+            let msg = try await sessao.acao("usuarios/salvar", ["email": email, "nome": nome, "novo": true, "servicos": Array(marcados)])
             await aoMudar()
-            voltar()
+            let falhou = ["NÃO deu", "não alterado", "não enviado", "Não foi possível", "Não consegui"].contains { msg.contains($0) }
+            if falhou { resultado = msg; anunciar(msg) } else { anunciar("Usuário adicionado. " + msg); voltar() }
         } catch { resultado = (error as? LocalizedError)?.errorDescription ?? "Não foi possível adicionar."; anunciar(resultado) }
     }
 }

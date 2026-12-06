@@ -200,8 +200,14 @@ def _idp() -> str:
     try:
         ms = [i["id"] for i in (_api("GET", "/access/identity_providers") or []) if i.get("type") == "azureAD"]
     except (ErroCloudflare, KeyError, TypeError):
+        ms = []
+    if len(ms) == 1:
+        return ms[0]
+    try:   # o token só edita aplicativos e políticas e não lê os logins: usa o login que os aplicativos já têm, se for um só
+        usados = {i for a in _tudo("/access/apps") for i in (a.get("allowed_idps") or [])}
+    except (ErroCloudflare, KeyError, TypeError):
         return ""
-    return ms[0] if len(ms) == 1 else ""
+    return next(iter(usados)) if len(usados) == 1 else ""
 
 
 def _exige_mfa(politica: dict) -> bool:
@@ -256,7 +262,16 @@ def plano() -> list:
         nome = SERVICOS[chave][0]
         host = host_publico(chave)
         app = next((a for a in apps if host in _hosts_do_app(a)), None)
-        if app and len(_hosts_do_app(app)) > 1:  # aplicativo que cobre vários endereços: uma política por serviço o abriria para todos eles
+        compartilhado = bool(app and len(_hosts_do_app(app)) > 1)
+        convidados_do_servico = set(emails) - set(situacao()["donos"])
+        if compartilhado and convidados_do_servico:  # há convidado neste serviço: ele sai do aplicativo compartilhado e ganha o próprio, com a própria política
+            app_comp, app = app, None
+            pol = pols.get(PREFIXO + nome)
+            atuais = _emails_de(pol) if pol else []
+            out.append({"servico": chave, "host": host, "emails": emails, "atuais": atuais, "app": None, "compartilhado": app_comp, "politica": pol, "acao": "mudar",
+                        "texto": f"{nome} ({host}): separar do aplicativo compartilhado \"{app_comp.get('name')}\", criar o aplicativo próprio e a política. Entram {len(emails)} e-mail(s)."})
+            continue
+        if compartilhado:  # só donos: continua no aplicativo compartilhado
             out.append({"servico": chave, "host": host, "emails": emails, "atuais": [], "app": app, "politica": None, "acao": "nada",
                         "texto": f"{nome} ({host}): coberto pelo aplicativo compartilhado \"{app.get('name')}\" ({len(_hosts_do_app(app))} endereços); não mexo. "
                                  "Entra quem a política dele permitir; para dar acesso só a este serviço, separe-o em aplicativo próprio."})
@@ -283,6 +298,28 @@ def plano() -> list:
     return out
 
 
+def _corpo_sem_host(app: dict, host) -> dict:
+    """Corpo do PUT de um aplicativo compartilhado sem o endereço `host` (None mantém todos): o PUT troca tudo, então manda o que já existe."""
+    hosts = sorted(h for h in _hosts_do_app(app) if h != host)
+    corpo = {k: v for k, v in app.items() if k not in ("id", "aud", "uid", "created_at", "updated_at", "policies", "destinations", "self_hosted_domains", "domain")}
+    outros = [d for d in app.get("destinations", []) if isinstance(d, dict) and str(d.get("uri", "")).split("/")[0].lower() != (host or "")]
+    corpo["domain"] = hosts[0]
+    corpo["destinations"] = outros or [{"type": "public", "uri": h} for h in hosts]
+    corpo["policies"] = [{"id": p["id"], "precedence": p.get("precedence", i + 1)} for i, p in enumerate(app.get("policies", []))]
+    return corpo
+
+
+def sincronizar() -> list:
+    """Plano e aplicação juntos, para o Controls fazer sozinho depois de mudar a lista. Sem Cloudflare configurada ou com erro, devolve a linha dizendo o que faltou."""
+    falta = configurado()
+    if falta:
+        return [f"Cloudflare Access não alterado: {falta}"]
+    try:
+        return aplicar(plano())
+    except ErroCloudflare as ex:
+        return [f"Cloudflare Access não alterado: {ex}"]
+
+
 def aplicar(itens: list) -> list:
     """Executa o plano. Devolve linhas de resultado. Remoções revogam as sessões abertas do e-mail tirado."""
     res, tirados, auds = [], set(), set()
@@ -303,12 +340,20 @@ def aplicar(itens: list) -> list:
             else:
                 pid = _api("POST", "/access/policies", corpo)["id"]
             app = it["app"]
+            if not app and it.get("compartilhado"):
+                original = it["compartilhado"]
+                _api("PUT", f"/access/apps/{original['id']}", _corpo_sem_host(original, it["host"]))
             if not app:
                 novo = {"name": f"Studio {nome}", "domain": it["host"], "type": "self_hosted", "session_duration": "8h", "policies": [{"id": pid, "precedence": 1}]}
                 idp = _idp()
                 if idp:
                     novo.update({"allowed_idps": [idp], "auto_redirect_to_identity": True})  # só o login da Microsoft, direto
-                app = _api("POST", "/access/apps", novo) or {}
+                try:
+                    app = _api("POST", "/access/apps", novo) or {}
+                except (ErroCloudflare, KeyError, TypeError):
+                    if it.get("compartilhado"):   # não deixa o endereço sem proteção: devolve ao aplicativo compartilhado
+                        _api("PUT", f"/access/apps/{it['compartilhado']['id']}", _corpo_sem_host(it["compartilhado"], None))
+                    raise
             elif not any(p.get("id") == pid for p in app.get("policies", [])):
                 existentes = [{"id": p["id"], "precedence": p.get("precedence", i + 1)} for i, p in enumerate(app.get("policies", []))]
                 prec = max([p["precedence"] for p in existentes] + [0]) + 1

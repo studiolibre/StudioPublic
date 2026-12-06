@@ -33,9 +33,9 @@ hcf.ARQUIVO = Path(tempfile.mkdtemp()) / ".env"
 hcf.ARQUIVO.write_text("STUDIO_CFACCESS_EMAILS='dono@x.com'\nSTUDIO_CFACCESS_CONVIDADOS='ana@x.com=saude+finance'\nSTUDIO_CFACCESS_NOMES='ana@x.com=Ana Souza'\n", encoding="utf-8")
 enviados = []
 ajuda._conf = lambda: {"STUDIO_SUPORTE_EMAIL": "1", "STUDIO_SUPORTE_DE": "suporte@studiolibre.io", "TOKEN_ENVIO": "t", "CLOUDFLARE_ACCOUNT_ID": "a" * 32}
-ajuda._enviar_cf = lambda c, para, assunto, texto, responder_para="", html="": (enviados.append((para, assunto, responder_para, bool(html))) or True, "")
+ajuda._enviar_cf = lambda c, para, assunto, texto, responder_para="", html="", finalidade="ajuda": (enviados.append((para, assunto, responder_para, bool(html), finalidade)) or True, "")
 ok, msg = cv.enviar("ANA@x.com")
-confere("convidado cadastrado recebe o convite, com resposta para o suporte e HTML", ok and enviados == [("ana@x.com", cv.ASSUNTO, ajuda.EMAIL_SUPORTE, True)], (ok, msg, enviados))
+confere("convidado cadastrado recebe o convite, com resposta para ajuda@, HTML e remetente convite@", ok and enviados == [("ana@x.com", cv.ASSUNTO, ajuda.EMAIL_AJUDA, True, "convite")], (ok, msg, enviados))
 ok, msg = cv.enviar("outra@x.com")
 confere("quem não é convidado não recebe", not ok and len(enviados) == 1 and "convidados" in msg)
 ajuda._conf = lambda: {}

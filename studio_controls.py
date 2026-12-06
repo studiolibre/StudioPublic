@@ -522,6 +522,22 @@ def pg_configuracoes(q: dict, sess: dict) -> tuple:
     return "Ajustes", corpo
 
 
+def _acesso_automatico(email: str, novo: bool = False, convidar: bool = False) -> tuple:
+    """Depois de mudar a lista de usuários: aplica o acesso na Cloudflare e, para convidado novo com o acesso aplicado, envia o convite por e-mail.
+    Devolve (ok, mensagem) com uma linha por etapa."""
+    linhas = usuarios.sincronizar()
+    falhou = any(("NÃO deu" in x) or ("não alterado" in x) or ("Não consegui" in x) for x in linhas)
+    ok = not falhou
+    if convidar:
+        if falhou:
+            linhas.append("Convite não enviado: o acesso na Cloudflare não foi aplicado. Corrija e use Enviar convite por e-mail.")
+        else:
+            okc, msg = convite.enviar(email)
+            ok = ok and okc
+            linhas.append(msg)
+    return ok, "\n".join(linhas)
+
+
 def _rotulo_usuario(em: str, nomes: dict) -> str:
     return f"{nomes[em]} ({em})" if nomes.get(em) else em
 
@@ -555,12 +571,12 @@ def pg_usuarios(q: dict, sess: dict) -> tuple:
     else:
         cf = ('<p>Ver o que vai mudar só consulta a Cloudflare e mostra o plano.</p>'
               + design.botao_post("/usuarios/cloudflare", "Ver o que vai mudar", csrf, {"acao": "ver"})
-              + '<p>Aplicar cria ou atualiza as políticas e os aplicativos e revoga as sessões de quem saiu.</p>'
+              + '<p>Aplicar repete o que acontece sozinho a cada mudança: cria ou atualiza as políticas e os aplicativos e revoga as sessões de quem saiu.</p>'
               + design.botao_post("/usuarios/cloudflare", "Aplicar no Cloudflare", csrf, {"acao": "aplicar"},
                                   confirmar="Aplicar no Cloudflare? Cria ou atualiza as políticas e os aplicativos e revoga as sessões de quem saiu da lista."))
     marca = '<span data-mudou hidden></span>' if sess.pop("_mudou_usuarios", False) else ""
     corpo = (marca + "<p>Os donos entram em todos os serviços. Convidados entram só nos serviços marcados, que são os produtos; Chat, Lab e os serviços de apoio são só de donos. "
-             "A lista vale no StudioLibre depois de reiniciar (botão Recarregar StudioLibre, no fim da página) e no Cloudflare depois de Aplicar.</p>"
+             "Ao adicionar, remover ou mudar um usuário, o acesso na Cloudflare é aplicado na hora e o convite por e-mail sai ao adicionar. No StudioLibre, a lista vale depois de reiniciar (botão Recarregar StudioLibre, no fim da página).</p>"
              + design.botao("/usuarios/novo", "Adicionar usuário")
              + f.group("Donos", donos_html)
              + f.group("Convidados", lista)
@@ -575,7 +591,7 @@ def pg_usuario_novo(q: dict, sess: dict) -> tuple:
     corpo = (f.form("/usuarios/salvar", sess["csrf"], f.hidden(novo="1")
                     + f.field("usr-nome", "Nome", "nome", "text", required=True, autocomplete="name")
                     + f.field("usr-email", "E-mail da conta Microsoft do convidado", "email", "email", required=True, autocomplete="email")
-                    + f.checks("servico", opcoes), button="Adicionar usuário", legend="Novo usuário")
+                    + f.checks("servico", opcoes), button="Adicionar e convidar", legend="Novo usuário")
              + '<p><a href="/usuarios">Voltar para Usuários</a></p>')
     return "Novo usuário", corpo
 
@@ -1315,14 +1331,23 @@ class Painel(nuvem.ManipuladorBase):
                     if not motivo and "nome" in campos:
                         motivo = usuarios.nomear(campos.get("email", ""), campos.get("nome", ""))
                 auditar(ip, "usuários: salvar convidado", campos.get("email", "") + ("" if not motivo else " (recusado)"))
-                sess["flash"] = ("erro", motivo) if motivo else ("ok", f"{campos.get('email', '').strip().lower()} salvo. Para valer no Cloudflare, use Aplicar no Cloudflare; no StudioLibre, Recarregar StudioLibre.")
+                if motivo:
+                    sess["flash"] = ("erro", motivo)
+                else:
+                    ok, msg = _acesso_automatico(campos.get("email", "").strip().lower(), novo, convidar=novo)
+                    auditar(ip, "usuários: acesso aplicado", campos.get("email", "") + ("" if ok else " (com falha)"))
+                    sess["flash"] = ("ok" if ok else "erro", f"{campos.get('email', '').strip().lower()} salvo.\n{msg}\nNo StudioLibre, o acesso vale depois de Recarregar StudioLibre.")
                 sess["_mudou_usuarios"] = not motivo
                 self._ir("/usuarios/novo" if (motivo and novo) else "/usuarios")
                 return
             elif rota == "/usuarios/remover":
                 motivo = usuarios.remover(campos.get("email", ""), (sess.get("_quem") or ("", ""))[0])
                 auditar(ip, "usuários: remover convidado", campos.get("email", "") + ("" if not motivo else " (recusado)"))
-                sess["flash"] = ("erro", motivo) if motivo else ("ok", "Removido da lista. Para tirar o acesso no Cloudflare e encerrar as sessões, use Aplicar no Cloudflare.")
+                if motivo:
+                    sess["flash"] = ("erro", motivo)
+                else:
+                    ok, msg = _acesso_automatico(campos.get("email", ""))
+                    sess["flash"] = ("ok" if ok else "erro", "Removido da lista.\n" + msg)
                 sess["_mudou_usuarios"] = not motivo
                 self._ir("/usuarios")
                 return
@@ -1658,11 +1683,20 @@ class Painel(nuvem.ManipuladorBase):
             if not motivo and "nome" in c:
                 motivo = usuarios.nomear(email, nome)
             auditar(ip, "app: usuários salvar convidado", email + ("" if not motivo else " (recusado)"))
-            self._json(200 if not motivo else 400, {"ok": not motivo, "mensagem": motivo or "Convidado salvo. Para valer no Cloudflare, use Aplicar no Cloudflare; no StudioLibre, reinicie em Manutenção."})
+            if motivo:
+                self._json(400, {"ok": False, "mensagem": motivo})
+                return
+            ok, msg = _acesso_automatico(email.strip().lower(), bool(c.get("novo")), convidar=bool(c.get("novo")))
+            auditar(ip, "app: usuários acesso aplicado", email + ("" if ok else " (com falha)"))
+            self._json(200, {"ok": ok, "mensagem": "Convidado salvo.\n" + msg + "\nNo StudioLibre, o acesso vale depois de reiniciar em Manutenção."})
         elif sub == "usuarios/remover":
             motivo = usuarios.remover(email, reg.get("email", ""))
             auditar(ip, "app: usuários remover convidado", email + ("" if not motivo else " (recusado)"))
-            self._json(200 if not motivo else 400, {"ok": not motivo, "mensagem": motivo or "Removido da lista. Para tirar o acesso no Cloudflare e encerrar as sessões, use Aplicar no Cloudflare."})
+            if motivo:
+                self._json(400, {"ok": False, "mensagem": motivo})
+                return
+            ok, msg = _acesso_automatico(email)
+            self._json(200, {"ok": ok, "mensagem": "Removido da lista.\n" + msg})
         else:
             aplicar = c.get("acao") == "aplicar"
             try:

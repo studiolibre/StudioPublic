@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Convite por e-mail para quem foi liberado como convidado (Controls): diz quais produtos a pessoa pode testar, que o e-mail precisa ser uma conta
-Microsoft com verificação em duas etapas (Microsoft Authenticator) e ensina o passo a passo. Sai do remetente do suporte (STUDIO_SUPORTE_DE), com
-resposta para suporte@studiolibre.io, pelo mesmo envio de e-mail da Ajuda. O texto não leva senha, chave nem link de acesso pessoal."""
+Microsoft com verificação em duas etapas (Microsoft Authenticator) e ensina o passo a passo. Sai de convite@studiolibre.io, com nome Equipe StudioLibre e
+resposta para ajuda@studiolibre.io, pelo mesmo envio de e-mail da Ajuda. O texto não leva senha, chave nem link de acesso pessoal."""
 import html as _html
 
 import studio_ajuda as ajuda
@@ -54,7 +54,7 @@ def montar(nome: str, email: str, chaves: list) -> tuple:
     intro = "Você foi convidado para testar " + ("o aplicativo a seguir:" if len(prod) == 1 else "os aplicativos a seguir:")
     aviso = (f"O e-mail convidado é {email}. Ele precisa ser o e-mail de uma conta Microsoft com verificação em duas etapas, "
              "feita pelo aplicativo Microsoft Authenticator. Sem isso, o acesso não é liberado. Veja abaixo como preparar.")
-    fim = [f"Em caso de dúvida, responda a este e-mail ou escreva para {ajuda.EMAIL_SUPORTE}.", "Equipe StudioLibre"]
+    fim = [f"Em caso de dúvida, responda a este e-mail ou escreva para {ajuda.EMAIL_AJUDA}.", "Equipe StudioLibre"]
     t = [ola, "", intro, ""] + [f"- {n}: {u}" for n, u in prod] + ["", aviso, ""]
     for tit, linhas in _passos():
         t += [tit] + [f"   - {x}" for x in linhas] + [""]
@@ -79,5 +79,5 @@ def enviar(email: str, quem: dict = None) -> tuple:
     if not ajuda.envio_configurado(c):
         return False, "O envio de e-mail não está configurado neste servidor."
     assunto, texto, corpo = montar(st["nomes"].get(email, ""), email, st["convidados"][email])
-    ok, motivo = ajuda._enviar_cf(c, email, assunto, texto, ajuda.EMAIL_SUPORTE, corpo)
+    ok, motivo = ajuda._enviar_cf(c, email, assunto, texto, ajuda.EMAIL_AJUDA, corpo, "convite")
     return (True, f"Convite enviado para {email}.") if ok else (False, "Não foi possível enviar: " + motivo)

@@ -319,6 +319,22 @@ s, corpo, r = req("POST", "/usuarios/salvar", {"csrf": CSRF, "novo": "1", "nome"
 confere("novo usuário sem nome é recusado e nada é gravado", s == 303 and "ana@x.com" not in hcf.ARQUIVO.read_text(), hcf.ARQUIVO.read_text())
 s, corpo, r = req("POST", "/usuarios/salvar", {"csrf": CSRF, "novo": "1", "nome": "Ana Souza", "email": "ana@x.com", "servico": ["jogos", "saude"]}, cookie=token, extra={"Origin": "null"})
 confere("adicionar usuário grava e-mail, serviços e nome no .env", s == 303 and "STUDIO_CFACCESS_CONVIDADOS='ana@x.com=jogos+saude'" in hcf.ARQUIVO.read_text() and "STUDIO_CFACCESS_NOMES='ana@x.com=Ana Souza'" in hcf.ARQUIVO.read_text(), hcf.ARQUIVO.read_text())
+# acesso automático: adicionar aplica na Cloudflare e envia o convite; editar só aplica; se a Cloudflare falhar, o convite não sai
+import studio_convite as _cv0
+_conv0, _sinc = [], []
+_cv0.enviar = lambda em, quem=None: (_conv0.append(em) or True, "Convite enviado para " + em + ".")
+_sinc_orig = hcx.usuarios.sincronizar
+hcx.usuarios.sincronizar = lambda: (_sinc.append(1) or ["Health: feito."])
+req("POST", "/usuarios/salvar", {"csrf": CSRF, "novo": "1", "nome": "Bia Lima", "email": "bia@x.com", "servico": ["saude"]}, cookie=token, extra={"Origin": "null"})
+confere("adicionar usuário aplica o acesso na Cloudflare e envia o convite", _sinc == [1] and _conv0 == ["bia@x.com"], (_sinc, _conv0))
+req("POST", "/usuarios/salvar", {"csrf": CSRF, "email": "bia@x.com", "servico": ["saude", "news"]}, cookie=token, extra={"Origin": "null"})
+confere("mudar os acessos aplica na Cloudflare e não reenvia o convite", _sinc == [1, 1] and _conv0 == ["bia@x.com"], (_sinc, _conv0))
+hcx.usuarios.sincronizar = lambda: ["Health: NÃO deu: a Cloudflare recusou (409)"]
+req("POST", "/usuarios/salvar", {"csrf": CSRF, "novo": "1", "nome": "Caio Reis", "email": "caio@x.com", "servico": ["saude"]}, cookie=token, extra={"Origin": "null"})
+confere("com falha na Cloudflare o convite não sai", _conv0 == ["bia@x.com"], _conv0)
+hcx.usuarios.sincronizar = _sinc_orig
+for em in ("bia@x.com", "caio@x.com"):
+    hcx.usuarios.remover(em)
 s, corpo, r = req("POST", "/usuarios/nome", {"csrf": CSRF, "email": "dono@x.com", "nome": "Maria"}, cookie=token, extra={"Origin": "null"})
 confere("o dono também tem nome", s == 303 and "dono@x.com=Maria" in hcf.ARQUIVO.read_text(), hcf.ARQUIVO.read_text())
 s, corpo, _ = req("GET", "/usuarios", cookie=token)

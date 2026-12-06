@@ -325,7 +325,7 @@ def _suporte_post(self, host: str) -> None:
 
 
 def _suporte_responder_post(self, host: str) -> None:
-    """POST /suporte/responder: só o dono; responde de suporte@ a quem escreveu. Mesmas exigências: Access ou porta local, origem do próprio site e csrf."""
+    """POST /suporte/responder: só o dono; responde de ajuda@ a quem escreveu. Mesmas exigências: Access ou porta local, origem do próprio site e csrf."""
     p = self._quem()
     if not p or (host not in LOCAIS and not p.get("access")):
         return self._responder(403, "Entre pelo Cloudflare Access.".encode(), "text/plain; charset=utf-8")

@@ -148,6 +148,31 @@ ESTADO.update(apps=[{"id": "pes", "name": "Pessoal", "domain": "lab.studiolibre.
 p2 = {i["servico"]: i for i in u.plano()}
 confere("aplicativo compartilhado não recebe política de serviço; o de caminho (RSS) não vale como cobertura do host",
         p2["lab"]["acao"] == "nada" and p2["news"]["acao"] == "mudar", str(p2["news"]["texto"]))
+# convidado num serviço que está no aplicativo compartilhado: o endereço sai dele, ganha aplicativo e política próprios (e o login da Microsoft)
+u.definir("ana@x.com", ["jogos", "saude"])
+hosts5 = [f"{x}.studiolibre.io" for x in ("lab", "news", "health", "finance", "learn")]
+ESTADO.update(apps=[{"id": "comp", "aud": "c", "name": "Compartilhado", "domain": "lab.studiolibre.io", "type": "self_hosted", "session_duration": "8h", "allowed_idps": ["idp-ms"],
+                     "destinations": [{"type": "public", "uri": h} for h in hosts5], "policies": [{"id": "dono", "precedence": 1}]}], pols=[], chamadas=[])
+p3 = {i["servico"]: i for i in u.plano()}
+confere("plano: serviço com convidado dentro do compartilhado vira separar; serviço só de donos continua nele", p3["saude"]["acao"] == "mudar" and "separar" in p3["saude"]["texto"] and p3["lab"]["acao"] == "nada", str(p3["saude"]["texto"]))
+u.aplicar([p3["saude"]])
+comp = next(a for a in ESTADO["apps"] if a["id"] == "comp")
+novo_app = next((a for a in ESTADO["apps"] if a.get("domain") == "health.studiolibre.io"), None)
+confere("aplicar: Health sai do compartilhado, que mantém os outros e a política do dono", comp["domain"] == "finance.studiolibre.io" and "health.studiolibre.io" not in [d["uri"] for d in comp["destinations"]] and len(comp["destinations"]) == 4 and comp["policies"] == [{"id": "dono", "precedence": 1}], str(comp))
+confere("aplicar: o aplicativo próprio do Health leva a política com o convidado e o login da Microsoft", bool(novo_app) and novo_app.get("allowed_idps") and any("ana@x.com" in str(x.get("include")) for x in ESTADO["pols"] if x["name"] == "Acesso ao Studio Health"), str(novo_app))
+u.definir("ana@x.com", ["jogos"])
+# o token não lê os logins: o login vem dos aplicativos que já existem
+_api_antiga = u._api
+def _sem_logins(m, c, corpo=None):
+    if "identity_providers" in c:
+        raise u.ErroCloudflare("sem permissão")
+    return _api_antiga(m, c, corpo)
+u._api = _sem_logins
+ESTADO.update(apps=[{"id": "x", "name": "X", "domain": "x.studiolibre.io", "allowed_idps": ["idp-ms"], "policies": []}])
+_env_idp = u.os.environ.pop("STUDIO_CLOUDFLARE_ACCESS_IDP", None)
+confere("login sem permissão de leitura: usa o que os aplicativos existentes já têm", u._idp() == "idp-ms", u._idp())
+u._api = _api_antiga
+
 # aplicativo que já existe, sem a nossa política: liga sem apagar o que existe nem as outras políticas
 ESTADO.update(apps=[{"id": "ap1", "aud": "z", "name": "Meu Games", "domain": "games.studiolibre.io", "type": "self_hosted", "session_duration": "12h",
                      "allowed_idps": ["idp-ms"], "policies": [{"id": "outra", "precedence": 1}]}], pols=[], chamadas=[])

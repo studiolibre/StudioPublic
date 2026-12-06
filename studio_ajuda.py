@@ -5,7 +5,7 @@ e as páginas de Termos de Uso e de Privacidade, que o rodapé de todos os servi
 Suporte: a mensagem recebe um protocolo, é gravada em db/suporte/mensagens.jsonl (permissão 600) e, se o envio de e-mail estiver configurado, segue para
 o endereço de suporte pelo Cloudflare Email Sending (POST /email/sending/send). Sem a configuração, a mensagem fica só gravada e a página diz isso.
 Variáveis no .env: STUDIO_SUPORTE_EMAIL=1 liga o envio; STUDIO_SUPORTE_DE (remetente no domínio já ativado no Email Sending) e
-STUDIO_SUPORTE_PARA (destino; padrão suporte@studiolibre.io); CLOUDFLARE_API_TOKEN e CLOUDFLARE_ACCOUNT_ID, como nos demais usos da Cloudflare.
+STUDIO_SUPORTE_PARA (destino; padrão ajuda@studiolibre.io); CLOUDFLARE_API_TOKEN e CLOUDFLARE_ACCOUNT_ID, como nos demais usos da Cloudflare.
 STUDIO_POLITICA_APROVADA=1 tira o aviso de minuta das páginas de política, depois que o texto for revisado e aprovado pelo dono.
 """
 import html
@@ -23,7 +23,9 @@ import studiolibre_design as design
 
 AQUI = Path(__file__).resolve().parent
 e = html.escape
-EMAIL_SUPORTE = "suporte@studiolibre.io"
+REMETENTES = {"convite": "convite@studiolibre.io", "ajuda": "ajuda@studiolibre.io", "vendas": "vendas@studiolibre.io"}   # um endereço por finalidade
+NOME_REMETENTE = "Equipe StudioLibre"
+EMAIL_AJUDA = REMETENTES["ajuda"]
 PASTA = AQUI / "db" / "suporte"
 LIMITE_POR_HORA = 5
 MAX_MENSAGEM = 4000
@@ -191,7 +193,7 @@ def responsavel() -> str:
 
 
 def encarregado() -> str:
-    return _cfg("STUDIO_ENCARREGADO", f"o próprio responsável, pelo e-mail {EMAIL_SUPORTE}")
+    return _cfg("STUDIO_ENCARREGADO", f"o próprio responsável, pelo e-mail {EMAIL_AJUDA}")
 
 
 def foro() -> str:
@@ -229,7 +231,7 @@ def termos_de_uso() -> list:
             "Em caso de urgência médica, procure atendimento imediato."]),
         ("7. Disponibilidade e suporte", [
             "Os serviços são oferecidos no estado em que se encontram, sem garantia de disponibilidade contínua. Podem ficar indisponíveis por manutenção, falha de energia, de rede ou de provedores externos, e alguns recursos podem operar em modo reduzido nessas situações. "
-            f"O suporte é prestado pelo formulário da página Ajuda e suporte, que gera um número de protocolo, ou pelo e-mail {EMAIL_SUPORTE}. As respostas são enviadas ao e-mail da conta do Usuário, sem prazo garantido."]),
+            f"O suporte é prestado pelo formulário da página Ajuda e suporte, que gera um número de protocolo, ou pelo e-mail {EMAIL_AJUDA}. As respostas são enviadas ao e-mail da conta do Usuário, sem prazo garantido."]),
         ("8. Conteúdo do Usuário", [
             "Os dados e arquivos enviados pelo Usuário continuam sendo dele. O Usuário autoriza o Responsável a tratá-los apenas para prestar os serviços, conforme a Política de Privacidade, e declara ter o direito de enviá-los."]),
         ("9. Propriedade intelectual", [
@@ -245,14 +247,14 @@ def termos_de_uso() -> list:
         ("13. Lei aplicável e foro", [
             "Aplica-se a legislação brasileira para todos os efeitos desta relação, independentemente de onde se dar o uso dos serviços, quer seja em território nacional ou estrangeiro. "
             f"Fica eleito o foro de {foro()} para dirimir quaisquer conflitos, ressalvados os direitos do consumidor, quando cabíveis."]),
-        ("14. Contato", [f"Dúvidas sobre estes termos podem ser enviadas pelo formulário de suporte ou para {EMAIL_SUPORTE}."]),
+        ("14. Contato", [f"Dúvidas sobre estes termos podem ser enviadas pelo formulário de suporte ou para {EMAIL_AJUDA}."]),
     ]
 
 
 def politica_privacidade() -> list:
     return [
         ("1. Controlador e contato", [
-            f"O controlador dos dados pessoais é {responsavel()}, com contato em {EMAIL_SUPORTE}. Encarregado pelo tratamento de dados pessoais (art. 41 da LGPD): {encarregado()}."]),
+            f"O controlador dos dados pessoais é {responsavel()}, com contato em {EMAIL_AJUDA}. Encarregado pelo tratamento de dados pessoais (art. 41 da LGPD): {encarregado()}."]),
         ("2. Quais dados tratamos", [
             "Conta: nome e e-mail fornecidos pela conta Microsoft no login pelo Cloudflare Access.",
             "Saúde: medidas do app Saúde do iPhone e do Apple Watch enviadas pelo Health Auto Export, e exames, receitas e encaminhamentos que o Usuário envia. São dados pessoais sensíveis.",
@@ -583,15 +585,24 @@ def _post(req, timeout):
     return urllib.request.urlopen(req, timeout=timeout)
 
 
-def _enviar_cf(c: dict, para: str, assunto: str, texto: str, responder_para: str = "", html: str = "") -> tuple:
-    """Envia um e-mail pelo Cloudflare Email Sending (texto e, se houver, HTML). Devolve (ok, motivo). Se a Cloudflare recusar o reply_to, tenta de novo sem ele."""
+def remetente(finalidade: str, c: dict = None) -> str:
+    """Endereço de envio da finalidade (convite, ajuda ou vendas); STUDIO_EMAIL_<FINALIDADE> troca o padrão."""
+    return ((c or {}).get("STUDIO_EMAIL_" + finalidade.upper()) or "").strip() or REMETENTES[finalidade]
+
+
+def _enviar_cf(c: dict, para: str, assunto: str, texto: str, responder_para: str = "", html: str = "", finalidade: str = "ajuda") -> tuple:
+    """Envia um e-mail pelo Cloudflare Email Sending (texto e, se houver, HTML), de "Equipe StudioLibre" no endereço da finalidade. Devolve (ok, motivo).
+    Se a Cloudflare recusar o nome do remetente ou o reply_to, tenta de novo sem eles."""
     url = f"https://api.cloudflare.com/client/v4/accounts/{c['CLOUDFLARE_ACCOUNT_ID']}/email/sending/send"
     cab = {"Authorization": f"Bearer {c['TOKEN_ENVIO']}", "Content-Type": "application/json"}
-    corpo = {"to": para, "from": c["STUDIO_SUPORTE_DE"], "subject": assunto, "text": texto}
+    corpo = {"to": para, "subject": assunto, "text": texto}
     if html:
         corpo["html"] = html
-    tentativas = [dict(corpo, reply_to=responder_para)] if responder_para else []
-    tentativas.append(corpo)
+    endereco = remetente(finalidade, c)
+    tentativas = []
+    for de in ({"address": endereco, "name": NOME_REMETENTE}, endereco):
+        for resp in ([responder_para] if responder_para else []) + [""]:
+            tentativas.append(dict(corpo, **{"from": de}, **({"reply_to": resp} if resp else {})))
     motivo = ""
     for i, dados in enumerate(tentativas):
         req = urllib.request.Request(url, data=json.dumps(dados).encode("utf-8"), method="POST", headers=cab)
@@ -602,8 +613,8 @@ def _enviar_cf(c: dict, para: str, assunto: str, texto: str, responder_para: str
                 motivo = "A Cloudflare não confirmou o envio."
         except urllib.error.HTTPError as err:
             motivo = f"HTTP {err.code}: {err.read().decode('utf-8', 'replace')[:300]}"
-            if err.code == 400 and i == 0 and responder_para:
-                continue  # reply_to recusado: tenta sem
+            if err.code == 400 and i < len(tentativas) - 1:
+                continue  # nome do remetente ou reply_to recusado: tenta a forma mais simples
             return False, motivo
         except Exception as err:  # noqa: BLE001
             return False, f"{type(err).__name__}: {str(err)[:200]}"
@@ -625,14 +636,14 @@ def enviar_email(reg: dict) -> bool:
     assunto = f"[{reg['protocolo']}] {ASSUNTOS.get(reg['assunto'], reg['assunto'])} - {SERVICOS.get(reg['servico'], reg['servico'])}"
     texto = (f"Protocolo: {reg['protocolo']}\nData: {reg['data']}\nDe: {reg.get('nome') or '-'} <{reg['email']}>\nServiço: {SERVICOS.get(reg['servico'], reg['servico'])}\n"
              f"Assunto: {ASSUNTOS.get(reg['assunto'], reg['assunto'])}\n\n{reg['mensagem']}\n")
-    ok, motivo = _enviar_cf(c, c.get("STUDIO_SUPORTE_PARA") or EMAIL_SUPORTE, assunto, texto, reg["email"] if _email_valido(reg["email"]) else "")
+    ok, motivo = _enviar_cf(c, c.get("STUDIO_SUPORTE_PARA") or EMAIL_AJUDA, assunto, texto, reg["email"] if _email_valido(reg["email"]) else "")
     reg["motivo"] = motivo
     _atualizar_estado(reg["protocolo"], "enviada" if ok else "gravada_sem_envio", motivo)
     return ok
 
 
 def responder(protocolo: str, texto: str, para: str = "") -> tuple:
-    """Responde de suporte@ (remetente STUDIO_SUPORTE_DE) a quem escreveu. Devolve (ok, mensagem). Com protocolo, usa o e-mail gravado; sem protocolo, exige 'para'."""
+    """Responde de ajuda@ a quem escreveu. Devolve (ok, mensagem). Com protocolo, usa o e-mail gravado; sem protocolo, exige 'para'."""
     texto = (texto or "").strip()
     if len(texto) < 2 or len(texto) > MAX_MENSAGEM:
         return False, f"A resposta precisa ter de 2 a {MAX_MENSAGEM} caracteres."
@@ -644,8 +655,8 @@ def responder(protocolo: str, texto: str, para: str = "") -> tuple:
     if not envio_configurado(c):
         return False, "O envio de e-mail não está configurado (STUDIO_SUPORTE_EMAIL, STUDIO_SUPORTE_DE e token da Cloudflare)."
     assunto = f"Re: [{protocolo}] {ASSUNTOS.get((reg or {}).get('assunto'), 'Suporte')}" if protocolo else "Resposta do suporte StudioLibre"
-    rodape = f"\n\n--\nSuporte StudioLibre\n{EMAIL_SUPORTE}" + (f"\nProtocolo: {protocolo}" if protocolo else "")
-    ok, motivo = _enviar_cf(c, destino, assunto, texto + rodape, EMAIL_SUPORTE)
+    rodape = f"\n\n--\nEquipe StudioLibre\n{EMAIL_AJUDA}" + (f"\nProtocolo: {protocolo}" if protocolo else "")
+    ok, motivo = _enviar_cf(c, destino, assunto, texto + rodape, EMAIL_AJUDA)
     if not ok:
         return False, "Não foi possível enviar: " + motivo
     if reg:
@@ -677,7 +688,7 @@ def pagina_mensagens(csrf: str, aviso: str = "", erro: str = "") -> tuple:
         blocos.append(f'<section aria-labelledby="m-{e(r["protocolo"])}"><h2 id="m-{e(r["protocolo"])}">{e(r["protocolo"])}</h2>'
                       f'<p>{e(r["data"])}. De {e(r.get("nome") or "-")} ({e(r["email"])}). {e(SERVICOS.get(r["servico"], r["servico"]))}, {e(ASSUNTOS.get(r["assunto"], r["assunto"]))}. Estado: {e(r["estado"])}.</p>'
                       f'<p>{e(r["mensagem"])}</p>{mot}{resp}{form}</section>')
-    corpo = (f'<h1>Mensagens de suporte</h1>{topo}<p>Somente o dono vê esta página. As respostas saem de {e(EMAIL_SUPORTE)} para o e-mail de quem escreveu. '
+    corpo = (f'<h1>Mensagens de suporte</h1>{topo}<p>Somente o dono vê esta página. As respostas saem de {e(EMAIL_AJUDA)} para o e-mail de quem escreveu. '
              f'<a href="/ajuda">Voltar para Ajuda e suporte</a>.</p>' + ("".join(blocos) or "<p>Nenhuma mensagem recebida ainda.</p>"))
     return "Mensagens de suporte - StudioLibre", corpo
 
@@ -692,7 +703,7 @@ def mensagem_de_confirmacao(reg: dict, enviado: bool) -> str:
     base = f"Mensagem recebida. Seu protocolo é {reg['protocolo']}."
     if enviado:
         return base + f" Ela foi enviada ao suporte, que responde para {reg['email']}."
-    return base + f" Ela foi registrada, mas o envio por e-mail não está ativo agora. Se for urgente, escreva para {EMAIL_SUPORTE} informando o protocolo."
+    return base + f" Ela foi registrada, mas o envio por e-mail não está ativo agora. Se for urgente, escreva para {EMAIL_AJUDA} informando o protocolo."
 
 
 def _api(metodo: str, caminho: str, token: str, corpo=None) -> dict:
@@ -776,7 +787,7 @@ def main() -> int:
         return criar_token_envio()
     if "--testar" in sys.argv:
         c = _conf()
-        destino = c.get("STUDIO_SUPORTE_PARA") or EMAIL_SUPORTE
+        destino = c.get("STUDIO_SUPORTE_PARA") or EMAIL_AJUDA
         reg, ok = enviar({"email": destino, "nome": "Teste do envio"}, "outro", "geral", "Teste do envio de e-mail do suporte, feito por studio support --test.")
         print(f"Protocolo {reg['protocolo']}: " + ("enviado para " + destino + ". Confira a caixa de entrada e o spam." if ok else "não enviado."))
         if not ok:
