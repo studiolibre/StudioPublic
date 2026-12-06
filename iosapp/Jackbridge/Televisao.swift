@@ -73,7 +73,7 @@ final class Televisao: ObservableObject {
         let tipo = (d["type"] as? String) ?? ""
         let modelo = (d["modelName"] as? String) ?? ""
         guard tipo.lowercased().contains("samsung") || modelo.isEmpty == false else { return nil }
-        let nome = (d["name"] as? String).map { $0.removingPercentEncoding ?? $0 } ?? "TV Samsung"
+        let nome = (d["name"] as? String).map { $0.removingPercentEncoding ?? $0 } ?? "Televisão"
         let mac = (d["wifiMac"] as? String) ?? ""
         return (DadosDaTV(ip: ip, nome: nome, modelo: modelo, mac: mac), d["PowerState"] as? String)
     }
@@ -114,7 +114,7 @@ final class Televisao: ObservableObject {
         }
         encontradas = achadas.sorted { $0.ip < $1.ip }
         if achadas.isEmpty {
-            aviso = "Nenhuma TV Samsung foi encontrada. Confira se a TV está ligada e na mesma rede Wi-Fi, ou use Ler a tela da TV para achar o endereço."
+            aviso = "Nenhuma televisão compatível foi encontrada. Hoje o app controla televisões Samsung conectadas ao Wi-Fi; outras marcas e televisões sem Wi-Fi ainda não são compatíveis (o Bluetooth da televisão não permite esse controle). Se a sua é Samsung, confira se está ligada, no mesmo Wi-Fi do iPhone e se o acesso à rede local está permitido em Ajustes do iPhone, Jackbridge, ou informe o endereço da televisão."
         } else {
             anunciar(achadas.count == 1 ? "Uma TV encontrada: \(achadas[0].nome)." : "\(achadas.count) TVs encontradas.")
         }
@@ -126,7 +126,7 @@ final class Televisao: ObservableObject {
         if let (d, _) = await Self.consultar(ip, tempo: 3) {
             escolher(d)
         } else {
-            aviso = "Não encontrei uma TV Samsung no endereço \(ip). Confira se a TV está ligada e na mesma rede Wi-Fi."
+            aviso = "Não encontrei uma televisão compatível no endereço \(ip). Confira se ela está ligada e no mesmo Wi-Fi, e se é uma Samsung conectada ao Wi-Fi."
         }
     }
 

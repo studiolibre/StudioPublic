@@ -5,11 +5,50 @@ struct CasaView: View {
     @EnvironmentObject var casa: Casa
 
     var body: some View {
-        NavigationStack {
-            Lista()
-                .temaStudio()
-                .navigationTitle("Jackbridge")
+        TabView {
+            NavigationStack {
+                Lista()
+                    .temaStudio()
+                    .navigationTitle("Aparelhos")
+                    .toolbar { ToolbarItem(placement: .navigationBarTrailing) { NavigationLink("Ajustes") { AjustesView() } } }
+            }
+            .tabItem { Label("Aparelhos", systemImage: "house") }
+            NavigationStack {
+                AdicionarView()
+                    .temaStudio()
+                    .navigationTitle("Adicionar")
+            }
+            .tabItem { Label("Adicionar", systemImage: "plus.circle") }
         }
+    }
+}
+
+/// Adicionar: um lugar só para todo tipo de aparelho. Cada fonte (rede local, Apple Casa, e as futuras) entra aqui.
+struct AdicionarView: View {
+    @EnvironmentObject var casa: Casa
+
+    var body: some View {
+        List {
+            Section("Escolha o tipo de aparelho") {
+                NavigationLink("Televisão") { AdicionarTVView() }
+                Button("Aparelho da Apple Casa (Matter e HomeKit)") { Task { await casa.adicionarAparelho() } }
+            }.grupoStudio()
+        }
+    }
+}
+
+struct AjustesView: View {
+    var body: some View {
+        List {
+            Section("Ajuda") {
+                Text("O Jackbridge controla aparelhos da casa em um só lugar. Hoje ele trabalha com aparelhos da Apple Casa (Matter e HomeKit) e com televisões Samsung pela rede Wi-Fi. Outros tipos e marcas serão acrescentados; quando um aparelho não for compatível, o app avisa.")
+                    .foregroundColor(Cor.texto)
+                Text("Se um aparelho não aparece, confira se ele está ligado, na mesma rede Wi-Fi do iPhone, e se o acesso à rede local está permitido em Ajustes do iPhone, Jackbridge.")
+                    .foregroundColor(Cor.suave)
+            }.grupoStudio()
+        }
+        .temaStudio()
+        .navigationTitle("Ajustes")
     }
 }
 
@@ -32,7 +71,7 @@ private struct Lista: View {
                     } label: {
                         VStack(alignment: .leading) {
                             Text(d.nome).foregroundColor(Cor.texto)
-                            Text("Televisão Samsung, \(tv.ligada == nil ? "estado desconhecido" : (tv.ligada == true ? "ligada" : "desligada"))")
+                            Text("Televisão, \(tv.ligada == nil ? "estado desconhecido" : (tv.ligada == true ? "ligada" : "desligada"))")
                                 .font(.footnote).foregroundColor(Cor.suave)
                         }
                     }
@@ -40,7 +79,7 @@ private struct Lista: View {
                         NavigationLink("Concluir a conexão com a TV") { AdicionarTVView() }
                     }
                 } else {
-                    NavigationLink("Adicionar televisão Samsung") { AdicionarTVView() }
+                    Text("Nenhuma televisão adicionada. Use a aba Adicionar.").foregroundColor(Cor.suave)
                 }
             }.grupoStudio()
             switch casa.situacao {
@@ -57,7 +96,7 @@ private struct Lista: View {
             default:
                 if casa.aparelhos.isEmpty && casa.situacao == .pronta {
                     Section("Apple Casa") {
-                        Text("A Apple Casa ainda não tem aparelhos. Use Adicionar aparelho da Apple Casa para aparelhos compatíveis com Matter ou HomeKit.")
+                        Text("A Apple Casa ainda não tem aparelhos. Use a aba Adicionar para aparelhos compatíveis com Matter ou HomeKit.")
                             .foregroundColor(Cor.suave)
                     }.grupoStudio()
                 }
@@ -68,10 +107,6 @@ private struct Lista: View {
                         LinhaDeAparelho(aparelho: aparelho)
                     }.grupoStudio()
                 }
-            }
-            Section {
-                Button("Adicionar aparelho da Apple Casa") { Task { await casa.adicionarAparelho() } }.botaoStudio(.principal)
-                    .listRowBackground(Color.clear)
             }
         }
         .temaStudio()

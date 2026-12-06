@@ -19,7 +19,7 @@ struct EntradaView: View {
                 }.grupoStudio()
             }
             .temaStudio()
-            .navigationTitle("Controls")
+            .navigationTitle("Studio Controls")
         }
     }
 }
@@ -43,7 +43,7 @@ struct CarregandoView: View {
                 }.grupoStudio()
             }
             .temaStudio()
-            .navigationTitle("Controls")
+            .navigationTitle("Studio Controls")
         }
     }
 }

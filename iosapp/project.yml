@@ -95,7 +95,7 @@ targets:
     info:
       path: Controls/Info.plist
       properties:
-        CFBundleDisplayName: Controls
+        CFBundleDisplayName: Studio Controls
         CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
         CFBundleShortVersionString: "$(MARKETING_VERSION)"
         CFBundleDevelopmentRegion: pt-BR

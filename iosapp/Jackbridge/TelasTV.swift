@@ -4,6 +4,7 @@ import SwiftUI
 struct AdicionarTVView: View {
     @EnvironmentObject var tv: Televisao
     @Environment(\.dismiss) private var voltar
+    @State private var endereco = ""
 
     var body: some View {
         List {
@@ -11,12 +12,18 @@ struct AdicionarTVView: View {
                 Text(tv.aviso).foregroundColor(Cor.erro).grupoStudio()
             }
             Section {
-                Button(tv.procurando ? "Procurando TVs" : "Procurar TV na rede") { Task { await tv.procurar() } }
+                Button(tv.procurando ? "Procurando televisões" : "Procurar televisão na rede") { Task { await tv.procurar() } }
                     .botaoStudio(.principal).disabled(tv.procurando).listRowBackground(Color.clear)
-                NavigationLink("Ler a tela da TV pela câmera") { LerTelaDaTVView() }.grupoStudio()
+                NavigationLink("Ler a tela da televisão pela câmera") { LerTelaDaTVView() }.grupoStudio()
             }
+            Section("Informar o endereço") {
+                TextField("Endereço da televisão, como 192.168.0.20", text: $endereco)
+                    .keyboardType(.numbersAndPunctuation).textInputAutocapitalization(.never).autocorrectionDisabled()
+                Button("Usar este endereço") { Task { await tv.usarEndereco(endereco.trimmingCharacters(in: .whitespaces)); if tv.dados != nil { await tv.parear(); if tv.pareada { voltar() } } } }
+                    .botaoStudio(.secundario).disabled(endereco.trimmingCharacters(in: .whitespaces).isEmpty)
+            }.grupoStudio()
             if !tv.encontradas.isEmpty {
-                Section("TVs encontradas") {
+                Section("Televisões encontradas") {
                     ForEach(tv.encontradas) { d in
                         Button("\(d.nome), \(d.modelo)") {
                             tv.escolher(d)
@@ -35,12 +42,12 @@ struct AdicionarTVView: View {
             }
         }
         .temaStudio()
-        .navigationTitle("Adicionar TV")
+        .navigationTitle("Adicionar televisão")
         .navigationBarTitleDisplayMode(.inline)
     }
 }
 
-/// Controle remoto da TV Samsung.
+/// Controle remoto da televisão.
 struct ControleTVView: View {
     @EnvironmentObject var tv: Televisao
     @State private var confirmaEsquecer = false
@@ -79,14 +86,14 @@ struct ControleTVView: View {
                 tecla("Fonte de entrada", "KEY_SOURCE")
             }
             Section {
-                NavigationLink("Ler a tela da TV pela câmera") { LerTelaDaTVView() }.grupoStudio()
+                NavigationLink("Ler a tela da televisão pela câmera") { LerTelaDaTVView() }.grupoStudio()
             }
             Section {
                 Button("Esquecer esta TV") { confirmaEsquecer = true }.botaoStudio(.destrutivo).listRowBackground(Color.clear)
             }
         }
         .temaStudio()
-        .navigationTitle(tv.dados?.nome ?? "TV Samsung")
+        .navigationTitle(tv.dados?.nome ?? "Televisão")
         .navigationBarTitleDisplayMode(.inline)
         .task { await tv.atualizarEstado() }
         .confirmationDialog("Esquecer esta TV? O Jackbridge deixa de controlá-la até você adicioná-la de novo.", isPresented: $confirmaEsquecer, titleVisibility: .visible) {
