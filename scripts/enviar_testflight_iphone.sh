@@ -1,11 +1,12 @@
 #!/bin/bash
 # Gera o arquivo do app do iPhone e o envia ao TestFlight (App Store Connect), para instalar e atualizar sem cabo.
-# Uso: bash scripts/enviar_testflight_iphone.sh
+# Uso: bash scripts/enviar_testflight_iphone.sh [esquema]   (esquema: StudioLibre, o padrão, ou Jackbridge)
 # Precisa de: STUDIO_APPLE_TEAM_ID no .env e o app criado no App Store Connect com o identificador io.studiolibre.studio.
 # Autenticação: com STUDIO_ASC_KEY_ID, STUDIO_ASC_ISSUER_ID e STUDIO_ASC_KEY_PATH no .env (chave de API com função Administrador,
 # necessária para o certificado de distribuição na nuvem) o envio funciona com a tela do Mac bloqueada. Sem elas, usa a conta
 # Apple logada no Xcode (Configurações, Contas), que exige a tela desbloqueada.
 cd "$(dirname "$0")/.." || exit 1
+ESQUEMA="${1:-StudioLibre}"
 if [ "$(uname)" != "Darwin" ]; then echo "Este envio só funciona no Mac."; exit 1; fi
 if ! xcodebuild -version >/dev/null 2>&1; then echo "Falta o Xcode completo."; exit 1; fi
 lerenv() { local v; v="$(printenv "$1")"; [ -z "$v" ] && v="$(grep -E "^$1=" .env 2>/dev/null | cut -d= -f2- | tr -d "'\"")"; printf '%s' "$v"; }
@@ -21,9 +22,9 @@ fi
 cd iosapp || exit 1
 xcodegen generate --quiet || exit 1
 BUILD="$(date +%y%m%d%H%M)"   # número de compilação sempre crescente, exigido pelo TestFlight
-rm -rf build/StudioLibre.xcarchive build/export
-xcodebuild -project StudioLibre.xcodeproj -scheme StudioLibre -configuration Release -destination 'generic/platform=iOS' \
-  -archivePath build/StudioLibre.xcarchive DEVELOPMENT_TEAM="$TEAM" CURRENT_PROJECT_VERSION="$BUILD" \
+rm -rf build/$ESQUEMA.xcarchive build/export
+xcodebuild -project StudioLibre.xcodeproj -scheme "$ESQUEMA" -configuration Release -destination 'generic/platform=iOS' \
+  -archivePath build/$ESQUEMA.xcarchive DEVELOPMENT_TEAM="$TEAM" CURRENT_PROJECT_VERSION="$BUILD" \
   -allowProvisioningUpdates "${AUTH[@]}" archive 2>&1 | tail -25
 [ "${PIPESTATUS[0]}" = 0 ] || { echo "Falha ao gerar o arquivo."; exit 1; }
 cat > build/ExportOptions.plist <<PL
@@ -37,12 +38,12 @@ cat > build/ExportOptions.plist <<PL
 <key>uploadSymbols</key><true/>
 </dict></plist>
 PL
-xcodebuild -exportArchive -archivePath build/StudioLibre.xcarchive -exportPath build/export \
+xcodebuild -exportArchive -archivePath build/$ESQUEMA.xcarchive -exportPath build/export \
   -exportOptionsPlist build/ExportOptions.plist -allowProvisioningUpdates "${AUTH[@]}" 2>&1 | tail -25
 [ "${PIPESTATUS[0]}" = 0 ] || { echo "Falha no envio ao TestFlight."; exit 1; }
 echo "Enviado ao TestFlight (compilação $BUILD). A Apple leva alguns minutos para processar; depois a versão aparece no app TestFlight do iPhone."
-# Android beta: dispara a compilação no StudioPrivate (o APK fica só lá, substituindo o anterior).
-if command -v gh >/dev/null 2>&1; then
+# Android beta (só no esquema principal): dispara a compilação no StudioPrivate (o APK fica só lá, substituindo o anterior).
+if [ "$ESQUEMA" = "StudioLibre" ] && command -v gh >/dev/null 2>&1; then
   gh workflow run android-beta.yml -R studiolibre/StudioPrivate -f ref=develop >/dev/null 2>&1 \
     && echo "Compilação beta do Android iniciada no StudioPrivate." \
     || echo "Não consegui iniciar a compilação do Android (confira o login do gh)."

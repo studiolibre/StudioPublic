@@ -1,0 +1,38 @@
+#!/usr/bin/env python3
+"""Confere o app Jackbridge do iPhone sem compilar: alvo, entitlement, permissão de uso, cores e regras de interface.
+
+    python3 tests/agent/teste_app_jackbridge.py
+"""
+import sys as _sys
+from pathlib import Path as _Path
+RAIZ = next(p for p in _Path(__file__).resolve().parents if (p / "studio_config.py").exists())
+_sys.path.insert(0, str(RAIZ))
+import re
+
+falhas = 0
+
+
+def confere(nome, ok, extra=""):
+    global falhas
+    print(("ok   " if ok else "FALHOU ") + nome + ("" if ok else f" ({extra})"))
+    if not ok:
+        falhas += 1
+
+
+APP = RAIZ / "iosapp"
+J = APP / "Jackbridge"
+projeto = (APP / "project.yml").read_text(encoding="utf-8")
+confere("o projeto tem o alvo Jackbridge com o identificador registrado", "Jackbridge:" in projeto and "io.studiolibre.jackbridge" in projeto)
+confere("o alvo declara a capacidade HomeKit e o motivo do uso", "com.apple.developer.homekit: true" in projeto and "NSHomeKitUsageDescription" in projeto)
+confere("o alvo é só iPhone", 'TARGETED_DEVICE_FAMILY: "1"' in projeto)
+for nome in ("JackbridgeApp.swift", "Casa.swift", "Telas.swift", "Cores.swift"):
+    confere(f"existe {nome}", (J / nome).exists())
+codigo = "\n".join(p.read_text(encoding="utf-8") for p in J.glob("*.swift"))
+confere("usa a Apple Casa pelo próprio aparelho", "HMHomeManager" in codigo)
+confere("adiciona aparelho pelo fluxo da Apple", "HMAccessorySetupManager" in codigo)
+confere("não define cor por código (só Cor.*)", not re.search(r"UIColor\(|Color\(red|Color\(\.|Color\.(red|green|blue|gray)", codigo.replace('Color("', "")), "")
+confere("controle de brilho tem rótulo e valor para o VoiceOver", "accessibilityLabel" in codigo and "accessibilityValue" in codigo)
+confere("o app não envia dado a servidor", "URLSession" not in codigo and "http://" not in codigo and "https://" not in codigo)
+confere("não há link Pular para o conteúdo nem Voltar ao início (app nativo)", "Pular para o conteúdo" not in codigo and "Voltar ao início" not in codigo)
+print("falhas: %d" % falhas)
+raise SystemExit(1 if falhas else 0)
