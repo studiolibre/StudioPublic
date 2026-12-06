@@ -4,37 +4,70 @@ import SwiftUI
 struct ContaTuyaView: View {
     @EnvironmentObject var tuya: Tuya
     @State private var modo = 0
+    @State private var nome = ""
     @State private var email = ""
     @State private var senha = ""
+    @State private var confirmacao = ""
     @State private var codigo = ""
+
+    private var senhaValida: Bool {
+        senha.count >= 8 && senha.count <= 20 && senha.contains(where: \.isLetter) && senha.contains(where: \.isNumber)
+    }
+    private var emailValido: Bool { email.contains("@") && email.contains(".") }
+
+    /// Diz por que o botão de criar conta ainda não está disponível.
+    private var pendencia: String? {
+        if nome.trimmingCharacters(in: .whitespaces).isEmpty { return "Informe o nome." }
+        if !emailValido { return "Informe um e-mail válido." }
+        if !tuya.codigoEnviado { return "Envie o código para o e-mail." }
+        if codigo.isEmpty { return "Digite o código recebido." }
+        if !senhaValida { return "A senha precisa ter de 8 a 20 caracteres, com letras e números." }
+        if senha != confirmacao { return "A confirmação não é igual à senha." }
+        return nil
+    }
 
     var body: some View {
         List {
-            Section("Conta do Jackbridge") {
-                Picker("Tenho conta?", selection: $modo) {
+            Section {
+                Picker("Já tenho conta?", selection: $modo) {
                     Text("Criar conta").tag(0)
                     Text("Entrar").tag(1)
                 }.pickerStyle(.segmented)
-                TextField("E-mail", text: $email)
-                    .textContentType(.emailAddress).keyboardType(.emailAddress).textInputAutocapitalization(.never).autocorrectionDisabled()
-                SecureField("Senha", text: $senha).textContentType(modo == 0 ? .newPassword : .password)
-                if modo == 0 {
-                    Button("Enviar código por e-mail") { tuya.enviarCodigo(email: email) }
-                        .botaoStudio(.secundario).disabled(email.isEmpty || tuya.ocupado)
-                    TextField("Código recebido", text: $codigo).keyboardType(.numberPad).textContentType(.oneTimeCode)
-                    Button("Criar conta") { tuya.criarConta(email: email, senha: senha, codigo: codigo) }
-                        .botaoStudio(.principal).disabled(email.isEmpty || senha.isEmpty || codigo.isEmpty || tuya.ocupado)
-                } else {
-                    Button("Entrar") { tuya.entrar(email: email, senha: senha) }
-                        .botaoStudio(.principal).disabled(email.isEmpty || senha.isEmpty || tuya.ocupado)
-                }
-                if !tuya.aviso.isEmpty {
-                    Text(tuya.aviso).foregroundColor(Cor.suave).accessibilityAddTraits(.isStaticText)
-                }
             }.grupoStudio()
+            if modo == 0 {
+                Section("Seus dados") {
+                    TextField("Nome", text: $nome).textContentType(.name)
+                    TextField("E-mail", text: $email)
+                        .textContentType(.emailAddress).keyboardType(.emailAddress).textInputAutocapitalization(.never).autocorrectionDisabled()
+                    Button(tuya.codigoEnviado ? "Enviar código de novo" : "Enviar código") { tuya.enviarCodigo(email: email) }
+                        .botaoStudio(.secundario).disabled(!emailValido || tuya.ocupado)
+                }.grupoStudio()
+                Section("Confirmação e senha") {
+                    TextField("Código recebido por e-mail", text: $codigo).keyboardType(.numberPad).textContentType(.oneTimeCode)
+                    SecureField("Senha", text: $senha).textContentType(.newPassword)
+                    SecureField("Confirmar senha", text: $confirmacao).textContentType(.newPassword)
+                    Button("Criar conta") { tuya.criarConta(nome: nome, email: email, senha: senha, codigo: codigo) }
+                        .botaoStudio(.principal).disabled(pendencia != nil || tuya.ocupado)
+                    if let p = pendencia { Text(p).font(.footnote).foregroundColor(Cor.suave) }
+                }.grupoStudio()
+            } else {
+                Section("Entrar") {
+                    TextField("E-mail", text: $email)
+                        .textContentType(.emailAddress).keyboardType(.emailAddress).textInputAutocapitalization(.never).autocorrectionDisabled()
+                    SecureField("Senha", text: $senha).textContentType(.password)
+                    Button("Entrar") { tuya.entrar(email: email, senha: senha) }
+                        .botaoStudio(.principal).disabled(!emailValido || senha.isEmpty || tuya.ocupado)
+                }.grupoStudio()
+            }
+            if tuya.ocupado || !tuya.aviso.isEmpty {
+                Section {
+                    if tuya.ocupado { ProgressView().accessibilityLabel("Aguarde") }
+                    if !tuya.aviso.isEmpty { Text(tuya.aviso).foregroundColor(Cor.texto) }
+                }.grupoStudio()
+            }
         }
         .temaStudio()
-        .navigationTitle("Conta dos aparelhos")
+        .navigationTitle(modo == 0 ? "Criar conta" : "Entrar")
     }
 }
 

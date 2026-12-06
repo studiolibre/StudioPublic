@@ -20,25 +20,57 @@ final class Tuya: NSObject, ObservableObject, ThingSmartActivatorDelegate, Thing
     @Published var lampadas: [LampadaTuya] = []
     @Published var ocupado = false
     @Published var pareando = false
+    @Published var codigoEnviado = false
     @Published var statusPareamento = ""
 
     private var home: ThingSmartHome?
     private var ativador: ThingSmartActivator?
     private let pais = "55"
 
+    private var iniciado = false
+    private let chaveLogado = "tuya.logado"
+
     override init() {
         super.init()
+        // O SDK só inicia quando a pessoa usa os aparelhos (o aviso em inglês do SDK de desenvolvimento aparece ao iniciar).
+        if UserDefaults.standard.bool(forKey: chaveLogado) { iniciar() }
+    }
+
+    @discardableResult
+    private func iniciar() -> Bool {
+        if iniciado { return true }
         let info = Bundle.main.infoDictionary
         let chave = info?["TuyaAppKey"] as? String ?? ""
         let segredo = info?["TuyaAppSecret"] as? String ?? ""
         guard !chave.isEmpty, !chave.hasPrefix("$("), !segredo.isEmpty else {
-            aviso = "Esta versão do app foi gerada sem as chaves de acesso aos aparelhos. Atualize o app."
-            return
+            avisar("Esta versão do app foi gerada sem as chaves de acesso aos aparelhos. Atualize o app.")
+            return false
         }
         ThingSmartSDK.sharedInstance().start(withAppKey: chave, secretKey: segredo)
+        iniciado = true
         logado = ThingSmartUser.sharedInstance().isLogin
         email = ThingSmartUser.sharedInstance().email ?? ""
+        guardarLogado(logado)
         if logado { Task { await carregarCasa() } }
+        return true
+    }
+
+    private func guardarLogado(_ v: Bool) { UserDefaults.standard.set(v, forKey: chaveLogado) }
+
+    /// Mostra o aviso na tela e o anuncia ao leitor de tela.
+    private func avisar(_ texto: String) {
+        DispatchQueue.main.async {
+            self.aviso = texto
+            if !texto.isEmpty { UIAccessibility.post(notification: .announcement, argument: texto) }
+        }
+    }
+
+    private func entrouNaConta(_ email: String) {
+        DispatchQueue.main.async {
+            self.ocupado = false; self.logado = true; self.email = email
+            self.guardarLogado(true)
+            Task { await self.carregarCasa() }
+        }
     }
 
     private func erro(_ e: Error?) -> String {
@@ -50,35 +82,45 @@ final class Tuya: NSObject, ObservableObject, ThingSmartActivatorDelegate, Thing
     // MARK: Conta
 
     func enviarCodigo(email: String) {
-        ocupado = true; aviso = ""
+        guard iniciar() else { return }
+        ocupado = true; codigoEnviado = false; avisar("Enviando o código.")
         ThingSmartUser.sharedInstance().sendVerifyCode(withUserName: email, countryCode: pais, type: 1, success: { [weak self] in
-            DispatchQueue.main.async { self?.ocupado = false; self?.aviso = "Código enviado para \(email). Confira também a caixa de spam." }
+            DispatchQueue.main.async { self?.ocupado = false; self?.codigoEnviado = true }
+            self?.avisar("Código enviado para \(email). Confira também a caixa de spam.")
         }, failure: { [weak self] e in
-            DispatchQueue.main.async { self?.ocupado = false; self?.aviso = self?.erro(e) ?? "" }
+            DispatchQueue.main.async { self?.ocupado = false }
+            self?.avisar("Não foi possível enviar o código. " + (self?.erro(e) ?? ""))
         })
     }
 
-    func criarConta(email: String, senha: String, codigo: String) {
-        ocupado = true; aviso = ""
+    func criarConta(nome: String, email: String, senha: String, codigo: String) {
+        guard iniciar() else { return }
+        ocupado = true; avisar("Criando a conta.")
         ThingSmartUser.sharedInstance().register(byEmail: pais, email: email, password: senha, code: codigo, success: { [weak self] in
-            DispatchQueue.main.async { self?.ocupado = false; self?.logado = true; self?.email = email; Task { await self?.carregarCasa() } }
+            ThingSmartUser.sharedInstance().updateNickname(nome, success: {}, failure: { _ in })
+            self?.entrouNaConta(email)
+            self?.avisar("Conta criada. Você já está conectado.")
         }, failure: { [weak self] e in
-            DispatchQueue.main.async { self?.ocupado = false; self?.aviso = self?.erro(e) ?? "" }
+            DispatchQueue.main.async { self?.ocupado = false }
+            self?.avisar("A conta não foi criada. " + (self?.erro(e) ?? ""))
         })
     }
 
     func entrar(email: String, senha: String) {
-        ocupado = true; aviso = ""
+        guard iniciar() else { return }
+        ocupado = true; avisar("Entrando.")
         ThingSmartUser.sharedInstance().login(byEmail: pais, email: email, password: senha, success: { [weak self] in
-            DispatchQueue.main.async { self?.ocupado = false; self?.logado = true; self?.email = email; Task { await self?.carregarCasa() } }
+            self?.entrouNaConta(email)
+            self?.avisar("Conectado.")
         }, failure: { [weak self] e in
-            DispatchQueue.main.async { self?.ocupado = false; self?.aviso = self?.erro(e) ?? "" }
+            DispatchQueue.main.async { self?.ocupado = false }
+            self?.avisar("Não foi possível entrar. " + (self?.erro(e) ?? ""))
         })
     }
 
     func sair() {
         ThingSmartUser.sharedInstance().loginOut({ [weak self] in
-            DispatchQueue.main.async { self?.logado = false; self?.lampadas = []; self?.home = nil }
+            DispatchQueue.main.async { self?.logado = false; self?.lampadas = []; self?.home = nil; self?.guardarLogado(false) }
         }, failure: { [weak self] e in
             DispatchQueue.main.async { self?.aviso = self?.erro(e) ?? "" }
         })

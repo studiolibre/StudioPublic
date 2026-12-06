@@ -24,7 +24,7 @@ SERVICOS = {
     "learn": ("Learn", "STUDIO_LEARN_HOSTS", "learn", True),
     "trading": ("Trading", "STUDIO_TRADING_HOSTS", "trading", True),
     "miner": ("Miner", "STUDIO_MINER_HOSTS", "miner", True),
-    "memory": ("Hub", "STUDIO_HUB_HOSTS", "hub", True),
+    "memory": ("Board", "STUDIO_HUB_HOSTS", "hub", True),
     "news": ("News", "STUDIO_NEWS_HOSTS", "news", True),
     "jogos": ("Games", "STUDIO_JOGOS_HOSTS", "games", True),
     "chat": ("Chat", "STUDIO_WEBUI_HOST", "chat", False),   # o Chat é só do dono
