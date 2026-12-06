@@ -103,7 +103,14 @@ final class Tuya: NSObject, ObservableObject, ThingSmartActivatorDelegate, Thing
         h?.delegate = self
         home = h
         await withCheckedContinuation { (c: CheckedContinuation<Void, Never>) in
-            h?.getDetail(success: { _ in c.resume() }, failure: { _ in c.resume() })
+            // O método não aparece na interface Swift do SDK; chamada pelo nome original.
+            guard let h else { c.resume(); return }
+            var concluido = false
+            let fim = { if !concluido { concluido = true; c.resume() } }
+            let ok: @convention(block) (AnyObject?) -> Void = { _ in fim() }
+            let falha: @convention(block) (NSError?) -> Void = { _ in fim() }
+            h.perform(NSSelectorFromString("getHomeDataWithSuccess:failure:"),
+                      with: unsafeBitCast(ok, to: AnyObject.self), with: unsafeBitCast(falha, to: AnyObject.self))
         }
         atualizarLista()
     }
