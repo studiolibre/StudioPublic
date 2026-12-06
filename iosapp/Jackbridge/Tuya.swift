@@ -103,7 +103,7 @@ final class Tuya: NSObject, ObservableObject, ThingSmartActivatorDelegate, Thing
         h?.delegate = self
         home = h
         await withCheckedContinuation { (c: CheckedContinuation<Void, Never>) in
-            h?.getData(success: { _ in c.resume() }, failure: { _ in c.resume() })
+            h?.getHomeData(success: { _ in c.resume() }, failure: { _ in c.resume() })
         }
         atualizarLista()
     }
@@ -154,7 +154,7 @@ final class Tuya: NSObject, ObservableObject, ThingSmartActivatorDelegate, Thing
 
     func remover(_ l: LampadaTuya) {
         ThingSmartDevice(deviceId: l.id)?.remove({ [weak self] in
-            self?.home?.syncHomeDeviceList(success: { self?.atualizarLista() })
+            self?.home?.syncHomeDeviceList(success: { self?.atualizarLista() }, failure: { _ in })
         }, failure: { [weak self] e in
             DispatchQueue.main.async { self?.aviso = self?.erro(e) ?? "" }
         })
@@ -172,7 +172,7 @@ final class Tuya: NSObject, ObservableObject, ThingSmartActivatorDelegate, Thing
                 let a = ThingSmartActivator()
                 a.delegate = self
                 self.ativador = a
-                a.startConfigWiFi(.EZ, ssid: rede, password: senha, token: token, timeout: 100)
+                a.startConfigWiFi(.EZ, ssid: rede, password: senha, token: token ?? "", timeout: 100)
             }
         }, failure: { [weak self] e in
             DispatchQueue.main.async { self?.pareando = false; self?.statusPareamento = self?.erro(e) ?? "" }
@@ -192,7 +192,7 @@ final class Tuya: NSObject, ObservableObject, ThingSmartActivatorDelegate, Thing
             activator.stopConfigWiFi()
             if let m = deviceModel {
                 self.statusPareamento = "Lâmpada \(m.name ?? "") adicionada."
-                self.home?.syncHomeDeviceList(success: { self.atualizarLista() })
+                self.home?.syncHomeDeviceList(success: { self.atualizarLista() }, failure: { _ in })
             } else {
                 self.statusPareamento = "Não encontramos a lâmpada. Confirme a rede de 2,4 GHz, a senha e se a lâmpada pisca rápido."
             }
