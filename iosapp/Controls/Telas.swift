@@ -72,6 +72,7 @@ struct AbasView: View {
         case "servicos": ServicosView(podeAlternar: conta.acoes.contains("servicos.alternar"))
         case "usuarios": UsuariosView()
         case "suporte": SuporteView()
+        case "terminal": TerminalView()
         default: Text("Tela indisponível nesta versão do app. Atualize o app.").foregroundColor(Cor.suave)
         }
     }
@@ -81,6 +82,7 @@ struct AbasView: View {
         case "resumo": return "gauge"
         case "servicos": return "switch.2"
         case "usuarios": return "person.2"
+        case "terminal": return "terminal"
         default: return "tray"
         }
     }

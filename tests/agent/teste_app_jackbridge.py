@@ -39,5 +39,8 @@ confere("o token da TV fica no Keychain, não em UserDefaults", "Cofre.gravar(\"
 confere("permissões de rede local e câmera declaradas", "NSLocalNetworkUsageDescription" in projeto and "NSCameraUsageDescription" in projeto)
 confere("a TV Samsung tem controle, leitura da tela por câmera e confirmação ao esquecer", all((J / n).exists() for n in ("Televisao.swift", "LeitorDeTela.swift", "TelasTV.swift")) and "confirmationDialog" in codigo)
 confere("não há link Pular para o conteúdo nem Voltar ao início (app nativo)", "Pular para o conteúdo" not in codigo and "Voltar ao início" not in codigo)
+leitor = (J / "LeitorDeTela.swift").read_text(encoding="utf-8")
+confere("a leitura da câmera é contínua e espera o leitor de tela terminar cada fala", "announcementDidFinishNotification" in leitor and "didUpdate" in leitor and "NarradorDaTela" in leitor)
+confere("a leitura tem Pausar e Ler tudo de novo, sem guardar imagem", "Pausar a leitura" in leitor and "Ler tudo de novo" in leitor and "capturePhoto" not in leitor)
 print("falhas: %d" % falhas)
 raise SystemExit(1 if falhas else 0)

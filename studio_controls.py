@@ -1509,6 +1509,52 @@ class Painel(nuvem.ManipuladorBase):
             if exige("suporte.ler"):
                 import studio_ajuda as ajuda_prod
                 self._json(200, {"ok": True, "mensagens": capi.mensagens_de_suporte(ajuda_prod._ler_registros(), ajuda_prod.SERVICOS, ajuda_prod.ASSUNTOS)})
+        elif sub.startswith("terminal"):
+            if exige("terminal"):
+                self._api_terminal(metodo, sub, ip)
+        else:
+            self._json(404, {"ok": False, "motivo": "rota desconhecida"})
+
+    def _api_terminal(self, metodo: str, sub: str, ip: str) -> None:
+        """Terminal do dono no app: o mesmo shell do painel web. Cada pedido já passou por token e permissão; ações ficam na auditoria (sem a saída)."""
+        sh = obter_shell()
+        if sub == "terminal" and metodo == "GET":
+            with sh._lock:
+                blocos = []
+                for b in sh.blocos[-8:]:
+                    fim_ = b.estado != "rodando"
+                    blocos.append({"n": b.n, "comando": b.comando[:2000], "rodando": not fim_, "situacao": _situacao(b) if fim_ else "em execução",
+                                   "saida": (_saida_exibida(sh, b)[0] if fim_ else sh.saida_parcial(b)[-MAX_EXIBIDO:])})
+                self._json(200, {"ok": True, "versao": sh.versao, "rodando": sh.rodando(), "pasta": prompt_de(sh.pasta), "blocos": blocos})
+        elif sub == "terminal/executar" and metodo == "POST":
+            cmd = str(self._api_corpo().get("comando", ""))[:20000]
+            try:
+                b = sh.executar(cmd)
+            except (ValueError, RuntimeError) as ex:
+                self._json(409, {"ok": False, "motivo": str(ex)[:200]})
+                return
+            auditar(ip, "app: terminal executar", cmd)
+            self._json(200, {"ok": True, "n": b.n})
+        elif sub == "terminal/entrada" and metodo == "POST":
+            try:
+                sh.enviar_texto(str(self._api_corpo().get("texto", ""))[:2000])
+            except RuntimeError as ex:
+                self._json(409, {"ok": False, "motivo": str(ex)[:200]})
+                return
+            auditar(ip, "app: terminal resposta ao programa", "(texto não gravado)")
+            self._json(200, {"ok": True})
+        elif sub == "terminal/interromper" and metodo == "POST":
+            ok = sh.interromper()
+            auditar(ip, "app: terminal interromper")
+            self._json(200, {"ok": ok})
+        elif sub == "terminal/limpar" and metodo == "POST":
+            sh.limpar()
+            auditar(ip, "app: terminal limpar")
+            self._json(200, {"ok": True})
+        elif sub == "terminal/reiniciar" and metodo == "POST":
+            sh.reiniciar()
+            auditar(ip, "app: terminal reiniciar")
+            self._json(200, {"ok": True})
         else:
             self._json(404, {"ok": False, "motivo": "rota desconhecida"})
 

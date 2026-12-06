@@ -5,7 +5,7 @@ Hoje só existe o papel de dono, que pode tudo o que a API oferece. A estrutura 
 papel recebe uma lista de permissões, o app monta as telas só com o que a pessoa pode usar e o servidor confere a permissão em cada pedido.
 Adicionar um papel é acrescentar uma linha em PAPEIS e criar o token com esse papel; nada no app muda.
 
-O terminal do painel web não faz parte desta API: o app não executa comando no Mac.
+O terminal (permissão "terminal") é só do dono: nenhum outro papel o recebe, por mais que seja ampliado, porque executa comandos no Mac.
 O token de app vale só para o Controls (studio_app_api, serviço "controls") e o servidor guarda só o hash dele.
 """
 import json
@@ -23,6 +23,7 @@ PERMISSOES = {
     "servicos.alternar": "Ligar e desligar serviços",
     "usuarios.ler": "Ver donos e convidados",
     "suporte.ler": "Ler as mensagens de suporte",
+    "terminal": "Executar comandos no Mac (só o dono)",
 }
 
 PAPEIS = {
@@ -38,6 +39,7 @@ TELAS = [
     {"chave": "servicos", "titulo": "Serviços", "permissao": "servicos.ler"},
     {"chave": "usuarios", "titulo": "Usuários", "permissao": "usuarios.ler"},
     {"chave": "suporte", "titulo": "Suporte", "permissao": "suporte.ler"},
+    {"chave": "terminal", "titulo": "Terminal", "permissao": "terminal"},
 ]
 
 
@@ -49,6 +51,8 @@ def papel_do_registro(reg: dict) -> str:
 
 def permitido(papel: str, permissao: str) -> bool:
     p = PAPEIS.get(papel, {}).get("permissoes", set())
+    if permissao == "terminal":       # nunca por lista: só o dono
+        return papel == "dono" and "*" in p
     return "*" in p or permissao in p
 
 

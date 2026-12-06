@@ -2,7 +2,7 @@ import SwiftUI
 import AuthenticationServices
 
 enum ErroControls: LocalizedError {
-    case formato, entradaRecusada, cancelado, tentativasDemais, indisponivel, sessaoExpirada, semPermissao, rede, servidor(Int)
+    case formato, entradaRecusada, cancelado, tentativasDemais, indisponivel, sessaoExpirada, semPermissao, rede, ocupado, servidor(Int)
 
     var errorDescription: String? {
         switch self {
@@ -12,6 +12,7 @@ enum ErroControls: LocalizedError {
         case .indisponivel: return "O Controls não está disponível no momento. Tente de novo mais tarde."
         case .sessaoExpirada: return "A sessão deste aparelho terminou. Entre de novo."
         case .semPermissao: return "Seu papel não permite esta ação."
+        case .ocupado: return "Não foi possível agora: já há um comando em execução ou nenhum espera resposta."
         case .rede: return "Sem conexão com o servidor. Confira a internet e tente de novo."
         case .servidor(let c): return "O servidor respondeu com erro (\(c)). Tente de novo mais tarde."
         case .formato: return "A resposta do servidor não pôde ser lida. Tente de novo mais tarde."
@@ -45,6 +46,21 @@ struct ResumoControls: Decodable {
     let fora_do_ar: [String]
     let desligados: [String]
     let texto: String
+}
+
+struct BlocoTerminal: Decodable, Identifiable {
+    let n: Int
+    let comando: String
+    let rodando: Bool
+    let situacao: String
+    let saida: String
+    var id: Int { n }
+}
+
+struct EstadoTerminal: Decodable {
+    let rodando: Bool
+    let pasta: String
+    let blocos: [BlocoTerminal]
 }
 
 struct ConvidadoControls: Decodable, Identifiable { let email: String; let servicos: [String]; var id: String { email } }
@@ -133,6 +149,11 @@ final class Sessao: ObservableObject {
         return ((j["ok"] as? Bool) ?? false, (j["mensagem"] as? String) ?? "")
     }
 
+    /// Ação do terminal (executar, entrada, interromper, limpar, reiniciar). Só o dono tem esta tela; o servidor confere de novo.
+    func terminal(_ acao: String, _ corpo: [String: Any] = [:]) async throws {
+        _ = try await pedir("POST", "terminal/" + acao, corpo: corpo)
+    }
+
     private func pedir(_ metodo: String, _ rota: String, corpo: [String: Any]? = nil, comToken: Bool = true) async throws -> Data {
         guard let url = URL(string: Self.endereco + "/api/app/v1/" + rota) else { throw ErroControls.formato }
         var p = URLRequest(url: url, timeoutInterval: 30)
@@ -154,6 +175,7 @@ final class Sessao: ObservableObject {
             if comToken { Cofre.apagar("token"); conta = nil; throw ErroControls.sessaoExpirada }
             throw ErroControls.entradaRecusada
         case 403: throw ErroControls.semPermissao
+        case 409: throw ErroControls.ocupado
         case 404: throw ErroControls.indisponivel
         case 429: throw ErroControls.tentativasDemais
         default: throw ErroControls.servidor(c)

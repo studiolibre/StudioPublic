@@ -24,7 +24,7 @@ C = APP / "Controls"
 projeto = (APP / "project.yml").read_text(encoding="utf-8")
 confere("o projeto tem o alvo Controls com o identificador do app", "  Controls:" in projeto and "io.studiolibre.controls" in projeto)
 confere("o alvo é só iPhone", projeto.split("  Controls:")[1].split("  StudioCompartilhar:")[0].count('TARGETED_DEVICE_FAMILY: "1"') == 1)
-for nome in ("ControlsApp.swift", "Api.swift", "Telas.swift", "Cofre.swift", "Cores.swift"):
+for nome in ("ControlsApp.swift", "Api.swift", "Telas.swift", "TerminalView.swift", "Cofre.swift", "Cores.swift"):
     confere(f"existe {nome}", (C / nome).exists())
 codigo = "\n".join(p.read_text(encoding="utf-8") for p in C.glob("*.swift"))
 confere("não define cor por código (só Cor.*)", not re.search(r"UIColor\(|Color\(red|Color\(\.|Color\.(red|green|blue|gray)", codigo.replace('Color("', "")))
@@ -34,7 +34,9 @@ confere("a entrada é pelo Cloudflare Access, sem senha digitada no app", "ASWeb
 confere("as abas vêm do papel (o app não decide o que mostrar)", "conta.telas" in codigo)
 confere("ligar e desligar pede confirmação", "confirmationDialog" in codigo and "Desligar" in codigo)
 confere("sair pede confirmação", "Sair deste aparelho?" in codigo)
-confere("não há terminal no app", "terminal" not in codigo.lower() and "Process(" not in codigo)
+confere("o terminal não executa nada no aparelho (só chama o servidor)", "Process(" not in codigo and "/api/app/v1/" in codigo)
+confere("limpar e reiniciar o terminal pedem confirmação", "Limpar as saídas?" in codigo and "Reiniciar o shell?" in codigo)
+confere("o terminal tem Interromper, Limpar e campo de resposta ao programa", all(x in codigo for x in ("Interromper", "Limpar", "Resposta ao programa")))
 confere("tem estado vazio, erro com nova tentativa e carregando", "Tentar de novo" in codigo and "Nenhuma mensagem de suporte" in codigo and "Carregando" in codigo)
 confere("Ajuda por último na Conta, sem comando nem variável", "Section(\"Ajuda\")" in codigo and "STUDIO_" not in codigo)
 confere("não há link Pular para o conteúdo nem Voltar ao início (app nativo)", "Pular para o conteúdo" not in codigo and "Voltar ao início" not in codigo)

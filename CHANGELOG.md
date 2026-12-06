@@ -2,6 +2,11 @@
 
 Registro dos recursos do StudioLibre, do mais recente ao mais antigo. Cada recurso novo ganha um bloco "## AAAA-MM-DD - título" com itens iniciados por hífen, acima dos anteriores. As páginas do site são geradas deste arquivo.
 
+## 2026-12-06
+
+- App Studio Controls (iPhone): painel de administração com Resumo, Serviços (ligar e desligar com confirmação), Usuários, Suporte e Terminal. A entrada é pelo autenticador, o token fica no Keychain e as telas vêm do papel da conta. O Terminal é exclusivo do dono: executa comandos no Mac pelo servidor, com resposta a programas que perguntam, interrupção, cópia da saída e anúncio do resultado ao terminar; nenhum outro papel o recebe.
+- App Studio Jackbridge (iPhone): abas Aparelhos e Adicionar, controle remoto de televisão pela rede local e leitura contínua da tela da televisão pela câmera, que fala uma parte de cada vez e espera o leitor de tela terminar antes de enviar a próxima, com Pausar e Ler tudo de novo.
+
 ## 2026-12-05
 
 - Lembretes do próprio Studio Health: em Ajustes, Lembretes (app e web), a pessoa liga, para cada remédio e para o humor, os horários e os dias da semana em que quer ser lembrada, e escolhe se o nome do remédio aparece na notificação. No iPhone os avisos são agendados no aparelho (funcionam sem internet), e a notificação de remédio tem os botões Tomei e Adiar 30 minutos. Os lembretes de humor podem ter até três horários por dia, com a contagem de cada registro (por exemplo, 2/3), e a nota do dia passa a ser a média das leituras. Remédio já tomado e registro já feito não geram aviso no dia. Cada Tomei guarda a hora em que o remédio foi tomado (por exemplo, "tomado às 06h e 14h"), para quem toma o remédio de 6 em 6 ou de 8 em 8 horas, e há o botão Tomei de novo, e a receita pode sugerir os dias da semana quando os indica. O Health também passa a sugerir conversar com o médico sobre o horário de um remédio quando os seus registros indicam (humor melhor só à tarde e à noite com antidepressivo tomado mais tarde, ou sono curto com remédio para dormir tomado tarde), nunca repete uma sugestão desse tipo que você já recusou e não muda dose nem remédio.

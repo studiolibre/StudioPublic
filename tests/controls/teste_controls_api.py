@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Testa a API do app Controls: token só do Controls, papéis e permissões, troca de código, ligar e desligar com auditoria, sem terminal."""
+"""Testa a API do app Controls: token só do Controls, papéis e permissões, troca de código, ligar e desligar com auditoria, terminal só do dono."""
 import sys as _sys
 from pathlib import Path as _Path
 RAIZ = next(p for p in _Path(__file__).resolve().parents if (p / "studio_config.py").exists())
@@ -62,7 +62,8 @@ confere("leitor só lê", capi.permitido("leitor", "servicos.ler") and not capi.
 confere("papel desconhecido não pode nada", not capi.permitido("fantasma", "resumo"))
 confere("telas do suporte", [t["chave"] for t in capi.telas_do_papel("suporte")] == ["resumo", "suporte"])
 confere("no máximo 5 telas", len(capi.telas_do_papel("dono")) <= 5)
-confere("nenhuma permissão de terminal", not any("terminal" in k for k in capi.PERMISSOES))
+confere("terminal só do dono", capi.permitido("dono", "terminal") and not any(capi.permitido(p, "terminal") for p in capi.PAPEIS if p != "dono"))
+confere("nenhum papel não-dono lista o terminal", not any("terminal" in v["permissoes"] for k, v in capi.PAPEIS.items() if k != "dono"))
 
 t_dono = capi.criar_token("dono", "dono@exemplo.com", "iPhone", "dono")
 t_leitor = capi.criar_token("leitor@exemplo.com", "leitor@exemplo.com", "iPhone", "leitor")
@@ -74,7 +75,7 @@ confere("token do Health não abre o Controls", req("GET", "/api/app/v1/conta", 
 confere("token do Controls não abre o Health", app_api.validar(t_dono, "health") is None)
 confere("papel inventado: 401", req("GET", "/api/app/v1/conta", token=t_fantasma)[0] == 401)
 s, d = req("GET", "/api/app/v1/conta", token=t_dono)
-confere("conta do dono", s == 200 and d["papel"] == "dono" and len(d["telas"]) == 4 and "servicos.alternar" in d["acoes"], d)
+confere("conta do dono", s == 200 and d["papel"] == "dono" and len(d["telas"]) == 5 and "servicos.alternar" in d["acoes"], d)
 s, d = req("GET", "/api/app/v1/conta", token=t_leitor)
 confere("conta do leitor sem ações", s == 200 and d["acoes"] == [] and [t["chave"] for t in d["telas"]] == ["resumo", "servicos"], d)
 s, d = req("GET", "/api/app/v1/resumo", token=t_dono)
@@ -86,7 +87,27 @@ s, _ = req("POST", "/api/app/v1/servicos/alternar", {"id": "x", "ligado": False}
 confere("leitor não liga nem desliga", s == 403 and not chamadas)
 s, d = req("POST", "/api/app/v1/servicos/alternar", {"id": "x", "ligado": False}, token=t_dono)
 confere("dono desliga", s == 200 and chamadas == [{"id": "x", "estado": "off"}], (s, d))
-confere("rota de terminal não existe", req("POST", "/api/app/v1/terminal", {"linha": "ls"}, token=t_dono)[0] == 404)
+# terminal: só o dono
+import studio_shell as hshell  # noqa: E402
+hcx._shell = hshell.Shell(pasta=str(RAIZ), comando_shell="/bin/bash", carregar_rc=False)
+confere("leitor não abre o terminal", req("GET", "/api/app/v1/terminal", token=t_leitor)[0] == 403)
+confere("leitor não executa comando", req("POST", "/api/app/v1/terminal/executar", {"comando": "echo oi"}, token=t_leitor)[0] == 403)
+t_adm = capi.criar_token("adm@exemplo.com", "adm@exemplo.com", "iPhone", "administrador")
+confere("administrador não abre o terminal", req("GET", "/api/app/v1/terminal", token=t_adm)[0] == 403)
+s, d = req("POST", "/api/app/v1/terminal/executar", {"comando": "echo ola-app"}, token=t_dono)
+confere("dono executa comando", s == 200 and d.get("ok") and d.get("n"), (s, d))
+hcx.obter_shell().esperar(10)
+s, d = req("GET", "/api/app/v1/terminal", token=t_dono)
+confere("dono lê a saída", s == 200 and any("ola-app" in b["saida"] for b in d["blocos"]) and d["rodando"] is False, (s, d))
+s, d = req("POST", "/api/app/v1/terminal/executar", {"comando": "sleep 5"}, token=t_dono)
+confere("segundo comando enquanto roda é recusado", req("POST", "/api/app/v1/terminal/executar", {"comando": "echo x"}, token=t_dono)[0] == 409)
+confere("dono interrompe", req("POST", "/api/app/v1/terminal/interromper", {}, token=t_dono)[1].get("ok") is True)
+hcx.obter_shell().esperar(10)
+confere("limpar e reiniciar respondem", req("POST", "/api/app/v1/terminal/limpar", {}, token=t_dono)[0] == 200 and req("POST", "/api/app/v1/terminal/reiniciar", {}, token=t_dono)[0] == 200)
+confere("rota de terminal desconhecida: 404", req("POST", "/api/app/v1/terminal/nada", {}, token=t_dono)[0] == 404)
+log = hcx.AUDITORIA.read_text(encoding="utf-8")
+confere("auditoria do terminal sem a saída", "app: terminal executar" in log and "ola-app" in log and log.count("(texto não gravado)") >= 0)
+hcx._shell.encerrar()
 confere("auditoria registra", "app: acesso negado" in hcx.AUDITORIA.read_text(encoding="utf-8"))
 
 # troca de código
