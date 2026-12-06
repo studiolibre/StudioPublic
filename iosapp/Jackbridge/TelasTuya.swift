@@ -81,8 +81,12 @@ struct EscolhaDeContaTuya: View {
 struct AdicionarLampadaTuyaView: View {
     @EnvironmentObject var tuya: Tuya
     @StateObject private var wifi = RedeWifi()
-    @State private var rede = ""
-    @State private var senha = ""
+    @State private var rede = Cofre.ler("wifi.rede") ?? ""
+    @State private var senha = Cofre.ler("wifi.senha") ?? ""
+    @State private var trocando = false
+
+    /// Rede e senha já guardadas no aparelho: nas próximas vezes o app só mostra qual rede vai usar.
+    private var redeGuardada: Bool { !rede.isEmpty && !senha.isEmpty && !trocando }
 
     var body: some View {
         Group {
@@ -102,21 +106,28 @@ struct AdicionarLampadaTuyaView: View {
                             .foregroundColor(Cor.suave)
                     }.grupoStudio()
                     Section("Rede Wi-Fi") {
-                        if !wifi.nome.isEmpty {
-                            Button("Usar a rede atual: \(wifi.nome)") { rede = wifi.nome }.botaoStudio(.secundario)
-                        } else if wifi.negada {
-                            Text("Sem acesso à rede atual. Para o app preencher o nome sozinho, permita a localização nos Ajustes do iPhone, ou digite o nome abaixo.").foregroundColor(Cor.suave)
+                        if redeGuardada {
+                            Text("Rede guardada: \(rede)").foregroundColor(Cor.texto)
+                            Button("Usar outra rede") { trocando = true }.botaoStudio(.secundario).disabled(tuya.pareando)
+                        } else {
+                            if !wifi.nome.isEmpty {
+                                Button("Usar a rede atual: \(wifi.nome)") { rede = wifi.nome }.botaoStudio(.secundario)
+                            } else if wifi.negada {
+                                Text("Sem acesso à rede atual. Para o app preencher o nome sozinho, permita a localização nos Ajustes do iPhone, ou digite o nome abaixo.").foregroundColor(Cor.suave)
+                            }
+                            TextField("Nome da rede", text: $rede).autocorrectionDisabled().textInputAutocapitalization(.never)
+                            SecureField("Senha da rede", text: $senha)
+                            Text("A rede precisa ser de 2,4 GHz. Depois do primeiro pareamento, o app guarda a rede e a senha neste iPhone.").font(.footnote).foregroundColor(Cor.suave)
                         }
-                        TextField("Nome da rede", text: $rede).autocorrectionDisabled().textInputAutocapitalization(.never)
-                        SecureField("Senha da rede", text: $senha)
-                        Text("O iPhone não permite listar as redes próximas. O app usa a rede em que você está conectado; ela precisa ser de 2,4 GHz.").font(.footnote).foregroundColor(Cor.suave)
                         if tuya.pareando {
+                            HStack { ProgressView(); Text("Procurando a lâmpada, até 2 minutos.").foregroundColor(Cor.texto) }
+                                .accessibilityElement(children: .combine)
                             Button("Cancelar pareamento") { tuya.cancelarPareamento() }.botaoStudio(.secundario)
                         } else {
-                            Button("Procurar lâmpada") { tuya.parear(rede: rede, senha: senha) }
-                                .botaoStudio(.principal).disabled(rede.isEmpty)
+                            Button("Procurar lâmpada") { trocando = false; tuya.parear(rede: rede, senha: senha) }
+                                .botaoStudio(.principal).disabled(rede.isEmpty || senha.isEmpty)
                         }
-                        if !tuya.statusPareamento.isEmpty {
+                        if !tuya.statusPareamento.isEmpty && !tuya.pareando {
                             Text(tuya.statusPareamento).foregroundColor(Cor.texto).accessibilityAddTraits(.isStaticText)
                         }
                     }.grupoStudio()
@@ -124,7 +135,7 @@ struct AdicionarLampadaTuyaView: View {
                 .temaStudio()
                 .navigationTitle("Adicionar lâmpada")
                 .onAppear { wifi.atualizar() }
-                .onChange(of: wifi.nome) { novo in if rede.isEmpty { rede = novo } }
+                .onChange(of: wifi.nome) { novo in if rede.isEmpty && !novo.isEmpty { rede = novo } }
             }
         }
     }

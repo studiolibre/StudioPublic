@@ -1,5 +1,6 @@
 import Foundation
 import SwiftUI
+import UIKit
 import ThingSmartHomeKit
 import ThingSmartActivatorKit
 
@@ -211,9 +212,30 @@ final class Tuya: NSObject, ObservableObject, ThingSmartActivatorDelegate, Thing
 
     // MARK: Pareamento (Wi-Fi 2,4 GHz, modo EZ)
 
+    /// Rede e senha usadas no pareamento em andamento: só vão para o Keychain depois que uma lâmpada é encontrada com elas.
+    private var redePendente: (String, String)?
+    private var vigia: Timer?
+
+    private func encerrarPareamento() {
+        vigia?.invalidate(); vigia = nil
+        ativador?.stopConfigWiFi(); ativador = nil
+        pareando = false
+    }
+
     func parear(rede: String, senha: String) {
         guard let casaId = home?.homeId else { statusPareamento = "A casa da conta ainda não carregou."; return }
+        redePendente = (rede, senha)
         pareando = true; statusPareamento = "Preparando o pareamento."
+        vigia?.invalidate()
+        // Se o SDK não responder, a busca termina sozinha depois de 2 minutos, com a explicação do que conferir.
+        vigia = Timer.scheduledTimer(withTimeInterval: 120, repeats: false) { [weak self] _ in
+            DispatchQueue.main.async {
+                guard let self, self.pareando else { return }
+                self.encerrarPareamento()
+                self.statusPareamento = "A busca terminou sem encontrar a lâmpada. Confirme que ela pisca rápido, que não está ligada a outro app e que a rede é de 2,4 GHz; depois toque em Procurar lâmpada de novo."
+                UIAccessibility.post(notification: .announcement, argument: self.statusPareamento)
+            }
+        }
         ThingSmartActivator.sharedInstance()?.getTokenWithHomeId(casaId, success: { [weak self] token in
             guard let self else { return }
             DispatchQueue.main.async {
@@ -224,22 +246,21 @@ final class Tuya: NSObject, ObservableObject, ThingSmartActivatorDelegate, Thing
                 a.startConfigWiFi(.EZ, ssid: rede, password: senha, token: token ?? "", timeout: 100)
             }
         }, failure: { [weak self] e in
-            DispatchQueue.main.async { self?.pareando = false; self?.statusPareamento = self?.erro(e) ?? "" }
+            DispatchQueue.main.async { self?.encerrarPareamento(); self?.statusPareamento = self?.erro(e) ?? "" }
         })
     }
 
     func cancelarPareamento() {
-        ativador?.stopConfigWiFi()
-        ativador = nil
-        pareando = false
+        encerrarPareamento()
         statusPareamento = "Pareamento cancelado."
     }
 
     func activator(_ activator: ThingSmartActivator, didReceiveDevice deviceModel: ThingSmartDeviceModel?, error: Error?) {
         DispatchQueue.main.async {
-            self.pareando = false
+            self.encerrarPareamento()
             activator.stopConfigWiFi()
             if let m = deviceModel {
+                if let r = self.redePendente { Cofre.gravar("wifi.rede", r.0); Cofre.gravar("wifi.senha", r.1) }
                 self.statusPareamento = "Lâmpada \(m.name ?? "") adicionada."
                 self.home?.syncHomeDeviceList(success: { self.atualizarLista() }, failure: { _ in })
             } else {

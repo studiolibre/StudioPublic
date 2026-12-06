@@ -147,7 +147,7 @@ struct SecaoDeAtalhos: View {
     @EnvironmentObject var atalhos: Atalhos
 
     var body: some View {
-        ForEach([TipoDeAtalho.luz, TipoDeAtalho.aspirador], id: \.self) { tipo in
+        ForEach([TipoDeAtalho.aspirador], id: \.self) { tipo in
             ForEach(atalhos.aparelhos(tipo), id: \.self) { nome in
                 Section(nome) {
                     ForEach(atalhos.itens.filter { $0.tipo == tipo && $0.aparelho == nome }) { a in
