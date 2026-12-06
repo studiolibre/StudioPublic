@@ -135,14 +135,12 @@ final class Casa: NSObject, ObservableObject, HMHomeManagerDelegate {
 
     /// Abre o assistente da Apple para encontrar e adicionar aparelhos Matter ou HomeKit (código ou câmera, como na Apple Casa).
     func adicionarAparelho() async {
-        guard let casa = casa else { aviso = "Crie uma casa no app Casa da Apple antes de adicionar aparelhos."; return }
+        guard casa != nil else { aviso = "Crie uma casa no app Casa da Apple antes de adicionar aparelhos."; return }
         do {
-            try await casa.addAndSetupAccessories()
+            _ = try await HMAccessorySetupManager().performAccessorySetup(using: HMAccessorySetupRequest())
             atualizar()
         } catch {
-            let e = error as NSError
-            if e.domain == HMErrorDomain, e.code == HMError.userCancelled.rawValue { return }
-            aviso = "Não foi possível adicionar o aparelho. Tente de novo perto dele."
+            aviso = "A adição do aparelho não foi concluída. Se quiser, tente de novo perto dele."
         }
     }
 }
