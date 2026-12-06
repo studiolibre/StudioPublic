@@ -65,10 +65,10 @@ confere("renomear_antigas: endereço de serviço renomeado (cloud, memory) é tr
 c.ARQUIVO.write_text("HEIMDALL_CLOUD_PORT='8010'\nHEIMDALL_CLOUD_HOSTS='cloud.studiolibre.io,localhost'\nHEIMDALL_CLOUD_SENHA_HASH='x'\nHEIMDALL_CLOUD_TOTP_SEGREDO='y'\nSTUDIO_LAB_MAX_MB='9'\nHEIMDALL_CLOUD_MAX_MB='50'\n", encoding="utf-8")
 c.renomear_antigas()
 confere("renomear_antigas: de novo não muda nada e faz cópia na primeira vez", c.renomear_antigas() == [] and (tmp / ".env.bak").exists())
-c.ARQUIVO.write_text("STUDIO_NOTAS_PORT='8011'\nSTUDIO_NOTAS_HOSTS='notes.x'\nSTUDIO_NOTAS_RAIZ='Studio Hub'\nSTUDIO_LAB_PORT='8010'\n", encoding="utf-8")
+c.ARQUIVO.write_text("STUDIO_NOTAS_PORT='8011'\nSTUDIO_NOTAS_HOSTS='notes.x'\nSTUDIO_NOTAS_RAIZ='Studio Board'\nSTUDIO_LAB_PORT='8010'\n", encoding="utf-8")
 rem = c.renomear_antigas()
 lido = {d["nome"]: d["valor"] for d in c.ler()}
-confere("variáveis do serviço Notes aposentado saem do .env; as demais ficam", sorted(rem) == ["STUDIO_NOTAS_HOSTS", "STUDIO_NOTAS_PORT"] and "STUDIO_NOTAS_PORT" not in lido and lido.get("STUDIO_NOTAS_RAIZ") == "Studio Hub" and lido.get("STUDIO_LAB_PORT") == "8010", str(lido))
+confere("variáveis do serviço Notes aposentado saem do .env; as demais ficam", sorted(rem) == ["STUDIO_NOTAS_HOSTS", "STUDIO_NOTAS_PORT"] and "STUDIO_NOTAS_PORT" not in lido and lido.get("STUDIO_NOTAS_RAIZ") == "Studio Board" and lido.get("STUDIO_LAB_PORT") == "8010", str(lido))
 
 _op = c.opcoes_do_codigo()
 for _n in ("STUDIO_CONTINUIDADE", "STUDIO_CONTINUIDADE_SENHA", "STUDIO_CF_ALERTA_EMAIL"):

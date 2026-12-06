@@ -20,10 +20,10 @@ _trava = threading.Lock()
 NOME_TTL, FALHA_TTL = 3600, 600
 
 # nome no cabeçalho de marca -> chave do serviço em studio_usuarios.SERVICOS
-CHAVES = {"Studio Lab": "lab", "Studio Learn": "learn", "Studio Trading": "trading", "Studio Miner": "miner", "Studio Hub": "memory", "Studio News": "news", "Studio Health": "saude", "Studio Games": "jogos",
+CHAVES = {"Studio Lab": "lab", "Studio Learn": "learn", "Studio Trading": "trading", "Studio Miner": "miner", "Studio Board": "memory", "Studio News": "news", "Studio Health": "saude", "Studio Games": "jogos",
           "Studio Finance": "finance", "Controls": "controls", "Account": "account"}
 # Nomes reais, como cada serviço se chama (nunca traduzidos): é o que o menu e a página Account mostram, em vez dos rótulos do catálogo de usuários.
-NOMES = {"lab": "Studio Lab", "learn": "Studio Learn", "trading": "Studio Trading", "miner": "Studio Miner", "memory": "Studio Hub", "news": "Studio News", "saude": "Studio Health", "jogos": "Studio Games", "finance": "Studio Finance",
+NOMES = {"lab": "Studio Lab", "learn": "Studio Learn", "trading": "Studio Trading", "miner": "Studio Miner", "memory": "Studio Board", "news": "Studio News", "saude": "Studio Health", "jogos": "Studio Games", "finance": "Studio Finance",
          "controls": "Controls", "chat": "Chat", "flows": "Flows", "status": "Status", "account": "Account"}
 ORDEM = sorted(NOMES, key=lambda k: NOMES[k].lower())  # ordem alfabética pelo nome real
 CAMINHOS = {"status": "/dashboard"}  # o Kuma abre no painel, onde há o menu dele e as Configurações

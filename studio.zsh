@@ -367,7 +367,7 @@ studio() {
         --copy-old) shift; _studio_tr "--run=--executar" "$@"; _studio_py mover_notas_antigas.py "${_HA[@]}" ;;
         --sort-old) shift; _studio_tr "--run=--executar" "$@"; _studio_py mover_notas_antigas.py --peneirar "${_HA[@]}" ;;
         -*) echo "Use: studio hub [--paperless] [--clean-mirrors] [--clean-private] [--copy-old [--run]] [--sort-old [--run]] [--local]"; return 1 ;;
-        *) _studio_web "Studio Hub" HUB "$(_studio_port STUDIO_HUB_PORT 8021)" memory ;;
+        *) _studio_web "Studio Board" HUB "$(_studio_port STUDIO_HUB_PORT 8021)" memory ;;
       esac ;;
     learn)
       case "$1" in

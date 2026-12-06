@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Base web dos serviços novos do StudioLibre (Trading, Hub): login, sessão, CSRF, páginas no Studio Design, Ajustes, Perguntar e multipart.
+"""Base web dos serviços novos do StudioLibre (Trading, Board): login, sessão, CSRF, páginas no Studio Design, Ajustes, Perguntar e multipart.
 
 Cada serviço descreve a si mesmo com `Config` (abas e subabas, Ajustes, rotas GET e POST, rotas antigas com 301, texto do Perguntar) e chama `servir(cfg)`.
 Segurança: só 127.0.0.1 (HEIMDALL_<X>_HOST), só nomes de site permitidos, login por senha e código de 6 dígitos ou Cloudflare Access, CSRF em todo POST,
@@ -33,7 +33,7 @@ COOKIE = nuvem.COOKIE
 e = lambda t: html.escape(str(t), quote=True)  # noqa: E731
 
 
-PREFIXO_DO_SERVICO = {"memory": "HUB"}   # a chave interna do Hub continua memory (pastas e módulos); as variáveis são STUDIO_HUB_*
+PREFIXO_DO_SERVICO = {"memory": "HUB"}   # a chave interna do Board continua memory (pastas e módulos); as variáveis são STUDIO_HUB_*
 
 
 def carregar_env(prefixo: str) -> None:

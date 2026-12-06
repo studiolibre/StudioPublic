@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Leitura das notas e dos documentos de estudo do cofre (brain/) e da pasta knowledge/, usada pela aba Notas do Studio Hub.
+"""Leitura das notas e dos documentos de estudo do cofre (brain/) e da pasta knowledge/, usada pela aba Notas do Studio Board.
 
 Aqui ficam só as funções de leitura: pastas e temas, título e data de cada nota, áudio, Markdown em HTML, busca e o
-contexto do campo Perguntar. A tela e o login são do Studio Hub (studio_hub_notas.py). Somente leitura: nada aqui grava ou
+contexto do campo Perguntar. A tela e o login são do Studio Board (studio_hub_notas.py). Somente leitura: nada aqui grava ou
 apaga arquivos; caminhos conferidos contra fuga de pasta; HTML sempre escapado.
 
 Variáveis opcionais: STUDIO_NOTAS_PASTAS, STUDIO_NOTAS_EXCLUIR, STUDIO_VAULT_DIR, STUDIO_KNOWLEDGE_DIR.
@@ -23,7 +23,7 @@ PROJECT_DIR = Path(__file__).resolve().parent
 
 
 def carregar_env() -> None:
-    """Do .env lê só as variáveis do Studio Hub e as pastas do cofre (as outras chaves do projeto não entram aqui)."""
+    """Do .env lê só as variáveis do Studio Board e as pastas do cofre (as outras chaves do projeto não entram aqui)."""
     try:
         linhas = (PROJECT_DIR / ".env").read_text(encoding="utf-8").splitlines()
     except OSError:
@@ -615,7 +615,7 @@ def mostrar_titulos_suspeitos() -> None:
 
 def main() -> None:
     import argparse
-    ap = argparse.ArgumentParser(description="Leitura das notas do Studio Hub")
+    ap = argparse.ArgumentParser(description="Leitura das notas do Studio Board")
     ap.add_argument("--titulos-suspeitos", action="store_true", help="lista as notas cujo título parece cortado e sai")
     if ap.parse_args().titulos_suspeitos:
         mostrar_titulos_suspeitos()

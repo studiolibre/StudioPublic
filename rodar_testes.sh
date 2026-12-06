@@ -92,7 +92,7 @@ fi
 FALHAS=(); N=0; PULADOS=0
 for t in "${SEL[@]}"; do
   case "$t" in *.js|*.mjs) CMD=(node "$t") ;; *.sh) CMD=(bash "$t") ;; *) CMD=("$PY" "$t") ;; esac
-  # ambiente limpo: o terminal pode ter o .env exportado (agente, nuvem, motor do Hub), e o teste não pode falar com serviços reais
+  # ambiente limpo: o terminal pode ter o .env exportado (agente, nuvem, motor do Board), e o teste não pode falar com serviços reais
   CMD=(env -i "${AMBIENTE[@]}" "${CMD[@]}")
   if [ "$VIVO" = 0 ] && grep -q "^# AO_VIVO" "$t" 2>/dev/null; then PULADOS=$((PULADOS + 1)); continue; fi
   N=$((N + 1))

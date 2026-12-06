@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Testa a área de Notas do Studio Hub (fase B): aba Notas com subabas, temas, nota com áudio e Range, documentos, busca, catálogo com ações próprias,
+"""Testa a área de Notas do Studio Board (fase B): aba Notas com subabas, temas, nota com áudio e Range, documentos, busca, catálogo com ações próprias,
 Perguntar com o contexto das notas, e a regra de que só o dono vê o conteúdo."""
 import sys as _sys
 from pathlib import Path as _Path

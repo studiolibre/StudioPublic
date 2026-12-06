@@ -28,8 +28,8 @@ DESTINOS = {
     "prazo_oficial": (EVENTO, "data-limite de um comunicado oficial (dia inteiro)", "studio_email_oficial.py: e-mail oficial confirmado; studio_miner_dados.py: item com prazo aceito no Studio Miner"),
     "verificar_prazo": (LEMBRETE, "conferir o comunicado oficial, com hora, até você concluir", "studio_email_oficial.py"),
     "pendencia_miner": (LEMBRETE, "algo a conferir, sem data fixa, vindo de um item pendente do Studio Miner; só depois que você aceita o item", "studio_miner_dados.py: item aceito"),
-    "evento_nota": (EVENTO, "compromisso com data (e hora) achado numa nota escrita no Catálogo do Studio Hub", "studio_catalogo.py: nota catalogada pela IA local"),
-    "lembrete_nota": (LEMBRETE, "algo a fazer, com data, achado numa nota escrita no Catálogo do Studio Hub", "studio_catalogo.py: nota catalogada pela IA local"),
+    "evento_nota": (EVENTO, "compromisso com data (e hora) achado numa nota escrita no Catálogo do Studio Board", "studio_catalogo.py: nota catalogada pela IA local"),
+    "lembrete_nota": (LEMBRETE, "algo a fazer, com data, achado numa nota escrita no Catálogo do Studio Board", "studio_catalogo.py: nota catalogada pela IA local"),
     "sugestao_saude": (LEMBRETE, "algo a fazer sugerido pelo Studio Health (marcar retorno, pedir renovação); só depois que você aceita a sugestão", "studio_clinico.py: sugestão aceita"),
     "sugestao_saude_evento": (EVENTO, "compromisso com data fixa vindo de uma sugestão do Studio Health (retirada de pontos, consulta já marcada); só depois que você aceita a sugestão", "studio_clinico.py: sugestão aceita com data"),
 }

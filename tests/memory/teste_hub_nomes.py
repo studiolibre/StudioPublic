@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""Testa os nomes do Studio Hub (ex-Memory, 26/11/2026): variáveis STUDIO_HUB_*, serviço no catálogo, endereços, pasta de arquivos antiga renomeada sem perder nada
-e convidados liberados para o Hub. Os nomes antigos do .env (HEIMDALL_MEMORY_*, HEIMDALL_LIBRARY_*) são trocados por studio_config.renomear_antigas."""
+"""Testa os nomes do Studio Board (ex-Memory, 26/11/2026): variáveis STUDIO_HUB_*, serviço no catálogo, endereços, pasta de arquivos antiga renomeada sem perder nada
+e convidados liberados para o Board. Os nomes antigos do .env (HEIMDALL_MEMORY_*, HEIMDALL_LIBRARY_*) são trocados por studio_config.renomear_antigas."""
 import sys as _sys
 from pathlib import Path as _Path
 RAIZ = next(p for p in _Path(__file__).resolve().parents if (p / "studio_config.py").exists())
@@ -40,16 +40,16 @@ for _k in [k for k in os.environ if k.startswith("STUDIO_HUB_")]:
 web.PROJECT_DIR = TMP
 (TMP / ".env").write_text("STUDIO_HUB_PORT=9111\nSTUDIO_HUB_MAX_MB=9\nSTUDIO_HUB_HOSTS='novo.test,localhost'\nSTUDIO_OUTRA=1\n", encoding="utf-8")
 web.carregar_env("STUDIO_HUB_")
-confere("porta do Hub lida do .env", os.environ.get("STUDIO_HUB_PORT") == "9111", os.environ.get("STUDIO_HUB_PORT"))
+confere("porta do Board lida do .env", os.environ.get("STUDIO_HUB_PORT") == "9111", os.environ.get("STUDIO_HUB_PORT"))
 confere("aspas do valor são tiradas", os.environ.get("STUDIO_HUB_HOSTS") == "novo.test,localhost", os.environ.get("STUDIO_HUB_HOSTS"))
 confere("variável de outro serviço não entra", "STUDIO_OUTRA" not in os.environ)
-confere("o prefixo do Hub é STUDIO_HUB_ (a chave interna continua memory)", lib.CFG.prefixo == "STUDIO_HUB_", lib.CFG.prefixo)
+confere("o prefixo do Board é STUDIO_HUB_ (a chave interna continua memory)", lib.CFG.prefixo == "STUDIO_HUB_", lib.CFG.prefixo)
 for k in ("STUDIO_HUB_PORT", "STUDIO_HUB_MAX_MB", "STUDIO_HUB_HOSTS"):
     os.environ.pop(k, None)
 
 # 2. catálogo de serviços
 sv = next(x for x in servicos.catalogo() if x["id"] == "memory")
-confere("catálogo: serviço Hub", sv["nome"] == "Hub" and "hub" in sv.get("apelidos", []) and "library" not in sv.get("apelidos", []) and sv["script"] == ["studio_memory.py"], sv)
+confere("catálogo: serviço Board", sv["nome"] == "Board" and "hub" in sv.get("apelidos", []) and "library" not in sv.get("apelidos", []) and sv["script"] == ["studio_memory.py"], sv)
 confere("catálogo: não sobra serviço library", not any(x["id"] == "library" for x in servicos.catalogo()))
 confere("padrão do Hub: endereços hub e memory, sem o library", lib.CFG.hosts.startswith("hub.studiolibre.io") and "library" not in lib.CFG.hosts and "hub.studiolibre.io" in lib.CFG.hosts, lib.CFG.hosts)
 
@@ -78,13 +78,13 @@ confere("pessoa: pasta antiga renomeada", studio_pastas.migrar(pessoa, "library"
 confere("se as duas existem, nada é mexido", studio_pastas.migrar(TMP / "outra", "library", "memory") == TMP / "outra" / "memory" and (TMP / "outra" / "library" / "c.txt").exists())
 confere("o banco mantém o nome histórico library.db", dados.caminho().name == "library.db")
 
-# 5. convidados liberados para o Hub
+# 5. convidados liberados para o Board
 hcf.ARQUIVO = TMP / "env_usuarios"
 hcf.ARQUIVO.write_text("STUDIO_CFACCESS_EMAILS='dono@x.com'\nSTUDIO_CFACCESS_CONVIDADOS='ana@x.com=memory+jogos;beto@x.com=memory'\n", encoding="utf-8")
 conv = u.situacao()["convidados"]
-confere("convidados do Hub", conv.get("ana@x.com") == ["jogos", "memory"] and conv.get("beto@x.com") == ["memory"], conv)
+confere("convidados do Board", conv.get("ana@x.com") == ["jogos", "memory"] and conv.get("beto@x.com") == ["memory"], conv)
 d = u.desejado()
-confere("o Hub libera dono e os dois convidados", d["memory"] == ["ana@x.com", "beto@x.com", "dono@x.com"], d["memory"])
+confere("o Board libera dono e os dois convidados", d["memory"] == ["ana@x.com", "beto@x.com", "dono@x.com"], d["memory"])
 confere("endereço público padrão do Hub", u.host_publico("memory") == "hub.studiolibre.io", u.host_publico("memory"))
 
 print(f"\n{falhas} falha(s)")

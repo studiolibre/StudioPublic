@@ -92,13 +92,13 @@ func avisar(_ titulo: String, _ texto: String) {
 }
 
 let nomesDosSites: [(String, String)] = [
-    ("controls", "Controls"), ("hub", "Hub"), ("learn", "Learn"), ("miner", "Miner"), ("news", "News"), ("health", "Health"),
+    ("controls", "Controls"), ("hub", "Board"), ("learn", "Learn"), ("miner", "Miner"), ("news", "News"), ("health", "Health"),
     ("games", "Games"), ("finance", "Finance"), ("lab", "Lab"), ("trading", "Trading"), ("account", "Account"), ("chat", "Chat"),
     ("flows", "Flows"), ("status", "Status"),
 ]
 
 /// Atalho de teclado de cada site no menu Abrir: Account é Command+0; os demais, em ordem alfabética, de 1 a 9, sem Account e Flows
-/// (Chat 1, Controls 2, Finance 3, Games 4, Health 5, Hub 6, Lab 7, Learn 8, Miner 9). News, Status, Trading e Flows ficam sem atalho.
+/// (Chat 1, Controls 2, Finance 3, Games 4, Health 5, Board 6, Lab 7, Learn 8, Miner 9). News, Status, Trading e Flows ficam sem atalho.
 func teclaDoSite(_ nome: String) -> String {
     if nome == "Account" { return "0" }
     let ordem = nomesDosSites.map { $0.1 }.filter { $0 != "Account" && $0 != "Flows" }.sorted()

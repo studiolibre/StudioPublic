@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""Área de Notas do Studio Hub (fase B do plano `guides/hub_plano.txt`, 27/11/2026): as notas e os documentos de estudo, a busca, os áudios e o catálogo
-de notas escritas, dentro do Hub. Reaproveita a leitura, o Markdown e a busca de studio_notas; só o dono vê esta área (convidados recebem aviso).
+"""Área de Notas do Studio Board (fase B do plano `guides/hub_plano.txt`, 27/11/2026): as notas e os documentos de estudo, a busca, os áudios e o catálogo
+de notas escritas, dentro do Board. Reaproveita a leitura, o Markdown e a busca de studio_notas; só o dono vê esta área (convidados recebem aviso).
 Somente leitura nos arquivos; lembrete e evento do catálogo só nascem depois do aceite (studio_catalogo)."""
 import mimetypes
 from datetime import datetime
@@ -27,7 +27,7 @@ def _dono() -> bool:
 
 
 def _so_dono() -> tuple:
-    return "Notas", '<p role="status">Esta área é só do dono do Studio Hub.</p>'
+    return "Notas", '<p role="status">Esta área é só do dono do Studio Board.</p>'
 
 
 def _item(chave: str, p, titulo: str, mtime: float, audio: bool, tema: str = "") -> str:
@@ -165,7 +165,7 @@ def pg_busca(ctx):
 
 
 def resumo_busca(q: str) -> str:
-    """Seção Notas da busca do topo do Hub (só o dono lê o Second Brain): até 10 resultados e o link para ver todos."""
+    """Seção Notas da busca do topo do Board (só o dono lê o Second Brain): até 10 resultados e o link para ver todos."""
     if not _dono():
         return ""
     r = n.busca(q)
@@ -179,7 +179,7 @@ def resumo_busca(q: str) -> str:
 def pg_catalogo(ctx):
     csrf = ctx.csrf
     form = (f'<section aria-labelledby="escrever-t"><h2 id="escrever-t">Salvar nota</h2>'
-            '<p class="sub">Escreva uma nota e o Studio Hub a analisa e sugere o que fazer: ideias, contatos, endereços, lembretes, eventos, mensagens e ligações. Nada é criado, enviado nem ligado '
+            '<p class="sub">Escreva uma nota e o Studio Board a analisa e sugere o que fazer: ideias, contatos, endereços, lembretes, eventos, mensagens e ligações. Nada é criado, enviado nem ligado '
             'sem o seu aceite. Assuntos de saúde e finanças nunca vão para o Notion.</p>'
             f'<form method="post" action="{PREFIXO}/salvar"><input type="hidden" name="csrf" value="{e(csrf)}">'
             '<p><label for="texto">Nota</label><br><textarea id="texto" name="texto" maxlength="8000" rows="5"></textarea></p>'

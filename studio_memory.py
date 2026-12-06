@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Studio Hub: acervo de documentos pesquisáveis (envio, leitura de texto com OCR, etiquetas e busca).
+"""Studio Board: acervo de documentos pesquisáveis (envio, leitura de texto com OCR, etiquetas e busca).
 
 Telas no Studio Design, sobre `studio_servico_web.py`; os dados ficam em `studio_memory_dados.py`.
 Abas: Documentos (Pesquisar, Recentes, A revisar, Enviar), Organização (Etiquetas, Tipos), Conexões (E-mail, Nuvem, Apps) e Notas. Ajustes: Estado, Lixeira, Ajuda.
@@ -166,7 +166,7 @@ def pg_nuvem(ctx):
     for x in itens:
         k = x["chave"]
         if not x["conectado"]:
-            corpo = ('<p>O Hub só lê: não altera nem apaga nada na sua nuvem. Com organização, também move os arquivos já importados para uma pasta de importados.</p>'
+            corpo = ('<p>O Board só lê: não altera nem apaga nada na sua nuvem. Com organização, também move os arquivos já importados para uma pasta de importados.</p>'
                      + design.botao_post("/nuvem/conectar", f"Conectar {x['nome']}", ctx.csrf, {"provedor": k})
                      + design.botao_post("/nuvem/conectar", f"Conectar {x['nome']} com organização", ctx.csrf, {"provedor": k, "escrita": "1"}))
             status = "Não conectado."
@@ -195,11 +195,11 @@ def pg_apps(ctx):
         n, k = x["nome"], x["chave"]
         marcas = "".join(f'<p><input id="srv-{e(k)}-{e(s)}" name="srv_{e(s)}" type="checkbox" value="1"{" checked" if s in x["servicos"] or not x["servicos"] else ""}>'
                          f'<label for="srv-{e(k)}-{e(s)}">{e(nome)}</label></p>' for s, nome in x["disponiveis"])
-        servicos = f'<fieldset><legend>Serviços que o Hub pode ler</legend>{marcas}</fieldset>'
+        servicos = f'<fieldset><legend>Serviços que o Board pode ler</legend>{marcas}</fieldset>'
         sincronizar = design.botao_post("/apps/sincronizar", "Sincronizar agora", ctx.csrf, {"provedor": k}) + _desconectar(ctx, "/apps/desconectar", x)
         if x.get("fluxo") == "senha":   # iCloud: Apple ID e senha de aplicativo, sem autorização no site do provedor
             guia = ("<p>O iCloud pede uma senha de aplicativo, criada em account.apple.com, em Entrada e segurança, Senhas de aplicativo (exige a verificação em duas etapas). "
-                    "Nunca use a senha do Apple ID. A senha fica cifrada e é usada só para ler; o Hub não altera nada. Os Lembretes no formato novo do iCloud não têm acesso externo.</p>")
+                    "Nunca use a senha do Apple ID. A senha fica cifrada e é usada só para ler; o Board não altera nada. Os Lembretes no formato novo do iCloud não têm acesso externo.</p>")
             form = design.forms.form("/apps/senha", ctx.csrf,
                                      design.forms.hidden(provedor=k)
                                      + f'<p><label for="icl-usuario">Apple ID (e-mail)</label><br><input id="icl-usuario" name="usuario" type="email" autocomplete="off" required value="{e(x["usuario"] or _icloud_conhecido())}"></p>'
@@ -214,7 +214,7 @@ def pg_apps(ctx):
                                     button="Alterar serviços" if x["conectado"] else f"Conectar {n}", legend=f"Serviços do {n}")
         if not x["conectado"]:
             blocos.append(_conexao(n, "Não conectado.", x["erro"],
-                                   "<p>O Hub só lê: não altera nem apaga nada no app. Notas, tarefas, eventos e contatos viram documentos de texto no seu acervo, atualizados sozinhos a cada 15 minutos.</p>" + escolha))
+                                   "<p>O Board só lê: não altera nem apaga nada no app. Notas, tarefas, eventos e contatos viram documentos de texto no seu acervo, atualizados sozinhos a cada 15 minutos.</p>" + escolha))
         else:
             blocos.append(_conexao(n, f'Conectado: {", ".join(x["nomes"])}. ' + _ultima(x), x["erro"], escolha + sincronizar))
     return "Apps", "".join(blocos)
@@ -262,20 +262,20 @@ def retorno_nuvem(q):
     estado = (q.get("state") or [""])[0]
     if cx.provedor_do_state(estado) and cx.PROVEDORES[cx.provedor_do_state(estado)].get("fluxo") == "trello":
         # O Trello devolve o token no fragmento do endereço, que o servidor não recebe: esta página o lê e o entrega por POST (o token nunca vai para o endereço do servidor).
-        corpo = (f'<p id="ok" role="status">Concluindo a conexão com o Trello.</p><p id="sem" role="alert" hidden>O Trello não devolveu a autorização. Volte ao Hub e conecte de novo.</p>'
+        corpo = (f'<p id="ok" role="status">Concluindo a conexão com o Trello.</p><p id="sem" role="alert" hidden>O Trello não devolveu a autorização. Volte ao Board e conecte de novo.</p>'
                  f'<noscript><p role="alert">Esta etapa precisa de JavaScript ativo no navegador. Ative-o e conecte de novo.</p></noscript>'
                  f'<form id="f" method="post" action="/nuvem/trello"><input type="hidden" name="state" value="{e(estado)}"><input id="tk" type="hidden" name="token" value=""></form>'
-                 f'<p>{design.botao("/pesquisar", "Voltar ao Hub")}</p>')
+                 f'<p>{design.botao("/pesquisar", "Voltar ao Board")}</p>')
         return "Conexão com o Trello", corpo, SCRIPT_TRELLO
     ok, msg = nv.concluir((q.get("state") or [""])[0], (q.get("code") or [""])[0], (q.get("error") or [""])[0])
-    return "Conexão com a nuvem", f'<p role="{"status" if ok else "alert"}">{e(msg)}</p><p>{design.botao("/pesquisar", "Voltar ao Hub")}</p>'
+    return "Conexão com a nuvem", f'<p role="{"status" if ok else "alert"}">{e(msg)}</p><p>{design.botao("/pesquisar", "Voltar ao Board")}</p>'
 
 
 def post_trello_publico(campos):
     """Passo final da conexão com o Trello (sem cookie: o state de uso único é a credencial)."""
     import studio_conexoes as cx
     ok, msg = cx.concluir_token(campos.get("state", ""), campos.get("token", ""))
-    return "Conexão com o Trello", f'<p role="{"status" if ok else "alert"}">{e(msg)}</p><p>{design.botao("/apps", "Voltar ao Hub")}</p>'
+    return "Conexão com o Trello", f'<p role="{"status" if ok else "alert"}">{e(msg)}</p><p>{design.botao("/apps", "Voltar ao Board")}</p>'
 
 
 def post_nuvem_conectar(ctx, campos, arquivos):
