@@ -103,7 +103,7 @@ final class Tuya: NSObject, ObservableObject, ThingSmartActivatorDelegate, Thing
         h?.delegate = self
         home = h
         await withCheckedContinuation { (c: CheckedContinuation<Void, Never>) in
-            h?.getHomeData(success: { _ in c.resume() }, failure: { _ in c.resume() })
+            h?.getDetail(success: { _ in c.resume() }, failure: { _ in c.resume() })
         }
         atualizarLista()
     }
