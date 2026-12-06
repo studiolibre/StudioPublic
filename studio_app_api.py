@@ -52,21 +52,30 @@ def _hash(token: str) -> str:
     return hashlib.sha256(token.encode("utf-8")).hexdigest()
 
 
-def criar(pessoa: str = "dono", nome: str = "iPhone", quem: str = "", email: str = "") -> str:
-    """Cria um token novo e devolve o texto dele (só aqui; o arquivo guarda o hash). `quem` e `email` aparecem no menu Conta do app."""
+def criar(pessoa: str = "dono", nome: str = "iPhone", quem: str = "", email: str = "", servico: str = "health", papel: str = "") -> str:
+    """Cria um token novo e devolve o texto dele (só aqui; o arquivo guarda o hash). `quem` e `email` aparecem no menu Conta do app.
+    O token vale só para o serviço em que foi criado (um token do Health nunca abre o Controls); `papel` é o papel dentro do serviço (Controls)."""
     token = "sa_" + secrets.token_urlsafe(32)
     d = _ler()
-    d[_hash(token)] = {"pessoa": pessoa, "nome": nome[:40], "quem": quem[:80], "email": email[:120], "criado": int(time.time())}
+    d[_hash(token)] = {"pessoa": pessoa, "nome": nome[:40], "quem": quem[:80], "email": email[:120], "criado": int(time.time()), "servico": servico, "papel": papel[:20]}
     _gravar(d)
     return token
 
 
-def validar(token: str):
-    """Pessoa dona do token, ou None."""
+def registro(token: str, servico: str = "health"):
+    """Registro do token para o serviço pedido, ou None. Token antigo, sem serviço gravado, é do Health."""
     token = (token or "").strip()
     if not (16 <= len(token) <= 200):
         return None
     reg = _ler().get(_hash(token))
+    if not reg or reg.get("servico", "health") != servico:
+        return None
+    return reg
+
+
+def validar(token: str, servico: str = "health"):
+    """Pessoa dona do token, ou None."""
+    reg = registro(token, servico)
     return reg.get("pessoa") if reg else None
 
 
@@ -84,17 +93,17 @@ def conta(token: str) -> dict:
     return {"nome": nome, "email": reg.get("email", ""), "papel": p["papel"], "servicos": servicos}
 
 
-_CODIGOS = {}          # código de uso único da entrada pelo Cloudflare Access: {código: (pessoa, e-mail, validade)}
+_CODIGOS = {}          # código de uso único da entrada pelo Cloudflare Access: {código: (pessoa, e-mail, validade, serviço, papel)}
 _VALIDADE_CODIGO = 120
 
 
-def codigo_de_entrada(pessoa: str, email: str) -> str:
+def codigo_de_entrada(pessoa: str, email: str, servico: str = "health", papel: str = "") -> str:
     """Código de uso único (2 minutos) entregue ao app depois da aprovação no autenticador; o app o troca por um token."""
     agora = time.time()
     for k in [k for k, v in _CODIGOS.items() if v[2] < agora]:
         del _CODIGOS[k]
     codigo = secrets.token_urlsafe(24)
-    _CODIGOS[codigo] = (pessoa, email, agora + _VALIDADE_CODIGO)
+    _CODIGOS[codigo] = (pessoa, email, agora + _VALIDADE_CODIGO, servico, papel)
     return codigo
 
 
@@ -103,7 +112,7 @@ def trocar_codigo(codigo: str, aparelho: str = "iPhone"):
     reg = _CODIGOS.pop((codigo or "").strip(), None)
     if not reg or reg[2] < time.time():
         return None
-    return criar(reg[0], aparelho, "", reg[1])
+    return criar(reg[0], aparelho, "", reg[1], servico=reg[3], papel=reg[4])
 
 
 def revogar_token(token: str) -> bool:

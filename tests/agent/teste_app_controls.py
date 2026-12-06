@@ -1,0 +1,43 @@
+#!/usr/bin/env python3
+"""Confere o app Controls do iPhone sem compilar: alvo, token no Keychain, só API própria, cores, papéis e regras de interface.
+
+    python3 tests/agent/teste_app_controls.py
+"""
+import sys as _sys
+from pathlib import Path as _Path
+RAIZ = next(p for p in _Path(__file__).resolve().parents if (p / "studio_config.py").exists())
+_sys.path.insert(0, str(RAIZ))
+import re
+
+falhas = 0
+
+
+def confere(nome, ok, extra=""):
+    global falhas
+    print(("ok   " if ok else "FALHOU ") + nome + ("" if ok else f" ({extra})"))
+    if not ok:
+        falhas += 1
+
+
+APP = RAIZ / "iosapp"
+C = APP / "Controls"
+projeto = (APP / "project.yml").read_text(encoding="utf-8")
+confere("o projeto tem o alvo Controls com o identificador do app", "  Controls:" in projeto and "io.studiolibre.controls" in projeto)
+confere("o alvo é só iPhone", projeto.split("  Controls:")[1].split("  StudioCompartilhar:")[0].count('TARGETED_DEVICE_FAMILY: "1"') == 1)
+for nome in ("ControlsApp.swift", "Api.swift", "Telas.swift", "Cofre.swift", "Cores.swift"):
+    confere(f"existe {nome}", (C / nome).exists())
+codigo = "\n".join(p.read_text(encoding="utf-8") for p in C.glob("*.swift"))
+confere("não define cor por código (só Cor.*)", not re.search(r"UIColor\(|Color\(red|Color\(\.|Color\.(red|green|blue|gray)", codigo.replace('Color("', "")))
+confere("o token fica no Keychain, não em UserDefaults", 'Cofre.gravar("token"' in codigo and "UserDefaults" not in codigo)
+confere("o app só fala com o endereço do Controls", set(re.findall(r"https?://[^\s\"/]+", codigo)) == {"https://controls.studiolibre.io"}, str(set(re.findall(r"https?://[^\s\"/]+", codigo))))
+confere("a entrada é pelo Cloudflare Access, sem senha digitada no app", "ASWebAuthenticationSession" in codigo and "SecureField" not in codigo)
+confere("as abas vêm do papel (o app não decide o que mostrar)", "conta.telas" in codigo)
+confere("ligar e desligar pede confirmação", "confirmationDialog" in codigo and "Desligar" in codigo)
+confere("sair pede confirmação", "Sair deste aparelho?" in codigo)
+confere("não há terminal no app", "terminal" not in codigo.lower() and "Process(" not in codigo)
+confere("tem estado vazio, erro com nova tentativa e carregando", "Tentar de novo" in codigo and "Nenhuma mensagem de suporte" in codigo and "Carregando" in codigo)
+confere("Ajuda por último na Conta, sem comando nem variável", "Section(\"Ajuda\")" in codigo and "STUDIO_" not in codigo)
+confere("não há link Pular para o conteúdo nem Voltar ao início (app nativo)", "Pular para o conteúdo" not in codigo and "Voltar ao início" not in codigo)
+confere("os botões Ligar e Desligar não repetem o nome do serviço no rótulo", 'Button(s.no_ar ? "Desligar" : "Ligar")' in codigo)
+print("falhas: %d" % falhas)
+raise SystemExit(1 if falhas else 0)

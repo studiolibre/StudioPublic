@@ -64,6 +64,8 @@ import studiolibre_design as design  # noqa: E402
 import studio_kuma as kuma  # noqa: E402
 import studio_nuvempainel as nuvempainel  # noqa: E402
 import studio_servicos as servicos  # noqa: E402
+import studio_app_api as app_api  # noqa: E402
+import studio_controls_api as capi  # noqa: E402
 import studio_shell as hshell  # noqa: E402
 import studio_usuarios as usuarios
 import studio_versoes as versoes  # noqa: E402
@@ -1151,8 +1153,14 @@ class Painel(nuvem.ManipuladorBase):
         if rota == "/saude":
             self._enviar(200, b"ok", "text/plain; charset=utf-8")
             return
+        if rota.startswith("/api/app/v1"):   # API do app: o token de app (só do Controls) e o limite de tentativas protegem; fica fora do Access
+            self._api_app(metodo, rota)
+            return
         if not self._access_ok(host):
             self._enviar(403, pagina("Acesso negado", "<p>Entre pelo Cloudflare Access com a conta de dono.</p>"))
+            return
+        if rota == "/app/entrar" and metodo == "GET":
+            self._app_entrar()
             return
         sess = None
         ajax = self.headers.get("X-Studio-Ajax") == "1"
@@ -1391,6 +1399,118 @@ class Painel(nuvem.ManipuladorBase):
         except ValueError:
             t = ""
         self._enviar(200, t.encode("utf-8"), "text/plain; charset=utf-8")
+
+
+    # ---------------------------------------------------------------- app do iPhone (Controls)
+    def _app_entrar(self) -> None:
+        """Entrada do app pela aprovação no Cloudflare Access: devolve ao app um código de uso único (só dono, por enquanto)."""
+        if not app_api.ativa():
+            self._enviar(404, b"indisponivel", "text/plain; charset=utf-8")
+            return
+        import studio_cfaccess as cfa
+        email, papel = cfa.identificar(self.headers, SERVICO)
+        if not email or papel not in capi.PAPEIS:
+            self._enviar(403, "Este acesso não está liberado para o Controls.".encode("utf-8"), "text/plain; charset=utf-8")
+            return
+        codigo = app_api.codigo_de_entrada("dono" if papel == "dono" else email, email, servico=capi.SERVICO_TOKEN, papel=papel)
+        auditar(self._ip(), "app: entrada aprovada pelo Access", papel)
+        self.send_response(302)
+        self.send_header("Location", "studiolibre://entrada?codigo=" + codigo)
+        self.send_header("Cache-Control", "no-store")
+        self.send_header("Content-Length", "0")
+        self.end_headers()
+
+    def _api_corpo(self) -> dict:
+        n = min(int(self.headers.get("Content-Length") or 0), 4096)
+        d = json.loads(self.rfile.read(n).decode("utf-8", "replace") or "{}") if n else {}
+        if not isinstance(d, dict):
+            raise ValueError("pedido inválido")
+        return d
+
+    def _api_app(self, metodo: str, rota: str) -> None:
+        if not app_api.ativa():
+            self._enviar(404, b"indisponivel", "text/plain; charset=utf-8")
+            return
+        ip = self._ip()
+        sub = rota[len("/api/app/v1"):].strip("/")
+        try:
+            if sub == "trocar" and metodo == "POST":
+                if nuvem.login_bloqueado(ip):
+                    self._json(429, {"ok": False, "motivo": "tentativas demais"})
+                    return
+                c = self._api_corpo()
+                aparelho = re.sub(r"[^\w .-]", "", str(c.get("aparelho", "iPhone")))[:40] or "iPhone"
+                token = app_api.trocar_codigo(str(c.get("codigo", ""))[:100], aparelho)
+                reg = app_api.registro(token, capi.SERVICO_TOKEN) if token else None
+                if not reg:   # código inválido, ou código de outro serviço (o token trocado não vale para o Controls)
+                    if token:
+                        app_api.revogar_token(token)
+                    nuvem.registrar_falha(ip)
+                    self._json(401, {"ok": False, "motivo": "código inválido ou vencido"})
+                    return
+                auditar(ip, "app: aparelho conectado", aparelho)
+                self._json(200, {"ok": True, "token": token})
+                return
+            if nuvem.login_bloqueado(ip):
+                self._json(429, {"ok": False, "motivo": "tentativas demais"})
+                return
+            token = app_api.token_do_cabecalho(self.headers)
+            reg = app_api.registro(token, capi.SERVICO_TOKEN)
+            papel = capi.papel_do_registro(reg) if reg else ""
+            if not reg or not papel:
+                nuvem.registrar_falha(ip)
+                self._json(401, {"ok": False, "motivo": "token inválido"})
+                return
+            self._api_rota(metodo, sub, reg, papel, token, ip)
+        except ValueError as ex:
+            self._json(400, {"ok": False, "motivo": str(ex)[:200]})
+        except Exception as ex:  # noqa: BLE001
+            sys.stderr.write(f"{time.strftime('%H:%M:%S')} erro na API do app {sub}: {type(ex).__name__}: {str(ex)[:200]}\n")
+            self._json(500, {"ok": False, "motivo": "erro interno"})
+
+    def _lista_de_servicos(self) -> list:
+        off = servicos.desligados()
+        mons, _ = kuma.monitores()
+        saida = []
+        for sv in servicos.catalogo():
+            mon = kuma.achar(mons, sv["nome"], *sv.get("apelidos", [])) if sv.get("kuma", True) else None
+            saida.append(capi.descricao_do_servico(sv, servicos.no_ar(sv), sv["id"] in off, (mon or {}).get("status", "")))
+        return saida
+
+    def _api_rota(self, metodo: str, sub: str, reg: dict, papel: str, token: str, ip: str) -> None:
+        def exige(permissao: str) -> bool:
+            if capi.permitido(papel, permissao):
+                return True
+            auditar(ip, "app: acesso negado", f"{papel} {permissao}")
+            self._json(403, {"ok": False, "motivo": "sem permissão"})
+            return False
+        if sub == "sair" and metodo == "POST":
+            app_api.revogar_token(token)
+            auditar(ip, "app: aparelho desconectado")
+            self._json(200, {"ok": True})
+        elif sub == "conta" and metodo == "GET":
+            self._json(200, {"ok": True, **capi.conta(reg)})
+        elif sub == "resumo" and metodo == "GET":
+            if exige("resumo"):
+                self._json(200, {"ok": True, **capi.resumo_de(self._lista_de_servicos())})
+        elif sub == "servicos" and metodo == "GET":
+            if exige("servicos.ler"):
+                self._json(200, {"ok": True, "servicos": self._lista_de_servicos()})
+        elif sub == "servicos/alternar" and metodo == "POST":
+            if exige("servicos.alternar"):
+                c = self._api_corpo()
+                r = self._alternar_servico({"id": str(c.get("id", ""))[:40], "estado": "on" if c.get("ligado") else "off"}, ip)
+                self._json(200, {"ok": r["ok"], "ligado": r["ligado"], "mensagem": r["mensagem"]})
+        elif sub == "usuarios" and metodo == "GET":
+            if exige("usuarios.ler"):
+                nomes = {sv["id"]: sv["nome"] for sv in servicos.catalogo()}
+                self._json(200, {"ok": True, **capi.usuarios_de(usuarios.situacao(), nomes)})
+        elif sub == "suporte" and metodo == "GET":
+            if exige("suporte.ler"):
+                import studio_ajuda as ajuda_prod
+                self._json(200, {"ok": True, "mensagens": capi.mensagens_de_suporte(ajuda_prod._ler_registros(), ajuda_prod.SERVICOS, ajuda_prod.ASSUNTOS)})
+        else:
+            self._json(404, {"ok": False, "motivo": "rota desconhecida"})
 
     # ---------------------------------------------------------------- entrada
     def _entrar(self, metodo: str) -> None:
