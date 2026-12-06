@@ -21,10 +21,21 @@ if [ -n "$KEY_ID" ] && [ -n "$ISSUER" ] && [ -f "$KEY_PATH" ]; then
 fi
 cd iosapp || exit 1
 xcodegen generate --quiet || exit 1
+# Jackbridge usa o SDK de aparelhos (CocoaPods) e lê as chaves de um arquivo privado do Mac, nunca do repositório.
+PROJ=(-project StudioLibre.xcodeproj); CHAVES=()
+if [ "$ESQUEMA" = "Jackbridge" ]; then
+  command -v pod >/dev/null 2>&1 || { echo "Falta o CocoaPods (brew install cocoapods)."; exit 1; }
+  ARQ_CHAVES="$HOME/.studio/jackbridge-tuya.env"
+  [ -f "$ARQ_CHAVES" ] || { echo "Faltam as chaves de aparelhos em $ARQ_CHAVES."; exit 1; }
+  pod install >/dev/null 2>&1 || { echo "Falha ao instalar as dependências (pod install)."; exit 1; }
+  CHAVE="$(grep -E '^STUDIO_JACKBRIDGE_TUYA_APPKEY=' "$ARQ_CHAVES" | cut -d= -f2-)"
+  SEGREDO="$(grep -E '^STUDIO_JACKBRIDGE_TUYA_APPSECRET=' "$ARQ_CHAVES" | cut -d= -f2-)"
+  PROJ=(-workspace StudioLibre.xcworkspace); CHAVES=(TUYA_APPKEY="$CHAVE" TUYA_APPSECRET="$SEGREDO")
+fi
 BUILD="$(date +%y%m%d%H%M)"   # número de compilação sempre crescente, exigido pelo TestFlight
 rm -rf build/$ESQUEMA.xcarchive build/export
-xcodebuild -project StudioLibre.xcodeproj -scheme "$ESQUEMA" -configuration Release -destination 'generic/platform=iOS' \
-  -archivePath build/$ESQUEMA.xcarchive DEVELOPMENT_TEAM="$TEAM" CURRENT_PROJECT_VERSION="$BUILD" \
+xcodebuild "${PROJ[@]}" -scheme "$ESQUEMA" -configuration Release -destination 'generic/platform=iOS' \
+  -archivePath build/$ESQUEMA.xcarchive DEVELOPMENT_TEAM="$TEAM" CURRENT_PROJECT_VERSION="$BUILD" "${CHAVES[@]}" \
   -allowProvisioningUpdates "${AUTH[@]}" archive 2>&1 | tail -25
 [ "${PIPESTATUS[0]}" = 0 ] || { echo "Falha ao gerar o arquivo."; exit 1; }
 cat > build/ExportOptions.plist <<PL
