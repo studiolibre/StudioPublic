@@ -1,0 +1,27 @@
+# Dependências do Studio Jackbridge (SDK de aparelhos). Só o alvo Jackbridge usa pods.
+# A parte de criptografia do SDK é gerada para o aplicativo e fica fora do repositório:
+# STUDIO_TUYA_SDK aponta para a pasta dela (padrão: ~/.studio/jackbridge-tuya-sdk/core).
+source 'https://github.com/CocoaPods/Specs.git'
+source 'https://github.com/TuyaInc/TuyaPublicSpecs.git'
+source 'https://github.com/tuya/tuya-pod-specs.git'
+
+project 'StudioLibre.xcodeproj'
+platform :ios, '16.0'
+use_frameworks! :linkage => :static
+
+sdk_cripto = ENV['STUDIO_TUYA_SDK'] || File.join(Dir.home, '.studio', 'jackbridge-tuya-sdk', 'core')
+
+target 'Jackbridge' do
+  pod 'ThingSmartHomeKit', '~> 7.11.0'
+  pod 'ThingSmartCryption', :path => sdk_cripto
+end
+
+post_install do |instalador|
+  instalador.pods_project.targets.each do |alvo|
+    alvo.build_configurations.each do |config|
+      config.build_settings['IPHONEOS_DEPLOYMENT_TARGET'] = '16.0'
+      config.build_settings['EXCLUDED_ARCHS[sdk=iphonesimulator*]'] = 'arm64'
+      config.build_settings['ENABLE_USER_SCRIPT_SANDBOXING'] = 'NO'
+    end
+  end
+end

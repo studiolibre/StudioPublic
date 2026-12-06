@@ -68,3 +68,7 @@ iosapp/StudioLibre/Info.plist
 iosapp/StudioLibre/StudioLibre.entitlements
 iosapp/StudioCompartilhar/Info.plist
 iosapp/StudioCompartilhar/StudioCompartilhar.entitlements
+
+iosapp/Pods/
+iosapp/*.xcworkspace/
+iosapp/Podfile.lock
