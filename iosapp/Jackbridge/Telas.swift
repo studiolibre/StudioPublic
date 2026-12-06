@@ -30,6 +30,8 @@ struct AdicionarView: View {
     var body: some View {
         List {
             Section("Escolha o tipo de aparelho") {
+                NavigationLink("Lâmpada") { AdicionarAtalhoView(tipo: TipoDeAtalho.luz).temaStudio().navigationTitle("Adicionar lâmpada") }
+                NavigationLink("Aspirador") { AdicionarAtalhoView(tipo: TipoDeAtalho.aspirador).temaStudio().navigationTitle("Adicionar aspirador") }
                 NavigationLink("Televisão") { AdicionarTVView() }
                 Button("Aparelho da Apple Casa (Matter e HomeKit)") { Task { await casa.adicionarAparelho() } }
             }.grupoStudio()
@@ -41,7 +43,7 @@ struct AjustesView: View {
     var body: some View {
         List {
             Section("Ajuda") {
-                Text("O Jackbridge controla aparelhos da casa em um só lugar. Hoje ele trabalha com aparelhos da Apple Casa (Matter e HomeKit) e com televisões Samsung pela rede Wi-Fi. Outros tipos e marcas serão acrescentados; quando um aparelho não for compatível, o app avisa.")
+                Text("O Jackbridge controla aparelhos da casa em um só lugar. Hoje ele trabalha com aparelhos da Apple Casa (Matter e HomeKit), com televisões Samsung pela rede Wi-Fi e, para lâmpadas e aspiradores, com atalhos do app Atalhos da Apple. Outros tipos e marcas serão acrescentados; quando um aparelho não for compatível, o app avisa.")
                     .foregroundColor(Cor.texto)
                 Text("Se um aparelho não aparece, confira se ele está ligado, na mesma rede Wi-Fi do iPhone, e se o acesso à rede local está permitido em Ajustes do iPhone, Jackbridge.")
                     .foregroundColor(Cor.suave)
@@ -101,6 +103,7 @@ private struct Lista: View {
                     }.grupoStudio()
                 }
             }
+            SecaoDeAtalhos()
             ForEach(comodos, id: \.self) { comodo in
                 Section(comodo) {
                     ForEach(casa.aparelhos.filter { $0.comodo == comodo }) { aparelho in

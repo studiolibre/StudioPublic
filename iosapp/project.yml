@@ -75,6 +75,10 @@ targets:
         NSCameraUsageDescription: O Studio Jackbridge usa a câmera para ler em voz alta o texto da tela da televisão, como o endereço da rede. As imagens não são guardadas nem enviadas.
         NSAppTransportSecurity:
           NSAllowsLocalNetworking: true
+        CFBundleURLTypes:
+          - CFBundleURLName: io.studiolibre.jackbridge
+            CFBundleURLSchemes:
+              - jackbridge
     entitlements:
       path: Jackbridge/Jackbridge.entitlements
       properties:
