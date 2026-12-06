@@ -1,0 +1,210 @@
+import Foundation
+import SwiftUI
+import ThingSmartHomeKit
+import ThingSmartActivatorKit
+
+/// Lâmpada da conta Tuya do Jackbridge (aparelhos como a linha Elgin Smart).
+struct LampadaTuya: Identifiable, Equatable {
+    let id: String
+    var nome: String
+    var online: Bool
+    var ligada: Bool?
+    var brilho: Int?
+}
+
+/// Conta, pareamento e controle de aparelhos Tuya direto no iPhone, sem Mac e sem app de terceiros.
+final class Tuya: NSObject, ObservableObject, ThingSmartActivatorDelegate, ThingSmartHomeDelegate {
+    @Published var logado = false
+    @Published var email = ""
+    @Published var aviso = ""
+    @Published var lampadas: [LampadaTuya] = []
+    @Published var ocupado = false
+    @Published var pareando = false
+    @Published var statusPareamento = ""
+
+    private var home: ThingSmartHome?
+    private var ativador: ThingSmartActivator?
+    private let pais = "55"
+
+    override init() {
+        super.init()
+        let info = Bundle.main.infoDictionary
+        let chave = info?["TuyaAppKey"] as? String ?? ""
+        let segredo = info?["TuyaAppSecret"] as? String ?? ""
+        guard !chave.isEmpty, !chave.hasPrefix("$("), !segredo.isEmpty else {
+            aviso = "Esta versão do app foi gerada sem as chaves de acesso aos aparelhos. Atualize o app."
+            return
+        }
+        ThingSmartSDK.sharedInstance().start(withAppKey: chave, secretKey: segredo)
+        logado = ThingSmartUser.sharedInstance().isLogin
+        email = ThingSmartUser.sharedInstance().email ?? ""
+        if logado { Task { await carregarCasa() } }
+    }
+
+    private func erro(_ e: Error?) -> String {
+        guard let e = e as NSError? else { return "Não foi possível concluir. Tente de novo." }
+        let t = e.localizedDescription
+        return t.isEmpty ? "Não foi possível concluir. Tente de novo." : t
+    }
+
+    // MARK: Conta
+
+    func enviarCodigo(email: String) {
+        ocupado = true; aviso = ""
+        ThingSmartUser.sharedInstance().sendVerifyCode(withUserName: email, countryCode: pais, type: 1, success: { [weak self] in
+            DispatchQueue.main.async { self?.ocupado = false; self?.aviso = "Código enviado para \(email). Confira também a caixa de spam." }
+        }, failure: { [weak self] e in
+            DispatchQueue.main.async { self?.ocupado = false; self?.aviso = self?.erro(e) ?? "" }
+        })
+    }
+
+    func criarConta(email: String, senha: String, codigo: String) {
+        ocupado = true; aviso = ""
+        ThingSmartUser.sharedInstance().register(byEmail: pais, email: email, password: senha, code: codigo, success: { [weak self] in
+            DispatchQueue.main.async { self?.ocupado = false; self?.logado = true; self?.email = email; Task { await self?.carregarCasa() } }
+        }, failure: { [weak self] e in
+            DispatchQueue.main.async { self?.ocupado = false; self?.aviso = self?.erro(e) ?? "" }
+        })
+    }
+
+    func entrar(email: String, senha: String) {
+        ocupado = true; aviso = ""
+        ThingSmartUser.sharedInstance().login(byEmail: pais, email: email, password: senha, success: { [weak self] in
+            DispatchQueue.main.async { self?.ocupado = false; self?.logado = true; self?.email = email; Task { await self?.carregarCasa() } }
+        }, failure: { [weak self] e in
+            DispatchQueue.main.async { self?.ocupado = false; self?.aviso = self?.erro(e) ?? "" }
+        })
+    }
+
+    func sair() {
+        ThingSmartUser.sharedInstance().loginOut({ [weak self] in
+            DispatchQueue.main.async { self?.logado = false; self?.lampadas = []; self?.home = nil }
+        }, failure: { [weak self] e in
+            DispatchQueue.main.async { self?.aviso = self?.erro(e) ?? "" }
+        })
+    }
+
+    // MARK: Casa e aparelhos
+
+    @MainActor func carregarCasa() async {
+        guard logado else { return }
+        let gerente = ThingSmartHomeManager()
+        let id: Long? = await withCheckedContinuation { c in
+            gerente.getHomeList(success: { casas in
+                if let primeira = casas?.first { c.resume(returning: primeira.homeId) }
+                else {
+                    gerente.addHome(withName: "Casa", geoName: "Brasil", rooms: [], latitude: 0, longitude: 0, success: { novo in c.resume(returning: novo) },
+                                    failure: { _ in c.resume(returning: nil) })
+                }
+            }, failure: { _ in c.resume(returning: nil) })
+        }
+        guard let id else { aviso = "Não foi possível abrir a casa da conta."; return }
+        let h = ThingSmartHome(homeId: id)
+        h?.delegate = self
+        home = h
+        await withCheckedContinuation { (c: CheckedContinuation<Void, Never>) in
+            h?.getData(success: { _ in c.resume() }, failure: { _ in c.resume() })
+        }
+        atualizarLista()
+    }
+
+    func atualizarLista() {
+        let lista = home?.deviceList ?? []
+        DispatchQueue.main.async {
+            self.lampadas = lista.map { m in
+                var l = LampadaTuya(id: m.devId, nome: m.name ?? "Lâmpada", online: m.isOnline, ligada: nil, brilho: nil)
+                let dps = m.dps ?? [:]
+                if let d = self.dpId(m, "switch_led") ?? self.dpId(m, "switch_1") { l.ligada = dps[d] as? Bool }
+                if let d = self.dpId(m, "bright_value_v2") ?? self.dpId(m, "bright_value"), let v = dps[d] as? Int {
+                    let max = (self.faixa(m, d)?.max ?? 1000)
+                    l.brilho = Int((Double(v) / max * 100).rounded())
+                }
+                return l
+            }
+        }
+    }
+
+    private func dpId(_ m: ThingSmartDeviceModel, _ codigo: String) -> String? {
+        m.schemaArray?.first(where: { $0.code == codigo })?.dpId
+    }
+
+    private func faixa(_ m: ThingSmartDeviceModel, _ dp: String) -> (min: Double, max: Double)? {
+        guard let s = m.schemaArray?.first(where: { $0.dpId == dp }), let p = s.property else { return nil }
+        return (p.min, p.max)
+    }
+
+    private func comandar(_ l: LampadaTuya, _ codigos: [String], _ valor: Any) {
+        guard let m = home?.deviceList.first(where: { $0.devId == l.id }) else { return }
+        guard let dp = codigos.compactMap({ dpId(m, $0) }).first else { aviso = "Este aparelho não aceita esse comando."; return }
+        ThingSmartDevice(deviceId: l.id)?.publishDps([dp: valor], success: { [weak self] in
+            self?.atualizarLista()
+        }, failure: { [weak self] e in
+            DispatchQueue.main.async { self?.aviso = self?.erro(e) ?? "" }
+        })
+    }
+
+    func ligar(_ l: LampadaTuya, _ ligada: Bool) { comandar(l, ["switch_led", "switch_1"], ligada) }
+
+    func definirBrilho(_ l: LampadaTuya, _ percentual: Int) {
+        guard let m = home?.deviceList.first(where: { $0.devId == l.id }),
+              let d = dpId(m, "bright_value_v2") ?? dpId(m, "bright_value"), let f = faixa(m, d) else { return }
+        let valor = Int(max(f.min, (f.max * Double(percentual) / 100).rounded()))
+        comandar(l, ["bright_value_v2", "bright_value"], valor)
+    }
+
+    func remover(_ l: LampadaTuya) {
+        ThingSmartDevice(deviceId: l.id)?.remove({ [weak self] in
+            self?.home?.syncHomeDeviceList(success: { self?.atualizarLista() })
+        }, failure: { [weak self] e in
+            DispatchQueue.main.async { self?.aviso = self?.erro(e) ?? "" }
+        })
+    }
+
+    // MARK: Pareamento (Wi-Fi 2,4 GHz, modo EZ)
+
+    func parear(rede: String, senha: String) {
+        guard let casaId = home?.homeId else { statusPareamento = "A casa da conta ainda não carregou."; return }
+        pareando = true; statusPareamento = "Preparando o pareamento."
+        ThingSmartActivator.sharedInstance()?.getTokenWithHomeId(casaId, success: { [weak self] token in
+            guard let self else { return }
+            DispatchQueue.main.async {
+                self.statusPareamento = "Procurando a lâmpada. Mantenha-a acesa piscando rápido e perto do roteador."
+                let a = ThingSmartActivator()
+                a.delegate = self
+                self.ativador = a
+                a.startConfigWiFi(.EZ, ssid: rede, password: senha, token: token, timeout: 100)
+            }
+        }, failure: { [weak self] e in
+            DispatchQueue.main.async { self?.pareando = false; self?.statusPareamento = self?.erro(e) ?? "" }
+        })
+    }
+
+    func cancelarPareamento() {
+        ativador?.stopConfigWiFi()
+        ativador = nil
+        pareando = false
+        statusPareamento = "Pareamento cancelado."
+    }
+
+    func activator(_ activator: ThingSmartActivator, didReceiveDevice deviceModel: ThingSmartDeviceModel?, error: Error?) {
+        DispatchQueue.main.async {
+            self.pareando = false
+            activator.stopConfigWiFi()
+            if let m = deviceModel {
+                self.statusPareamento = "Lâmpada \(m.name ?? "") adicionada."
+                self.home?.syncHomeDeviceList(success: { self.atualizarLista() })
+            } else {
+                self.statusPareamento = "Não encontramos a lâmpada. Confirme a rede de 2,4 GHz, a senha e se a lâmpada pisca rápido."
+            }
+        }
+    }
+
+    // MARK: Atualizações em tempo real
+
+    func home(_ home: ThingSmartHome, device: ThingSmartDeviceModel, dpsUpdate dps: [AnyHashable: Any]) { atualizarLista() }
+    func home(_ home: ThingSmartHome, deviceInfoUpdate device: ThingSmartDeviceModel) { atualizarLista() }
+    func home(_ home: ThingSmartHome, didAddDeivice device: ThingSmartDeviceModel) { atualizarLista() }
+    func home(_ home: ThingSmartHome, didRemoveDeivice devId: String) { atualizarLista() }
+}
+
+typealias Long = Int64

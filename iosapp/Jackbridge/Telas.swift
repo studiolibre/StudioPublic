@@ -30,7 +30,8 @@ struct AdicionarView: View {
     var body: some View {
         List {
             Section("Escolha o tipo de aparelho") {
-                NavigationLink("Lâmpada") { AdicionarAtalhoView(tipo: TipoDeAtalho.luz).temaStudio().navigationTitle("Adicionar lâmpada") }
+                NavigationLink("Lâmpada Wi-Fi (conta do Jackbridge)") { AdicionarLampadaTuyaView() }
+                NavigationLink("Lâmpada por atalho") { AdicionarAtalhoView(tipo: TipoDeAtalho.luz).temaStudio().navigationTitle("Adicionar lâmpada") }
                 NavigationLink("Aspirador") { AdicionarAtalhoView(tipo: TipoDeAtalho.aspirador).temaStudio().navigationTitle("Adicionar aspirador") }
                 NavigationLink("Televisão") { AdicionarTVView() }
                 Button("Aparelho da Apple Casa (Matter e HomeKit)") { Task { await casa.adicionarAparelho() } }
@@ -103,6 +104,7 @@ private struct Lista: View {
                     }.grupoStudio()
                 }
             }
+            SecaoDeLampadasTuya()
             SecaoDeAtalhos()
             ForEach(comodos, id: \.self) { comodo in
                 Section(comodo) {
