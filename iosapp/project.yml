@@ -20,7 +20,7 @@ targets:
     info:
       path: StudioLibre/Info.plist
       properties:
-        CFBundleDisplayName: StudioLibre
+        CFBundleDisplayName: Studio Health
         CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
         CFBundleShortVersionString: "$(MARKETING_VERSION)"
         CFBundleDevelopmentRegion: pt-BR
