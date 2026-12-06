@@ -198,7 +198,7 @@ struct NovoUsuarioView: View {
             if !resultado.isEmpty { Text(resultado).foregroundColor(Cor.texto).grupoStudio() }
             Section("Novo usuário") {
                 TextField("Nome", text: $nome).textContentType(.name)
-                TextField("E-mail (o mesmo da conta Microsoft ou do código por e-mail)", text: $email)
+                TextField("E-mail da conta Microsoft do convidado", text: $email)
                     .keyboardType(.emailAddress).textInputAutocapitalization(.never).autocorrectionDisabled().textContentType(.emailAddress)
             }.grupoStudio()
             Section("Produtos liberados") {

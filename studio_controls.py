@@ -571,7 +571,7 @@ def pg_usuario_novo(q: dict, sess: dict) -> tuple:
     opcoes = [(k, v[0]) for k, v in usuarios.SERVICOS.items() if v[3]]
     corpo = (f.form("/usuarios/salvar", sess["csrf"], f.hidden(novo="1")
                     + f.field("usr-nome", "Nome", "nome", "text", required=True, autocomplete="name")
-                    + f.field("usr-email", "E-mail (o mesmo da conta Microsoft ou do código por e-mail)", "email", "email", required=True, autocomplete="email")
+                    + f.field("usr-email", "E-mail da conta Microsoft do convidado", "email", "email", required=True, autocomplete="email")
                     + f.checks("servico", opcoes), button="Adicionar usuário", legend="Novo usuário")
              + '<p><a href="/usuarios">Voltar para Usuários</a></p>')
     return "Novo usuário", corpo
