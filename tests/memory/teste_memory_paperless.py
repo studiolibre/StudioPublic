@@ -176,7 +176,7 @@ os.environ["STUDIO_PAPERLESS_URL"] = f"http://127.0.0.1:{srv.server_address[1]}"
 os.environ["STUDIO_PAPERLESS_USER"] = "studiolibre"
 os.environ["STUDIO_PAPERLESS_SENHA"] = "segredo"
 os.environ["STUDIO_PAPERLESS_SECRET"] = "chave-de-teste"
-os.environ["STUDIO_HUB_MOTOR"] = "paperless"
+os.environ["STUDIO_BOARD_MOTOR"] = "paperless"
 
 import studio_banco as banco  # noqa: E402
 import studio_memory_dados as L  # noqa: E402
@@ -204,9 +204,9 @@ def erro(fn, *a, **k):
 # --- escolha do motor
 confere("dono usa o Paperless", L.motor() == "paperless")
 confere("convidado também usa o Paperless, com usuário próprio", L.motor() == "paperless")
-os.environ["STUDIO_HUB_MOTOR"] = "interno"
+os.environ["STUDIO_BOARD_MOTOR"] = "interno"
 confere("interruptor devolve o motor interno", L.motor() == "interno")
-os.environ["STUDIO_HUB_MOTOR"] = "paperless"
+os.environ["STUDIO_BOARD_MOTOR"] = "paperless"
 
 # --- senha errada
 os.environ["STUDIO_PAPERLESS_SENHA"] = "errada"
@@ -273,10 +273,10 @@ confere("dono tem usuário comum, sem exclusão, e o administrador não é dono 
         and "delete_document" not in BD["users"]["studiolibre-dono"]["user_permissions"] and BD["docs"][did]["owner"] == BD["users"]["studiolibre-dono"]["id"] != 1)
 
 # --- e-mail: a senha vem só do .env
-os.environ.pop("STUDIO_HUB_EMAIL_SENHA", None)
+os.environ.pop("STUDIO_BOARD_EMAIL_SENHA", None)
 confere("sem senha, e-mail é recusado", "senha de aplicativo" in erro(P.email_configurar, "imap.exemplo.com", "pessoa@exemplo.com", "Heimdall"))
 confere("servidor vazio com provedor conhecido é detectado pelo endereço (pede a senha, não o servidor)", "senha de aplicativo" in erro(P.email_configurar, "", "ana@gmail.com", "Heimdall"))
-os.environ["STUDIO_HUB_EMAIL_SENHA"] = "senha-app"
+os.environ["STUDIO_BOARD_EMAIL_SENHA"] = "senha-app"
 confere("servidor vazio com provedor desconhecido pede o servidor", "Informe o servidor IMAP" in erro(P.email_configurar, "", "ana@exemplo.com", "Heimdall"))
 confere("servidor inválido é recusado", "Confira" in erro(P.email_configurar, "x y", "pessoa@exemplo.com", "Heimdall"))
 msg = P.email_configurar("IMAP.exemplo.com", "pessoa@exemplo.com", "Heimdall", "")
@@ -302,7 +302,7 @@ confere("convidado não altera documento do dono", "não encontrado" in erro(L.a
 confere("convidado não confirma nem exclui documento do dono", "não encontrado" in erro(L.confirmar, did) and "não encontrado" in erro(L.lixeira, did))
 confere("documento do dono continua intacto", BD["docs"][did]["title"] == "Contrato Alfa" and not any(t["name"] == "Lixeira" and t["id"] in BD["docs"][did]["tags"] for t in BD["tags"].values()))
 confere("etiquetas do convidado são só dele", all(x["nome"] != "trabalho" for x in L.etiquetas_com_contagem()))
-os.environ["STUDIO_HUB_EMAIL_SENHA"] = "senha-do-dono"
+os.environ["STUDIO_BOARD_EMAIL_SENHA"] = "senha-do-dono"
 confere("convidado não herda a senha de e-mail do dono", "senha de aplicativo" in erro(P.email_configurar, "imap.exemplo.com", "ana@exemplo.com", "Heimdall") and not P.senha_do_env())
 P.email_configurar("imap.exemplo.com", "ana@exemplo.com", "Ana", "", "senha-da-ana")
 ana = BD["users"]["studiolibre-ana"]["id"]

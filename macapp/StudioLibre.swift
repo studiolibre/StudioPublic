@@ -92,7 +92,7 @@ func avisar(_ titulo: String, _ texto: String) {
 }
 
 let nomesDosSites: [(String, String)] = [
-    ("controls", "Controls"), ("hub", "Board"), ("learn", "Learn"), ("miner", "Miner"), ("news", "News"), ("health", "Health"),
+    ("controls", "Controls"), ("board", "Board"), ("learn", "Learn"), ("miner", "Miner"), ("news", "News"), ("health", "Health"),
     ("games", "Games"), ("finance", "Finance"), ("lab", "Lab"), ("trading", "Trading"), ("account", "Account"), ("chat", "Chat"),
     ("flows", "Flows"), ("status", "Status"),
 ]

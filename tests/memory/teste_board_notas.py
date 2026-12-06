@@ -14,9 +14,9 @@ import urllib.parse
 from http.server import ThreadingHTTPServer
 from pathlib import Path
 
-TMP = Path(tempfile.mkdtemp(prefix="hub_notas_"))
-os.environ.update({"STUDIO_DB_DIR": str(TMP / "db"), "NO_PROXY": "127.0.0.1,localhost", "no_proxy": "127.0.0.1,localhost", "STUDIO_HUB_IA": "0"})
-import studio_hub_notas as hn  # noqa: E402
+TMP = Path(tempfile.mkdtemp(prefix="board_notas_"))
+os.environ.update({"STUDIO_DB_DIR": str(TMP / "db"), "NO_PROXY": "127.0.0.1,localhost", "no_proxy": "127.0.0.1,localhost", "STUDIO_BOARD_IA": "0"})
+import studio_board_notas as hn  # noqa: E402
 import studio_lab as hc  # noqa: E402
 import studio_memory as lib  # noqa: E402
 import studio_memory_dados as dados  # noqa: E402

@@ -53,7 +53,7 @@ NEWS_PORT="${STUDIO_NEWS_PORT:-8012}"
 LEARN_PORT="${STUDIO_LEARN_PORT:-8019}"
 TRADING_PORT="${STUDIO_TRADING_PORT:-8020}"
 MINER_PORT="${STUDIO_MINER_PORT:-8022}"
-MEMORY_PORT="${STUDIO_HUB_PORT:-${STUDIO_HUB_PORT:-8021}}"   # STUDIO_HUB_PORT: nome antigo, ainda aceito
+MEMORY_PORT="${STUDIO_BOARD_PORT:-${STUDIO_BOARD_PORT:-8021}}"   # STUDIO_BOARD_PORT: nome antigo, ainda aceito
 SAUDE_PAINEL_PORT="${STUDIO_SAUDE_PAINEL_PORT:-8013}"
 CONTROLS_PORT="${STUDIO_CONTROLS_PORT:-8017}"
 JOGOS_PORT="${STUDIO_JOGOS_PORT:-8014}"
@@ -628,13 +628,13 @@ if [ "${STUDIO_MINER:-1}" = "1" ] && [ -n "$STUDIO_ACESSO_SENHA_HASH" ] && [ -n 
 fi
 
 # --- Studio Board (acervo pesquisável; antes se chamava Library) ---
-# Desligado por padrão: ligue com STUDIO_HUB=1 no .env (studio env --set STUDIO_HUB 1; o nome antigo STUDIO_HUB=1 continua valendo). Mesmo login do Studio Lab.
-if [ "${STUDIO_HUB:-${STUDIO_HUB:-0}}" = "1" ] && [ -n "$STUDIO_ACESSO_SENHA_HASH" ] && [ -n "$STUDIO_ACESSO_TOTP_SEGREDO" ]; then
-    if [ "${STUDIO_HUB_MOTOR:-${STUDIO_HUB_MOTOR:-interno}}" = "paperless" ] && command -v docker > /dev/null 2>&1 && [ -f paperless/docker-compose.yml ]; then
+# Desligado por padrão: ligue com STUDIO_BOARD=1 no .env (studio env --set STUDIO_BOARD 1; o nome antigo STUDIO_BOARD=1 continua valendo). Mesmo login do Studio Lab.
+if [ "${STUDIO_BOARD:-${STUDIO_BOARD:-0}}" = "1" ] && [ -n "$STUDIO_ACESSO_SENHA_HASH" ] && [ -n "$STUDIO_ACESSO_TOTP_SEGREDO" ]; then
+    if [ "${STUDIO_BOARD_MOTOR:-${STUDIO_BOARD_MOTOR:-interno}}" = "paperless" ] && command -v docker > /dev/null 2>&1 && [ -f paperless/docker-compose.yml ]; then
         docker compose -f paperless/docker-compose.yml --env-file .env up -d > "$(nova_log paperless_debug)" 2>&1 || echo "Aviso: não consegui subir o Paperless-ngx (motor do Board). Veja logs/paperless_debug.log."
     fi
     if [ -f studio_memory.py ]; then
-        STUDIO_HUB_PORT="$MEMORY_PORT" "$VENV_PYTHON" studio_memory.py > "$(nova_log memory_debug)" 2>&1 &
+        STUDIO_BOARD_PORT="$MEMORY_PORT" "$VENV_PYTHON" studio_memory.py > "$(nova_log memory_debug)" 2>&1 &
         COUNTER=0
         while ! nc -z localhost $MEMORY_PORT > /dev/null 2>&1; do
             sleep 1

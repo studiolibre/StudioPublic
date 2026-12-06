@@ -116,10 +116,10 @@ PASTAS_PROPRIAS = [p.strip() for p in os.environ.get("STUDIO_PASTAS_PROPRIAS", "
 for _p in ("Saúde", "Segurança", "GitOps", "Second Brain", "Cérebro", "Studio Finance", "Catálogo"):  # sempre permitidas, mesmo com o .env personalizado ("Cérebro" é o nome antigo)
     if _p not in PASTAS_PROPRIAS:
         PASTAS_PROPRIAS.append(_p)
-# No app Notas, tudo que o sistema grava fica dentro de uma pasta-raiz: Studio Hub/Digest, Studio Hub/Saúde,
-# Studio Hub/Estudos/<tema> etc. Os fluxos continuam mandando só o nome da pasta; o agente monta o caminho.
+# No app Notas, tudo que o sistema grava fica dentro de uma pasta-raiz: Studio Board/Digest, Studio Board/Saúde,
+# Studio Board/Estudos/<tema> etc. Os fluxos continuam mandando só o nome da pasta; o agente monta o caminho.
 # Para voltar às pastas soltas: STUDIO_NOTAS_RAIZ="" no .env.
-RAIZ_NOTAS = os.environ.get("STUDIO_NOTAS_RAIZ", "Studio Hub").strip()
+RAIZ_NOTAS = os.environ.get("STUDIO_NOTAS_RAIZ", "Studio Board").strip()
 RAIZ_ANTIGA = "Heimdall-ai"  # raiz anterior: continua intacta no app Notas até o usuário apagá-la, e nunca é lida como fonte
 # Subpasta do cofre de cada pasta: o nome da pasta do app Notas (slug). "Cérebro" é o nome antigo de Second Brain.
 PASTA_DO_COFRE = {"Cérebro": "second-brain"}
@@ -526,7 +526,7 @@ TITULO_DO_STUDIO = re.compile(r"^(C[ée]rebro: |Second Brain: )")
 def pasta_ignorada(nome: str) -> bool:
     n = nome.strip().lower()
     nn = norm_nome(nome)
-    return (n.startswith(PREFIXO_ESCRITA.lower()) or n in {r.lower() for r in (RAIZ_NOTAS, "Studio Hub", "Studio Finance", "Catálogo") if r} or n == "estudos" or n in IGNORAR_PASTAS or nn in {norm_nome(p) for p in PRIVADAS}
+    return (n.startswith(PREFIXO_ESCRITA.lower()) or n in {r.lower() for r in (RAIZ_NOTAS, "Studio Board", "Studio Hub", "Studio Finance", "Catálogo") if r} or n == "estudos" or n in IGNORAR_PASTAS or nn in {norm_nome(p) for p in PRIVADAS}
             or nn in {"second brain", "cerebro"})
 
 

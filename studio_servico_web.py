@@ -33,7 +33,7 @@ COOKIE = nuvem.COOKIE
 e = lambda t: html.escape(str(t), quote=True)  # noqa: E731
 
 
-PREFIXO_DO_SERVICO = {"memory": "HUB"}   # a chave interna do Board continua memory (pastas e módulos); as variáveis são STUDIO_HUB_*
+PREFIXO_DO_SERVICO = {"memory": "BOARD"}   # a chave interna do Board continua memory (pastas e módulos); as variáveis são STUDIO_BOARD_*
 
 
 def carregar_env(prefixo: str) -> None:

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Studio Board com o Paperless-ngx como motor (STUDIO_HUB_MOTOR=paperless).
+"""Studio Board com o Paperless-ngx como motor (STUDIO_BOARD_MOTOR=paperless).
 
 O Paperless-ngx roda em Docker neste Mac, escutando só em 127.0.0.1, sem login exposto: o Board é a única tela e fala com ele pela API REST (token).
 O Paperless faz o OCR, guarda os arquivos, lê e-mails (regras IMAP) e classifica; a classificação aprende com as correções que a pessoa grava em "A revisar".
@@ -7,7 +7,7 @@ Estas funções têm os mesmos nomes e formatos de studio_memory_dados.py, que a
 cada pessoa, dono incluído, tem um usuário comum no Paperless e o Board filtra tudo por dono, por privacidade (LGPD); a conta de administração só cria usuários).
 
 Convenções: a etiqueta "A revisar" marca o que ainda não foi confirmado; a etiqueta "Lixeira" marca o que foi excluído pelo Board (nada é apagado do Paperless).
-Variáveis: STUDIO_PAPERLESS_URL (http://127.0.0.1:8023), STUDIO_PAPERLESS_USER e STUDIO_PAPERLESS_SENHA (administração: só cria usuários), STUDIO_PAPERLESS_SECRET (deriva a senha de cada pessoa), STUDIO_HUB_EMAIL_SENHA (senha de e-mail do dono, opcional).
+Variáveis: STUDIO_PAPERLESS_URL (http://127.0.0.1:8023), STUDIO_PAPERLESS_USER e STUDIO_PAPERLESS_SENHA (administração: só cria usuários), STUDIO_PAPERLESS_SECRET (deriva a senha de cada pessoa), STUDIO_BOARD_EMAIL_SENHA (senha de e-mail do dono, opcional).
 """
 import json
 import os
@@ -339,7 +339,7 @@ def email_estado() -> dict:
 
 def senha_do_env() -> bool:
     """O dono pode usar a senha de aplicativo do .env em vez de digitá-la; convidados digitam a própria."""
-    return not _pessoa() and bool(os.environ.get("STUDIO_HUB_EMAIL_SENHA"))
+    return not _pessoa() and bool(os.environ.get("STUDIO_BOARD_EMAIL_SENHA"))
 
 
 def email_configurar(servidor: str, usuario: str, pasta: str, remetente: str = "", senha: str = "") -> str:
@@ -353,7 +353,7 @@ def email_configurar(servidor: str, usuario: str, pasta: str, remetente: str = "
             raise ErroMemory("Não reconheci o provedor deste endereço. Informe o servidor IMAP (por exemplo imap.exemplo.com).")
     if not re.fullmatch(r"[a-z0-9.-]{3,100}", servidor) or "@" not in usuario or len(usuario) > 120 or not re.fullmatch(r"[\w .\-/À-ÿ]{1,60}", pasta):
         raise ErroMemory("Confira o servidor IMAP (por exemplo imap.exemplo.com), o endereço de e-mail e o nome da pasta.")
-    senha = (senha or "").strip() or (os.environ.get("STUDIO_HUB_EMAIL_SENHA", "") if not _pessoa() else "")
+    senha = (senha or "").strip() or (os.environ.get("STUDIO_BOARD_EMAIL_SENHA", "") if not _pessoa() else "")
     if not senha or len(senha) > 200:
         raise ErroMemory("Informe a senha de aplicativo do e-mail (gerada no provedor de e-mail; não use a senha principal).")
     nome_conta = f"StudioLibre {usuario}"

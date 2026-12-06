@@ -61,7 +61,7 @@ confere("renomear_antigas: se o novo já existe, vale o novo e o antigo sai", li
 c.ARQUIVO.write_text("STUDIO_LAB_HOSTS='cloud.studiolibre.io,lab.studiolibre.io,localhost'\nSTUDIO_HUB_HOSTS=memory.studiolibre.io\nSTUDIO_NEWS_HOSTS='news.studiolibre.io'\n", encoding="utf-8")
 t2 = c.renomear_antigas()
 l2 = {d["nome"]: d["valor"] for d in c.ler()}
-confere("renomear_antigas: endereço de serviço renomeado (cloud, memory) é trocado, sem repetir", l2.get("STUDIO_LAB_HOSTS") == "lab.studiolibre.io,localhost" and l2.get("STUDIO_HUB_HOSTS") == "hub.studiolibre.io" and l2.get("STUDIO_NEWS_HOSTS") == "news.studiolibre.io" and len(t2) == 2, (l2, t2))
+confere("renomear_antigas: endereço de serviço renomeado (cloud, memory) é trocado, sem repetir", l2.get("STUDIO_LAB_HOSTS") == "lab.studiolibre.io,localhost" and l2.get("STUDIO_BOARD_HOSTS") == "board.studiolibre.io" and l2.get("STUDIO_NEWS_HOSTS") == "news.studiolibre.io" and len(t2) == 2, (l2, t2))
 c.ARQUIVO.write_text("HEIMDALL_CLOUD_PORT='8010'\nHEIMDALL_CLOUD_HOSTS='cloud.studiolibre.io,localhost'\nHEIMDALL_CLOUD_SENHA_HASH='x'\nHEIMDALL_CLOUD_TOTP_SEGREDO='y'\nSTUDIO_LAB_MAX_MB='9'\nHEIMDALL_CLOUD_MAX_MB='50'\n", encoding="utf-8")
 c.renomear_antigas()
 confere("renomear_antigas: de novo não muda nada e faz cópia na primeira vez", c.renomear_antigas() == [] and (tmp / ".env.bak").exists())

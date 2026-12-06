@@ -141,10 +141,12 @@ RENOMEADAS.update({f"{p}_CLOUD_{x}": f"STUDIO_ACESSO_{x}" for p in ("HEIMDALL", 
 
 
 def novo_nome(nome: str) -> str:
-    """O nome novo de uma variável do .env, ou "" se ela não muda. HEIMDALL_X vira STUDIO_X; MEMORY e LIBRARY viram HUB (Studio Hub);
+    """O nome novo de uma variável do .env, ou "" se ela não muda. HEIMDALL_X vira STUDIO_X; MEMORY, LIBRARY e STUDIO_HUB viram BOARD (Studio Board);
     as senhas e os endereços do Cloud seguem RENOMEADAS."""
     if nome in RENOMEADAS:
         return RENOMEADAS[nome]
+    if nome == "STUDIO_HUB" or nome.startswith("STUDIO_HUB_"):   # Hub virou Board (06/12/2026)
+        return "STUDIO_BOARD" + nome[len("STUDIO_HUB"):]
     if not nome.startswith("HEIMDALL_"):
         return ""
     resto = nome[len("HEIMDALL_"):]
@@ -152,17 +154,17 @@ def novo_nome(nome: str) -> str:
         return ""
     for velho in ("MEMORY", "LIBRARY"):
         if resto == velho or resto.startswith(velho + "_"):
-            resto = "HUB" + resto[len(velho):]
+            resto = "BOARD" + resto[len(velho):]
             break
     return "STUDIO_" + resto
 
 
-# Variáveis de serviços aposentados: saem sozinhas do .env (o Notes virou a aba Notas do Studio Hub em 27/11/2026).
+# Variáveis de serviços aposentados: saem sozinhas do .env (o Notes virou a aba Notas do Studio Board em 27/11/2026).
 REMOVIDAS = ("STUDIO_NOTAS_PORT", "STUDIO_NOTAS_HOST", "STUDIO_NOTAS_HOSTS", "HEIMDALL_NOTAS_PORT", "HEIMDALL_NOTAS_HOST", "HEIMDALL_NOTAS_HOSTS",
              "STUDIO_BIBLIOTECA_PORT", "HEIMDALL_BIBLIOTECA_PORT")
 
 
-HOSTS_ANTIGOS = {"cloud": "lab", "memory": "hub"}   # subdomínios de serviços renomeados: o endereço antigo deixou de existir na Cloudflare
+HOSTS_ANTIGOS = {"cloud": "lab", "memory": "board", "hub": "board"}   # subdomínios de serviços renomeados: o endereço antigo deixou de existir na Cloudflare
 
 
 def _hosts_atuais(ln: str) -> str:

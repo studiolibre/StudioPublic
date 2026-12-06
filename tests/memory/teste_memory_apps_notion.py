@@ -16,8 +16,8 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 TMP = Path(tempfile.mkdtemp(prefix="notion_"))
-os.environ.update({"STUDIO_DB_DIR": str(TMP / "db"), "NO_PROXY": "127.0.0.1,localhost", "no_proxy": "127.0.0.1,localhost", "STUDIO_HUB_IA": "0",
-                   "STUDIO_NUVEM_CHAVE": "chave-de-teste", "STUDIO_NUVEM_NOTION_ID": "nt-id", "STUDIO_NUVEM_NOTION_SEGREDO": "nt-seg", "STUDIO_HUB_URL": "https://memory.exemplo.test"})
+os.environ.update({"STUDIO_DB_DIR": str(TMP / "db"), "NO_PROXY": "127.0.0.1,localhost", "no_proxy": "127.0.0.1,localhost", "STUDIO_BOARD_IA": "0",
+                   "STUDIO_NUVEM_CHAVE": "chave-de-teste", "STUDIO_NUVEM_NOTION_ID": "nt-id", "STUDIO_NUVEM_NOTION_SEGREDO": "nt-seg", "STUDIO_BOARD_URL": "https://memory.exemplo.test"})
 ESTADO = {"revogado": False, "blocos": 0, "form": None, "versao": "", "editada": "2026-11-20T10:00:00.000Z"}
 
 

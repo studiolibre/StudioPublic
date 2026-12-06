@@ -67,7 +67,7 @@ fi
 if [ "$LISTAR" = 1 ]; then printf '%s\n' "${SEL[@]}"; exit 0; fi
 
 MORTO=http://127.0.0.1:9
-AMBIENTE=(STUDIO_NUVEM=0 STUDIO_HUB_MOTOR=interno STUDIO_AGENTE_URL=$MORTO OLLAMA_URL=$MORTO STUDIO_PERGUNTAR_LLM_URL=$MORTO/v1/chat/completions STUDIO_SAUDE_LLM_URL=$MORTO/v1/chat/completions STUDIO_NEWS_LLM_URL=$MORTO/v1/chat/completions STUDIO_LITELLM_URL=$MORTO/v1/chat/completions)
+AMBIENTE=(STUDIO_NUVEM=0 STUDIO_BOARD_MOTOR=interno STUDIO_AGENTE_URL=$MORTO OLLAMA_URL=$MORTO STUDIO_PERGUNTAR_LLM_URL=$MORTO/v1/chat/completions STUDIO_SAUDE_LLM_URL=$MORTO/v1/chat/completions STUDIO_NEWS_LLM_URL=$MORTO/v1/chat/completions STUDIO_LITELLM_URL=$MORTO/v1/chat/completions)
 FALSOS="$(mktemp -d)"   # open, xdg-open e docker de mentira: nenhum teste abre o navegador, nem fala com contêiner de verdade
 for n in open xdg-open docker; do printf '#!/bin/sh\nexit 1\n' > "$FALSOS/$n"; chmod +x "$FALSOS/$n"; done
 for v in PLAYWRIGHT_BROWSERS_PATH XDG_CACHE_HOME HOME PATH LANG LC_ALL TZ TMPDIR USER SHELL TERM SSL_CERT_FILE REQUESTS_CA_BUNDLE NODE_EXTRA_CA_CERTS ; do

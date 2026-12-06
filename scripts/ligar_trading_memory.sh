@@ -15,7 +15,7 @@ def definir(nome, valor):
             return
     linhas.append(f"{nome}={valor}")
 definir("STUDIO_TRADING", "1")
-definir("STUDIO_HUB", "1")
+definir("STUDIO_BOARD", "1")
 atual = next((l.split("=", 1)[1].strip().strip("\"'") for l in linhas if l.startswith("STUDIO_CFACCESS_AUD=")), "")
 lista = [x for x in atual.split(",") if x]
 for a in AUDS:

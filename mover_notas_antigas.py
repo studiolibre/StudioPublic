@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Copia as notas das pastas antigas do app Notas (Heimdall-ai e pastas soltas) para a raiz Studio Hub.
+"""Copia as notas das pastas antigas do app Notas (Heimdall-ai e pastas soltas) para a raiz Studio Board.
 
 Sem argumentos: só conta o que há para copiar (nada é alterado).
-Com --peneirar: lê as notas soltas na raiz antiga (Heimdall-ai) e as classifica pelo título e pelo começo do texto; mostra para qual pasta do Studio Hub
+Com --peneirar: lê as notas soltas na raiz antiga (Heimdall-ai) e as classifica pelo título e pelo começo do texto; mostra para qual pasta do Studio Board
 cada grupo iria e lista as que não foi possível classificar. Com --executar, MOVE as classificadas (as demais ficam onde estão).
 Com --executar: COPIA as notas que ainda não existem no destino. Nada é movido nem apagado: as pastas antigas ficam
 intactas e só o usuário as apaga, depois de conferir. Pode rodar de novo sem duplicar (notas com o mesmo título são puladas).
@@ -85,7 +85,7 @@ on run argv
 end run
 '''
 
-RAIZ = ag.RAIZ_NOTAS or "Studio Hub"
+RAIZ = ag.RAIZ_NOTAS or "Studio Board"
 ANTIGA = ag.RAIZ_ANTIGA
 MAPA = [
     # (origem no app Notas, destino). Subpastas da raiz antiga e pastas soltas de versões ainda mais antigas.
@@ -256,7 +256,7 @@ def main():
         print(f"  {antiga} -> {destino}: {n} nota(s)")
     print(("Copiadas: " if executar else "Para copiar: ") + str(total))
     if executar:
-        print("As pastas antigas continuam intactas. Confira o Studio Hub no Notas e apague as antigas à mão, quando quiser.")
+        print("As pastas antigas continuam intactas. Confira o Studio Board no Notas e apague as antigas à mão, quando quiser.")
 
 
 if __name__ == "__main__":

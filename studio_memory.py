@@ -5,8 +5,8 @@ Telas no Studio Design, sobre `studio_servico_web.py`; os dados ficam em `studio
 Abas: Documentos (Pesquisar, Recentes, A revisar, Enviar), Organização (Etiquetas, Tipos), Conexões (E-mail, Nuvem, Apps) e Notas. Ajustes: Estado, Lixeira, Ajuda.
 A pasta de entrada não tem aba: o grupo com o botão Importar agora aparece em Enviar só quando há arquivos esperando (a rota antiga /entrada redireciona para /enviar).
 
-Variáveis: STUDIO_HUB (1 liga; padrão 0, o start_studio.sh só sobe com 1), STUDIO_HUB_PORT (8021), STUDIO_HUB_HOST (127.0.0.1),
-STUDIO_HUB_HOSTS (hub.studiolibre.io,localhost,127.0.0.1), STUDIO_HUB_MAX_MB (30; limite por arquivo), STUDIO_HUB_IA (0 desliga as sugestões do modelo).
+Variáveis: STUDIO_BOARD (1 liga; padrão 0, o start_studio.sh só sobe com 1), STUDIO_BOARD_PORT (8021), STUDIO_BOARD_HOST (127.0.0.1),
+STUDIO_BOARD_HOSTS (board.studiolibre.io,localhost,127.0.0.1), STUDIO_BOARD_MAX_MB (30; limite por arquivo), STUDIO_BOARD_IA (0 desliga as sugestões do modelo).
 
     python3 studio_memory.py
 
@@ -16,10 +16,10 @@ import os
 
 import studio_servico_web as web
 
-web.carregar_env("STUDIO_HUB_")
+web.carregar_env("STUDIO_BOARD_")
 
 import studiolibre_design as design  # noqa: E402
-import studio_hub_notas as hub_notas  # noqa: E402
+import studio_board_notas as board_notas  # noqa: E402
 import studio_memory_dados as dados  # noqa: E402
 import studio_paginacao as pag  # noqa: E402
 
@@ -90,7 +90,7 @@ def pg_buscar(ctx):
     if len(q) < 2:
         return "Buscar", '<p role="status">Escreva pelo menos duas letras para buscar nos documentos e nas notas. A busca ignora acentos e maiúsculas.</p>'
     docs = _lista(ctx, "/buscar", {"q": q}, q=q)
-    return "Buscar", f'<section aria-labelledby="b-docs"><h2 id="b-docs">Documentos</h2>{docs}</section>' + hub_notas.resumo_busca(q)
+    return "Buscar", f'<section aria-labelledby="b-docs"><h2 id="b-docs">Documentos</h2>{docs}</section>' + board_notas.resumo_busca(q)
 
 
 def pg_recentes(ctx):
@@ -108,7 +108,7 @@ def _aguardando() -> int:
 
 
 def pg_enviar(ctx):
-    mb = int(os.environ.get("STUDIO_HUB_MAX_MB", "30"))
+    mb = int(os.environ.get("STUDIO_BOARD_MAX_MB", "30"))
     form = (f'<form method="post" action="/enviar" enctype="multipart/form-data"><label for="arquivos">Arquivos (PDF, foto, DOCX, TXT, MD ou CSV, até {mb} MB cada)</label>'
             f'<input id="arquivos" name="arquivos" type="file" multiple required><input type="hidden" name="csrf" value="{e(ctx.csrf)}">'
             '<button type="submit">Enviar</button></form>')
@@ -292,7 +292,7 @@ def post_nuvem_pasta(ctx, campos, arquivos):
 
 def post_nuvem_sincronizar(ctx, campos, arquivos):
     import studio_memory_nuvem as nv
-    r = nv.sincronizar(campos.get("provedor", ""), os.environ.get("STUDIO_HUB_IA", "1") != "0")
+    r = nv.sincronizar(campos.get("provedor", ""), os.environ.get("STUDIO_BOARD_IA", "1") != "0")
     ctx.flash("ok", f"{_plural(r['novos'], 'documento novo', 'documentos novos')}, {r['repetidos']} repetidos, {r['erros']} com erro" + (f", {r['movidos']} movidos." if r["movidos"] else "."))
     return "/revisar" if r["novos"] else "/nuvem"
 
@@ -372,7 +372,7 @@ def post_enviar(ctx, campos, arquivos):
     if not arquivos:
         raise dados.ErroMemory("Escolha ao menos um arquivo.")
     novos = repetidos = 0
-    usar_ia = os.environ.get("STUDIO_HUB_IA", "1") != "0"
+    usar_ia = os.environ.get("STUDIO_BOARD_IA", "1") != "0"
     for nome, conteudo in arquivos[:20]:
         r = dados.adicionar(nome, conteudo, "envio", usar_ia)
         novos += r["novo"]
@@ -382,7 +382,7 @@ def post_enviar(ctx, campos, arquivos):
 
 
 def post_entrada(ctx, campos, arquivos):
-    r = dados.processar_entrada(os.environ.get("STUDIO_HUB_IA", "1") != "0")
+    r = dados.processar_entrada(os.environ.get("STUDIO_BOARD_IA", "1") != "0")
     ctx.flash("ok", f"{_plural(r['novos'], 'documento novo', 'documentos novos')}, {r['repetidos']} repetidos, {r['recusados']} recusados.")
     return "/revisar" if r["novos"] else "/enviar"
 
@@ -421,8 +421,8 @@ def post_restaurar(ctx, campos, arquivos):
 
 def contexto_perguntar(ctx) -> str:
     """Só o que a tela mostra: totais, os 30 documentos mais recentes (título, tipo, data) e trechos dos que mais combinam com a pergunta."""
-    if ctx.rota.startswith(hub_notas.PREFIXO):
-        return hub_notas.contexto(ctx)
+    if ctx.rota.startswith(board_notas.PREFIXO):
+        return board_notas.contexto(ctx)
     s = dados.estado()
     linhas = [f"Acervo: {s['documentos']} documentos."]
     recentes, _ = dados.listar(por_pagina=30)
@@ -438,19 +438,19 @@ GRUPOS = [
     ("Documentos", [("/pesquisar", "Pesquisar"), ("/recentes", "Recentes"), ("/revisar", "A revisar"), ("/enviar", "Enviar")]),
     ("Organização", [("/etiquetas", "Etiquetas"), ("/tipos", "Tipos")]),
     ("Conexões", [("/email", "E-mail"), ("/nuvem", "Nuvem"), ("/apps", "Apps")]),
-    hub_notas.GRUPO,
+    board_notas.GRUPO,
 ]
 CFG = web.Config(
-    chave="memory", nome="Hub", porta_env="STUDIO_HUB_PORT", porta=8021, hosts="hub.studiolibre.io,localhost,127.0.0.1",
+    chave="memory", nome="Board", porta_env="STUDIO_BOARD_PORT", porta=8021, hosts="board.studiolibre.io,localhost,127.0.0.1",
     abas=GRUPOS, ajustes=[("/ajustes/estado", "Estado"), ("/ajustes/lixeira", "Lixeira")],
     get={"/pesquisar": pg_pesquisar, "/buscar": pg_buscar, "/recentes": pg_recentes, "/revisar": pg_revisar, "/enviar": pg_enviar, "/email": pg_email, "/nuvem": pg_nuvem, "/apps": pg_apps, "/etiquetas": pg_etiquetas, "/tipos": pg_tipos,
-         "/documento": pg_documento, "/baixar": baixar, "/ajustes/estado": aj_estado, "/ajustes/lixeira": aj_lixeira, **hub_notas.GET},
+         "/documento": pg_documento, "/baixar": baixar, "/ajustes/estado": aj_estado, "/ajustes/lixeira": aj_lixeira, **board_notas.GET},
     post={"/enviar": post_enviar, "/email/salvar": post_email, "/apps/conectar": post_apps_conectar, "/apps/senha": post_apps_senha, "/apps/sincronizar": post_apps_sincronizar, "/apps/desconectar": post_apps_desconectar, "/nuvem/conectar": post_nuvem_conectar, "/nuvem/pasta": post_nuvem_pasta, "/nuvem/sincronizar": post_nuvem_sincronizar, "/nuvem/desconectar": post_nuvem_desconectar, "/entrada/processar": post_entrada, "/documento/salvar": post_salvar, "/documento/confirmar": post_confirmar,
-          "/documento/excluir": post_excluir, "/documento/restaurar": post_restaurar, **hub_notas.POST},
+          "/documento/excluir": post_excluir, "/documento/restaurar": post_restaurar, **board_notas.POST},
     aliases={"/entrada": "/enviar"},
     sistema_perguntar=SISTEMA, contexto_perguntar=contexto_perguntar,
     dica_perguntar="Pergunte em português, por exemplo: qual é o vencimento do boleto de energia? o que diz a cláusula de rescisão do contrato? O modelo responde só com os documentos do seu acervo.",
-    css=CSS + hub_notas.CSS + design.tom("hub"), buscar="/buscar", nota_rapida=hub_notas.PREFIXO + "/salvar", erro=dados.ErroMemory, pertence={"/documento": "/pesquisar", "/buscar": "/pesquisar", **hub_notas.PERTENCE}, arquivos=hub_notas.ARQUIVOS, script_pagina=hub_notas.script, publicas={"/nuvem/retorno": retorno_nuvem}, publicas_post={"/nuvem/trello": post_trello_publico},
+    css=CSS + board_notas.CSS + design.tom("board"), buscar="/buscar", nota_rapida=board_notas.PREFIXO + "/salvar", erro=dados.ErroMemory, pertence={"/documento": "/pesquisar", "/buscar": "/pesquisar", **board_notas.PERTENCE}, arquivos=board_notas.ARQUIVOS, script_pagina=board_notas.script, publicas={"/nuvem/retorno": retorno_nuvem}, publicas_post={"/nuvem/trello": post_trello_publico},
     ao_iniciar=lambda: (__import__("studio_memory_nuvem"), __import__("studio_memory_apps"), __import__("studio_conexoes").iniciar_sincronizador()))
 
 

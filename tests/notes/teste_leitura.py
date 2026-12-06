@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Testa as funções de leitura das notas (studio_notas.py), usadas pela aba Notas do Studio Hub, com um cofre de mentira."""
+"""Testa as funções de leitura das notas (studio_notas.py), usadas pela aba Notas do Studio Board, com um cofre de mentira."""
 import sys as _sys
 from pathlib import Path as _Path
 RAIZ = next(p for p in _Path(__file__).resolve().parents if (p / "studio_config.py").exists())

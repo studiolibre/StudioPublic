@@ -16,7 +16,7 @@ PRODUTOS = {
     "financas": ("finance", "FINANCE", "/alertas"), "finance": ("finance", "FINANCE", "/alertas"),
     "learn": ("learn", "LEARN", "/"), "news": ("news", "NEWS", "/"),
     "games": ("games", "JOGOS", "/"), "jogos": ("games", "JOGOS", "/"), "lab": ("lab", "LAB", "/"),
-    "memory": ("hub", "HUB", "/"), "hub": ("hub", "HUB", "/"), "trading": ("trading", "TRADING", "/"),
+    "memory": ("board", "BOARD", "/"), "board": ("board", "BOARD", "/"), "hub": ("board", "BOARD", "/"), "trading": ("trading", "TRADING", "/"),
     "miner": ("miner", "MINER", "/rotina"),
     "controls": ("controls", "CONTROLS", "/"), "account": ("account", "ACCOUNT", "/"),
 }
