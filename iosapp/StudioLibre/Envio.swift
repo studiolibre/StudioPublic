@@ -63,7 +63,7 @@ enum Envio {
                 estado.enviando = false
                 if origem == .manual { UIAccessibility.post(notification: .announcement, argument: texto) }
             }
-            if origem == .automatica, await estado.avisos { await Avisos.falhou() }
+            if origem == .automatica, await estado.avisos { await Avisos.falhou(texto) }
         }
     }
 }

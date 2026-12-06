@@ -14,21 +14,22 @@ enum Avisos {
     static func agendarParado() async {
         centro.removePendingNotificationRequests(withIdentifiers: ["parado"])
         let conteudo = UNMutableNotificationContent()
-        conteudo.title = "Envio de saúde parado"
-        conteudo.body = "Nenhum dado de saúde foi coletado nas últimas 24 horas. Abra o StudioLibre para conferir."
+        conteudo.title = "Coleta de saúde parada"
+        conteudo.body = "Nenhum dado de saúde foi coletado nas últimas 24 horas. Abra o Studio Health para conferir."
         conteudo.sound = .default
         let gatilho = UNTimeIntervalNotificationTrigger(timeInterval: 24 * 3600, repeats: false)
         try? await centro.add(UNNotificationRequest(identifier: "parado", content: conteudo, trigger: gatilho))
     }
 
     /// Falha na coleta em segundo plano: no máximo um aviso a cada 6 horas.
-    static func falhou() async {
+    static func falhou(_ motivo: String) async {
         let chave = "ultimoAvisoFalha"
         if let ultimo = UserDefaults.standard.object(forKey: chave) as? Date, Date().timeIntervalSince(ultimo) < 6 * 3600 { return }
         UserDefaults.standard.set(Date(), forKey: chave)
         let conteudo = UNMutableNotificationContent()
         conteudo.title = "Falha na coleta de saúde"
-        conteudo.body = "A coleta automática não funcionou. Abra o StudioLibre para ver o motivo."
+        let fim = motivo.hasSuffix(".") ? motivo : motivo + "."
+        conteudo.body = "A coleta automática não funcionou: \(fim) Abra o Studio Health para tentar de novo."
         conteudo.sound = .default
         try? await centro.add(UNNotificationRequest(identifier: "falha", content: conteudo, trigger: nil))
     }

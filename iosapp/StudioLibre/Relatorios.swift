@@ -43,7 +43,7 @@ struct RelatorioView: View {
                             .listRowSeparator(.hidden)
                     }
                 }.grupoStudio()
-                Text("O StudioLibre não substitui um profissional de saúde.").font(.footnote)
+                Text("O Studio Health não substitui um profissional de saúde.").font(.footnote)
             } else if erro == nil {
                 Text(carregando ? "Carregando." : "Puxe para atualizar.")
             }

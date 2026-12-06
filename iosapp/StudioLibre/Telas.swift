@@ -249,7 +249,7 @@ struct LoginView: View {
 
     var body: some View {
         Form {
-            Section("Entrar no StudioLibre") {
+            Section("Entrar no Studio Health") {
                 Button(entrando ? "Entrando, aguarde" : "Entrar com o autenticador") { Task { await entrarPeloAutenticador() } }.botaoStudio(.principal)
                     .disabled(entrando)
             }.grupoStudio()

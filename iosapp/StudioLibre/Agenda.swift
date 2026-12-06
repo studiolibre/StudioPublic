@@ -223,8 +223,8 @@ enum ErroAgenda: LocalizedError {
     var errorDescription: String? {
         switch self {
         case .semPermissao(let evento):
-            return evento ? "Sem permissão para o Calendário. Libere o acesso ao Calendário para o StudioLibre nos Ajustes do iPhone e tente de novo."
-                          : "Sem permissão para o app Lembretes. Libere o acesso aos Lembretes para o StudioLibre nos Ajustes do iPhone e tente de novo."
+            return evento ? "Sem permissão para o Calendário. Libere o acesso ao Calendário para o Studio Health nos Ajustes do iPhone e tente de novo."
+                          : "Sem permissão para o app Lembretes. Libere o acesso aos Lembretes para o Studio Health nos Ajustes do iPhone e tente de novo."
         case .semCalendario: return "Não foi possível criar o calendário Studio Events neste aparelho. Verifique se há uma conta de calendário ativa nos Ajustes do iPhone."
         case .dataInvalida: return "A data do compromisso não pôde ser lida."
         }
@@ -774,7 +774,7 @@ struct AgendaView: View {
             if let erro = erro { Section { Text(erro).foregroundColor(Cor.erro) }.grupoStudio() }
             if carregou && itens.isEmpty && erro == nil {
                 Section {
-                    Text("Nenhum compromisso para adicionar. Consultas e prazos de receita futuros aparecem aqui quando o StudioLibre os encontra nos seus documentos.")
+                    Text("Nenhum compromisso para adicionar. Consultas e prazos de receita futuros aparecem aqui quando o Studio Health os encontra nos seus documentos.")
                 }.grupoStudio()
             }
             if !itens.isEmpty {

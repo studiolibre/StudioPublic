@@ -82,7 +82,7 @@ struct DadosView: View {
                     ForEach(linhas, id: \.0) { rotulo, valor in LabeledContent(rotulo, value: valor) }
                 }
             }.grupoStudio()
-            Text("O StudioLibre não substitui um profissional de saúde.").font(.footnote)
+            Text("O Studio Health não substitui um profissional de saúde.").font(.footnote)
         }.temaStudio()
         // O aviso de resultado some sozinho depois de alguns segundos.
         .task(id: estado.mensagem) {
@@ -111,7 +111,7 @@ struct AvisosView: View {
 
     var body: some View {
         Form {
-            Section("Avisos do StudioLibre") {
+            Section("Avisos do Studio Health") {
                 Toggle("Receber os avisos do Studio Health neste aparelho", isOn: Binding(
                     get: { estado.notificacoes },
                     set: { ligar in
@@ -120,15 +120,15 @@ struct AvisosView: View {
                                 if await Avisos.ativarNotificacoes() {
                                     estado.notificacoes = true
                                     if let t = Avisos.tokenAparelho { try? await Painel.registrarAparelho(t) }
-                                    dizer("Avisos do StudioLibre ligados neste aparelho.")
+                                    dizer("Avisos do Studio Health ligados neste aparelho.")
                                 } else {
                                     estado.notificacoes = false
-                                    dizer("O iPhone não permitiu notificações. Libere em Ajustes do iPhone, Notificações, StudioLibre.")
+                                    dizer("O iPhone não permitiu notificações. Libere em Ajustes do iPhone, Notificações, Studio Health.")
                                 }
                             } else {
                                 estado.notificacoes = false
                                 await Avisos.desativarNotificacoes()
-                                dizer("Avisos do StudioLibre desligados neste aparelho.")
+                                dizer("Avisos do Studio Health desligados neste aparelho.")
                             }
                         }
                     }))
@@ -145,7 +145,7 @@ struct AvisosView: View {
                                     dizer("Avisos ligados.")
                                 } else {
                                     estado.avisos = false
-                                    dizer("O iPhone não permitiu notificações. Libere em Ajustes do iPhone, Notificações, StudioLibre.")
+                                    dizer("O iPhone não permitiu notificações. Libere em Ajustes do iPhone, Notificações, Studio Health.")
                                 }
                             }
                         } else {

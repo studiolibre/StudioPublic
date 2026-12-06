@@ -55,7 +55,7 @@ struct DocumentosView: View {
             }.grupoStudio()
             Section("Recebidos") {
                 if confirmados.isEmpty && aConferir.isEmpty && descartados.isEmpty && aguardando.isEmpty {
-                    Text("Nenhum documento recebido ainda. Adicione um exame, uma receita ou um encaminhamento; o StudioLibre lê o documento e avisa quando houver o que conferir.")
+                    Text("Nenhum documento recebido ainda. Adicione um exame, uma receita ou um encaminhamento; o Studio Health lê o documento e avisa quando houver o que conferir.")
                 } else {
                     // Arquivo recebido que ainda não foi lido: só a linha de situação (o botão Conferir aparece quando a leitura termina).
                     ForEach(aguardando) { a in
@@ -94,7 +94,7 @@ struct DocumentosView: View {
                     }
                 }
             }.grupoStudio()
-            Text("O StudioLibre não substitui um profissional de saúde.").font(.footnote)
+            Text("O Studio Health não substitui um profissional de saúde.").font(.footnote)
         }.temaStudio()
         .avisoTemporario($aviso)
         .sheet(isPresented: $verConfirmados) { ConfirmadosView(documentos: confirmados) }
@@ -151,7 +151,7 @@ struct DocumentosView: View {
         }
         if !recebidos.isEmpty {
             let lista = recebidos.joined(separator: "; ")
-            let quando = "O StudioLibre vai ler e avisar quando houver o que conferir."
+            let quando = "O Studio Health vai ler e avisar quando houver o que conferir."
             aviso = recebidos.count == 1 ? "Recebido: \(lista). \(quando)" : "Recebidos \(recebidos.count) documentos: \(lista). \(quando)"
             anunciar(aviso ?? "")
             await recarregar()
@@ -282,7 +282,7 @@ struct CameraDocumento: UIViewControllerRepresentable {
 }
 
 
-/// Conferência: o StudioLibre leu o documento; a pessoa confere o que foi lido antes de ele entrar nos registros.
+/// Conferência: o Studio Health leu o documento; a pessoa confere o que foi lido antes de ele entrar nos registros.
 struct ConferirView: View {
     /// Quando informado, mostra só esse documento (vindo do botão Conferir da lista).
     var soId: Int? = nil
@@ -323,7 +323,7 @@ struct ConferirView: View {
                     dismiss()
                 }
             }
-            Text("O StudioLibre não substitui um profissional de saúde.").font(.footnote)
+            Text("O Studio Health não substitui um profissional de saúde.").font(.footnote)
         }.temaStudio()
         .avisoTemporario($aviso)
         .navigationTitle("Conferir")

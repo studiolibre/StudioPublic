@@ -200,7 +200,7 @@ struct LembreteEditorView: View {
         let f = DateFormatter(); f.locale = Locale(identifier: "en_US_POSIX"); f.dateFormat = "HH:mm"
         lembrete.horarios = Array(Set(horas.map { f.string(from: $0) })).sorted()
         if lembrete.ativo, !(await Avisos.pedirPermissao()) {
-            erro = "O iPhone não permitiu notificações. Libere em Ajustes do iPhone, Notificações, StudioLibre."; anunciar(erro ?? ""); return
+            erro = "O iPhone não permitiu notificações. Libere em Ajustes do iPhone, Notificações, Studio Health."; anunciar(erro ?? ""); return
         }
         do {
             try await Painel.salvarLembrete(lembrete)
