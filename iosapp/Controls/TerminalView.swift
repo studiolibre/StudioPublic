@@ -47,34 +47,27 @@ struct TerminalView: View {
             }
 
             if let b = ultimo {
-                Section("Última saída") {
-                    Text(b.comando).foregroundColor(Cor.suave)
+                Section {
                     Text(b.situacao).foregroundColor(Cor.suave)
-                    Text(b.saida.isEmpty ? (b.rodando ? "Sem saída até agora." : "Sem saída.") : b.saida)
-                        .font(.system(.body, design: .monospaced))
-                        .foregroundColor(Cor.texto)
-                        .textSelection(.enabled)
+                    SaidaEmLinhas(saida: b.saida, vazio: b.rodando ? "Sem saída até agora." : "Sem saída.")
                     Button("Copiar a saída") { UIPasteboard.general.string = b.saida }.botaoStudio().disabled(b.saida.isEmpty)
-                }.grupoStudio()
+                } header: { Text("Última saída: \(b.comando)").accessibilityAddTraits(.isHeader) }
+                .grupoStudio()
             } else if estado != nil {
                 Section("Última saída") { Text("Nenhum comando executado ainda. Digite um comando acima e use Executar.").foregroundColor(Cor.suave) }.grupoStudio()
             }
 
             if let blocos = estado?.blocos, blocos.count > 1 {
-                Section("Comandos anteriores") {
-                    ForEach(blocos.dropLast().reversed()) { b in
-                        DisclosureGroup(b.comando) {
-                            Text(b.situacao).foregroundColor(Cor.suave)
-                            Text(b.saida.isEmpty ? "Sem saída." : b.saida)
-                                .font(.system(.footnote, design: .monospaced))
-                                .foregroundColor(Cor.texto)
-                                .textSelection(.enabled)
-                        }
-                    }
-                }.grupoStudio()
+                ForEach(blocos.dropLast().reversed()) { b in
+                    Section {
+                        Text(b.situacao).foregroundColor(Cor.suave)
+                        SaidaEmLinhas(saida: b.saida, vazio: "Sem saída.")
+                    } header: { Text("Comando: \(b.comando)").accessibilityAddTraits(.isHeader) }
+                    .grupoStudio()
+                }
             }
 
-            Section("Terminal") {
+            Section("Limpeza") {
                 Button("Limpar as saídas") { confirmaLimpar = true }.botaoStudio()
                 Button("Reiniciar o shell") { confirmaReiniciar = true }.botaoStudio()
             }.grupoStudio()
@@ -152,5 +145,23 @@ struct TerminalView: View {
             erro = ""
             await atualizar()
         } catch { erro = (error as? LocalizedError)?.errorDescription ?? "Não foi possível concluir." }
+    }
+}
+
+/// A saída de um comando, uma linha por linha da lista (como no terminal): o VoiceOver lê cada linha como um item e dá para pular pelo meio.
+/// Linhas em branco não viram item. O título do comando fica no cabeçalho da seção, para navegar pelos títulos.
+struct SaidaEmLinhas: View {
+    let saida: String
+    let vazio: String
+
+    var body: some View {
+        let linhas = saida.split(separator: "\n", omittingEmptySubsequences: true).map(String.init).filter { !$0.trimmingCharacters(in: .whitespaces).isEmpty }
+        if linhas.isEmpty {
+            Text(vazio).foregroundColor(Cor.suave)
+        } else {
+            ForEach(Array(linhas.enumerated()), id: \.offset) { _, l in
+                Text(l).font(.system(.body, design: .monospaced)).foregroundColor(Cor.texto).textSelection(.enabled)
+            }
+        }
     }
 }

@@ -2,7 +2,7 @@ import SwiftUI
 import AuthenticationServices
 
 enum ErroControls: LocalizedError {
-    case formato, entradaRecusada, cancelado, tentativasDemais, indisponivel, sessaoExpirada, semPermissao, rede, ocupado, servidor(Int)
+    case formato, entradaRecusada, cancelado, tentativasDemais, indisponivel, sessaoExpirada, semPermissao, rede, ocupado, mensagem(String), servidor(Int)
 
     var errorDescription: String? {
         switch self {
@@ -12,6 +12,7 @@ enum ErroControls: LocalizedError {
         case .indisponivel: return "O Controls não está disponível no momento. Tente de novo mais tarde."
         case .sessaoExpirada: return "A sessão deste aparelho terminou. Entre de novo."
         case .semPermissao: return "Seu papel não permite esta ação."
+        case .mensagem(let m): return m
         case .ocupado: return "Não foi possível agora: já há um comando em execução ou nenhum espera resposta."
         case .rede: return "Sem conexão com o servidor. Confira a internet e tente de novo."
         case .servidor(let c): return "O servidor respondeu com erro (\(c)). Tente de novo mais tarde."
@@ -63,8 +64,45 @@ struct EstadoTerminal: Decodable {
     let blocos: [BlocoTerminal]
 }
 
-struct ConvidadoControls: Decodable, Identifiable { let email: String; let servicos: [String]; var id: String { email } }
-struct UsuariosControls: Decodable { let donos: [String]; let convidados: [ConvidadoControls] }
+struct ConvidadoControls: Decodable, Identifiable { let email: String; let servicos: [String]; let ids: [String]; var id: String { email } }
+struct OpcaoServico: Decodable, Identifiable { let id: String; let nome: String }
+struct UsuariosControls: Decodable { let donos: [String]; let convidados: [ConvidadoControls]; let opcoes: [OpcaoServico]; let cloudflare_pendente: String? }
+
+struct VariavelControls: Decodable, Identifiable {
+    let nome: String
+    let valor: String?
+    let padrao: String?
+    let segredo: Bool
+    let descricao: String
+    var id: String { nome }
+}
+struct GrupoVariaveis: Decodable, Identifiable {
+    let grupo: String
+    let definidas: [VariavelControls]
+    let faltam: [VariavelControls]
+    var id: String { grupo }
+}
+struct LimiteNuvem: Decodable, Identifiable { let produto: String; let tipo: String; let limite: Double; let situacao: String; var id: String { produto + tipo } }
+struct ConsumoNuvem: Decodable, Identifiable { let servico: String; let custo: Double; var id: String { servico } }
+struct AvisoNuvem: Decodable, Identifiable { let quando: String; let nome: String; let texto: String; var id: String { quando + nome } }
+struct EstadoNuvem: Decodable {
+    let ligado: Bool
+    let copia: String
+    let teto: Double
+    let limites: [LimiteNuvem]
+    let limites_erro: String
+    let consumo_total: Double?
+    let consumo: [ConsumoNuvem]
+    let consumo_erro: String
+    let avisos: [AvisoNuvem]
+    let avisos_erro: String
+}
+struct ModeloIA: Decodable, Identifiable { let modelo: String; let requisicoes: Int; let custo: String; var id: String { modelo } }
+struct ConsumoIA: Decodable { let ok: Bool; let mensagem: String?; let resumo: String?; let modelos: [ModeloIA]? }
+struct AcaoManutencao: Decodable, Identifiable { let chave: String; let rotulo: String; let descricao: String; var id: String { chave } }
+struct LogManutencao: Decodable, Identifiable { let chave: String; let nome: String; var id: String { chave } }
+struct InfoManutencao: Decodable { let acoes: [AcaoManutencao]; let logs: [LogManutencao] }
+struct PlanoCloudflare: Decodable { let ok: Bool; let aplicado: Bool?; let linhas: [String]; let mensagem: String? }
 
 struct RespostaSuporte: Decodable { let data: String; let texto: String }
 struct MensagemSuporte: Decodable, Identifiable {
@@ -149,6 +187,19 @@ final class Sessao: ObservableObject {
         return ((j["ok"] as? Bool) ?? false, (j["mensagem"] as? String) ?? "")
     }
 
+    /// Ação administrativa que devolve {ok, mensagem}: erro do servidor com motivo vira ErroControls.mensagem.
+    func acao(_ rota: String, _ corpo: [String: Any] = [:]) async throws -> String {
+        let d = try await pedir("POST", rota, corpo: corpo)
+        let j = try? JSONSerialization.jsonObject(with: d) as? [String: Any]
+        return (j?["mensagem"] as? String) ?? ""
+    }
+
+    func plano(_ aplicar: Bool) async throws -> PlanoCloudflare {
+        let d = try await pedir("POST", "usuarios/cloudflare", corpo: ["acao": aplicar ? "aplicar" : "ver"])
+        guard let r = try? JSONDecoder().decode(PlanoCloudflare.self, from: d) else { throw ErroControls.formato }
+        return r
+    }
+
     /// Ação do terminal (executar, entrada, interromper, limpar, reiniciar). Só o dono tem esta tela; o servidor confere de novo.
     func terminal(_ acao: String, _ corpo: [String: Any] = [:]) async throws {
         _ = try await pedir("POST", "terminal/" + acao, corpo: corpo)
@@ -175,7 +226,9 @@ final class Sessao: ObservableObject {
             if comToken { Cofre.apagar("token"); conta = nil; throw ErroControls.sessaoExpirada }
             throw ErroControls.entradaRecusada
         case 403: throw ErroControls.semPermissao
-        case 409: throw ErroControls.ocupado
+        case 400, 409:
+            if let j = try? JSONSerialization.jsonObject(with: dados) as? [String: Any], let m = (j["mensagem"] as? String) ?? (j["motivo"] as? String), !m.isEmpty { throw ErroControls.mensagem(m) }
+            throw c == 409 ? ErroControls.ocupado : ErroControls.servidor(c)
         case 404: throw ErroControls.indisponivel
         case 429: throw ErroControls.tentativasDemais
         default: throw ErroControls.servidor(c)
@@ -190,3 +243,6 @@ final class ApresentadorWeb: NSObject, ASWebAuthenticationPresentationContextPro
         return cenas.flatMap { $0.windows }.first(where: { $0.isKeyWindow }) ?? ASPresentationAnchor()
     }
 }
+
+/// Fala um resultado para o leitor de tela (confirmação de ação, erro). Uma fala curta por ação.
+func anunciar(_ texto: String) { UIAccessibility.post(notification: .announcement, argument: texto) }

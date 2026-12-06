@@ -59,7 +59,7 @@ struct AbasView: View {
                     conteudo(t.chave)
                         .temaStudio()
                         .navigationTitle(t.titulo)
-                        .toolbar { ToolbarItem(placement: .navigationBarTrailing) { NavigationLink("Conta") { ContaView(conta: conta) } } }
+                        .toolbar { ToolbarItem(placement: .navigationBarLeading) { NavigationLink("Conta") { ContaView(conta: conta) } } }
                 }
                 .tabItem { Label(t.titulo, systemImage: icone(t.chave)) }
             }
@@ -69,9 +69,9 @@ struct AbasView: View {
     @ViewBuilder private func conteudo(_ chave: String) -> some View {
         switch chave {
         case "resumo": ResumoView()
-        case "servicos": ServicosView(podeAlternar: conta.acoes.contains("servicos.alternar"))
-        case "usuarios": UsuariosView()
-        case "suporte": SuporteView()
+        case "servicos": ServicosAbaView(conta: conta)
+        case "usuarios": UsuariosView(podeAlterar: conta.acoes.contains("usuarios.alterar"))
+        case "suporte": SuporteView(podeResponder: conta.acoes.contains("suporte.responder"))
         case "terminal": TerminalView()
         default: Text("Tela indisponível nesta versão do app. Atualize o app.").foregroundColor(Cor.suave)
         }
@@ -177,41 +177,9 @@ struct ServicosView: View {
     }
 }
 
-struct UsuariosView: View {
-    @EnvironmentObject var sessao: Sessao
-    @State private var carga: Carga<UsuariosControls> = .carregando
-
-    var body: some View {
-        List {
-            switch carga {
-            case .carregando: Section { ProgressView("Carregando").accessibilityLabel("Carregando, aguarde") }.grupoStudio()
-            case .erro(let m): ErroLinha(mensagem: m) { await recarregar() }
-            case .pronta(let u):
-                Section("Donos") { ForEach(u.donos, id: \.self) { Text($0) } }.grupoStudio()
-                Section("Convidados") {
-                    if u.convidados.isEmpty {
-                        Text("Nenhum convidado. Inclua convidados pelo painel Controls na web.").foregroundColor(Cor.suave)
-                    }
-                    ForEach(u.convidados) { c in
-                        VStack(alignment: .leading) {
-                            Text(c.email).foregroundColor(Cor.texto)
-                            Text(c.servicos.isEmpty ? "Sem serviços liberados" : c.servicos.joined(separator: ", ")).font(.footnote).foregroundColor(Cor.suave)
-                        }
-                    }
-                }.grupoStudio()
-            }
-        }
-        .refreshable { await recarregar() }
-        .task { await recarregar() }
-    }
-
-    private func recarregar() async {
-        do { carga = .pronta(try await sessao.buscar("usuarios")) } catch { carga = .erro((error as? LocalizedError)?.errorDescription ?? "Não foi possível carregar.") }
-    }
-}
-
 struct SuporteView: View {
     @EnvironmentObject var sessao: Sessao
+    let podeResponder: Bool
     private struct Lista: Decodable { let mensagens: [MensagemSuporte] }
     @State private var carga: Carga<[MensagemSuporte]> = .carregando
 
@@ -226,7 +194,7 @@ struct SuporteView: View {
                 }
                 ForEach(itens) { m in
                     NavigationLink {
-                        DetalheSuporteView(mensagem: m)
+                        DetalheSuporteView(mensagem: m, podeResponder: podeResponder)
                     } label: {
                         VStack(alignment: .leading) {
                             Text(m.assunto).foregroundColor(Cor.texto)
@@ -246,7 +214,11 @@ struct SuporteView: View {
 }
 
 struct DetalheSuporteView: View {
+    @EnvironmentObject var sessao: Sessao
     let mensagem: MensagemSuporte
+    let podeResponder: Bool
+    @State private var texto = ""
+    @State private var resultado = ""
 
     var body: some View {
         List {
@@ -262,9 +234,25 @@ struct DetalheSuporteView: View {
                     }
                 }.grupoStudio()
             }
+            if podeResponder {
+                Section("Responder") {
+                    TextField("Resposta", text: $texto, axis: .vertical)
+                    Button("Enviar resposta") { Task { await responder() } }
+                        .botaoStudio().disabled(texto.trimmingCharacters(in: .whitespacesAndNewlines).count < 2)
+                    if !resultado.isEmpty { Text(resultado).foregroundColor(Cor.texto) }
+                }.grupoStudio()
+            }
         }
         .temaStudio()
         .navigationTitle(mensagem.assunto)
+    }
+
+    private func responder() async {
+        do {
+            resultado = try await sessao.acao("suporte/responder", ["protocolo": mensagem.protocolo, "texto": texto])
+            texto = ""
+            anunciar(resultado)
+        } catch { resultado = (error as? LocalizedError)?.errorDescription ?? "Não foi possível enviar."; anunciar(resultado) }
     }
 }
 
@@ -288,16 +276,21 @@ struct ContaView: View {
 
     var body: some View {
         List {
-            Section("Conta") {
+            Section("Perfil") {
                 if !conta.nome.isEmpty { Text(conta.nome) }
                 if !conta.email.isEmpty { Text(conta.email).foregroundColor(Cor.suave) }
                 Text("Papel: \(conta.papel_nome)").foregroundColor(Cor.suave)
             }.grupoStudio()
+            if conta.acoes.contains("variaveis") {
+                Section("Administração") {
+                    NavigationLink("Variáveis de configuração") { VariaveisView().temaStudio().navigationTitle("Variáveis") }
+                }.grupoStudio()
+            }
             Section("Este aparelho") {
                 Button("Sair deste aparelho") { confirmando = true }.botaoStudio(.destrutivo)
             }.grupoStudio()
             Section("Ajuda") {
-                Text("O Controls mostra a situação dos serviços do StudioLibre e permite ligar e desligar cada um, conforme o seu papel. Para tarefas avançadas, use o painel Controls na web.")
+                Text("O Controls mostra a situação dos serviços do StudioLibre e permite administrar o StudioLibre conforme o seu papel: serviços, usuários, suporte e, para o dono, terminal, variáveis, nuvem e manutenção.")
                     .foregroundColor(Cor.texto)
                 Text("Em caso de dúvida, use Ajuda e suporte no rodapé do painel na web.").foregroundColor(Cor.suave)
             }.grupoStudio()

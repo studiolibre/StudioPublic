@@ -469,12 +469,13 @@ CATEGORIAS = {"CLOUD": "Lab", "LAB": "Lab", "CONTROLS": "Controls", "NOTAS": "Hu
 NOME_PRODUTO = {"Lab": "Studio Lab", "Health": "Studio Health", "Finance": "Studio Finance", "Games": "Studio Games", "News": "Studio News", "Hub": "Studio Hub"}
 
 
-def pg_configuracoes(q: dict, sess: dict) -> tuple:
-    """Tudo o que o .env guarda, em grupos que abrem e fecham (um por serviço), mais as opções que o código aceita e o .env ainda não define."""
+def _grupos_config() -> list:
+    """[(grupo, [(i, nome, valor)], [(i, nome, padrão)])]: o .env por produto e por assunto, mais as opções do código ainda sem valor. Serve à página e ao app."""
     definidas = [d for d in config.ler() if d["nome"] not in config.OBSOLETAS]
     nomes = {d["nome"] for d in definidas}
     codigo = config.opcoes_do_codigo()
     faltam = sorted(n for n in codigo if n not in nomes)
+
     def rotulo(n: str) -> str:  # chaves diferentes com o mesmo rótulo (R2 e BACKUP) viram um grupo só
         g = config.grupo(n)
         r = DESTINO.get(n.removeprefix("STUDIO_").removeprefix("HEIMDALL_")) or CATEGORIAS.get(g, g.title())
@@ -486,16 +487,23 @@ def pg_configuracoes(q: dict, sess: dict) -> tuple:
     def cat(n: str) -> str:  # grupo de um item só vai para "Outras"
         g, r = config.grupo(n), rotulo(n)
         return r if contagem.get(r, 0) > 1 or g in CATEGORIAS or n.removeprefix("STUDIO_").removeprefix("HEIMDALL_") in DESTINO else "Outras"
+
     def ordem(x: str) -> tuple:  # produtos primeiro, depois a infraestrutura por assunto, e por último Gerais e Outras
         return (2 if x == "Outras" else 1 if x == "Gerais" else 0 if x.startswith("Studio ") else 0.5, x.lower())
     grupos: dict = {}
     for i, d in enumerate(definidas):
-        grupos.setdefault(cat(d["nome"]), {"def": [], "falta": []})["def"].append(_linha_config(i, d["nome"], d["valor"]))
+        grupos.setdefault(cat(d["nome"]), {"def": [], "falta": []})["def"].append((i, d["nome"], d["valor"]))
     for i, n in enumerate(faltam):
-        grupos.setdefault(cat(n), {"def": [], "falta": []})["falta"].append(_linha_config(10000 + i, n, "", codigo[n], False))
+        grupos.setdefault(cat(n), {"def": [], "falta": []})["falta"].append((10000 + i, n, codigo[n]))
+    return [(nome, grupos[nome]["def"], grupos[nome]["falta"]) for nome in sorted(grupos, key=ordem)]
+
+
+def pg_configuracoes(q: dict, sess: dict) -> tuple:
+    """Tudo o que o .env guarda, em grupos que abrem e fecham (um por serviço), mais as opções que o código aceita e o .env ainda não define."""
     blocos = []
-    for nome in sorted(grupos, key=ordem):
-        d, f = grupos[nome]["def"], grupos[nome]["falta"]
+    for nome, d, f in _grupos_config():
+        d = [_linha_config(i, n, v) for i, n, v in d]
+        f = [_linha_config(i, n, "", pad, False) for i, n, pad in f]
         resumo = f"{nome}: " + (f"{len(d)} definidas" if d else "nenhuma definida") + (f", {len(f)} sem valor" if f else "")
         interno = ((f"<h3>Definidas</h3><ul class=\"chaves\">{''.join(d)}</ul>") if d else "") + ((f"<h3>Sem valor</h3><ul class=\"chaves\">{''.join(f)}</ul>") if f else "")
         blocos.append(f'<details class="grupo"><summary>{e(resumo)}</summary>{interno}</details>')
@@ -1504,14 +1512,40 @@ class Painel(nuvem.ManipuladorBase):
         elif sub == "usuarios" and metodo == "GET":
             if exige("usuarios.ler"):
                 nomes = {sv["id"]: sv["nome"] for sv in servicos.catalogo()}
-                self._json(200, {"ok": True, **capi.usuarios_de(usuarios.situacao(), nomes)})
+                opcoes = [(k, v[0]) for k, v in usuarios.SERVICOS.items() if v[3]]
+                self._json(200, {"ok": True, **capi.usuarios_de(usuarios.situacao(), nomes, opcoes), "cloudflare_pendente": usuarios.configurado()})
         elif sub == "suporte" and metodo == "GET":
             if exige("suporte.ler"):
                 import studio_ajuda as ajuda_prod
                 self._json(200, {"ok": True, "mensagens": capi.mensagens_de_suporte(ajuda_prod._ler_registros(), ajuda_prod.SERVICOS, ajuda_prod.ASSUNTOS)})
+        elif sub == "suporte/responder" and metodo == "POST":
+            if exige("suporte.responder"):
+                import studio_ajuda as ajuda_prod
+                c = self._api_corpo()
+                ok, msg = ajuda_prod.responder(str(c.get("protocolo", ""))[:40], str(c.get("texto", ""))[:5000], str(c.get("para", ""))[:200])
+                auditar(ip, "app: suporte responder", str(c.get("protocolo", ""))[:40] + ("" if ok else " (falhou)"))
+                self._json(200 if ok else 400, {"ok": bool(ok), "mensagem": str(msg)[:300]})
         elif sub.startswith("terminal"):
             if exige("terminal"):
                 self._api_terminal(metodo, sub, ip)
+        elif sub in ("usuarios/salvar", "usuarios/remover", "usuarios/cloudflare") and metodo == "POST":
+            if exige("usuarios.alterar"):
+                self._api_usuarios(sub, reg, ip)
+        elif sub.startswith("variaveis"):
+            if exige("variaveis"):
+                self._api_variaveis(metodo, sub, ip)
+        elif sub == "nuvem" and metodo == "GET":
+            if exige("nuvem.ler"):
+                self._json(200, {"ok": True, **self._api_nuvem_estado()})
+        elif sub == "nuvem/acao" and metodo == "POST":
+            if exige("nuvem.alterar"):
+                self._api_nuvem_acao(ip)
+        elif sub == "nuvem/consumo" and metodo == "GET":
+            if exige("nuvem.ler"):
+                self._api_consumo_ia()
+        elif sub.startswith("manutencao"):
+            if exige("manutencao"):
+                self._api_manutencao(metodo, sub, ip)
         else:
             self._json(404, {"ok": False, "motivo": "rota desconhecida"})
 
@@ -1521,7 +1555,7 @@ class Painel(nuvem.ManipuladorBase):
         if sub == "terminal" and metodo == "GET":
             with sh._lock:
                 blocos = []
-                for b in sh.blocos[-8:]:
+                for b in sh.blocos[-20:]:
                     fim_ = b.estado != "rodando"
                     blocos.append({"n": b.n, "comando": b.comando[:2000], "rodando": not fim_, "situacao": _situacao(b) if fim_ else "em execução",
                                    "saida": (_saida_exibida(sh, b)[0] if fim_ else sh.saida_parcial(b)[-MAX_EXIBIDO:])})
@@ -1555,6 +1589,119 @@ class Painel(nuvem.ManipuladorBase):
             sh.reiniciar()
             auditar(ip, "app: terminal reiniciar")
             self._json(200, {"ok": True})
+        else:
+            self._json(404, {"ok": False, "motivo": "rota desconhecida"})
+
+    # ---- funções administrativas do app (cada uma já passou por token e permissão; ações ficam na auditoria)
+    def _api_usuarios(self, sub: str, reg: dict, ip: str) -> None:
+        c = self._api_corpo()
+        email = str(c.get("email", ""))[:200]
+        if sub == "usuarios/salvar":
+            ids = [str(x)[:40] for x in (c.get("servicos") or []) if isinstance(x, str)]
+            motivo = usuarios.definir(email, ids)
+            auditar(ip, "app: usuários salvar convidado", email + ("" if not motivo else " (recusado)"))
+            self._json(200 if not motivo else 400, {"ok": not motivo, "mensagem": motivo or "Convidado salvo. Para valer no Cloudflare, use Aplicar no Cloudflare; no StudioLibre, reinicie em Manutenção."})
+        elif sub == "usuarios/remover":
+            motivo = usuarios.remover(email, reg.get("email", ""))
+            auditar(ip, "app: usuários remover convidado", email + ("" if not motivo else " (recusado)"))
+            self._json(200 if not motivo else 400, {"ok": not motivo, "mensagem": motivo or "Removido da lista. Para tirar o acesso no Cloudflare e encerrar as sessões, use Aplicar no Cloudflare."})
+        else:
+            aplicar = c.get("acao") == "aplicar"
+            try:
+                pl = usuarios.plano()
+                if aplicar:
+                    auditar(ip, "app: usuários aplicar no Cloudflare")
+                    linhas = usuarios.aplicar(pl)
+                else:
+                    linhas = [i["texto"] for i in pl]
+                self._json(200, {"ok": True, "aplicado": aplicar, "linhas": linhas})
+            except usuarios.ErroCloudflare as ex:
+                self._json(200, {"ok": False, "mensagem": str(ex)[:300], "linhas": []})
+
+    def _api_variaveis(self, metodo: str, sub: str, ip: str) -> None:
+        if sub == "variaveis" and metodo == "GET":
+            grupos = []
+            for nome, d, f in _grupos_config():
+                grupos.append({"grupo": nome,
+                               "definidas": [{"nome": n, "valor": v, "segredo": config.e_segredo(n), "descricao": ajuda.descricao(n) or ""} for _, n, v in d],
+                               "faltam": [{"nome": n, "padrao": pad, "segredo": config.e_segredo(n), "descricao": ajuda.descricao(n) or ""} for _, n, pad in f]})
+            self._json(200, {"ok": True, "grupos": grupos})
+        elif sub in ("variaveis/salvar", "variaveis/remover") and metodo == "POST":
+            c = self._api_corpo()
+            nome = str(c.get("nome", ""))[:120]
+            remover = sub.endswith("remover")
+            motivo = config.remover(nome) if remover else config.salvar(nome, str(c.get("valor", ""))[:4000])
+            auditar(ip, "app: variáveis " + ("remover" if remover else "salvar"), nome + ("" if not motivo else " (recusado)"))
+            self._json(200 if not motivo else 400, {"ok": not motivo, "mensagem": motivo or (f"{nome} removida." if remover else f"{nome} salva.") + " Vale quando o serviço que usa for reiniciado."})
+        else:
+            self._json(404, {"ok": False, "motivo": "rota desconhecida"})
+
+    def _api_nuvem_estado(self) -> dict:
+        est = nuvempainel.estado()
+        cp, g, co, av = est["copia"], est["gastos"], est.get("consumo", {}), est.get("avisos", {})
+        copia = f"Última cópia: {cp.get('quando', '')} ({len(cp.get('arquivos', []))} bancos)." if cp.get("ok") else "Cópia dos dados: " + str(cp.get("erro", "ainda não enviada."))
+        return {"ligado": bool(est["ligado"]), "copia": copia, "teto": est["teto"],
+                "limites": [{"produto": i["produto"], "tipo": i["acao"], "limite": i["limite"], "situacao": SITUACAO_LIMITE.get(i["situacao"], i["situacao"] or "sem dado")} for i in g.get("itens", [])] if g.get("ok") else [],
+                "limites_erro": "" if g.get("ok") else str(g.get("erro", "")),
+                "consumo_total": co.get("total") if co.get("ok") else None,
+                "consumo": [{"servico": i["servico"], "custo": i["custo"]} for i in co.get("itens", [])] if co.get("ok") else [],
+                "consumo_erro": "" if co.get("ok") else str(co.get("erro", "")),
+                "avisos": [{"quando": i["quando"], "nome": i["nome"], "texto": i["texto"]} for i in av.get("itens", [])] if av.get("ok") else [],
+                "avisos_erro": "" if av.get("ok") else str(av.get("erro", ""))}
+
+    def _api_nuvem_acao(self, ip: str) -> None:
+        acao = str(self._api_corpo().get("acao", ""))
+        if acao in ("ligar", "desligar"):
+            motivo = nuvempainel.ligar(acao == "ligar")
+            auditar(ip, "app: nuvem " + acao, "" if not motivo else "(recusado)")
+            self._json(200 if not motivo else 400, {"ok": not motivo, "mensagem": motivo or "Continuidade " + ("ligada" if acao == "ligar" else "desligada") + "."})
+        elif acao == "enviar":
+            r = nuvempainel.enviar_agora()
+            auditar(ip, "app: nuvem enviar cópia", "" if r.get("ok") else "(falhou)")
+            self._json(200, {"ok": bool(r.get("ok")), "mensagem": (r.get("aviso") or f"Cópia enviada: {len(r.get('enviados', []))} bancos novos ou alterados.") if r.get("ok") else r.get("erro", "Falhou.")})
+        else:
+            self._json(400, {"ok": False, "mensagem": "ação desconhecida"})
+
+    def _api_consumo_ia(self) -> None:
+        r = cfmonitor.consultar(30, usar_cache=True)
+        if not r.get("ok"):
+            self._json(200, {"ok": False, "mensagem": str(r.get("erro", "Sem dados."))})
+            return
+        t = r["total"]
+        self._json(200, {"ok": True, "resumo": f"Últimos 30 dias: {t['requisicoes']} requisições, {t['erros']} erro(s), custo estimado {cfmonitor._usd(t['custo'])} de um teto de US$ {cfmonitor.TETO_GATEWAY:.2f} no gateway.",
+                         "modelos": [{"modelo": m["modelo"], "requisicoes": m["requisicoes"], "custo": cfmonitor._usd(m["custo"])} for m in r["por_modelo"]]})
+
+    def _api_manutencao(self, metodo: str, sub: str, ip: str) -> None:
+        if sub == "manutencao" and metodo == "GET":
+            acoes = [{"chave": "start", "rotulo": "Start", "descricao": "Sobe todos os serviços."}, {"chave": "stop", "rotulo": "Stop", "descricao": "Para todos os serviços, menos este painel."}]
+            acoes += [{"chave": k, "rotulo": r, "descricao": d} for k, (r, _, d) in ACOES.items()]
+            self._json(200, {"ok": True, "acoes": acoes, "logs": [{"chave": k, "nome": n} for k, n in LOGS_OK.items()]})
+        elif sub == "manutencao/acao" and metodo == "POST":
+            c = self._api_corpo()
+            acao = str(c.get("acao", ""))
+            if acao == "stop":
+                auditar(ip, "app: manutenção stop")
+                falhou = [n for n, ok, _ in servicos.parar_tudo() if not ok]
+                self._json(200, {"ok": not falhou, "mensagem": "Tudo parado, menos este painel." if not falhou else "Não consegui parar: " + ", ".join(falhou) + "."})
+            elif acao == "start":
+                auditar(ip, "app: manutenção start")
+                ok, msg = servicos.iniciar_tudo()
+                self._json(200, {"ok": ok, "mensagem": "Subida iniciada. Acompanhe em Serviços." if ok else msg})
+            else:
+                if acao == "log" and c.get("servico") in LOGS_OK:
+                    cmd = f"./subir.sh --log {c['servico']}"
+                elif acao in ACOES:
+                    cmd = ACOES[acao][1]
+                else:
+                    self._json(400, {"ok": False, "mensagem": "ação desconhecida"})
+                    return
+                try:
+                    obter_shell().executar(cmd)
+                except (RuntimeError, ValueError) as ex:
+                    self._json(409, {"ok": False, "mensagem": str(ex)[:200]})
+                    return
+                auditar(ip, "app: manutenção " + acao, cmd)
+                self._json(200, {"ok": True, "mensagem": "Comando iniciado. O resultado aparece na aba Terminal."})
         else:
             self._json(404, {"ok": False, "motivo": "rota desconhecida"})
 

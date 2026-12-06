@@ -110,6 +110,63 @@ confere("auditoria do terminal sem a saída", "app: terminal executar" in log an
 hcx._shell.encerrar()
 confere("auditoria registra", "app: acesso negado" in hcx.AUDITORIA.read_text(encoding="utf-8"))
 
+# funções administrativas: só o dono (nada disto toca o .env nem a Cloudflare de verdade)
+reg_u = {"convidados": {"a@exemplo.com": ["news"]}, "donos": ["dono@exemplo.com"]}
+salvos = []
+hcx.usuarios.situacao = lambda: reg_u
+hcx.usuarios.definir = lambda em, ids: (salvos.append((em, ids)), "" if "@" in em else "e-mail inválido")[1]
+hcx.usuarios.remover = lambda em, quem="": "você não pode remover o seu próprio e-mail" if em == quem else (salvos.append(("rm", em)), "")[1]
+hcx.usuarios.configurado = lambda: ""
+hcx.usuarios.plano = lambda: [{"texto": "News: sem mudança", "acao": "nada"}]
+hcx.usuarios.aplicar = lambda pl: ["aplicado"]
+for rota, corpo in (("usuarios/salvar", {"email": "b@exemplo.com", "servicos": ["news"]}), ("usuarios/remover", {"email": "a@exemplo.com"}), ("usuarios/cloudflare", {"acao": "ver"}),
+                    ("variaveis/salvar", {"nome": "STUDIO_X", "valor": "1"}), ("nuvem/acao", {"acao": "ligar"}), ("manutencao/acao", {"acao": "restart"})):
+    confere(f"leitor e administrador não usam {rota}", req("POST", "/api/app/v1/" + rota, corpo, token=t_leitor)[0] == 403 and req("POST", "/api/app/v1/" + rota, corpo, token=t_adm)[0] == 403)
+for rota in ("variaveis", "nuvem", "manutencao"):
+    confere(f"administrador não lê {rota}", req("GET", "/api/app/v1/" + rota, token=t_adm)[0] == 403)
+s_, d = req("GET", "/api/app/v1/usuarios", token=t_dono)
+confere("usuários trazem opções e ids para editar", s_ == 200 and d["convidados"][0]["ids"] == ["news"] and d["opcoes"] and "id" in d["opcoes"][0], d)
+s_, d = req("POST", "/api/app/v1/usuarios/salvar", {"email": "b@exemplo.com", "servicos": ["news", "lab"]}, token=t_dono)
+confere("dono cria convidado", s_ == 200 and salvos[-1] == ("b@exemplo.com", ["news", "lab"]), (s_, d))
+confere("e-mail inválido é recusado", req("POST", "/api/app/v1/usuarios/salvar", {"email": "xx", "servicos": []}, token=t_dono)[0] == 400)
+confere("dono remove convidado", req("POST", "/api/app/v1/usuarios/remover", {"email": "a@exemplo.com"}, token=t_dono)[0] == 200 and salvos[-1] == ("rm", "a@exemplo.com"))
+confere("dono não remove o próprio e-mail", req("POST", "/api/app/v1/usuarios/remover", {"email": "dono@exemplo.com"}, token=t_dono)[0] == 400)
+s_, d = req("POST", "/api/app/v1/usuarios/cloudflare", {"acao": "ver"}, token=t_dono)
+confere("ver o plano do Cloudflare", s_ == 200 and d["aplicado"] is False and d["linhas"] == ["News: sem mudança"], d)
+s_, d = req("POST", "/api/app/v1/usuarios/cloudflare", {"acao": "aplicar"}, token=t_dono)
+confere("aplicar no Cloudflare", s_ == 200 and d["aplicado"] is True and d["linhas"] == ["aplicado"], d)
+hcx.config.ler = lambda: [{"nome": "STUDIO_LAB_HOSTS", "valor": "lab.exemplo.com"}, {"nome": "STUDIO_SENHA", "valor": "segredo"}]
+hcx.config.opcoes_do_codigo = lambda: {"STUDIO_LAB_HOSTS": "", "STUDIO_NOVA": "9"}
+gravadas = []
+hcx.config.salvar = lambda n, v: (gravadas.append((n, v)), "" if n.startswith("STUDIO_") else "nome inválido")[1]
+hcx.config.remover = lambda n: (gravadas.append(("rm", n)), "")[1]
+s_, d = req("GET", "/api/app/v1/variaveis", token=t_dono)
+nomes = [v["nome"] for g in d.get("grupos", []) for v in g["definidas"]]
+confere("variáveis em grupos, com marca de segredo", s_ == 200 and "STUDIO_LAB_HOSTS" in nomes and any(v["segredo"] for g in d["grupos"] for v in g["definidas"]), d)
+confere("dono salva e remove variável", req("POST", "/api/app/v1/variaveis/salvar", {"nome": "STUDIO_X", "valor": "2"}, token=t_dono)[0] == 200 and req("POST", "/api/app/v1/variaveis/remover", {"nome": "STUDIO_X"}, token=t_dono)[0] == 200 and gravadas == [("STUDIO_X", "2"), ("rm", "STUDIO_X")])
+confere("variável inválida é recusada", req("POST", "/api/app/v1/variaveis/salvar", {"nome": "x", "valor": "2"}, token=t_dono)[0] == 400)
+ligados = []
+hcx.nuvempainel.estado = lambda *a, **k: {"ligado": False, "teto": 15, "copia": {"ok": False, "erro": "sem cópia"}, "gastos": {"ok": True, "itens": [{"produto": "Workers", "acao": "alerta", "limite": 5.0, "situacao": "below_limit"}]},
+                                          "consumo": {"ok": False, "erro": "indisponível"}, "avisos": {"ok": True, "itens": []}}
+hcx.nuvempainel.ligar = lambda l: (ligados.append(l), "")[1]
+s_, d = req("GET", "/api/app/v1/nuvem", token=t_dono)
+confere("nuvem: estado em partes que falham sozinhas", s_ == 200 and d["ligado"] is False and d["limites"][0]["situacao"] == "abaixo do limite" and d["consumo_erro"] == "indisponível", d)
+confere("dono liga a continuidade", req("POST", "/api/app/v1/nuvem/acao", {"acao": "ligar"}, token=t_dono)[0] == 200 and ligados == [True])
+confere("ação de nuvem desconhecida: 400", req("POST", "/api/app/v1/nuvem/acao", {"acao": "x"}, token=t_dono)[0] == 400)
+hcx.servicos.parar_tudo = lambda: [("a", True, "")]
+hcx.servicos.iniciar_tudo = lambda: (True, "")
+s_, d = req("GET", "/api/app/v1/manutencao", token=t_dono)
+confere("manutenção lista ações e logs", s_ == 200 and {a["chave"] for a in d["acoes"]} >= {"start", "stop", "update", "restart"} and d["logs"], d)
+confere("dono para e sobe", req("POST", "/api/app/v1/manutencao/acao", {"acao": "stop"}, token=t_dono)[0] == 200 and req("POST", "/api/app/v1/manutencao/acao", {"acao": "start"}, token=t_dono)[0] == 200)
+confere("manutenção desconhecida: 400", req("POST", "/api/app/v1/manutencao/acao", {"acao": "formatar"}, token=t_dono)[0] == 400)
+s_, d = req("GET", "/api/app/v1/conta", token=t_dono)
+confere("conta do dono lista as permissões administrativas", {"usuarios.alterar", "variaveis", "manutencao", "terminal", "nuvem.ler"} <= set(d["acoes"]), d)
+import studio_ajuda as _aj  # noqa: E402
+_resp = []
+_aj.responder = lambda proto, texto, para="": (_resp.append((proto, texto)), (True, "Resposta enviada."))[1]
+confere("leitor não responde ao suporte", req("POST", "/api/app/v1/suporte/responder", {"protocolo": "1", "texto": "oi"}, token=t_leitor)[0] == 403)
+confere("dono responde ao suporte", req("POST", "/api/app/v1/suporte/responder", {"protocolo": "P1", "texto": "oi"}, token=t_dono)[0] == 200 and _resp == [("P1", "oi")])
+
 # troca de código
 cod = app_api.codigo_de_entrada("dono", "dono@exemplo.com", servico="controls", papel="dono")
 s, d = req("POST", "/api/app/v1/trocar", {"codigo": cod, "aparelho": "iPhone"})
