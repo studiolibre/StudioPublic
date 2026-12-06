@@ -583,11 +583,13 @@ def _post(req, timeout):
     return urllib.request.urlopen(req, timeout=timeout)
 
 
-def _enviar_cf(c: dict, para: str, assunto: str, texto: str, responder_para: str = "") -> tuple:
-    """Envia um e-mail de texto pelo Cloudflare Email Sending. Devolve (ok, motivo). Se a Cloudflare recusar o reply_to, tenta de novo sem ele."""
+def _enviar_cf(c: dict, para: str, assunto: str, texto: str, responder_para: str = "", html: str = "") -> tuple:
+    """Envia um e-mail pelo Cloudflare Email Sending (texto e, se houver, HTML). Devolve (ok, motivo). Se a Cloudflare recusar o reply_to, tenta de novo sem ele."""
     url = f"https://api.cloudflare.com/client/v4/accounts/{c['CLOUDFLARE_ACCOUNT_ID']}/email/sending/send"
     cab = {"Authorization": f"Bearer {c['TOKEN_ENVIO']}", "Content-Type": "application/json"}
     corpo = {"to": para, "from": c["STUDIO_SUPORTE_DE"], "subject": assunto, "text": texto}
+    if html:
+        corpo["html"] = html
     tentativas = [dict(corpo, reply_to=responder_para)] if responder_para else []
     tentativas.append(corpo)
     motivo = ""

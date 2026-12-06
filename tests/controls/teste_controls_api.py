@@ -120,7 +120,7 @@ hcx.usuarios.nomear = lambda em, nome: (salvos.append(("nome", em, nome)), "")[1
 hcx.usuarios.configurado = lambda: ""
 hcx.usuarios.plano = lambda: [{"texto": "News: sem mudança", "acao": "nada"}]
 hcx.usuarios.aplicar = lambda pl: ["aplicado"]
-for rota, corpo in (("usuarios/salvar", {"email": "b@exemplo.com", "servicos": ["news"]}), ("usuarios/nome", {"email": "a@exemplo.com", "nome": "A"}), ("usuarios/remover", {"email": "a@exemplo.com"}), ("usuarios/cloudflare", {"acao": "ver"}),
+for rota, corpo in (("usuarios/salvar", {"email": "b@exemplo.com", "servicos": ["news"]}), ("usuarios/nome", {"email": "a@exemplo.com", "nome": "A"}), ("usuarios/convite", {"email": "a@exemplo.com"}), ("usuarios/remover", {"email": "a@exemplo.com"}), ("usuarios/cloudflare", {"acao": "ver"}),
                     ("variaveis/salvar", {"nome": "STUDIO_X", "valor": "1"}), ("nuvem/acao", {"acao": "ligar"}), ("manutencao/acao", {"acao": "restart"})):
     confere(f"leitor e administrador não usam {rota}", req("POST", "/api/app/v1/" + rota, corpo, token=t_leitor)[0] == 403 and req("POST", "/api/app/v1/" + rota, corpo, token=t_adm)[0] == 403)
 for rota in ("variaveis", "nuvem", "manutencao"):
@@ -137,6 +137,9 @@ s_, d = req("POST", "/api/app/v1/usuarios/nome", {"email": "dono@exemplo.com", "
 confere("o dono também ganha nome", s_ == 200 and salvos[-1] == ("nome", "dono@exemplo.com", "Maria"), (s_, d))
 s_, d = req("GET", "/api/app/v1/usuarios", token=t_dono)
 confere("a lista traz os donos com nome", s_ == 200 and d["donos_nomes"] == [{"email": "dono@exemplo.com", "nome": ""}] and d["convidados"][0]["nome"] == "", d)
+hcx.convite.enviar = lambda em: (salvos.append(("convite", em)) or True, "Convite enviado para " + em + ".")
+s_, d = req("POST", "/api/app/v1/usuarios/convite", {"email": "a@exemplo.com"}, token=t_dono)
+confere("dono envia o convite a um convidado", s_ == 200 and salvos[-1] == ("convite", "a@exemplo.com") and "Convite enviado" in d["mensagem"], (s_, d))
 confere("e-mail inválido é recusado", req("POST", "/api/app/v1/usuarios/salvar", {"email": "xx", "servicos": []}, token=t_dono)[0] == 400)
 confere("dono remove convidado", req("POST", "/api/app/v1/usuarios/remover", {"email": "a@exemplo.com"}, token=t_dono)[0] == 200 and salvos[-1] == ("rm", "a@exemplo.com"))
 confere("dono não remove o próprio e-mail", req("POST", "/api/app/v1/usuarios/remover", {"email": "dono@exemplo.com"}, token=t_dono)[0] == 400)

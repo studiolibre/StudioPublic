@@ -325,6 +325,13 @@ s, corpo, _ = req("GET", "/usuarios", cookie=token)
 confere("o convidado aparece com nome, serviços marcados, Salvar acessos e Remover com confirmação; o aviso de mudança liga o Recarregar",
         "<legend>Acessos de Ana Souza (ana@x.com)</legend>" in corpo and 'value="saude" checked' in corpo and 'value="jogos" checked' in corpo and 'value="news" checked' not in corpo and 'aria-label="Salvar acessos de ana@x.com"' in corpo
         and '>Remover<' in corpo and "data-confirma=" in corpo and "Maria" in corpo and "data-mudou" in corpo)
+enviados_convite = []
+import studio_convite as _cv
+_cv.enviar = lambda em, quem=None: (enviados_convite.append(em) or True, "Convite enviado para " + em + ".")
+s, corpo, _ = req("GET", "/usuarios", cookie=token)
+confere("cada convidado tem o botão Enviar convite por e-mail, com confirmação", ">Enviar convite por e-mail<" in corpo and "Authenticator" in corpo)
+s, corpo, _ = req("POST", "/usuarios/convite", {"csrf": CSRF, "email": "ana@x.com"}, cookie=token, extra={"Origin": "null"})
+confere("enviar convite pela web chama o envio e volta para Usuários", s == 303 and enviados_convite == ["ana@x.com"], (s, enviados_convite))
 s, corpo, _ = req("POST", "/usuarios/salvar", {"csrf": CSRF, "email": "ana@x.com", "servico": ["news"]}, cookie=token, extra={"Origin": "null"})
 confere("trocar os acessos: marcar e desmarcar serviços de um convidado existente", s == 303 and "STUDIO_CFACCESS_CONVIDADOS='ana@x.com=news'" in hcf.ARQUIVO.read_text(), hcf.ARQUIVO.read_text())
 s, corpo, _ = req("POST", "/usuarios/salvar", {"csrf": CSRF, "email": "ana@x.com"}, cookie=token, extra={"Origin": "null"})

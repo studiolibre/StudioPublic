@@ -136,6 +136,7 @@ struct ConvidadoView: View {
     @State private var nome = ""
     @State private var resultado = ""
     @State private var confirmaRemover = false
+    @State private var confirmaConvite = false
 
     var body: some View {
         List {
@@ -150,6 +151,9 @@ struct ConvidadoView: View {
                 }
                 Button("Salvar acessos") { Task { await salvar() } }.botaoStudio()
             }.grupoStudio()
+            Section("Convite") {
+                Button("Enviar convite por e-mail") { confirmaConvite = true }.botaoStudio()
+            }.grupoStudio()
             Section("Remover") {
                 Button("Remover convidado") { confirmaRemover = true }.botaoStudio(.destrutivo)
             }.grupoStudio()
@@ -157,10 +161,19 @@ struct ConvidadoView: View {
         .temaStudio()
         .navigationTitle(convidado.nome?.isEmpty == false ? convidado.nome! : convidado.email)
         .onAppear { marcados = Set(convidado.ids); nome = convidado.nome ?? "" }
+        .confirmationDialog("Enviar o convite para \(convidado.email)?", isPresented: $confirmaConvite, titleVisibility: .visible) {
+            Button("Enviar convite") { Task { await convidar() } }
+            Button("Cancelar", role: .cancel) {}
+        } message: { Text("A mensagem lista os produtos liberados e explica como criar a conta Microsoft e ativar o Authenticator. Salve os acessos antes.") }
         .confirmationDialog("Remover \(convidado.email)?", isPresented: $confirmaRemover, titleVisibility: .visible) {
             Button("Remover", role: .destructive) { Task { await remover() } }
             Button("Cancelar", role: .cancel) {}
         } message: { Text("A pessoa perde o acesso a todos os produtos.") }
+    }
+
+    private func convidar() async {
+        do { resultado = try await sessao.acao("usuarios/convite", ["email": convidado.email]); anunciar(resultado) }
+        catch { resultado = (error as? LocalizedError)?.errorDescription ?? "Não foi possível enviar o convite."; anunciar(resultado) }
     }
 
     private func salvar() async {

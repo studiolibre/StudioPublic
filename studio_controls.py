@@ -68,6 +68,7 @@ import studio_app_api as app_api  # noqa: E402
 import studio_controls_api as capi  # noqa: E402
 import studio_shell as hshell  # noqa: E402
 import studio_usuarios as usuarios
+import studio_convite as convite
 import studio_versoes as versoes  # noqa: E402
 
 HOST = os.environ.get("STUDIO_CONTROLS_HOST", "127.0.0.1")
@@ -544,7 +545,9 @@ def pg_usuarios(q: dict, sess: dict) -> tuple:
                         accessible_name=f"Salvar acessos de {em}", legend=f"Acessos de {_rotulo_usuario(em, nomes)}")
         remover = design.botao_post("/usuarios/remover", "Remover", csrf, {"email": em},
                                     confirmar=f"Remover {_rotulo_usuario(em, nomes)}? A pessoa perde o acesso a todos os serviços.")
-        convidados.append(salvar + remover)
+        convite = design.botao_post("/usuarios/convite", "Enviar convite por e-mail", csrf, {"email": em},
+                                    confirmar=f"Enviar o convite por e-mail para {em}? A mensagem lista os produtos liberados e explica como criar a conta Microsoft e ativar o Authenticator.")
+        convidados.append(salvar + convite + remover)
     lista = "".join(convidados) if convidados else '<p class="vazio">Nenhum convidado. Use Adicionar usuário para dar acesso a alguém.</p>'
     falta = usuarios.configurado()
     if falta:
@@ -1291,6 +1294,12 @@ class Painel(nuvem.ManipuladorBase):
                 self._json(200, {"ok": not motivo, "mensagem": (motivo or (f"{nome} removida do .env." if acao == "remover" else f"{nome} salva.")
                            + " Vale quando o serviço que usa for reiniciado.")})
                 return
+            elif rota == "/usuarios/convite":
+                ok, msg = convite.enviar(campos.get("email", ""))
+                auditar(ip, "usuários: enviar convite", campos.get("email", "") + ("" if ok else " (falhou)"))
+                sess["flash"] = ("ok" if ok else "erro", msg)
+                self._ir("/usuarios")
+                return
             elif rota == "/usuarios/nome":
                 motivo = usuarios.nomear(campos.get("email", ""), campos.get("nome", ""))
                 auditar(ip, "usuários: nomear", campos.get("email", "") + ("" if not motivo else " (recusado)"))
@@ -1563,7 +1572,7 @@ class Painel(nuvem.ManipuladorBase):
         elif sub.startswith("terminal"):
             if exige("terminal"):
                 self._api_terminal(metodo, sub, ip)
-        elif sub in ("usuarios/salvar", "usuarios/remover", "usuarios/cloudflare", "usuarios/nome") and metodo == "POST":
+        elif sub in ("usuarios/salvar", "usuarios/remover", "usuarios/cloudflare", "usuarios/nome", "usuarios/convite") and metodo == "POST":
             if exige("usuarios.alterar"):
                 self._api_usuarios(sub, reg, ip)
         elif sub.startswith("variaveis"):
@@ -1631,7 +1640,11 @@ class Painel(nuvem.ManipuladorBase):
     def _api_usuarios(self, sub: str, reg: dict, ip: str) -> None:
         c = self._api_corpo()
         email = str(c.get("email", ""))[:200]
-        if sub == "usuarios/nome":
+        if sub == "usuarios/convite":
+            ok, msg = convite.enviar(email)
+            auditar(ip, "app: usuários enviar convite", email + ("" if ok else " (falhou)"))
+            self._json(200 if ok else 400, {"ok": ok, "mensagem": msg})
+        elif sub == "usuarios/nome":
             motivo = usuarios.nomear(email, str(c.get("nome", ""))[:200])
             auditar(ip, "app: usuários nomear", email + ("" if not motivo else " (recusado)"))
             self._json(200 if not motivo else 400, {"ok": not motivo, "mensagem": motivo or "Nome salvo."})
