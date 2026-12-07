@@ -43,6 +43,9 @@ struct AdicionarAspiradorXiaomiView: View {
             if !xiaomi.aviso.isEmpty {
                 Section { Text(xiaomi.aviso).foregroundColor(Cor.erro) }.grupoStudio()
             }
+            Section("Pela conta Xiaomi") {
+                NavigationLink(xiaomi.conta.isEmpty ? "Conectar conta Xiaomi" : "Buscar de novo pela conta") { ContaXiaomiView() }
+            }.grupoStudio()
             Section("1. Encontrar o aspirador") {
                 Button(xiaomi.procurando ? "Procurando aspiradores" : "Procurar na rede Wi-Fi") { Task { await xiaomi.procurar() } }
                     .botaoStudio(.principal).disabled(xiaomi.procurando).listRowBackground(Color.clear)
@@ -77,5 +80,60 @@ struct AdicionarAspiradorXiaomiView: View {
         }
         .temaStudio()
         .navigationTitle("Adicionar aspirador")
+    }
+}
+
+/// Entrada na conta Xiaomi: busca e guarda o token dos aspiradores sem mostrá-lo.
+struct ContaXiaomiView: View {
+    @EnvironmentObject var xiaomi: Xiaomi
+    @Environment(\.dismiss) private var voltar
+    @State private var usuario = ""
+    @State private var senha = ""
+
+    var body: some View {
+        List {
+            if !xiaomi.aviso.isEmpty {
+                Section { Text(xiaomi.aviso).foregroundColor(Cor.erro) }.grupoStudio()
+            }
+            Section("Conta Xiaomi") {
+                TextField("E-mail ou número da conta", text: $usuario)
+                    .keyboardType(.emailAddress).textInputAutocapitalization(.never).autocorrectionDisabled()
+                SecureField("Senha", text: $senha)
+                Button(xiaomi.entrando ? "Entrando" : "Conectar conta") {
+                    Task {
+                        let ok = await xiaomi.conectarConta(usuario: usuario.trimmingCharacters(in: .whitespaces), senha: senha)
+                        senha = ""
+                        if ok { voltar() }
+                    }
+                }
+                .botaoStudio(.principal).disabled(xiaomi.entrando || usuario.isEmpty || senha.isEmpty)
+                .listRowBackground(Color.clear)
+            }.grupoStudio()
+        }
+        .temaStudio()
+        .navigationTitle("Conta Xiaomi")
+    }
+}
+
+/// Estado da conta Xiaomi no menu Conta.
+struct SecaoXiaomiNaConta: View {
+    @EnvironmentObject var xiaomi: Xiaomi
+    @State private var confirmando = false
+
+    var body: some View {
+        Section("Aspiradores Xiaomi") {
+            if xiaomi.conta.isEmpty {
+                Text("Conta não conectada.").foregroundColor(Cor.suave)
+                NavigationLink("Conectar conta Xiaomi") { ContaXiaomiView() }
+            } else {
+                Text("Conta conectada: \(xiaomi.conta)").foregroundColor(Cor.texto)
+                Button("Desconectar conta Xiaomi", role: .destructive) { confirmando = true }.botaoStudio(.secundario)
+            }
+        }
+        .grupoStudio()
+        .confirmationDialog("Desconectar a conta Xiaomi?", isPresented: $confirmando, titleVisibility: .visible) {
+            Button("Desconectar", role: .destructive) { xiaomi.sairDaConta() }
+            Button("Cancelar", role: .cancel) {}
+        } message: { Text("Os aspiradores já adicionados continuam funcionando.") }
     }
 }

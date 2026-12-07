@@ -61,6 +61,7 @@ private struct ContaView: View {
                     EscolhaDeContaTuya()
                 }
             }.grupoStudio()
+            SecaoXiaomiNaConta()
             SecaoGoogleNaConta()
         }
         .temaStudio()

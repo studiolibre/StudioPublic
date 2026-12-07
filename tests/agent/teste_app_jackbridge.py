@@ -33,8 +33,9 @@ confere("adiciona aparelho pelo fluxo da Apple", "HMAccessorySetupManager" in co
 confere("não define cor por código (só Cor.*)", not re.search(r"UIColor\(|Color\(red|Color\(\.|Color\.(red|green|blue|gray)", codigo.replace('Color("', "")), "")
 confere("controle de brilho tem rótulo e valor para o VoiceOver", "accessibilityLabel" in codigo and "accessibilityValue" in codigo)
 import re as _re
-externos = [u for u in _re.findall(r"(?:https?|wss?)://[^\s\"]+", codigo) if not u.startswith(("http://\\(ip)", "wss://\\(d.ip)"))]
-confere("o app só fala com a rede local (nenhum endereço de servidor externo)", not externos, str(externos))
+codigo_sem_nuvem = "\n".join(p.read_text(encoding="utf-8") for p in J.glob("*.swift") if p.name != "XiaomiNuvem.swift")
+externos = [u for u in _re.findall(r"(?:https?|wss?)://[^\s\"]+", codigo_sem_nuvem) if not u.startswith(("http://\\(ip)", "wss://\\(d.ip)"))]
+confere("fora da entrada na conta Xiaomi, o app só fala com a rede local (nenhum endereço de servidor externo)", not externos, str(externos))
 confere("o token da TV fica no Keychain, não em UserDefaults", "Cofre.gravar(\"tv.token\"" in codigo and "UserDefaults.standard.set(t" not in codigo)
 confere("permissões de rede local e câmera declaradas", "NSLocalNetworkUsageDescription" in projeto and "NSCameraUsageDescription" in projeto)
 confere("a TV Samsung tem controle, leitura da tela por câmera e confirmação ao esquecer", all((J / n).exists() for n in ("Televisao.swift", "LeitorDeTela.swift", "TelasTV.swift")) and "confirmationDialog" in codigo)
@@ -60,6 +61,11 @@ xi = (J / "Xiaomi.swift").read_text(encoding="utf-8")
 txi = (J / "TelasXiaomi.swift").read_text(encoding="utf-8")
 confere("o aspirador Xiaomi usa o protocolo local (UDP 54321) com o token no Keychain", "54321" in xi and "Cofre.gravar" in xi and "Cofre.ler" in xi)
 confere("a tela de aspiradores oferece Xiaomi e Apple Casa e confere o token antes de guardar", "AdicionarAspiradorXiaomiView" in txi and "Token incorreto" in xi and "AdicionarAspiradorView" in (J / "Telas.swift").read_text(encoding="utf-8"))
+nuvem = (J / "XiaomiNuvem.swift").read_text(encoding="utf-8")
+confere("a conta Xiaomi entra pela nuvem, guarda só o token e nunca a senha",
+        "serviceLogin" in nuvem and "device_list" in nuvem and "conectarConta" in xi and "Cofre.gravar(\"xiaomi.conta" not in xi
+        and "SecureField(\"Senha\"" in txi and "senha = \"\"" in txi and "UserDefaults.standard.set(senha" not in xi)
+confere("a conta Xiaomi aparece no menu Conta e trata verificação extra", "SecaoXiaomiNaConta" in (J / "Telas.swift").read_text(encoding="utf-8") and "verificação extra" in xi)
 confere("o token é digitado em campo seguro e nunca mostrado", "SecureField" in txi)
 gh = (J / "GoogleHome.swift").read_text(encoding="utf-8")
 tgh = (J / "TelasGoogle.swift").read_text(encoding="utf-8")

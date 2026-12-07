@@ -3,6 +3,7 @@
 Registro dos recursos do StudioLibre, do mais recente ao mais antigo. Cada recurso novo ganha um bloco "## AAAA-MM-DD - título" com itens iniciados por hífen, acima dos anteriores. As páginas do site são geradas deste arquivo.
 
 ## 2026-12-06
+- Jackbridge: entrada na conta Xiaomi dentro do app (e-mail e senha). O app encontra os aspiradores da conta, guarda o token com segurança, sem guardar a senha, e mostra a conta como conectada no menu Conta.
 
 - Studio Jackbridge (iPhone): ao parear uma lâmpada Wi-Fi, a opção Verificar a luz com a câmera anuncia por voz se a luz está apagada, acesa ou piscando e emite um tom que fica mais agudo com o brilho, para quem não enxerga a lâmpada. As imagens não são guardadas nem enviadas.
 - Studio Jackbridge (iPhone): ligação com o Google Home pela conta Google, no menu Conta: as lâmpadas do Google aparecem na aba Lâmpadas, com Ligar e Desligar. Exige um hub compatível com o Google Home na casa e iOS 17; o recurso fica oculto quando a ligação não está configurada.

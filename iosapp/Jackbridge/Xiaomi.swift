@@ -176,6 +176,8 @@ final class Xiaomi: ObservableObject {
     @Published var aviso = ""
     @Published var procurando = false
     @Published var achados: [Miio.Achado] = []
+    @Published var conta: String = UserDefaults.standard.string(forKey: "xiaomi.conta") ?? ""
+    @Published var entrando = false
 
     private let chaveLista = "xiaomi.aspiradores"
 
@@ -232,6 +234,51 @@ final class Xiaomi: ObservableObject {
         aspiradores.removeAll { $0.ip == a.ip }
         estado[a.ip] = nil
         salvar()
+    }
+
+    /// Entra na conta Xiaomi, busca os aspiradores e guarda o token de cada um no Keychain. A senha não é guardada.
+    func conectarConta(usuario: String, senha: String) async -> Bool {
+        aviso = ""
+        entrando = true
+        defer { entrando = false }
+        do {
+            let todos = try await XiaomiNuvem.listar(usuario: usuario, senha: senha)
+            let aspiradoresDaConta = todos.filter { $0.modelo.lowercased().contains("vacuum") }
+            guard !aspiradoresDaConta.isEmpty else {
+                aviso = "A conta foi aceita, mas não há aspiradores nela."
+                return false
+            }
+            let locais = await Miio.procurar()
+            var adicionados = 0
+            for a in aspiradoresDaConta {
+                var candidatos = a.ip.isEmpty ? [] : [a.ip]
+                candidatos += locais.map { $0.ip }.filter { !candidatos.contains($0) }
+                for ip in candidatos {
+                    if await adicionar(ip: ip, nome: a.nome, tokenHex: a.token) { adicionados += 1; break }
+                }
+            }
+            conta = usuario
+            UserDefaults.standard.set(usuario, forKey: "xiaomi.conta")
+            if adicionados == 0 {
+                aviso = "Conta conectada, mas nenhum aspirador respondeu na rede. Confira se o iPhone está no mesmo Wi-Fi e tente de novo."
+                return false
+            }
+            aviso = ""
+            anunciar("Conta conectada. \(adicionados) aspirador adicionado.")
+            return true
+        } catch XiaomiNuvem.Falha.credenciais {
+            aviso = "E-mail ou senha incorretos."
+        } catch XiaomiNuvem.Falha.verificacao {
+            aviso = "A Xiaomi pediu uma verificação extra para esta conta. Conclua a verificação no aplicativo Mi Home e tente de novo."
+        } catch {
+            aviso = "Não foi possível falar com a Xiaomi. Confira a conexão e tente de novo."
+        }
+        return false
+    }
+
+    func sairDaConta() {
+        conta = ""
+        UserDefaults.standard.removeObject(forKey: "xiaomi.conta")
     }
 
     enum Acao { case iniciar, pausar, voltar, localizar }
