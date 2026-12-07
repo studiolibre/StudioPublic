@@ -107,12 +107,24 @@ def codigo_de_entrada(pessoa: str, email: str, servico: str = "health", papel: s
     return codigo
 
 
+def _avisar_dono(evento: str, email: str) -> None:
+    try:
+        import studio_avisos_dono as avisos_dono
+        avisos_dono.usuario(evento, email)
+    except Exception:  # noqa: BLE001 - aviso é um extra
+        pass
+
+
 def trocar_codigo(codigo: str, aparelho: str = "iPhone"):
     """Token de app novo para quem aprovou a entrada, ou None se o código for desconhecido, usado ou vencido."""
     reg = _CODIGOS.pop((codigo or "").strip(), None)
     if not reg or reg[2] < time.time():
         return None
-    return criar(reg[0], aparelho, "", reg[1], servico=reg[3], papel=reg[4])
+    primeira = not any(r.get("pessoa") == reg[0] for r in _ler().values())
+    token = criar(reg[0], aparelho, "", reg[1], servico=reg[3], papel=reg[4])
+    if reg[0] != "dono" and primeira:
+        _avisar_dono("convite_aceito", reg[1])
+    return token
 
 
 def revogar_token(token: str) -> bool:
@@ -120,8 +132,11 @@ def revogar_token(token: str) -> bool:
     d = _ler()
     h = _hash((token or "").strip())
     if h in d:
+        saindo = d[h]
         del d[h]
         _gravar(d)
+        if saindo.get("pessoa") != "dono" and not any(r.get("pessoa") == saindo.get("pessoa") for r in d.values()):
+            _avisar_dono("saiu", saindo.get("email", ""))
         return True
     return False
 

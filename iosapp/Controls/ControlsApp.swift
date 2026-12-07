@@ -2,6 +2,7 @@ import SwiftUI
 
 @main
 struct ControlsApp: App {
+    @UIApplicationDelegateAdaptor(AppDelegateControls.self) private var delegate
     @StateObject private var sessao = Sessao()
 
     var body: some Scene {
@@ -31,6 +32,12 @@ struct RaizView: View {
                     sessao.aviso = (error as? LocalizedError)?.errorDescription ?? ""
                 }
             }
+        }
+        .task(id: sessao.conta != nil) {
+            if sessao.conta != nil { await Avisos.ativar(sessao) }
+        }
+        .onReceive(NotificationCenter.default.publisher(for: .tokenDeAvisos)) { n in
+            if let t = n.object as? String { Task { await sessao.registrarAparelho(t) } }
         }
     }
 }

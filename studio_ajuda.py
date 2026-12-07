@@ -550,6 +550,11 @@ def registrar(p: dict, assunto: str, servico: str, mensagem: str, agora: datetim
         os.chmod(arq, 0o600)
     except OSError:
         pass
+    try:
+        import studio_avisos_dono as avisos_dono
+        avisos_dono.suporte_novo(ASSUNTOS.get(assunto, assunto), SERVICOS.get(servico, servico))
+    except Exception:  # noqa: BLE001 - o aviso é um extra
+        pass
     return reg
 
 

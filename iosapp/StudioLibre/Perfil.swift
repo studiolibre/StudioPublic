@@ -4,15 +4,13 @@ import HealthKit
 struct OpcaoPerfil: Decodable, Identifiable { let valor: String; let rotulo: String; var id: String { valor } }
 struct OpcoesPerfil: Decodable {
     let mostrarCaixaCiclo: Bool
-    let mostrarGestacao: Bool
     let fases: [OpcaoPerfil]
     let sexos: [OpcaoPerfil]
     let atividade: [OpcaoPerfil]
-    let gestacao: [OpcaoPerfil]
     let sangue: [String]
-    enum CodingKeys: String, CodingKey { case mostrarCaixaCiclo = "mostrar_caixa_ciclo", mostrarGestacao = "mostrar_gestacao", fases, sexos, atividade, gestacao, sangue }
+    enum CodingKeys: String, CodingKey { case mostrarCaixaCiclo = "mostrar_caixa_ciclo", fases, sexos, atividade, sangue }
 }
-struct CamposPerfil: Decodable { let nome: String?; let sexo: String; let ciclo: String; let nascimento: String; let sangue: String; let atividade: String; let fase: String; let gestacao: String }
+struct CamposPerfil: Decodable { let nome: String?; let sexo: String; let ciclo: String; let nascimento: String; let sangue: String; let atividade: String; let fase: String }
 struct ItemPerfilApp: Decodable, Identifiable { let id: Int; let tipo: String; let texto: String; let desde: String }
 struct RespostaPerfil: Decodable {
     let perfil: CamposPerfil
@@ -137,9 +135,6 @@ struct PerfilView: View {
                     Picker("Fase da vida", selection: ligacao("fase", d.perfil.fase)) { ForEach(d.opcoes.fases) { Text($0.rotulo).tag($0.valor) } }
                     if d.opcoes.mostrarCaixaCiclo {
                         Toggle("Registrar ciclo menstrual", isOn: Binding(get: { d.perfil.ciclo == "1" }, set: { v in Task { await gravar("ciclo", v ? "1" : "0") } }))
-                    }
-                    if d.opcoes.mostrarGestacao {
-                        Picker("Gestação", selection: ligacao("gestacao", d.perfil.gestacao)) { ForEach(d.opcoes.gestacao) { Text($0.rotulo).tag($0.valor) } }
                     }
                 }.grupoStudio()
                 Section("Condições, cirurgias e alergias") {

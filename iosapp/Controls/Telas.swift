@@ -51,9 +51,11 @@ struct CarregandoView: View {
 /// Abas montadas só com o que o papel permite. O servidor confere a permissão de novo em cada pedido.
 struct AbasView: View {
     let conta: ContaControls
+    @ObservedObject private var destino = DestinoAviso.compartilhado
+    @State private var selecao = ""
 
     var body: some View {
-        TabView {
+        TabView(selection: $selecao) {
             ForEach(conta.telas) { t in
                 NavigationStack {
                     conteudo(t.chave)
@@ -62,7 +64,14 @@ struct AbasView: View {
                         .toolbar { ToolbarItem(placement: .navigationBarLeading) { NavigationLink("Conta") { ContaView(conta: conta) } } }
                 }
                 .tabItem { Label(t.titulo, systemImage: icone(t.chave)) }
+                .tag(t.chave)
             }
+        }
+        .onAppear { if selecao.isEmpty { selecao = conta.telas.first?.chave ?? "" } }
+        .onChange(of: destino.chave) { nova in
+            // O toque numa notificação abre a aba da informação, se a pessoa tiver acesso a ela.
+            if let c = nova, conta.telas.contains(where: { $0.chave == c }) { selecao = c }
+            destino.chave = nil
         }
     }
 

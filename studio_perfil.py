@@ -17,17 +17,20 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import studio_banco as banco  # noqa: E402
 
 SEXOS = (("feminino", "Feminino"), ("masculino", "Masculino"), ("nao_informado", "Prefiro não informar"))
-ATIVIDADE = (("nao_informado", "Prefiro não informar"), ("nao", "Sem atividade sexual no momento"), ("fixa", "Com parceria fixa"),
-             ("varias", "Com mais de uma parceria"), ("sim", "Sim, sem detalhar"))
-FASES = (("nenhuma", "Nenhuma"), ("planejando", "Planejando ter filhos"), ("terapia_hormonal", "Em terapia hormonal"), ("pos_parto", "Pós-parto"),
-         ("climaterio", "Climatério"), ("menopausa", "Menopausa"), ("pos_menopausa", "Pós-menopausa"), ("andropausa", "Andropausa"))
+ATIVIDADE = (("nao_informado", "Prefiro não informar"), ("assexual", "Assexual"), ("nao", "Sem atividade sexual no momento"),
+             ("fixa", "Com parceria fixa"), ("varias", "Com mais de uma parceria"))
+FASES = (("nenhuma", "Nenhuma"), ("adulto_jovem", "Adulto jovem"), ("meia_idade", "Meia-idade"), ("terceira_idade", "Terceira idade"),
+         ("planejando", "Planejando ter filhos"), ("terapia_hormonal", "Em terapia hormonal"),
+         ("gestante", "Gestante"), ("pos_parto", "Pós-parto"), ("amamentando", "Amamentando"),
+         ("climaterio", "Climatério"), ("menopausa", "Menopausa"), ("pos_menopausa", "Pós-menopausa"),
+         ("paternidade_recente", "Paternidade recente"), ("andropausa", "Andropausa"))
 # Fases que só se aplicam a um sexo; as demais valem para todos. "Prefiro não informar" vê todas.
-FASES_DO_SEXO = {"pos_parto": "feminino", "climaterio": "feminino", "menopausa": "feminino", "pos_menopausa": "feminino", "andropausa": "masculino"}
-GESTACAO = (("nao", "Não"), ("gestante", "Gestante"), ("amamentando", "Amamentando"))
+FASES_DO_SEXO = {"gestante": "feminino", "pos_parto": "feminino", "amamentando": "feminino", "climaterio": "feminino", "menopausa": "feminino",
+                 "pos_menopausa": "feminino", "paternidade_recente": "masculino", "andropausa": "masculino"}
 SANGUE = ("", "A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-")
 FLUXOS = ((1, "Leve"), (2, "Moderado"), (3, "Intenso"))
-CAMPOS = ("nome", "sexo", "ciclo", "nascimento", "sangue", "atividade", "fase", "gestacao")
-PADRAO = {"nome": "", "sexo": "nao_informado", "ciclo": "0", "nascimento": "", "sangue": "", "atividade": "nao_informado", "fase": "nenhuma", "gestacao": "nao"}
+CAMPOS = ("nome", "sexo", "ciclo", "nascimento", "sangue", "atividade", "fase")
+PADRAO = {"nome": "", "sexo": "nao_informado", "ciclo": "0", "nascimento": "", "sangue": "", "atividade": "nao_informado", "fase": "nenhuma"}
 
 
 def fase_serve(fase: str, sexo: str) -> bool:
@@ -60,20 +63,24 @@ def _gravar(chave: str, valor: str, origem: str = "usuario") -> None:
 
 
 def ler() -> dict:
-    """Os campos do perfil já coerentes entre si (masculino nunca tem ciclo nem gestação)."""
+    """Os campos do perfil já coerentes entre si (masculino nunca tem ciclo nem fases femininas; gestação e amamentação são fases da vida)."""
     bruto = {r["chave"]: r["valor"] for r in _ler("SELECT chave, valor FROM perfil_ajustes WHERE chave LIKE 'p\\_%' ESCAPE '\\' OR chave LIKE 'po\\_%' ESCAPE '\\'")}
     p = {c: bruto.get("p_" + c, PADRAO[c]) or PADRAO[c] for c in CAMPOS}
     p["nome"] = bruto.get("p_nome", "")
     p["nascimento"] = bruto.get("p_nascimento", "")
     p["sangue"] = bruto.get("p_sangue", "")
+    antigo = bruto.get("p_gestacao", "")
+    if p["fase"] == "nenhuma" and antigo in ("gestante", "amamentando"):
+        p["fase"] = antigo      # o campo Gestação deixou de existir: virou fase da vida
+    if p["atividade"] not in [x[0] for x in ATIVIDADE]:
+        p["atividade"] = "nao_informado"
     if p["sexo"] == "masculino":
-        p["ciclo"], p["gestacao"] = "0", "nao"
+        p["ciclo"] = "0"
     elif p["sexo"] == "feminino":
         p["ciclo"] = "1"
-    elif p["ciclo"] != "1":
-        p["gestacao"] = "nao"
     if not fase_serve(p["fase"], p["sexo"]):
         p["fase"] = "nenhuma"
+    p["gestacao"] = p["fase"] if p["fase"] in ("gestante", "amamentando") else "nao"
     p["origem"] = {c: bruto.get("po_" + c, "") for c in CAMPOS}
     return p
 
@@ -98,16 +105,16 @@ def opcoes(p: dict = None) -> dict:
     p = p or ler()
     s = p["sexo"]
     fases = [f for f in FASES if fase_serve(f[0], s)]
-    return {"mostrar_caixa_ciclo": s == "nao_informado", "mostrar_gestacao": ciclo_ativo(p), "fases": [{"valor": v, "rotulo": r} for v, r in fases],
+    return {"mostrar_caixa_ciclo": s == "nao_informado", "fases": [{"valor": v, "rotulo": r} for v, r in fases],
             "sexos": [{"valor": v, "rotulo": r} for v, r in SEXOS], "atividade": [{"valor": v, "rotulo": r} for v, r in ATIVIDADE],
-            "gestacao": [{"valor": v, "rotulo": r} for v, r in GESTACAO], "sangue": [s_ for s_ in SANGUE if s_]}
+            "sangue": [s_ for s_ in SANGUE if s_]}
 
 
 def definir(campo: str, valor, origem: str = "usuario") -> dict:
     if campo not in CAMPOS:
         raise ErroPerfil("Campo desconhecido.")
     v = str(valor if valor is not None else "").strip()
-    validos = {"sexo": [x[0] for x in SEXOS], "atividade": [x[0] for x in ATIVIDADE], "fase": [x[0] for x in FASES], "gestacao": [x[0] for x in GESTACAO],
+    validos = {"sexo": [x[0] for x in SEXOS], "atividade": [x[0] for x in ATIVIDADE], "fase": [x[0] for x in FASES],
                "sangue": list(SANGUE), "ciclo": ["0", "1"]}
     if campo == "ciclo":
         v = "1" if v in ("1", "true", "True", "on", "sim") else "0"
@@ -125,8 +132,6 @@ def definir(campo: str, valor, origem: str = "usuario") -> dict:
     atual = ler()
     if campo == "fase" and not fase_serve(v, atual["sexo"]):
         raise ErroPerfil("Essa opção não se aplica ao sexo informado.")
-    if campo == "gestacao" and v != "nao" and not ciclo_ativo(atual):
-        raise ErroPerfil("A gestação só se informa quando o ciclo menstrual é registrado.")
     if campo == "ciclo" and v == "1" and atual["sexo"] == "masculino":
         raise ErroPerfil("O registro de ciclo não se aplica ao sexo informado.")
     _gravar(campo, v, origem)
@@ -230,7 +235,7 @@ def sugestoes(f: dict, hoje: date, cand) -> list:
         saida.append(cand(f"perfil|prenatal|{sem}", "consulta", "Manter o acompanhamento pré-natal em dia",
                           "Você informou que está gestante e não há consulta de obstetrícia ou ginecologia registrada nos últimos 60 dias. "
                           "Para quê: as consultas regulares permitem acompanhar a gestação e tirar dúvidas.", hoje.isoformat(), [], acao="marcar consulta de pré-natal"))
-    if ciclo_ativo(p) and p["gestacao"] == "nao" and p["fase"] not in ("menopausa", "pos_menopausa"):
+    if ciclo_ativo(p) and p["gestacao"] == "nao" and p["fase"] not in ("menopausa", "pos_menopausa", "pos_parto", "amamentando"):
         c = ciclos(hoje)
         irregular = len(c["duracoes"]) >= 3 and (min(c["duracoes"][-6:]) < 21 or max(c["duracoes"][-6:]) > 38 or max(c["duracoes"][-6:]) - min(c["duracoes"][-6:]) > 9)
         atrasado = len(c["duracoes"]) >= 2 and c["dias_desde_o_ultimo"] > max(45, c["media"] + 14)
@@ -257,7 +262,7 @@ def resumo_para_modelo(hoje: date = None) -> dict:
     hoje = hoje or date.today()
     p = ler()
     r = {"sexo": dict(SEXOS)[p["sexo"]], "idade": idade(p, hoje) or None, "tipo_sanguineo": p["sangue"] or None, "atividade_sexual": dict(ATIVIDADE)[p["atividade"]],
-         "fase_hormonal": dict(FASES)[p["fase"]], "gestacao": dict(GESTACAO)[p["gestacao"]] if ciclo_ativo(p) else None}
+         "fase_hormonal": dict(FASES)[p["fase"]]}
     if ciclo_ativo(p):
         c = ciclos(hoje)
         r["ciclo"] = {"ciclos_registrados": len(c["duracoes"]), "media_dias": c["media"] or None, "dias_desde_o_ultimo_inicio": c["dias_desde_o_ultimo"] if c["ultimo_inicio"] else None}

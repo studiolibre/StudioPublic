@@ -32,13 +32,13 @@ targets:
         ITSAppUsesNonExemptEncryption: false
         UISupportedInterfaceOrientations:
           - UIInterfaceOrientationPortrait
-        NSHealthUpdateUsageDescription: O StudioLibre não grava dados no app Saúde. Este texto é exigido pela Apple para apps que usam o Saúde.
+        NSHealthUpdateUsageDescription: O Studio Health não grava dados no app Saúde. Este texto é exigido pela Apple para apps que usam o Saúde.
         NSCameraUsageDescription: A câmera digitaliza exames, receitas e encaminhamentos que você escolhe adicionar ao seu prontuário.
-        NSCalendarsFullAccessUsageDescription: O StudioLibre cria no seu Calendário, no calendário Studio Events, as consultas e os prazos que você aceita adicionar.
-        NSCalendarsUsageDescription: O StudioLibre cria no seu Calendário, no calendário Studio Events, as consultas e os prazos que você aceita adicionar.
-        NSRemindersFullAccessUsageDescription: O StudioLibre cria no app Lembretes, na lista Studio Events, os lembretes de acompanhamento que você aceita adicionar.
-        NSRemindersUsageDescription: O StudioLibre cria no app Lembretes, na lista Studio Events, os lembretes de acompanhamento que você aceita adicionar.
-        NSHealthShareUsageDescription: O StudioLibre lê passos, energia, frequência cardíaca, variabilidade, respiração, oxigênio, glicose, pressão, temperatura, água, treinos e sono, e da ficha de saúde o sexo, o nascimento e o tipo sanguíneo, para coletar e montar o seu painel de saúde no Studio Health.
+        NSCalendarsFullAccessUsageDescription: O Studio Health cria no seu Calendário, no calendário Studio Events, as consultas e os prazos que você aceita adicionar.
+        NSCalendarsUsageDescription: O Studio Health cria no seu Calendário, no calendário Studio Events, as consultas e os prazos que você aceita adicionar.
+        NSRemindersFullAccessUsageDescription: O Studio Health cria no app Lembretes, na lista Studio Events, os lembretes de acompanhamento que você aceita adicionar.
+        NSRemindersUsageDescription: O Studio Health cria no app Lembretes, na lista Studio Events, os lembretes de acompanhamento que você aceita adicionar.
+        NSHealthShareUsageDescription: O Studio Health lê passos, energia, frequência cardíaca, variabilidade, respiração, oxigênio, glicose, pressão, temperatura, água, treinos e sono, e da ficha de saúde o sexo, o nascimento e o tipo sanguíneo, para coletar e montar o seu painel de saúde no Studio Health.
     entitlements:
       path: StudioLibre/StudioLibre.entitlements
       properties:
@@ -83,6 +83,10 @@ targets:
         NSCameraUsageDescription: O Studio Jackbridge usa a câmera para ler em voz alta o texto da tela da televisão e para dizer se uma lâmpada está acesa, apagada ou piscando. As imagens não são guardadas nem enviadas.
         NSAppTransportSecurity:
           NSAllowsLocalNetworking: true
+        UIBackgroundModes:
+          - fetch
+        BGTaskSchedulerPermittedIdentifiers:
+          - io.studiolibre.jackbridge.verificar
         TuyaAppKey: "$(TUYA_APPKEY)"
         TuyaAppSecret: "$(TUYA_APPSECRET)"
         CFBundleURLTypes:
@@ -119,6 +123,10 @@ targets:
         ITSAppUsesNonExemptEncryption: false
         UISupportedInterfaceOrientations:
           - UIInterfaceOrientationPortrait
+    entitlements:
+      path: Controls/Controls.entitlements
+      properties:
+        aps-environment: development
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: io.studiolibre.controls

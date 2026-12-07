@@ -492,8 +492,6 @@ def pg_perfil(q: dict) -> tuple:
     campos2 = _sel("perfil-fase", "Fase da vida", "fase", [(x["valor"], x["rotulo"]) for x in op["fases"]], pp["fase"])
     if op["mostrar_caixa_ciclo"]:
         campos2 += f'<p><input type="checkbox" id="perfil-ciclo" name="ciclo" value="1"{" checked" if pp["ciclo"] == "1" else ""}><label for="perfil-ciclo">Registrar ciclo menstrual</label></p>'
-    if op["mostrar_gestacao"]:
-        campos2 += _sel("perfil-gestacao", "Gestação", "gestacao", [(x["valor"], x["rotulo"]) for x in op["gestacao"]], pp["gestacao"])
     corpo += design.forms.group("Fase da vida", _form("/perfil/dados", csrf, campos2, "Salvar fase da vida", {"parte": "fase"}, "Fase da vida")
                                 + ("<p>O ciclo menstrual aparece como subaba em Acompanhamento.</p>" if perfil_saude.ciclo_ativo(pp) else ""))
     if pendente:
@@ -692,8 +690,6 @@ def acao_clinica(rota: str, c: dict, dono: bool) -> tuple:
         if rota == "/perfil/dados":
             if c.get("parte") == "fase":
                 perfil_saude.definir("fase", c.get("fase", "nenhuma"))
-                if "gestacao" in c:
-                    perfil_saude.definir("gestacao", c.get("gestacao", "nao"))
                 if perfil_saude.opcoes()["mostrar_caixa_ciclo"]:
                     perfil_saude.definir("ciclo", "1" if c.get("ciclo") else "0")
             else:

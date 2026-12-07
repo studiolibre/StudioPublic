@@ -72,6 +72,7 @@ final class Casa: NSObject, ObservableObject, HMHomeManagerDelegate {
         }
         aparelhos = lista.sorted { ($0.comodo, $0.nome) < ($1.comodo, $1.nome) }
         situacao = .pronta
+        AvisosCasa.conferir(aparelhos)
     }
 
     private static func caracteristica(_ a: HMAccessory, _ tipo: String) -> HMCharacteristic? {

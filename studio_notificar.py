@@ -21,6 +21,9 @@ import studio_banco as banco
 import studio_pessoas as pessoas
 
 TOPICO_PADRAO = "io.studiolibre.studio"
+# Um aparelho se registra por aplicativo; cada aplicativo tem o próprio identificador (tópico do APNs). A chave do serviço de notificações é uma só para a equipe.
+TOPICOS_APP = {"health": "io.studiolibre.studio", "controls": "io.studiolibre.controls", "jackbridge": "io.studiolibre.jackbridge"}
+APP_PADRAO = "health"
 _trava = threading.Lock()
 _jwt_cache = {"valor": "", "em": 0.0}
 NIVEL = {"passive": "passive", "active": "active", "timeSensitive": "time-sensitive", "critical": "time-sensitive"}
@@ -50,8 +53,10 @@ def _gravar(dado: dict) -> None:
     tmp.replace(a)
 
 
-def registrar(pessoa: str, token: str, ambiente: str = "producao") -> bool:
-    """Guarda o aparelho da pessoa (token de notificação, no máximo 5 por pessoa). Um token pertence a uma pessoa só."""
+def registrar(pessoa: str, token: str, ambiente: str = "producao", app: str = APP_PADRAO) -> bool:
+    """Guarda o aparelho da pessoa (token de notificação, no máximo 5 por pessoa e aplicativo). Um token pertence a uma pessoa e a um aplicativo só."""
+    if app not in TOPICOS_APP:
+        return False
     token = (token or "").strip().lower()
     if not pessoas.valido(pessoa) or not (32 <= len(token) <= 200) or any(c not in "0123456789abcdef" for c in token):
         return False
@@ -62,8 +67,9 @@ def registrar(pessoa: str, token: str, ambiente: str = "producao") -> bool:
             d[p] = [x for x in d[p] if x.get("token") != token]
             if not d[p]:
                 del d[p]
-        d.setdefault(pessoa, []).append({"token": token, "ambiente": amb, "em": int(time.time())})
-        d[pessoa] = d[pessoa][-5:]
+        d.setdefault(pessoa, []).append({"token": token, "ambiente": amb, "app": app, "em": int(time.time())})
+        do_app = [x for x in d[pessoa] if x.get("app", APP_PADRAO) == app][-5:]
+        d[pessoa] = [x for x in d[pessoa] if x.get("app", APP_PADRAO) != app] + do_app
         _gravar(d)
     return True
 
@@ -79,12 +85,14 @@ def remover(pessoa: str, token: str) -> None:
             _gravar(d)
 
 
-def aparelhos(pessoa: str) -> list:
-    return list(_ler().get(pessoa, []))
+def aparelhos(pessoa: str, app: str = None) -> list:
+    """Aparelhos da pessoa; com `app`, só os daquele aplicativo (registro antigo, sem o campo, é do Health)."""
+    todos = list(_ler().get(pessoa, []))
+    return todos if app is None else [x for x in todos if x.get("app", APP_PADRAO) == app]
 
 
-def tem_app(pessoa: str) -> bool:
-    return bool(aparelhos(pessoa))
+def tem_app(pessoa: str, app: str = None) -> bool:
+    return bool(aparelhos(pessoa, app))
 
 
 def configurado() -> bool:
@@ -126,13 +134,19 @@ def _corpo_apns(payload: dict) -> dict:
     return corpo
 
 
+def _topico(aparelho: dict) -> str:
+    if os.environ.get("STUDIO_APNS_TOPIC") and aparelho.get("app", APP_PADRAO) == APP_PADRAO:
+        return os.environ["STUDIO_APNS_TOPIC"]
+    return TOPICOS_APP.get(aparelho.get("app", APP_PADRAO), TOPICO_PADRAO)
+
+
 def _enviar_apns(aparelho: dict, payload: dict) -> int:
     """Devolve o código HTTP do APNs (200 entregue; 410 ou 400 de token inválido); 0 se não foi possível falar com ele."""
     host = "api.sandbox.push.apple.com" if aparelho.get("ambiente") == "teste" else "api.push.apple.com"
     try:
         r = subprocess.run(
             ["curl", "-sS", "--http2", "--max-time", "20", "-o", "/dev/null", "-w", "%{http_code}", "-X", "POST",
-             "-H", "authorization: bearer " + _jwt(), "-H", "apns-topic: " + os.environ.get("STUDIO_APNS_TOPIC", TOPICO_PADRAO),
+             "-H", "authorization: bearer " + _jwt(), "-H", "apns-topic: " + _topico(aparelho),
              "-H", "apns-push-type: alert", "-H", "content-type: application/json", "--data-binary", json.dumps(_corpo_apns(payload), ensure_ascii=False),
              f"https://{host}/3/device/{aparelho['token']}"],
             capture_output=True, text=True, timeout=30)
@@ -141,14 +155,14 @@ def _enviar_apns(aparelho: dict, payload: dict) -> int:
         return 0
 
 
-def enviar(payload: dict, pessoa: str = None) -> bool:
-    """Avisa a pessoa (a da requisição em curso, se não for dita). Pelo app, se ela tiver; senão, só a conta principal, pelo Bark.
+def enviar(payload: dict, pessoa: str = None, app: str = APP_PADRAO) -> bool:
+    """Avisa a pessoa (a da requisição em curso, se não for dita) pelo aplicativo `app` (Health, se não for dito). Pelo app, se ela tiver; senão, só a conta principal, pelo Bark.
     Devolve True se algum canal confirmou. Nunca levanta erro."""
     try:
         pessoa = pessoa or pessoas.atual()
         entregue = False
         if configurado():
-            for ap in aparelhos(pessoa):
+            for ap in aparelhos(pessoa, app):
                 codigo = _enviar_apns(ap, payload)
                 if codigo == 200:
                     entregue = True

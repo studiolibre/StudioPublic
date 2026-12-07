@@ -2,6 +2,8 @@ import SwiftUI
 
 @main
 struct JackbridgeApp: App {
+    @UIApplicationDelegateAdaptor(AppDelegateJackbridge.self) private var delegate
+    @Environment(\.scenePhase) private var fase
     @StateObject private var casa = Casa()
     @StateObject private var tv = Televisao()
     @StateObject private var tuya = Tuya()
@@ -13,6 +15,10 @@ struct JackbridgeApp: App {
             CasaView().environmentObject(casa).environmentObject(tv)
                 .environmentObject(tuya).environmentObject(xiaomi).environmentObject(google).tint(Cor.acento)
                 .task { await google.iniciar() }
+                .task { await AvisosCasa.pedirPermissao() }
+                .onChange(of: fase) { nova in
+                    if nova == .background { AvisosCasa.agendar() }
+                }
         }
     }
 }

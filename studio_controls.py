@@ -1573,6 +1573,17 @@ class Painel(nuvem.ManipuladorBase):
             app_api.revogar_token(token)
             auditar(ip, "app: aparelho desconectado")
             self._json(200, {"ok": True})
+        elif sub == "aparelho" and metodo == "POST":
+            import studio_notificar as notificar
+            c = self._api_corpo()
+            pessoa = reg.get("pessoa", "")
+            if c.get("acao") == "remover":
+                notificar.remover(pessoa, str(c.get("token", "")))
+                self._json(200, {"ok": True})
+            elif notificar.registrar(pessoa, str(c.get("token", "")), str(c.get("ambiente", "producao")), "controls"):
+                self._json(200, {"ok": True, "envio": notificar.configurado()})
+            else:
+                self._json(400, {"ok": False, "motivo": "token de notificação inválido"})
         elif sub == "conta" and metodo == "GET":
             self._json(200, {"ok": True, **capi.conta(reg)})
         elif sub == "resumo" and metodo == "GET":

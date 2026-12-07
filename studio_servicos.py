@@ -275,6 +275,8 @@ def iniciar_vigia() -> None:
         while True:
             try:
                 reconciliar_uma_vez()
+                import studio_avisos_dono as avisos_dono
+                avisos_dono.vigiar_servicos(catalogo(), desligados(), no_ar)
             except Exception as ex:  # o vigia nunca pode cair
                 sys.stderr.write(f"vigia de serviços: {type(ex).__name__}\n")
             time.sleep(INTERVALO_VIGIA_S)

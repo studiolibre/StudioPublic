@@ -171,6 +171,7 @@ final class Sessao: ObservableObject {
     }
 
     func sair() async {
+        await removerAparelho()
         _ = try? await pedir("POST", "sair")
         Cofre.apagar("token")
         conta = nil

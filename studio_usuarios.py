@@ -108,6 +108,17 @@ def _gravar_convidados(conv: dict) -> str:
     return config.remover("STUDIO_CFACCESS_CONVIDADOS") if not texto else config.salvar("STUDIO_CFACCESS_CONVIDADOS", texto)
 
 
+def _avisar(evento: str, email: str, erro: str) -> None:
+    """Avisa o dono no app Controls; só quando a gravação deu certo. Nunca levanta erro."""
+    if erro:
+        return
+    try:
+        import studio_avisos_dono as avisos_dono
+        avisos_dono.usuario(evento, email)
+    except Exception:  # noqa: BLE001
+        pass
+
+
 def definir(email: str, servicos: list) -> str:
     """Põe ou troca um convidado e os serviços dele. Devolve "" ou o motivo de recusar."""
     email = (email or "").strip().lower()
@@ -120,8 +131,11 @@ def definir(email: str, servicos: list) -> str:
     sv = sorted({x for x in servicos if x in ok})
     if not sv:
         return "escolha pelo menos um serviço"
+    novo = email not in s["convidados"]
     s["convidados"][email] = sv
-    return _gravar_convidados(s["convidados"])
+    erro = _gravar_convidados(s["convidados"])
+    _avisar("criado" if novo else "alterado", email, erro)
+    return erro
 
 
 def remover(email: str, quem: str = "") -> str:
@@ -138,7 +152,9 @@ def remover(email: str, quem: str = "") -> str:
     if email in n:
         del n[email]
         _gravar_nomes(n)
-    return _gravar_convidados(s["convidados"])
+    erro = _gravar_convidados(s["convidados"])
+    _avisar("removido", email, erro)
+    return erro
 
 
 # ---------- Cloudflare ----------
