@@ -93,7 +93,12 @@ struct ContaXiaomiView: View {
     var body: some View {
         List {
             if !xiaomi.aviso.isEmpty {
-                Section { Text(xiaomi.aviso).foregroundColor(Cor.erro) }.grupoStudio()
+                Section {
+                    Text(xiaomi.aviso).foregroundColor(Cor.erro)
+                    if let u = xiaomi.verificacaoURL {
+                        Link("Abrir verificação da Xiaomi", destination: u)
+                    }
+                }.grupoStudio()
             }
             Section("Conta Xiaomi") {
                 TextField("E-mail ou número da conta", text: $usuario)

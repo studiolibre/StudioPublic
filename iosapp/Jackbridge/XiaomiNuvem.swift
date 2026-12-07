@@ -14,7 +14,8 @@ enum XiaomiNuvem {
 
     enum Falha: Error {
         case credenciais
-        case verificacao
+        case verificacao(URL?)
+        case captcha
         case rede
         case sessao
     }
@@ -92,8 +93,11 @@ enum XiaomiNuvem {
             pedido.httpBody = formulario(campos)
             let (d2, _) = try await rede.data(for: pedido)
             guard let r2 = json(d2) else { throw Falha.rede }
-            if let aviso = r2["notificationUrl"] as? String, !aviso.isEmpty { throw Falha.verificacao }
-            if let captcha = r2["captchaUrl"] as? String, !captcha.isEmpty { throw Falha.verificacao }
+            if let aviso = r2["notificationUrl"] as? String, !aviso.isEmpty {
+                let completo = aviso.hasPrefix("http") ? aviso : "https://account.xiaomi.com" + aviso
+                throw Falha.verificacao(URL(string: completo))
+            }
+            if let captcha = r2["captchaUrl"] as? String, !captcha.isEmpty { throw Falha.captcha }
             guard (r2["result"] as? String) == "ok" else { throw Falha.credenciais }
             guard let ssecurity = r2["ssecurity"] as? String,
                   let local = r2["location"] as? String, !local.isEmpty, let url = URL(string: local) else { throw Falha.credenciais }

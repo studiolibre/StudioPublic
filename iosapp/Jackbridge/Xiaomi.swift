@@ -178,6 +178,7 @@ final class Xiaomi: ObservableObject {
     @Published var achados: [Miio.Achado] = []
     @Published var conta: String = UserDefaults.standard.string(forKey: "xiaomi.conta") ?? ""
     @Published var entrando = false
+    @Published var verificacaoURL: URL?
 
     private let chaveLista = "xiaomi.aspiradores"
 
@@ -239,6 +240,7 @@ final class Xiaomi: ObservableObject {
     /// Entra na conta Xiaomi, busca os aspiradores e guarda o token de cada um no Keychain. A senha não é guardada.
     func conectarConta(usuario: String, senha: String) async -> Bool {
         aviso = ""
+        verificacaoURL = nil
         entrando = true
         defer { entrando = false }
         do {
@@ -268,8 +270,11 @@ final class Xiaomi: ObservableObject {
             return true
         } catch XiaomiNuvem.Falha.credenciais {
             aviso = "E-mail ou senha incorretos."
-        } catch XiaomiNuvem.Falha.verificacao {
-            aviso = "A Xiaomi pediu uma verificação extra para esta conta. Conclua a verificação no aplicativo Mi Home e tente de novo."
+        } catch XiaomiNuvem.Falha.verificacao(let url) {
+            verificacaoURL = url
+            aviso = "A Xiaomi pediu uma verificação de segurança para entrar por este aparelho. Use o botão Abrir verificação da Xiaomi, conclua o código enviado e volte para tentar de novo."
+        } catch XiaomiNuvem.Falha.captcha {
+            aviso = "A Xiaomi pediu um desafio de imagem (captcha) que o app ainda não consegue mostrar. Tente de novo mais tarde ou use o token manual."
         } catch {
             aviso = "Não foi possível falar com a Xiaomi. Confira a conexão e tente de novo."
         }

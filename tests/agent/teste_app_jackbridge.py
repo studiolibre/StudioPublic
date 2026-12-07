@@ -65,7 +65,7 @@ nuvem = (J / "XiaomiNuvem.swift").read_text(encoding="utf-8")
 confere("a conta Xiaomi entra pela nuvem, guarda só o token e nunca a senha",
         "serviceLogin" in nuvem and "device_list" in nuvem and "conectarConta" in xi and "Cofre.gravar(\"xiaomi.conta" not in xi
         and "SecureField(\"Senha\"" in txi and "senha = \"\"" in txi and "UserDefaults.standard.set(senha" not in xi)
-confere("a conta Xiaomi aparece no menu Conta e trata verificação extra", "SecaoXiaomiNaConta" in (J / "Telas.swift").read_text(encoding="utf-8") and "verificação extra" in xi)
+confere("a conta Xiaomi aparece no menu Conta e trata verificação extra", "SecaoXiaomiNaConta" in (J / "Telas.swift").read_text(encoding="utf-8") and "verificação de segurança" in xi)
 confere("o token é digitado em campo seguro e nunca mostrado", "SecureField" in txi)
 gh = (J / "GoogleHome.swift").read_text(encoding="utf-8")
 tgh = (J / "TelasGoogle.swift").read_text(encoding="utf-8")
