@@ -38,6 +38,8 @@ confere("botão Novidades no menu Conta dos três apps", all("NovidadesView()" i
 confere("as novidades aparecem depois de cada atualização (Health só depois dos primeiros passos)", "novidadesAoAbrir(ativo: estado.primeirosPassosConcluidos)" in (IOS / "StudioLibre/Telas.swift").read_text(encoding="utf-8")
         and "novidadesAoAbrir()" in (IOS / "Controls/ControlsApp.swift").read_text(encoding="utf-8") and "novidadesAoAbrir()" in (IOS / "Jackbridge/JackbridgeApp.swift").read_text(encoding="utf-8"))
 script = (RAIZ / "scripts" / "enviar_testflight_iphone.sh").read_text(encoding="utf-8")
-confere("cada envio ao TestFlight cria a marca de versão ios-<app>-<compilação> no git", 'git tag "ios-$NOME-$BUILD"' in script)
+confere("cada envio ao TestFlight cria a marca de versão ios-<app>-<versão> no git", 'git tag "ios-$NOME-$VERSAO"' in script)
+confere("a versão é <série>.<n> (série em iosapp/versao.txt, n conta os envios) e a compilação é o mesmo n", 'VERSAO="$SERIE.$N"; BUILD="$N"' in script and 'MARKETING_VERSION="$VERSAO"' in script
+        and re.fullmatch(r"\d+\.\d+", (IOS / "versao.txt").read_text(encoding="utf-8").strip()))
 print("falhas: %d" % falhas)
 raise SystemExit(1 if falhas else 0)

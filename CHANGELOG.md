@@ -4,7 +4,7 @@ Registro dos recursos do StudioLibre, do mais recente ao mais antigo. Cada recur
 
 ## 2026-12-07
 
-- Apps do iPhone (Health, Controls e Jackbridge): depois de cada atualização o app mostra as novidades, e o botão Novidades, no menu Conta, guarda o histórico de mudanças. Cada compilação enviada ao TestFlight recebe uma marca de versão no git (ios-<app>-<compilação>).
+- Apps do iPhone (Health, Controls e Jackbridge): depois de cada atualização o app mostra as novidades, e o botão Novidades, no menu Conta, guarda o histórico de mudanças. Cada envio ao TestFlight tem versão no formato 1.1.n (n conta os envios de cada app; a compilação é o mesmo número) e recebe uma marca no git (ios-<app>-<versão>).
 - Studio Health (iPhone): o perfil tem mais opções de fase da vida para homens e mulheres (adulto, paternidade recente, gestante, pós-parto, amamentando, entre outras) e a atividade sexual inclui Assexual; o texto das permissões do sistema cita o Studio Health.
 - Studio Controls (iPhone): notificações de serviço fora do ar (e de volta), nova mensagem de suporte, convite aceito, convidado adicionado, alterado, removido ou que saiu do app. O toque abre a aba correspondente.
 - Studio Jackbridge (iPhone): notificações locais quando um dispositivo fica fora do ar por mais de 3 minutos, volta a responder ou é detectado como novo, para Apple Casa, lâmpadas Tuya, Google Home, aspiradores Xiaomi e televisão (a televisão só avisa depois de 4 horas sem responder, pois em espera ela pode deixar de responder). A conferência roda com o app aberto e, em segundo plano, nos horários que o iOS permitir (Apple Casa, Xiaomi e televisão; Tuya e Google só com o app aberto).
