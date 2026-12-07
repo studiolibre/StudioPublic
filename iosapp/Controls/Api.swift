@@ -207,7 +207,7 @@ final class Sessao: ObservableObject {
         _ = try await pedir("POST", "terminal/" + acao, corpo: corpo)
     }
 
-    private func pedir(_ metodo: String, _ rota: String, corpo: [String: Any]? = nil, comToken: Bool = true) async throws -> Data {
+    func pedir(_ metodo: String, _ rota: String, corpo: [String: Any]? = nil, comToken: Bool = true) async throws -> Data {
         guard let url = URL(string: Self.endereco + "/api/app/v1/" + rota) else { throw ErroControls.formato }
         var p = URLRequest(url: url, timeoutInterval: 30)
         p.httpMethod = metodo

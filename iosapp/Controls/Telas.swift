@@ -61,7 +61,10 @@ struct AbasView: View {
                     conteudo(t.chave)
                         .temaStudio()
                         .navigationTitle(t.titulo)
-                        .toolbar { ToolbarItem(placement: .navigationBarLeading) { NavigationLink("Conta") { ContaView(conta: conta) } } }
+                        .toolbar {
+                            ToolbarItem(placement: .navigationBarLeading) { NavigationLink("Conta") { ContaView(conta: conta) } }
+                            ToolbarItem(placement: .navigationBarTrailing) { NavigationLink("Notificações") { NotificacoesView() } }
+                        }
                 }
                 .tabItem { Label(t.titulo, systemImage: icone(t.chave)) }
                 .tag(t.chave)
@@ -277,7 +280,7 @@ struct ErroLinha: View {
     }
 }
 
-/// Conta: quem é a pessoa, o papel, sair deste aparelho (com confirmação) e a Ajuda por último.
+/// Conta: quem é a pessoa e o papel; Perfil, Novidades, Ajustes (só o dono) e Ajuda; sair deste aparelho (com confirmação).
 struct ContaView: View {
     @EnvironmentObject var sessao: Sessao
     let conta: ContaControls
@@ -285,26 +288,21 @@ struct ContaView: View {
 
     var body: some View {
         List {
-            Section("Perfil") {
+            Section("Conectado como") {
                 if !conta.nome.isEmpty { Text(conta.nome) }
                 if !conta.email.isEmpty { Text(conta.email).foregroundColor(Cor.suave) }
                 Text("Papel: \(conta.papel_nome)").foregroundColor(Cor.suave)
             }.grupoStudio()
             Section {
+                NavigationLink("Perfil") { PerfilView() }
                 NavigationLink("Novidades") { NovidadesView() }
+                if conta.acoes.contains("variaveis") {
+                    NavigationLink("Ajustes") { VariaveisView().temaStudio().navigationTitle("Ajustes") }
+                }
+                NavigationLink("Ajuda") { AjudaView() }
             }.grupoStudio()
-            if conta.acoes.contains("variaveis") {
-                Section("Administração") {
-                    NavigationLink("Variáveis de configuração") { VariaveisView().temaStudio().navigationTitle("Variáveis") }
-                }.grupoStudio()
-            }
             Section("Este aparelho") {
                 Button("Sair deste aparelho") { confirmando = true }.botaoStudio(.destrutivo)
-            }.grupoStudio()
-            Section("Ajuda") {
-                Text("O Controls mostra a situação dos serviços do StudioLibre e permite administrar o StudioLibre conforme o seu papel: serviços, usuários, suporte e, para o dono, terminal, variáveis, nuvem e manutenção.")
-                    .foregroundColor(Cor.texto)
-                Text("Em caso de dúvida, use Ajuda e suporte no rodapé do painel na web.").foregroundColor(Cor.suave)
             }.grupoStudio()
         }
         .temaStudio()

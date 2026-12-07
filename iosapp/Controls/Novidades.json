@@ -19,5 +19,16 @@
       "O botão Novidades, em Conta, guarda o histórico de mudanças."
     ],
     "tipo": "recurso"
+  },
+  {
+    "id": 3,
+    "data": "2026-12-07",
+    "titulo": "Menu Conta padronizado",
+    "itens": [
+      "Perfil com o nome pelo qual você prefere ser chamado, sexo biológico, identidade de gênero e data de nascimento.",
+      "Notificações: lista dos avisos recebidos, com acesso de novo à tela de cada um.",
+      "Ajuda com perguntas frequentes e formulário para enviar uma mensagem ao suporte."
+    ],
+    "tipo": "recurso"
   }
 ]
