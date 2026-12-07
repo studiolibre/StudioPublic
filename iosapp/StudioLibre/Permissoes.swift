@@ -15,6 +15,14 @@ struct SecaoPermissoes: View {
         return ok ? "Permitida" : "Negada. Libere em Ajustes do iPhone."
     }
 
+    private func situacaoAgenda(_ tipo: EKEntityType) -> String {
+        let s = EKEventStore.authorizationStatus(for: tipo)
+        if s == .notDetermined { return "Ainda não pedido" }
+        var completo = s == .authorized
+        if #available(iOS 17.0, *) { completo = s == .fullAccess }
+        return completo ? "Permitido" : "Sem acesso completo. Libere em Ajustes do iPhone."
+    }
+
     private func conferir() async {
         var l: [(String, String)] = []
         if HKHealthStore.isHealthDataAvailable() {
@@ -26,10 +34,8 @@ struct SecaoPermissoes: View {
         }
         let n = await UNUserNotificationCenter.current().notificationSettings().authorizationStatus
         l.append(("Notificações", n == .authorized || n == .provisional ? "Permitidas" : (n == .notDetermined ? "Ainda não pedidas" : "Negadas. Libere em Ajustes do iPhone.")))
-        let cal = EKEventStore.authorizationStatus(for: .event)
-        l.append(("Calendário", cal == .fullAccess ? "Permitido" : (cal == .notDetermined ? "Ainda não pedido" : "Sem acesso completo. Libere em Ajustes do iPhone.")))
-        let lem = EKEventStore.authorizationStatus(for: .reminder)
-        l.append(("Lembretes", lem == .fullAccess ? "Permitido" : (lem == .notDetermined ? "Ainda não pedido" : "Sem acesso completo. Libere em Ajustes do iPhone.")))
+        l.append(("Calendário", situacaoAgenda(.event)))
+        l.append(("Lembretes", situacaoAgenda(.reminder)))
         let cam = AVCaptureDevice.authorizationStatus(for: .video)
         l.append(("Câmera", cam == .authorized ? "Permitida" : (cam == .notDetermined ? "Ainda não pedida" : "Negada. Libere em Ajustes do iPhone.")))
         linhas = l
@@ -41,8 +47,13 @@ struct SecaoPermissoes: View {
         try? await Saude.compartilhado.pedirPermissao()
         _ = await Avisos.pedirPermissao()
         let loja = EKEventStore()
-        _ = try? await loja.requestFullAccessToEvents()
-        _ = try? await loja.requestFullAccessToReminders()
+        if #available(iOS 17.0, *) {
+            _ = try? await loja.requestFullAccessToEvents()
+            _ = try? await loja.requestFullAccessToReminders()
+        } else {
+            _ = try? await loja.requestAccess(to: .event)
+            _ = try? await loja.requestAccess(to: .reminder)
+        }
         _ = await AVCaptureDevice.requestAccess(for: .video)
         await conferir()
         ocupado = false
