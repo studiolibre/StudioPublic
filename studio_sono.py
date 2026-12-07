@@ -4,6 +4,7 @@ A classificação é do StudioLibre, não a pontuação do relógio: soma os pon
 Deve rodar dentro de banco.da_pessoa."""
 from datetime import date, timedelta
 
+import studio_tempo as _tempo
 import studio_saude as saude
 
 
@@ -14,12 +15,8 @@ def _hora(v) -> str:
 
 
 def duracao(minutos) -> str:
-    """'45 min', '7 h' ou '7 h 12 min'."""
-    m = int(round(minutos))
-    if m < 60:
-        return f"{m} min"
-    h, r = divmod(m, 60)
-    return f"{h} h" if r == 0 else f"{h} h {r} min"
+    """'45min' ou '7h12min' (formato único, em studio_tempo)."""
+    return _tempo.duracao(minutos)
 
 
 def classificar(inicio, total, acordado) -> tuple:

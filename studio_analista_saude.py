@@ -12,6 +12,7 @@ Uso:  python3 studio_analista_saude.py [--dias 30] [--sem-modelo] [--sem-literat
 Interruptores no .env: STUDIO_SAUDE_ANALISTA=0 (desliga a análise automática), STUDIO_SAUDE_LITERATURA=0 (não consulta o PubMed),
 STUDIO_SAUDE_ANALISTA_MODELO e STUDIO_SAUDE_ANALISTA_URL (usar outro modelo, por exemplo um maior), STUDIO_SAUDE_CONDICOES (condições a acompanhar).
 """
+import studio_tempo as _tempo
 import hashlib
 import json
 import os
@@ -175,9 +176,8 @@ def _contexto_clinico(hoje: str) -> dict:
 
 
 def _hm(minutos: float) -> str:
-    """Minutos em horas e minutos por extenso: 228 vira '3 h 48 min'."""
-    m = int(round(minutos))
-    return f"{m // 60} h {m % 60:02d} min" if m >= 60 else f"{m} min"
+    """Minutos em horas e minutos: 228 vira '3h48min'."""
+    return _tempo.duracao(minutos)
 
 
 def _valor(chave: str, v: float, casas: int, un: str) -> str:
@@ -319,7 +319,7 @@ def _prompt(d: dict, lit: list, anterior: dict) -> str:
         "A pessoa sabe que você não é médico e NÃO quer avisos genéricos: quer análise de verdade para decidir sozinha se procura um médico.\n\n"
         "O QUE FAZER:\n"
         "1. Explique o que cada sinal relevante mede, a DATA da medida (já dada em cada linha), quanto desviou, se é raro e o impacto prático. Nunca devolva só 'valor X, média Y'. "
-        "Escreva durações em horas e minutos (por exemplo, 3 h 48 min, nunca 228 minutos), use vírgula decimal e NUNCA escreva a letra r ou o coeficiente sem traduzi-lo: diga se a relação é moderada, forte ou muito forte e o que isso significa na prática.\n"
+        "Escreva durações em horas e minutos (por exemplo, 3h48min, nunca 228 minutos), use vírgula decimal e NUNCA escreva a letra r ou o coeficiente sem traduzi-lo: diga se a relação é moderada, forte ou muito forte e o que isso significa na prática.\n"
         "2. Correlacione as medidas entre si e com treinos, sintomas, exames e condições da pessoa; diga o que as correlações calculadas sugerem e o que NÃO provam.\n"
         "3. Levante hipóteses (inclusive condições de saúde possíveis) com probabilidade baixa, media ou alta, e o que há a favor e contra cada uma. Considere sempre a hipótese de dado errado (relógio frouxo, dia incompleto).\n"
         "4. Aponte perigos concretos e em que ponto ficaria urgente (limiar ou sintoma), e o que acompanhar nos próximos dias.\n"

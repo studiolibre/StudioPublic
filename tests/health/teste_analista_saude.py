@@ -147,14 +147,14 @@ confere("o limiar urgente nunca fica abaixo do que o código cruzou", c["resulta
 
 # datas e formatos que o leitor entende
 hrv = next(m for m in d["medidas"] if m["chave"] == "sono_total")
-confere("sono em horas e minutos, não em minutos soltos", " h " in hrv["valor_txt"] and "min" in hrv["valor_txt"], hrv["valor_txt"])
+confere("sono em horas e minutos, não em minutos soltos", "h" in hrv["valor_txt"] and "min" in hrv["valor_txt"] and " h " not in hrv["valor_txt"], hrv["valor_txt"])
 confere("cada medida diz a data e se é hoje ou ontem", "(hoje)" in nomes["hrv"]["quando"] and "/" in nomes["hrv"]["quando"], nomes["hrv"]["quando"])
 confere("correlação em palavras: força e significado, sem r solto", "relação" in an.frase_correlacao(d["correlacoes"][0]) and "escala de 0" in an.frase_correlacao(d["correlacoes"][0]))
 confere("medidas da mesma família não se correlacionam (passos x distância)", an._mesma_familia("passos", "x:walking_running_distance") and not an._mesma_familia("hrv", "sono_total"))
-confere("o prompt pede horas e minutos e a data", "3 h 48 min" in an._prompt(d, lit, {}) and "DATA da medida" in an._prompt(d, lit, {}))
+confere("o prompt pede horas e minutos e a data", "3h48min" in an._prompt(d, lit, {}) and "DATA da medida" in an._prompt(d, lit, {}))
 # texto para leitor de tela: faixa com hífen especial e milhar com espaço
 confere("faixa '20‑30 min' vira '20 a 30 min' (o hífen era lido como 2000)", an.para_leitor_de_tela("caminhada de 20\u201130 min e 5-6 h") == "caminhada de 20 a 30 min e 5 a 6 h", an.para_leitor_de_tela("caminhada de 20\u201130 min"))
-confere("milhar com espaço vira número só, sem mexer em horas", an.para_leitor_de_tela("1 776 passos, 3 h 48 min") == "1776 passos, 3 h 48 min", an.para_leitor_de_tela("1 776 passos, 3 h 48 min"))
+confere("milhar com espaço vira número só, sem mexer em horas", an.para_leitor_de_tela("1 776 passos, 3h48min") == "1776 passos, 3h48min", an.para_leitor_de_tela("1 776 passos, 3h48min"))
 confere("o texto final não tem ponto duplo", ".." not in a["texto"].replace("...", ""), a["texto"][:200])
 confere("o estudo vem com o começo do resumo para conferir", "Começo do resumo do estudo" in a["texto"])
 # por que o modelo não respondeu fica escrito na análise

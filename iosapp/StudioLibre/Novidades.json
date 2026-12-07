@@ -33,5 +33,14 @@
       "Se o servidor falhar por um instante ao abrir o perfil, o app tenta de novo sozinho e oferece Tentar de novo."
     ],
     "tipo": "correcao"
+  },
+  {
+    "id": 4,
+    "data": "2026-12-07",
+    "titulo": "Horas e minutos com a unidade",
+    "itens": [
+      "Durações aparecem sempre no mesmo formato, como 9h08min e 45min, para o leitor de tela dizer minutos."
+    ],
+    "tipo": "correcao"
   }
 ]

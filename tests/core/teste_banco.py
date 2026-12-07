@@ -73,7 +73,7 @@ hoje = date.today()
 b.gravar("saude_diaria", [{"dia": (hoje - timedelta(days=i)).isoformat(), "metrica": "sono_total", "valor": 400 + i * 10, "unidade": "min"} for i in range(5)]
          + [{"dia": (hoje - timedelta(days=60)).isoformat(), "metrica": "sono_total", "valor": 1, "unidade": "min"}, {"dia": hoje.isoformat(), "metrica": "x:pressao_sistolica", "valor": 118, "unidade": "mmHg"}])
 r = T.saude_historico("sono", 14)
-ok("sono_total" in r and "Média 420 (7h00)" in r and "7h" in r and str(hoje) in r and "1 (0h01)" not in r, "saude_historico: apelido 'sono', média e janela de 14 dias")
+ok("sono_total" in r and "Média 420 (7h00min)" in r and "7h" in r and str(hoje) in r and "1 (0min)" not in r, "saude_historico: apelido 'sono', média e janela de 14 dias")
 ok("x:pressao_sistolica" in T.saude_historico("pressao_sistolica", 7) and "118" in T.saude_historico("x:pressao_sistolica", 7), "saude_historico: métrica extra com ou sem 'x:'")
 ok("Métricas disponíveis" in T.saude_historico("coisa", 7) and "sono_total" in T.saude_historico("coisa", 7), "saude_historico: métrica inexistente lista as disponíveis")
 ok("Métricas disponíveis" in T.saude_historico("x' OR 1=1 --", 7) and "Média" not in T.saude_historico("x' OR 1=1 --", 7), "saude_historico: não deixa injetar SQL")

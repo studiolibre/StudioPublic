@@ -354,7 +354,7 @@ final class Saude {
         if let m = met.first(where: { ($0["name"] as? String) == "sleep_analysis" }),
            let d = m["data"] as? [[String: Any]], let h = d.last?["totalSleep"] as? Double {
             let total = Int((h * 60).rounded())
-            linhas.append(("Sono da última noite", String(format: "%d h %02d min", total / 60, total % 60)))
+            linhas.append(("Sono da última noite", total >= 60 ? String(format: "%dh%02dmin", total / 60, total % 60) : "\(total)min"))
         }
         return linhas
     }

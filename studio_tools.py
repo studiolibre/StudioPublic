@@ -9,6 +9,7 @@ Dependências opcionais (a ferramenta correspondente avisa se faltarem):
 Variáveis de ambiente opcionais (no .env): REDDIT_CLIENT_ID, REDDIT_CLIENT_SECRET,
 REDDIT_USER_AGENT, NASA_API_KEY.
 """
+import studio_tempo as _tempo
 import ast
 import studio_pastas
 import ipaddress
@@ -844,7 +845,7 @@ def banco_resumo() -> str:
             sono = []
         if sono:
             texto += "\n\nSono total dos últimos dias com dado (mais recente primeiro): " + "; ".join(
-                f"{d}: {int(v // 60)}h{int(v % 60):02d}" for d, v in sono) + "."
+                f"{d}: {_tempo.duracao(v)}" for d, v in sono) + "."
         texto += ("\n\nPróximo passo: este resumo basta uma vez; não o chame de novo. Para valores use saude_historico(metrica, dias) "
                   "(ex.: metrica='sono') ou banco_consultar(sql) ou banco_buscar(termo).")
         return texto
@@ -898,7 +899,7 @@ def saude_historico(metrica: str, dias: int = 14) -> str:
     horas = alvo.startswith("sono")
 
     def fmt(v):
-        return f"{v:.1f}".rstrip("0").rstrip(".") + (f" ({int(v // 60)}h{int(v % 60):02d})" if horas else "")
+        return f"{v:.1f}".rstrip("0").rstrip(".") + (f" ({_tempo.duracao(v)})" if horas else "")
 
     media = sum(v for _, v in vals) / len(vals)
     mn, mx = min(vals, key=lambda x: x[1]), max(vals, key=lambda x: x[1])

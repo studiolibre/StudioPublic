@@ -5,6 +5,7 @@ Cada sugestão nasce de um sinal real nos dados dos últimos 7 dias, comparado c
 não há sugestão. Nunca é diagnóstico nem orientação sobre remédio. A chave leva a semana ISO: no máximo uma sugestão por hábito por semana, e um
 hábito que a pessoa recusou não volta por 28 dias. Aceitar vira lembrete na semana útil, só depois do aceite (ver studio_clinico.preparar_aceite).
 """
+import studio_tempo as _tempo
 import re
 import sys
 from datetime import date, datetime, timedelta
@@ -42,8 +43,7 @@ def _media(serie: dict, ini: date, fim: date):
 
 
 def _horas(min_: float) -> str:
-    m = int(round(min_))
-    return f"{m // 60}h{m % 60:02d}min"
+    return _tempo.duracao(min_)
 
 
 def _semana(hoje: date) -> str:

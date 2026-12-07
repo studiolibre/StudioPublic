@@ -18,6 +18,7 @@ As mesmas análises estão no chat como ferramentas (treinos_resumo, ecg_resumo,
 Privacidade: o arquivo de exportação traz nome e data de nascimento; nada disso é lido nem gravado. A rota (GPS) dos treinos fica só no banco
 local; STUDIO_SAUDE_ROTA=0 no .env desliga o armazenamento dela. Só biblioteca padrão do Python.
 """
+import studio_tempo as _tempo
 import csv
 import hashlib
 import io
@@ -958,7 +959,7 @@ def _dur(min_) -> str:
     if min_ is None:
         return "sem duração"
     m = int(round(min_))
-    return f"{m // 60}h{m % 60:02d}min" if m >= 60 else f"{m} minutos"
+    return _tempo.duracao(m)
 
 
 def _media(v: list):

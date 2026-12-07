@@ -18,8 +18,8 @@ def confere(nome, cond, detalhe=""):
     falhas += 0 if cond else 1
 
 
-confere("duração: minutos abaixo de 1 hora", sono.duracao(45) == "45 min")
-confere("duração: horas exatas e com minutos", sono.duracao(420) == "7 h" and sono.duracao(432) == "7 h 12 min")
+confere("duração: minutos abaixo de 1 hora", sono.duracao(45) == "45min")
+confere("duração: horas exatas e com minutos", sono.duracao(420) == "7h00min" and sono.duracao(432) == "7h12min")
 confere("hora de dormir: antes e depois da meia-noite", sono._hora(700) == "23:40" and sono._hora(810) == "01:30")
 c, m = sono.classificar(810, 300, 70)
 confere("classificação baixa com os três motivos", c == "baixa" and len(m) == 3, (c, m))
