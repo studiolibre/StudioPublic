@@ -1,0 +1,21 @@
+[
+  {
+    "id": 1,
+    "data": "2026-12-07",
+    "titulo": "Avisos dos dispositivos",
+    "itens": [
+      "Notificações quando um dispositivo fica fora do ar por mais de 3 minutos, volta a responder ou é detectado como novo.",
+      "Valem para Apple Casa, lâmpadas Tuya, Google Home, aspiradores Xiaomi e televisão (a televisão só avisa depois de 4 horas sem responder).",
+      "A conferência em segundo plano roda nos horários que o iOS permitir; Tuya e Google só são conferidos com o app aberto."
+    ]
+  },
+  {
+    "id": 2,
+    "data": "2026-12-07",
+    "titulo": "Novidades",
+    "itens": [
+      "Depois de cada atualização o app mostra o que mudou.",
+      "O botão Novidades, em Conta, guarda o histórico de mudanças."
+    ]
+  }
+]

@@ -290,6 +290,9 @@ struct ContaView: View {
                 if !conta.email.isEmpty { Text(conta.email).foregroundColor(Cor.suave) }
                 Text("Papel: \(conta.papel_nome)").foregroundColor(Cor.suave)
             }.grupoStudio()
+            Section {
+                NavigationLink("Novidades") { NovidadesView() }
+            }.grupoStudio()
             if conta.acoes.contains("variaveis") {
                 Section("Administração") {
                     NavigationLink("Variáveis de configuração") { VariaveisView().temaStudio().navigationTitle("Variáveis") }

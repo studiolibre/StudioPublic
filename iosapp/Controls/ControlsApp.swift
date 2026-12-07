@@ -19,7 +19,7 @@ struct RaizView: View {
     var body: some View {
         Group {
             if let conta = sessao.conta {
-                AbasView(conta: conta)
+                AbasView(conta: conta).novidadesAoAbrir()
             } else if sessao.temToken {
                 CarregandoView()
             } else {

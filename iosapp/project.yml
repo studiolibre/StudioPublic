@@ -63,6 +63,7 @@ targets:
     sources:
       - Jackbridge
       - StudioLibre/Tema.swift
+      - StudioLibre/Novidades.swift
     info:
       path: Jackbridge/Info.plist
       properties:
@@ -111,6 +112,7 @@ targets:
     sources:
       - Controls
       - StudioLibre/Tema.swift
+      - StudioLibre/Novidades.swift
     info:
       path: Controls/Info.plist
       properties:

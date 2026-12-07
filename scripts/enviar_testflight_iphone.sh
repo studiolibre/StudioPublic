@@ -62,6 +62,11 @@ xcodebuild -exportArchive -archivePath build/$ESQUEMA.xcarchive -exportPath buil
   -exportOptionsPlist build/ExportOptions.plist -allowProvisioningUpdates "${AUTH[@]}" 2>&1 | tail -25
 [ "${PIPESTATUS[0]}" = 0 ] || { echo "Falha no envio ao TestFlight."; exit 1; }
 echo "Enviado ao TestFlight (compilação $BUILD). A Apple leva alguns minutos para processar; depois a versão aparece no app TestFlight do iPhone."
+# Marca de versão: cada compilação enviada fica ligada ao commit (git tag -l 'ios-*'), para achar o que mudou e quando.
+NOME="$(echo "$ESQUEMA" | tr '[:upper:]' '[:lower:]')"; [ "$NOME" = "studiolibre" ] && NOME="health"
+if git tag "ios-$NOME-$BUILD" >/dev/null 2>&1; then
+  git push -q origin "ios-$NOME-$BUILD" >/dev/null 2>&1 && echo "Marca de versão ios-$NOME-$BUILD criada." || echo "Marca ios-$NOME-$BUILD criada só neste Mac (envie com git push --tags)."
+fi
 # Android beta (só no esquema principal): dispara a compilação no StudioPrivate (o APK fica só lá, substituindo o anterior).
 if [ "$ESQUEMA" = "StudioLibre" ] && command -v gh >/dev/null 2>&1; then
   gh workflow run android-beta.yml -R studiolibre/StudioPrivate -f ref=develop >/dev/null 2>&1 \

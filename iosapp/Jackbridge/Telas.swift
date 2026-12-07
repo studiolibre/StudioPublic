@@ -44,6 +44,9 @@ private struct ContaView: View {
 
     var body: some View {
         List {
+            Section {
+                NavigationLink("Novidades") { NovidadesView() }
+            }.grupoStudio()
             Section("Apple Casa") {
                 Text(estadoCasa).foregroundColor(Cor.texto)
                 if casa.situacao == .semPermissao {

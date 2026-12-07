@@ -14,6 +14,7 @@ struct JackbridgeApp: App {
         WindowGroup {
             CasaView().environmentObject(casa).environmentObject(tv)
                 .environmentObject(tuya).environmentObject(xiaomi).environmentObject(google).tint(Cor.acento)
+                .novidadesAoAbrir()
                 .task { await google.iniciar() }
                 .task { await AvisosCasa.pedirPermissao() }
                 .onChange(of: fase) { nova in

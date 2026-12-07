@@ -57,6 +57,7 @@ struct RaizView: View {
                 .tabItem { Label("Prontuário", systemImage: "doc.text") }.tag(3)
         }
         .fullScreenCover(isPresented: Binding(get: { !estado.primeirosPassosConcluidos }, set: { _ in })) { PrimeirosPassosView().environmentObject(estado).tint(Cor.acento) }
+        .novidadesAoAbrir(ativo: estado.primeirosPassosConcluidos)
         .onChange(of: estado.primeirosPassosConcluidos) { feito in if feito { Task { await prepararNotificacoes(); await estado.atualizarSugestoes() } } }
         .task { if estado.primeirosPassosConcluidos { await prepararNotificacoes() }; await estado.atualizarSugestoes() }
         .onChange(of: fase) { nova in if nova == .active { Task { await estado.atualizarSugestoes(); await Lembretes.reagendar() } } }
@@ -203,6 +204,7 @@ struct ContaView: View {
             }
             Section {
                 NavigationLink("Perfil de saúde") { PerfilView() }
+                NavigationLink("Novidades") { NovidadesView() }
                 NavigationLink("Ajustes") { AjustesView() }
             }.grupoStudio()
             Section {

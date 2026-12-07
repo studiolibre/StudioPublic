@@ -1,0 +1,24 @@
+[
+  {
+    "id": 1,
+    "data": "2026-12-07",
+    "titulo": "Perfil e primeiros passos",
+    "itens": [
+      "Na primeira abertura o app leva a dois passos: permissões de saúde e perfil.",
+      "O nome agora é preenchido no Perfil de saúde e aparece em Conta, só para leitura.",
+      "A data de nascimento tem seletor próprio e o botão de salvar logo abaixo.",
+      "Condições, cirurgias e alergias são adicionadas e removidas dentro do app.",
+      "Mais opções de fase da vida para homens e mulheres, e atividade sexual com a opção Assexual.",
+      "Os textos das permissões do sistema citam o Studio Health."
+    ]
+  },
+  {
+    "id": 2,
+    "data": "2026-12-07",
+    "titulo": "Novidades",
+    "itens": [
+      "Depois de cada atualização o app mostra o que mudou.",
+      "O botão Novidades, em Conta, guarda o histórico de mudanças."
+    ]
+  }
+]
