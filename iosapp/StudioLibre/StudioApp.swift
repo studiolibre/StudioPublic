@@ -52,6 +52,11 @@ final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCent
             }
             return
         }
+        if conteudo.userInfo["destino"] as? String == "app_saude" {
+            Task { @MainActor in Estado.compartilhado.destino = "resumo"; if let u = URL(string: "x-apple-health://") { UIApplication.shared.open(u) } }
+            completionHandler()
+            return
+        }
         if let d = conteudo.userInfo["destino"] as? String {
             Task { @MainActor in Estado.compartilhado.destino = d }
         }

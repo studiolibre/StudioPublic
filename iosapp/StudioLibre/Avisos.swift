@@ -21,6 +21,14 @@ enum Avisos {
         try? await centro.add(UNNotificationRequest(identifier: "parado", content: conteudo, trigger: gatilho))
     }
 
+    /// Texto em português para o erro de permissão do app Saúde (o texto técnico do sistema vem em inglês).
+    static func explicarPermissao(_ motivo: String, notificacao: Bool = true) -> String? {
+        let m = motivo.lowercased()
+        guard m.contains("authorization") || m.contains("not determined") || m.contains("denied") || m.contains("permiss") else { return nil }
+        let base = "O Studio Health ainda não tem permissão para ler os seus dados do app Saúde."
+        return notificacao ? base + " Toque aqui para abrir o app Saúde e permitir o acesso." : base + " Abra o app Saúde e permita o acesso."
+    }
+
     /// Falha na coleta em segundo plano: no máximo um aviso a cada 6 horas.
     static func falhou(_ motivo: String) async {
         let chave = "ultimoAvisoFalha"
@@ -28,8 +36,13 @@ enum Avisos {
         UserDefaults.standard.set(Date(), forKey: chave)
         let conteudo = UNMutableNotificationContent()
         conteudo.title = "Falha na coleta de saúde"
-        let fim = motivo.hasSuffix(".") ? motivo : motivo + "."
-        conteudo.body = "A coleta automática não funcionou: \(fim) Abra o Studio Health para tentar de novo."
+        if let p = explicarPermissao(motivo) {
+            conteudo.body = p
+            conteudo.userInfo = ["destino": "app_saude"]
+        } else {
+            let fim = motivo.hasSuffix(".") ? motivo : motivo + "."
+            conteudo.body = "A coleta automática não funcionou: \(fim) Abra o Studio Health para tentar de novo."
+        }
         conteudo.sound = .default
         try? await centro.add(UNNotificationRequest(identifier: "falha", content: conteudo, trigger: nil))
     }

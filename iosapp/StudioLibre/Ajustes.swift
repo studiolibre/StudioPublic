@@ -40,7 +40,14 @@ struct DadosView: View {
                 if !estado.conectado { Text("Entre na sua conta, pelo menu Conta, para começar a coletar.") }
             }.grupoStudio()
             if let erro = estado.erro {
-                Section("Alerta") { Text(erro).foregroundColor(Cor.erro) }.grupoStudio()
+                Section("Alerta") {
+                    Text(Avisos.explicarPermissao(erro, notificacao: false) ?? erro).foregroundColor(Cor.erro)
+                    if Avisos.explicarPermissao(erro) != nil {
+                        Button("Abrir o app Saúde") {
+                            if let u = URL(string: "x-apple-health://") { UIApplication.shared.open(u) }
+                        }.botaoStudio(.secundario)
+                    }
+                }.grupoStudio()
             }
             if let mensagem = estado.mensagem { Section { Text(mensagem) }.grupoStudio() }
             if Redator.disponivel {
