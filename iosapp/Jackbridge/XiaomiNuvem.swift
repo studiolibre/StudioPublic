@@ -125,13 +125,21 @@ enum XiaomiNuvem {
     private static func entrar(usuario: String, senha: String) async throws -> Sessao {
         let (rede, armazem) = novaSessao()
         restaurarCookies(em: armazem)
-        cookie("userId", usuario, em: armazem)
+        if !(armazem.cookies ?? []).contains(where: { $0.name == "userId" }) { cookie("userId", usuario, em: armazem) }
         cookie("sdkVersion", "3.8.6", em: armazem)
         cookie("deviceId", idDoAparelho, em: armazem)
         do {
             // Passo 1: pede a assinatura de entrada.
             let (d1, _) = try await rede.data(from: URL(string: "https://account.xiaomi.com/pass/serviceLogin?sid=xiaomiio&_json=true")!)
-            let assinatura = (json(d1)?["_sign"] as? String) ?? ""
+            let r1 = json(d1)
+            // Depois da verificação, o cookie de sessão faz esta primeira resposta já trazer a chave e o endereço de retorno.
+            if let ss = r1?["ssecurity"] as? String, !ss.isEmpty, let loc = r1?["location"] as? String, !loc.isEmpty, let u = URL(string: loc) {
+                _ = try await rede.data(from: u)
+                if let t = armazem.cookies?.first(where: { $0.name == "serviceToken" && !$0.value.isEmpty })?.value {
+                    return Sessao(userId: "\(r1?["userId"] ?? usuario)", servico: t, ssecurity: ss)
+                }
+            }
+            let assinatura = (r1?["_sign"] as? String) ?? ""
             // Passo 2: envia o usuário e o resumo (MD5) da senha.
             var pedido = URLRequest(url: URL(string: "https://account.xiaomi.com/pass/serviceLoginAuth2")!)
             pedido.httpMethod = "POST"
