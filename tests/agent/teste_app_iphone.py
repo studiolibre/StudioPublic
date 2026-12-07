@@ -123,7 +123,7 @@ confere("Ajustes tem Permissões: confere a situação de cada uma e pede todas 
 pp = (RAIZ / "iosapp/StudioLibre/Perfil.swift").read_text(encoding="utf-8")
 tl = (RAIZ / "iosapp/StudioLibre/Telas.swift").read_text(encoding="utf-8")
 ps = (RAIZ / "iosapp/StudioLibre/PrimeirosPassos.swift").read_text(encoding="utf-8")
-confere("Perfil: nome, data de nascimento em seletor com o botão logo abaixo e atividade/fase vindas do servidor", 'TextField("Nome"' in pp and "DatePicker(" in pp and 'TextField("Data de nascimento' not in pp and pp.index("DatePicker(") < pp.index('Button("Salvar data de nascimento")') < pp.index('Picker("Tipo sanguíneo"'))
+confere("Perfil: nome, data de nascimento em seletor salvo sozinho (sem botão que some) e atividade/fase vindas do servidor", 'TextField("Nome"' in pp and "DatePicker(" in pp and 'TextField("Data de nascimento' not in pp and 'Button("Salvar data de nascimento")' not in pp and "agendarGravacaoDaData" in pp and "fecharPendencias" in pp and pp.index("DatePicker(") < pp.index('Picker("Tipo sanguíneo"'))
 confere("Perfil: condições, cirurgias e alergias se adicionam e removem no app, sem mandar para a web", "adicionarItemPerfil" in pp and "removerItemPerfil" in pp and "Studio Health na web" not in pp)
 confere("Conta mostra o nome do Perfil só para leitura, sem campo de texto", "nomeDoPerfil" in tl and 'TextField("Seu nome"' not in tl and "nomeDaPessoa" not in tl)
 confere("Primeira abertura: primeiros passos com permissões de saúde e perfil, antes das notificações", "primeirosPassosConcluidos" in tl and "fullScreenCover" in tl and "SecaoPermissoes()" in ps and "PerfilView()" in ps and "saudeEmOrdem" in ps)
