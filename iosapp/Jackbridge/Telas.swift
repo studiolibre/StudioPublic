@@ -173,7 +173,7 @@ private struct PaginaTelevisao: View {
 
     var body: some View {
         List {
-            Section("Televisão") {
+            Section {
                 if let d = tv.dados {
                     NavigationLink {
                         ControleTVView()

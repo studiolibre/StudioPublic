@@ -183,31 +183,30 @@ struct AdicionarLampadaTuyaView: View {
     }
 }
 
-/// Seção da lista de aparelhos com as lâmpadas da conta.
+/// Lâmpadas pareadas pela conta do Jackbridge. A conta em si fica só no menu Conta.
 struct SecaoDeLampadasTuya: View {
     @EnvironmentObject var tuya: Tuya
     @State private var removendo: LampadaTuya?
 
     var body: some View {
-        Section("Lâmpadas") {
-            if !tuya.logado {
-                EscolhaDeContaTuya()
-            } else if tuya.lampadas.isEmpty {
-                Text("Nenhuma lâmpada na conta. Toque em Adicionar, Lâmpada Wi-Fi.").foregroundColor(Cor.suave)
-            }
-            ForEach(tuya.lampadas) { l in
-                LinhaLampadaTuya(lampada: l, remover: { removendo = l })
-            }
-            if tuya.logado {
-                Text("Conta: \(tuya.email)").font(.footnote).foregroundColor(Cor.suave)
-                Button("Sair da conta dos aparelhos") { tuya.sair() }.botaoStudio(.secundario)
-            }
+        if !tuya.logado || tuya.lampadas.isEmpty {
+            Section {
+                Text(tuya.logado ? "Nenhuma lâmpada Wi-Fi. Toque em Adicionar, Lâmpada Wi-Fi." : "Para usar lâmpadas Wi-Fi, entre na conta dos aparelhos no menu Conta.")
+                    .foregroundColor(Cor.suave)
+            }.grupoStudio()
         }
-        .grupoStudio()
-        .confirmationDialog("Remover \(removendo?.nome ?? "lâmpada")?", isPresented: Binding(get: { removendo != nil }, set: { if !$0 { removendo = nil } }), titleVisibility: .visible) {
-            Button("Remover lâmpada", role: .destructive) { if let l = removendo { tuya.remover(l) }; removendo = nil }
-            Button("Cancelar", role: .cancel) { removendo = nil }
-        } message: { Text("A lâmpada sai da conta e precisa ser pareada de novo para voltar.") }
+        if !tuya.lampadas.isEmpty {
+            Section {
+                ForEach(tuya.lampadas) { l in
+                    LinhaLampadaTuya(lampada: l, remover: { removendo = l })
+                }
+            }
+            .grupoStudio()
+            .confirmationDialog("Remover \(removendo?.nome ?? "lâmpada")?", isPresented: Binding(get: { removendo != nil }, set: { if !$0 { removendo = nil } }), titleVisibility: .visible) {
+                Button("Remover lâmpada", role: .destructive) { if let l = removendo { tuya.remover(l) }; removendo = nil }
+                Button("Cancelar", role: .cancel) { removendo = nil }
+            } message: { Text("A lâmpada sai da conta e precisa ser pareada de novo para voltar.") }
+        }
     }
 }
 
