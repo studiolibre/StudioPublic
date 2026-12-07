@@ -148,12 +148,21 @@ final class Televisao: ObservableObject {
 
     func atualizarEstado() async {
         guard let d = dados else { return }
-        if let (novo, energia) = await Self.consultar(d.ip, tempo: 2) {
+        let resposta = await Self.consultar(d.ip, tempo: 2)
+        AvisosCasa.conferir(fonte: "tv", [Dispositivo(chave: "tv-" + d.ip, nome: d.nome, local: "Televisão", alcancavel: resposta != nil)])
+        if let (novo, energia) = resposta {
             ligada = (energia ?? "on").lowercased() != "standby"
             if novo.mac != d.mac && !novo.mac.isEmpty { escolher(DadosDaTV(ip: d.ip, nome: novo.nome, modelo: novo.modelo, mac: novo.mac)) }
         } else {
             ligada = false
         }
+    }
+
+    /// Conferência sem tela (segundo plano): consulta a televisão pareada, se houver, e entrega o resultado ao vigia.
+    nonisolated static func verificarSalva() async {
+        guard let d = UserDefaults.standard.data(forKey: chaveDados), let tv = try? JSONDecoder().decode(DadosDaTV.self, from: d) else { return }
+        let resposta = await consultar(tv.ip, tempo: 3)
+        AvisosCasa.conferir(fonte: "tv", [Dispositivo(chave: "tv-" + tv.ip, nome: tv.nome, local: "Televisão", alcancavel: resposta != nil)])
     }
 
     // MARK: Controle

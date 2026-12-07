@@ -8,12 +8,20 @@ import UserNotifications
 struct AvisoCasa: Equatable {
     enum Tipo: String { case novo, foraDoAr, devolta }
     let tipo: Tipo
-    let id: UUID
+    let id: String
     let titulo: String
     let texto: String
 }
 
-/// Compara os aparelhos de agora com o que foi visto antes e diz o que merece aviso: aparelho novo, aparelho que ficou fora do ar
+/// Um dispositivo de qualquer fonte (Apple Casa, Tuya, Google Home, televisão, aspirador Xiaomi), como o vigia o enxerga.
+struct Dispositivo: Equatable {
+    let chave: String
+    let nome: String
+    let local: String
+    let alcancavel: Bool
+}
+
+/// Compara os dispositivos de agora com o que foi visto antes e diz o que merece aviso: aparelho novo, aparelho que ficou fora do ar
 /// por mais de FORA_MINIMO segundos e aparelho que voltou depois de avisado. A primeira leitura só grava o ponto de partida (sem avisos).
 /// A lógica é pura (recebe o estado e a hora) para poder ser testada sem o HomeKit.
 struct VigiaCasa {
@@ -27,29 +35,30 @@ struct VigiaCasa {
     var vistos: [String: Visto]
     var iniciado: Bool
 
-    mutating func conferir(_ atuais: [Aparelho], agora: Date) -> [AvisoCasa] {
+    /// `foraMinimo`: segundos fora do ar antes de avisar. Quem some de uma lista (carregando, sem rede) mantém o último estado, para não virar "novo" ao voltar.
+    mutating func conferir(_ atuais: [Dispositivo], agora: Date, foraMinimo: Double = VigiaCasa.FORA_MINIMO) -> [AvisoCasa] {
         var avisos: [AvisoCasa] = []
-        var novos: [String: Visto] = [:]
+        var novos = vistos
         for a in atuais {
-            let chave = a.id.uuidString
+            let chave = a.chave
             var v = vistos[chave] ?? Visto(nome: a.nome, foraDesde: nil, avisado: false)
             v.nome = a.nome
             if iniciado && vistos[chave] == nil {
-                avisos.append(AvisoCasa(tipo: .novo, id: a.id, titulo: "Novo dispositivo detectado",
-                                        texto: "\(a.nome) (\(a.comodo)) foi encontrado na casa."))
+                avisos.append(AvisoCasa(tipo: .novo, id: chave, titulo: "Novo dispositivo detectado",
+                                        texto: "\(a.nome) (\(a.local)) foi encontrado na casa."))
             }
             if a.alcancavel {
                 if v.avisado {
-                    avisos.append(AvisoCasa(tipo: .devolta, id: a.id, titulo: "Dispositivo de volta", texto: "\(a.nome) voltou a responder."))
+                    avisos.append(AvisoCasa(tipo: .devolta, id: chave, titulo: "Dispositivo de volta", texto: "\(a.nome) voltou a responder."))
                 }
                 v.foraDesde = nil
                 v.avisado = false
             } else {
                 if v.foraDesde == nil { v.foraDesde = agora.timeIntervalSince1970 }
-                if !v.avisado, let desde = v.foraDesde, agora.timeIntervalSince1970 - desde >= Self.FORA_MINIMO {
+                if !v.avisado, let desde = v.foraDesde, agora.timeIntervalSince1970 - desde >= foraMinimo {
                     v.avisado = true
-                    avisos.append(AvisoCasa(tipo: .foraDoAr, id: a.id, titulo: "Dispositivo fora do ar",
-                                            texto: "\(a.nome) (\(a.comodo)) deixou de responder."))
+                    avisos.append(AvisoCasa(tipo: .foraDoAr, id: chave, titulo: "Dispositivo fora do ar",
+                                            texto: "\(a.nome) (\(a.local)) deixou de responder."))
                 }
             }
             novos[chave] = v
@@ -62,22 +71,26 @@ struct VigiaCasa {
 
 /// Guarda o ponto de partida no aparelho, envia as notificações locais e agenda a conferência em segundo plano.
 /// O iOS decide quando a conferência em segundo plano roda (em geral a cada algumas dezenas de minutos); com o app aberto ela roda a cada leitura da casa.
-/// Cobre só o que a Apple Casa enxerga: televisão, Xiaomi, Tuya e Google ligados por outro caminho não entram nesta conferência.
+/// Fontes: Apple Casa, Tuya, Google Home, televisão e aspiradores Xiaomi. Em segundo plano rodam Apple Casa, Xiaomi (rede local) e televisão; Tuya e Google só
+/// são conferidos com o app aberto, porque dependem da sessão da conta.
 enum AvisosCasa {
     static let tarefa = "io.studiolibre.jackbridge.verificar"
-    private static let chaveVistos = "vigia_casa_vistos"
-    private static let chaveIniciado = "vigia_casa_iniciado"
+    /// Fontes vigiadas e quanto tempo fora do ar antes de avisar. A televisão leva horas: em espera ou desligada da tomada ela deixa de responder sem estar com defeito.
+    static let LIMITE_TV: Double = 4 * 3600
 
-    private static func carregar() -> VigiaCasa {
+    private static func chaveVistos(_ f: String) -> String { f == "apple" ? "vigia_casa_vistos" : "vigia_\(f)_vistos" }
+    private static func chaveIniciado(_ f: String) -> String { f == "apple" ? "vigia_casa_iniciado" : "vigia_\(f)_iniciado" }
+
+    private static func carregar(_ fonte: String) -> VigiaCasa {
         let d = UserDefaults.standard
-        let vistos = (d.data(forKey: chaveVistos)).flatMap { try? JSONDecoder().decode([String: VigiaCasa.Visto].self, from: $0) } ?? [:]
-        return VigiaCasa(vistos: vistos, iniciado: d.bool(forKey: chaveIniciado))
+        let vistos = (d.data(forKey: chaveVistos(fonte))).flatMap { try? JSONDecoder().decode([String: VigiaCasa.Visto].self, from: $0) } ?? [:]
+        return VigiaCasa(vistos: vistos, iniciado: d.bool(forKey: chaveIniciado(fonte)))
     }
 
-    private static func gravar(_ v: VigiaCasa) {
+    private static func gravar(_ v: VigiaCasa, _ fonte: String) {
         let d = UserDefaults.standard
-        if let dados = try? JSONEncoder().encode(v.vistos) { d.set(dados, forKey: chaveVistos) }
-        d.set(v.iniciado, forKey: chaveIniciado)
+        if let dados = try? JSONEncoder().encode(v.vistos) { d.set(dados, forKey: chaveVistos(fonte)) }
+        d.set(v.iniciado, forKey: chaveIniciado(fonte))
     }
 
     /// Pede a permissão de notificação uma única vez; o sistema só a mostra na primeira chamada.
@@ -88,12 +101,17 @@ enum AvisosCasa {
         }
     }
 
-    /// Confere a lista atual e notifica o que mudou. Só confere com a casa pronta (lista vazia por carregamento não pode virar "tudo sumiu").
-    static func conferir(_ aparelhos: [Aparelho]) {
-        var v = carregar()
-        let avisos = v.conferir(aparelhos, agora: Date())
-        gravar(v)
+    /// Confere a lista de uma fonte ("apple", "tuya", "google", "tv", "xiaomi") e notifica o que mudou.
+    static func conferir(fonte: String, _ dispositivos: [Dispositivo]) {
+        var v = carregar(fonte)
+        let avisos = v.conferir(dispositivos, agora: Date(), foraMinimo: fonte == "tv" ? LIMITE_TV : VigiaCasa.FORA_MINIMO)
+        gravar(v, fonte)
         for a in avisos { notificar(a) }
+    }
+
+    /// Apple Casa: converte os aparelhos da leitura atual.
+    static func conferir(_ aparelhos: [Aparelho]) {
+        conferir(fonte: "apple", aparelhos.map { Dispositivo(chave: $0.id.uuidString, nome: $0.nome, local: $0.comodo, alcancavel: $0.alcancavel) })
     }
 
     private static func notificar(_ a: AvisoCasa) {
@@ -103,7 +121,7 @@ enum AvisosCasa {
         c.sound = .default
         c.threadIdentifier = "casa"
         c.interruptionLevel = a.tipo == .foraDoAr ? .timeSensitive : .active
-        let pedido = UNNotificationRequest(identifier: "casa-\(a.tipo.rawValue)-\(a.id.uuidString)", content: c, trigger: nil)
+        let pedido = UNNotificationRequest(identifier: "casa-\(a.tipo.rawValue)-\(a.id)", content: c, trigger: nil)
         UNUserNotificationCenter.current().add(pedido)
     }
 
@@ -124,6 +142,8 @@ enum AvisosCasa {
             if casa.situacao == .pronta {
                 await casa.reler()
             }
+            await Xiaomi().verificarPresenca()
+            await Televisao.verificarSalva()
             t.setTaskCompleted(success: casa.situacao == .pronta)
         }
         t.expirationHandler = { trabalho.cancel(); t.setTaskCompleted(success: false) }

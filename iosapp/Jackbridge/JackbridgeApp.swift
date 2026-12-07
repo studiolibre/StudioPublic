@@ -18,6 +18,7 @@ struct JackbridgeApp: App {
                 .task { await AvisosCasa.pedirPermissao() }
                 .onChange(of: fase) { nova in
                     if nova == .background { AvisosCasa.agendar() }
+                    if nova == .active { Task { await xiaomi.verificarPresenca(); await tv.atualizarEstado() } }
                 }
         }
     }

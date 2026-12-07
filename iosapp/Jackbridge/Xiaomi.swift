@@ -194,6 +194,25 @@ final class Xiaomi: ObservableObject {
 
     private func anunciar(_ t: String) { UIAccessibility.post(notification: .announcement, argument: t) }
 
+    /// Pergunta a cada aspirador salvo se ele responde na rede e entrega o resultado ao vigia de avisos.
+    func verificarPresenca() async {
+        var lista: [Dispositivo] = []
+        for a in aspiradores {
+            let legado = a.protocolo == "legado"
+            var responde = true
+            do {
+                _ = try await Miio.chamar(ip: a.ip, tokenHex: token(a), metodo: legado ? "get_status" : "get_properties",
+                                          parametros: legado ? [] : [["did": "0", "siid": 2, "piid": 1]])
+            } catch Miio.Falha.semResposta {
+                responde = false
+            } catch {
+                responde = true   // respondeu, ainda que com erro: está na rede
+            }
+            lista.append(Dispositivo(chave: "xiaomi-" + a.ip, nome: a.nome, local: "Aspirador Xiaomi", alcancavel: responde))
+        }
+        AvisosCasa.conferir(fonte: "xiaomi", lista)
+    }
+
     func procurar() async {
         procurando = true
         aviso = ""

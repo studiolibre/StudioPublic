@@ -171,6 +171,7 @@ final class Tuya: NSObject, ObservableObject, ThingSmartActivatorDelegate, Thing
                 }
                 return l
             }
+            AvisosCasa.conferir(fonte: "tuya", self.lampadas.map { Dispositivo(chave: "tuya-" + $0.id, nome: $0.nome, local: "Lâmpada Tuya", alcancavel: $0.online) })
         }
     }
 

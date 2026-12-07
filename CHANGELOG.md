@@ -6,7 +6,7 @@ Registro dos recursos do StudioLibre, do mais recente ao mais antigo. Cada recur
 
 - Studio Health (iPhone): o perfil tem mais opções de fase da vida para homens e mulheres (adulto, paternidade recente, gestante, pós-parto, amamentando, entre outras) e a atividade sexual inclui Assexual; o texto das permissões do sistema cita o Studio Health.
 - Studio Controls (iPhone): notificações de serviço fora do ar (e de volta), nova mensagem de suporte, convite aceito, convidado adicionado, alterado, removido ou que saiu do app. O toque abre a aba correspondente.
-- Studio Jackbridge (iPhone): notificações locais quando um dispositivo da Apple Casa fica fora do ar por mais de 3 minutos, volta a responder ou é detectado como novo. A conferência roda com o app aberto e, em segundo plano, nos horários que o iOS permitir.
+- Studio Jackbridge (iPhone): notificações locais quando um dispositivo fica fora do ar por mais de 3 minutos, volta a responder ou é detectado como novo, para Apple Casa, lâmpadas Tuya, Google Home, aspiradores Xiaomi e televisão (a televisão só avisa depois de 4 horas sem responder, pois em espera ela pode deixar de responder). A conferência roda com o app aberto e, em segundo plano, nos horários que o iOS permitir (Apple Casa, Xiaomi e televisão; Tuya e Google só com o app aberto).
 - Studio Health (iPhone): em Ajustes, a seção Permissões mostra a situação do app Saúde, das notificações, do Calendário, dos Lembretes e da câmera, e pede todas de uma vez. Falta de permissão de um tipo de dado não interrompe mais a coleta.
 
 ## 2026-12-06

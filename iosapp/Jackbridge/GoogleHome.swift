@@ -95,6 +95,7 @@ final class GoogleCasa: ObservableObject {
             }
             lampadas = luzes.sorted { $0.nome.localizedCaseInsensitiveCompare($1.nome) == .orderedAscending }
             outrosAparelhos = outros
+            AvisosCasa.conferir(fonte: "google", lampadas.map { Dispositivo(chave: "google-" + $0.id, nome: $0.nome, local: "Google Home", alcancavel: true) })
         } catch {
             aviso = "Não foi possível ler os aparelhos do Google Home."
         }
