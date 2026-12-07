@@ -63,7 +63,8 @@ enum Envio {
                 estado.enviando = false
                 if origem == .manual { UIAccessibility.post(notification: .announcement, argument: texto) }
             }
-            if origem == .automatica, await estado.avisos { await Avisos.falhou(texto) }
+            // Sem aviso quando é só permissão do Saúde em segundo plano: a próxima coleta tenta de novo e a tela de Ajustes explica.
+            if origem == .automatica, await estado.avisos, Avisos.explicarPermissao(texto) == nil { await Avisos.falhou(texto) }
         }
     }
 }

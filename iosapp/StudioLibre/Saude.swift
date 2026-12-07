@@ -65,6 +65,12 @@ final class Saude {
         return s
     }
 
+    /// Um tipo sem permissão definida não derruba a coleta inteira: ele fica de fora e os demais seguem.
+    static func semAutorizacao(_ erro: Error) -> Bool {
+        let e = erro as NSError
+        return e.domain == HKErrorDomain && (e.code == HKError.errorAuthorizationNotDetermined.rawValue || e.code == HKError.errorAuthorizationDenied.rawValue)
+    }
+
     func pedirPermissao() async throws {
         guard disponivel else { throw ErroStudio.semSaude }
         try await loja.requestAuthorization(toShare: [], read: tiposLeitura)
@@ -176,7 +182,7 @@ final class Saude {
         let lista: [HKWorkout] = try await withCheckedThrowingContinuation { cont in
             let p = HKQuery.predicateForSamples(withStart: inicio, end: Date(), options: [])
             let q = HKSampleQuery(sampleType: HKObjectType.workoutType(), predicate: p, limit: HKObjectQueryNoLimit, sortDescriptors: nil) { _, res, erro in
-                if let erro = erro { cont.resume(throwing: erro); return }
+                if let erro = erro { if Saude.semAutorizacao(erro) { cont.resume(returning: []) } else { cont.resume(throwing: erro) }; return }
                 cont.resume(returning: (res as? [HKWorkout]) ?? [])
             }
             loja.execute(q)
@@ -234,7 +240,7 @@ final class Saude {
             let q = HKStatisticsCollectionQuery(quantityType: tipo, quantitySamplePredicate: nil, options: opcoes,
                                                 anchorDate: inicio, intervalComponents: intervalo)
             q.initialResultsHandler = { _, resultado, erro in
-                if let erro = erro { cont.resume(throwing: erro); return }
+                if let erro = erro { if Saude.semAutorizacao(erro) { cont.resume(returning: []) } else { cont.resume(throwing: erro) }; return }
                 var itens: [(Date, Double)] = []
                 resultado?.enumerateStatistics(from: inicio, to: Date()) { est, _ in
                     if let v = valor(est) { itens.append((est.startDate, v)) }
@@ -251,7 +257,7 @@ final class Saude {
                                                 options: [.discreteAverage, .discreteMin, .discreteMax],
                                                 anchorDate: inicio, intervalComponents: DateComponents(hour: 1))
             q.initialResultsHandler = { _, resultado, erro in
-                if let erro = erro { cont.resume(throwing: erro); return }
+                if let erro = erro { if Saude.semAutorizacao(erro) { cont.resume(returning: []) } else { cont.resume(throwing: erro) }; return }
                 var itens: [[String: Any]] = []
                 resultado?.enumerateStatistics(from: inicio, to: Date()) { est, _ in
                     guard let media = est.averageQuantity()?.doubleValue(for: unidade) else { return }
@@ -270,7 +276,7 @@ final class Saude {
         let amostras: [HKCategorySample] = try await withCheckedThrowingContinuation { cont in
             let p = HKQuery.predicateForSamples(withStart: inicio, end: Date(), options: [])
             let q = HKSampleQuery(sampleType: sono, predicate: p, limit: HKObjectQueryNoLimit, sortDescriptors: nil) { _, res, erro in
-                if let erro = erro { cont.resume(throwing: erro); return }
+                if let erro = erro { if Saude.semAutorizacao(erro) { cont.resume(returning: []) } else { cont.resume(throwing: erro) }; return }
                 cont.resume(returning: (res as? [HKCategorySample]) ?? [])
             }
             loja.execute(q)
