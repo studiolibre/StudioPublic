@@ -6,7 +6,7 @@ Regra (versionamento semântico, MAJOR.MINOR.PATCH), aplicada às entradas em or
   identidade visual refeita, versão que deixa de falar com o servidor antigo): MAJOR sobe, MINOR e PATCH voltam a zero.
 - "recurso": função, tela ou aviso novo que a pessoa percebe: MINOR sobe, PATCH volta a zero.
 - "correcao": correção, ajuste de texto ou de desempenho, sem função nova: PATCH sobe.
-Uso: python3 scripts/versao_do_app.py <StudioLibre|Controls|Jackbridge>   (imprime a versão, por exemplo 1.2.0)
+Uso: python3 scripts/versao_do_app.py <StudioLibre|Controls|Jackbridge|Android>   (imprime a versão, por exemplo 1.2.0)
 """
 import json
 import sys
@@ -30,12 +30,17 @@ def versao(entradas: list) -> str:
     return f"{maior}.{menor}.{ajuste}"
 
 
+def arquivo(pasta: str) -> Path:
+    raiz = Path(__file__).resolve().parents[1]
+    return raiz / "androidapp" / "Novidades.json" if pasta == "Android" else raiz / "iosapp" / pasta / "Novidades.json"
+
+
 def do_app(pasta: str) -> str:
-    arq = Path(__file__).resolve().parents[1] / "iosapp" / pasta / "Novidades.json"
+    arq = arquivo(pasta)
     return versao(json.loads(arq.read_text(encoding="utf-8")))
 
 
 if __name__ == "__main__":
     if len(sys.argv) != 2:
-        sys.exit("uso: versao_do_app.py <StudioLibre|Controls|Jackbridge>")
+        sys.exit("uso: versao_do_app.py <StudioLibre|Controls|Jackbridge|Android>")
     print(do_app(sys.argv[1]))

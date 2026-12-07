@@ -10,8 +10,9 @@ android {
         applicationId = "io.studiolibre.health"
         minSdk = 28
         targetSdk = 34
-        versionCode = 1
-        versionName = "1.0"
+        // Versão e compilação vêm do fluxo de build (-PversaoNome e -PversaoCodigo): a versão sai do histórico de novidades e a compilação é o contador de execuções.
+        versionCode = (project.findProperty("versaoCodigo") as String?)?.toIntOrNull() ?: 1
+        versionName = (project.findProperty("versaoNome") as String?) ?: "1.0"
     }
     buildTypes {
         release { isMinifyEnabled = false }

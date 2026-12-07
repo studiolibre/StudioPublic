@@ -281,3 +281,15 @@ def iniciar_vigia() -> None:
                 sys.stderr.write(f"vigia de serviços: {type(ex).__name__}\n")
             time.sleep(INTERVALO_VIGIA_S)
     threading.Thread(target=laco, daemon=True, name="vigia-servicos").start()
+
+    def laco_android():
+        # Aviso por e-mail de compilação nova do Android: em fio próprio, porque baixar o APK pode demorar e não pode atrasar o vigia dos serviços.
+        time.sleep(ESPERA_VIGIA_S)
+        while True:
+            try:
+                import studio_apk
+                studio_apk.verificar()
+            except Exception as ex:  # o aviso nunca pode derrubar o servidor
+                sys.stderr.write(f"aviso do Android: {type(ex).__name__}\n")
+            time.sleep(60)
+    threading.Thread(target=laco_android, daemon=True, name="aviso-android").start()

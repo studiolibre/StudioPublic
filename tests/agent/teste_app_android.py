@@ -54,6 +54,12 @@ confere("o público não tem fluxo que publique o APK", not (RAIZ / ".github" / 
 confere("tipo de compilação beta no Gradle", 'create("beta")' in (APP / "app" / "build.gradle.kts").read_text(encoding="utf-8"))
 if fluxo is not None:
     confere("fluxo de build do APK beta fica só no repositório privado", "assembleBeta" in fluxo and "androidapp" in fluxo and "android-beta" in fluxo)
+confere("versão e compilação do Android vêm do fluxo (histórico de novidades e contador de execuções)", "versaoCodigo" in gradle and "versaoNome" in gradle)
+import json as _json
+_nov = _json.loads((APP / "Novidades.json").read_text(encoding="utf-8"))
+confere("novidades do Android: entradas com id, título, itens e tipo válido", all({"id", "titulo", "itens", "tipo"} <= set(e) and e["tipo"] in ("grande", "recurso", "correcao") for e in _nov) and len({e["id"] for e in _nov}) == len(_nov))
+if fluxo is not None:
+    confere("o fluxo publica o APK junto do android-beta.json com a compilação", "android-beta.json" in fluxo and "GITHUB_RUN_NUMBER" in fluxo and "versao_do_app.py Android" in fluxo)
 confere("sem segredo no projeto", not re.search(r"(?i)(api[_-]?key|secret|password)\s*=\s*\"[^\"]+\"", todo + gradle))
 print("falhas:", falhas)
 sys.exit(1 if falhas else 0)
