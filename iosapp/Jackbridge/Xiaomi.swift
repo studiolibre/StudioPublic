@@ -272,10 +272,12 @@ final class Xiaomi: ObservableObject {
             return true
         } catch XiaomiNuvem.Falha.credenciais {
             aviso = "E-mail ou senha incorretos."
-        } catch XiaomiNuvem.Falha.verificacao(let url) {
+        } catch XiaomiNuvem.Falha.recusada(let detalhe) {
+            aviso = "A Xiaomi recusou a entrada (\(detalhe))."
+        } catch XiaomiNuvem.Falha.verificacao(let url, let detalhe) {
             verificacaoURL = url
             aviso = depoisDaVerificacao
-                ? "A Xiaomi ainda pede verificação de segurança. Tente conectar de novo em alguns minutos."
+                ? "A Xiaomi ainda pede verificação de segurança (\(detalhe)). Tente conectar de novo em alguns minutos."
                 : "A Xiaomi pediu uma verificação de segurança. Conclua o código enviado; a entrada continua sozinha."
             if depoisDaVerificacao { verificacaoURL = nil }
         } catch XiaomiNuvem.Falha.captcha {

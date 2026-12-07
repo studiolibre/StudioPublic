@@ -14,8 +14,9 @@ enum XiaomiNuvem {
 
     enum Falha: Error {
         case credenciais
-        case verificacao(URL?)
+        case verificacao(URL?, String)
         case captcha
+        case recusada(String)
         case rede
         case sessao
     }
@@ -42,15 +43,26 @@ enum XiaomiNuvem {
         let ssecurity: String
     }
 
+    private static func codigoDaResposta(_ r: [String: Any]) -> String {
+        "código \(r["code"] ?? "?"), \((r["desc"] as? String) ?? "sem descrição")"
+    }
+
+    /// Mesmo agente de navegação no login e na janela de verificação, para a Xiaomi reconhecer o aparelho.
+    static var agente: String {
+        if let v = UserDefaults.standard.string(forKey: "xiaomi.agente") { return v }
+        let letras = Array("ABCDEF")
+        let v = "Android-7.1.1-1.0.0-ONEPLUS A3010-136-\(String((0..<13).map { _ in letras.randomElement()! })) APP/xiaomi.smarthome APPV/62830"
+        UserDefaults.standard.set(v, forKey: "xiaomi.agente")
+        return v
+    }
+
     private static func novaSessao() -> (URLSession, HTTPCookieStorage) {
         let armazem = HTTPCookieStorage()
         let cfg = URLSessionConfiguration.ephemeral
         cfg.httpCookieStorage = armazem
         cfg.httpCookieAcceptPolicy = .always
         cfg.httpShouldSetCookies = true
-        let letras = Array("ABCDEF")
-        let agente = String((0..<13).map { _ in letras.randomElement()! })
-        cfg.httpAdditionalHeaders = ["User-Agent": "Android-7.1.1-1.0.0-ONEPLUS A3010-136-\(agente) APP/xiaomi.smarthome APPV/62830"]
+        cfg.httpAdditionalHeaders = ["User-Agent": agente]
         return (URLSession(configuration: cfg), armazem)
     }
 
@@ -120,10 +132,13 @@ enum XiaomiNuvem {
             guard let r2 = json(d2) else { throw Falha.rede }
             if let aviso = r2["notificationUrl"] as? String, !aviso.isEmpty {
                 let completo = aviso.hasPrefix("http") ? aviso : "https://account.xiaomi.com" + aviso
-                throw Falha.verificacao(URL(string: completo))
+                throw Falha.verificacao(URL(string: completo), codigoDaResposta(r2))
             }
             if let captcha = r2["captchaUrl"] as? String, !captcha.isEmpty { throw Falha.captcha }
-            guard (r2["result"] as? String) == "ok" else { throw Falha.credenciais }
+            guard (r2["result"] as? String) == "ok" else {
+                if "\(r2["code"] ?? "")" == "70016" || "\(r2["code"] ?? "")" == "70002" { throw Falha.credenciais }
+                throw Falha.recusada(codigoDaResposta(r2))
+            }
             guard let ssecurity = r2["ssecurity"] as? String,
                   let local = r2["location"] as? String, !local.isEmpty, let url = URL(string: local) else { throw Falha.credenciais }
             let idUsuario = "\(r2["userId"] ?? "")"

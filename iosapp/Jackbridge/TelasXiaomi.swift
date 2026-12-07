@@ -97,6 +97,7 @@ struct VerificacaoXiaomiWeb: UIViewRepresentable {
         cfg.websiteDataStore = .nonPersistent()
         let web = WKWebView(frame: .zero, configuration: cfg)
         web.navigationDelegate = context.coordinator
+        web.customUserAgent = XiaomiNuvem.agente
         for (n, v) in [("userId", usuario), ("deviceId", XiaomiNuvem.idDoAparelho), ("sdkVersion", "3.8.6")] {
             if let c = HTTPCookie(properties: [.name: n, .value: v, .domain: ".xiaomi.com", .path: "/"]) { cfg.websiteDataStore.httpCookieStore.setCookie(c) }
         }
