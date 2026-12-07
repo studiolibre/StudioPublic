@@ -77,16 +77,63 @@ struct EscolhaDeContaTuya: View {
     }
 }
 
+/// Rede Wi-Fi usada no pareamento: já mostra a rede em que o iPhone está; só pede a senha. O iOS não permite conferir a senha sem trocar a rede do
+/// aparelho, então o app a guarda no Keychain e o pareamento é que confirma se ela está certa.
+struct RedeDoPareamentoView: View {
+    @Environment(\.dismiss) private var fechar
+    @StateObject private var wifi = RedeWifi()
+    @State private var outra = false
+    @State private var nomeDigitado = ""
+    @State private var senha = ""
+
+    private var nome: String { outra ? nomeDigitado : wifi.nome }
+    private var podeGuardar: Bool { !nome.trimmingCharacters(in: .whitespaces).isEmpty && !senha.isEmpty }
+
+    var body: some View {
+        List {
+            Section("Rede") {
+                if outra {
+                    TextField("Nome da rede", text: $nomeDigitado).autocorrectionDisabled().textInputAutocapitalization(.never)
+                    if !wifi.nome.isEmpty { Button("Usar a rede atual: \(wifi.nome)") { outra = false }.botaoStudio(.secundario) }
+                } else if !wifi.nome.isEmpty {
+                    Text("Rede atual: \(wifi.nome)").foregroundColor(Cor.texto)
+                    Button("Usar outra rede") { outra = true }.botaoStudio(.secundario)
+                } else {
+                    Text(wifi.negada ? "Sem acesso à rede atual. Permita a localização ao Jackbridge nos Ajustes do iPhone ou informe a rede." : "Procurando a rede atual.")
+                        .foregroundColor(Cor.suave)
+                    Button("Informar outra rede") { outra = true }.botaoStudio(.secundario)
+                }
+            }.grupoStudio()
+            Section("Senha") {
+                SecureField("Senha da rede", text: $senha).textContentType(.password)
+                Text("A rede precisa ser de 2,4 GHz. A senha fica guardada só neste iPhone. O iPhone não confirma a senha daqui; se ela estiver errada, o pareamento avisa.")
+                    .font(.footnote).foregroundColor(Cor.suave)
+                Button("Guardar rede") { guardar() }.botaoStudio(.principal).disabled(!podeGuardar)
+            }.grupoStudio()
+        }
+        .temaStudio()
+        .navigationTitle("Rede Wi-Fi")
+        .onAppear {
+            wifi.atualizar()
+            let guardada = Cofre.ler("wifi.rede") ?? ""
+            if !guardada.isEmpty { nomeDigitado = guardada; senha = Cofre.ler("wifi.senha") ?? "" }
+        }
+    }
+
+    private func guardar() {
+        let n = nome.trimmingCharacters(in: .whitespaces)
+        Cofre.gravar("wifi.rede", n)
+        Cofre.gravar("wifi.senha", senha)
+        UIAccessibility.post(notification: .announcement, argument: "Rede \(n) guardada.")
+        fechar()
+    }
+}
+
 /// Parear uma lâmpada nova pela rede Wi-Fi de 2,4 GHz.
 struct AdicionarLampadaTuyaView: View {
     @EnvironmentObject var tuya: Tuya
-    @StateObject private var wifi = RedeWifi()
     @State private var rede = Cofre.ler("wifi.rede") ?? ""
     @State private var senha = Cofre.ler("wifi.senha") ?? ""
-    @State private var trocando = false
-
-    /// Rede e senha já guardadas no aparelho: nas próximas vezes o app só mostra qual rede vai usar.
-    private var redeGuardada: Bool { !rede.isEmpty && !senha.isEmpty && !trocando }
 
     var body: some View {
         Group {
@@ -102,29 +149,25 @@ struct AdicionarLampadaTuyaView: View {
             } else {
                 List {
                     Section("Preparar a lâmpada") {
-                        Text("Acenda a lâmpada e ligue e desligue o interruptor três vezes seguidas até ela piscar rápido. Deixe-a perto do roteador. O iPhone precisa estar na rede Wi-Fi de 2,4 GHz.")
+                        Text("Acenda a lâmpada e ligue e desligue o interruptor três vezes seguidas até ela piscar rápido. Deixe-a perto do roteador.")
                             .foregroundColor(Cor.suave)
                     }.grupoStudio()
                     Section("Rede Wi-Fi") {
-                        if redeGuardada {
-                            Text("Rede guardada: \(rede)").foregroundColor(Cor.texto)
-                            Button("Usar outra rede") { trocando = true }.botaoStudio(.secundario).disabled(tuya.pareando)
+                        if rede.isEmpty || senha.isEmpty {
+                            Text("Defina a rede Wi-Fi de 2,4 GHz que a lâmpada vai usar.").foregroundColor(Cor.suave)
+                            NavigationLink("Definir rede") { RedeDoPareamentoView() }
                         } else {
-                            if !wifi.nome.isEmpty {
-                                Button("Usar a rede atual: \(wifi.nome)") { rede = wifi.nome }.botaoStudio(.secundario)
-                            } else if wifi.negada {
-                                Text("Sem acesso à rede atual. Para o app preencher o nome sozinho, permita a localização nos Ajustes do iPhone, ou digite o nome abaixo.").foregroundColor(Cor.suave)
-                            }
-                            TextField("Nome da rede", text: $rede).autocorrectionDisabled().textInputAutocapitalization(.never)
-                            SecureField("Senha da rede", text: $senha)
-                            Text("A rede precisa ser de 2,4 GHz. Depois do primeiro pareamento, o app guarda a rede e a senha neste iPhone.").font(.footnote).foregroundColor(Cor.suave)
+                            Text("Rede: \(rede)").foregroundColor(Cor.texto)
+                            NavigationLink("Alterar rede") { RedeDoPareamentoView() }
                         }
+                    }.grupoStudio()
+                    Section("Pareamento") {
                         if tuya.pareando {
                             HStack { ProgressView(); Text("Procurando a lâmpada, até 2 minutos.").foregroundColor(Cor.texto) }
                                 .accessibilityElement(children: .combine)
                             Button("Cancelar pareamento") { tuya.cancelarPareamento() }.botaoStudio(.secundario)
                         } else {
-                            Button("Procurar lâmpada") { trocando = false; tuya.parear(rede: rede, senha: senha) }
+                            Button("Procurar lâmpada") { tuya.parear(rede: rede, senha: senha) }
                                 .botaoStudio(.principal).disabled(rede.isEmpty || senha.isEmpty)
                         }
                         if !tuya.statusPareamento.isEmpty && !tuya.pareando {
@@ -134,8 +177,7 @@ struct AdicionarLampadaTuyaView: View {
                 }
                 .temaStudio()
                 .navigationTitle("Adicionar lâmpada")
-                .onAppear { wifi.atualizar() }
-                .onChange(of: wifi.nome) { novo in if rede.isEmpty && !novo.isEmpty { rede = novo } }
+                .onAppear { rede = Cofre.ler("wifi.rede") ?? ""; senha = Cofre.ler("wifi.senha") ?? "" }
             }
         }
     }
