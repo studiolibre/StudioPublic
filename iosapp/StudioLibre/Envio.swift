@@ -1,4 +1,5 @@
 import Foundation
+import WidgetKit
 import UIKit
 
 enum Envio {
@@ -54,6 +55,8 @@ enum Envio {
                     UIAccessibility.post(notification: .announcement, argument: "Dados coletados.")
                 }
             }
+            // Dados novos no servidor: os widgets do Painel de Saúde se atualizam.
+            WidgetCenter.shared.reloadAllTimelines()
             if await estado.avisos { await Avisos.agendarParado() }
         } catch {
             let texto = (error as? LocalizedError)?.errorDescription ?? error.localizedDescription

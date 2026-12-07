@@ -91,6 +91,17 @@ st, j = pedir("/api/app/v1/noite", tok)
 confere("última noite: duração em texto, sem porcentagem", st == 200 and any(l["rotulo"] == "Duração" and "%" not in l["valor"] for l in j.get("linhas", [])), (st, str(j)[:300]))
 st, j = pedir("/api/app/v1/hoje", tok)
 confere("hoje responde", st == 200 and j["titulo"] == "Hoje", (st, str(j)[:300]))
+hoje_txt = datetime.now().strftime("%Y-%m-%d")
+con = sqlite3.connect(banco.DB_PATH)
+for m, v in (("sono_total", 548), ("fc_repouso", 61), ("passos", 4210)):
+    con.execute("INSERT OR REPLACE INTO saude_diaria (dia, metrica, valor, unidade, atualizado) VALUES (?,?,?,?,?)", (hoje_txt, m, v, "", agora))
+con.commit()
+con.close()
+st, j = pedir("/api/app/v1/widget", tok)
+noite = {x["chave"]: x for x in j.get("noite", [])}
+dia_w = {x["chave"]: x for x in j.get("dia_atual", [])}
+confere("widget: noite com sono em horas e minutos e o dia típico", st == 200 and noite["sono_total"]["valor"] == "9h08min" and (noite["sono_total"]["tipico"] or "").endswith("min") and noite["sono_total"]["situacao"] == "acima", (st, str(j)[:400]))
+confere("widget: dia com passos acumulados e medida sem dado vem vazia", dia_w["passos"]["valor"] == "4.210" and dia_w["passos"]["acumula"] and dia_w["energia"]["valor"] is None and noite["hrv"]["valor"] is None, (st, str(j)[:400]))
 st, j = pedir("/api/app/v1/inexistente", tok)
 confere("relatório desconhecido: 404", st == 404, (st, j))
 st, j = pedir("/api/app/v1/sono", tok, "POST")

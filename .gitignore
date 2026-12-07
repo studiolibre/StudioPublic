@@ -75,3 +75,5 @@ iosapp/Podfile.lock
 
 # SDK de terceiros (licença própria; cada Mac baixa o seu)
 iosapp/ThirdParty/
+iosapp/Widgets/Info.plist
+iosapp/Widgets/Widgets.entitlements

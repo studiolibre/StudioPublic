@@ -42,5 +42,16 @@
       "Durações aparecem sempre no mesmo formato, como 9h08min e 45min, para o leitor de tela dizer minutos."
     ],
     "tipo": "correcao"
+  },
+  {
+    "id": 5,
+    "data": "2026-12-07",
+    "titulo": "Widgets do Painel de Saúde",
+    "itens": [
+      "Novos widgets nos tamanhos pequeno, médio e grande mostram os principais dados da noite (sono, pulso em repouso, variabilidade) e do dia (passos, exercício, energia).",
+      "Cada medida mostra também o seu dia típico, para comparar.",
+      "Para adicionar, toque e segure a tela inicial, escolha o botão de adicionar widget e procure Painel de Saúde."
+    ],
+    "tipo": "recurso"
   }
 ]

@@ -161,5 +161,10 @@ confere("lembretes do Studio Health no app: notificações locais agendadas do s
         "struct LembretesView" in fontes["Lembretes.swift"] and "UNCalendarNotificationTrigger" in fontes["Lembretes.swift"] and 'chamar("lembretes"' in fontes["Lembretes.swift"] and 'identifier: "tomei"' in fontes["Lembretes.swift"] and 'identifier: "adiar"' in fontes["Lembretes.swift"]
         and "beginBackgroundTask" in fontes["StudioApp.swift"] and "Lembretes.registrarCategorias()" in fontes["StudioApp.swift"] and 'titulos = ["Dados", "Avisos", "Lembretes", "Ajuda"]' in fontes["Ajustes.swift"]
         and "Lembretes.reagendar()" in fontes["Agenda.swift"] and "Lembretes.reagendar()" in fontes["Telas.swift"] and "Incluir no Lembretes" not in todo)
+wid = (RAIZ / "iosapp/Widgets/PainelWidget.swift").read_text(encoding="utf-8")
+yml = (RAIZ / "iosapp/project.yml").read_text(encoding="utf-8")
+confere("widgets do Painel de Saúde: pequeno, médio e grande, dados do servidor e token do mesmo Keychain do app",
+        all(x in wid for x in (".systemSmall", ".systemMedium", ".systemLarge", "/api/app/v1/widget", "token-painel", "Cor.")) and "StudioWidgets" in yml and "io.studiolibre.studio.widgets" in yml and "keychain-access-groups" in yml)
+confere("widgets: sem cor própria no código, texto lido pelo leitor de tela e fundo do iOS 17", "Color(red" not in wid and ".accessibilityLabel(" in wid and "containerBackground" in wid)
 print("falhas:", falhas)
 sys.exit(1 if falhas else 0)

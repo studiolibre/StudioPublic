@@ -1,5 +1,6 @@
 import SwiftUI
 import UIKit
+import WidgetKit
 
 /// Abas principais embaixo (no máximo 5, uma palavra cada), como as abas do painel web. As subabas ficam no topo de cada aba.
 /// Conta fica no topo à esquerda e Ajustes no topo à direita; Ajustes nunca é aba.
@@ -60,7 +61,7 @@ struct RaizView: View {
         .novidadesAoAbrir(ativo: estado.primeirosPassosConcluidos)
         .onChange(of: estado.primeirosPassosConcluidos) { feito in if feito { Task { await prepararNotificacoes(); await estado.atualizarSugestoes() } } }
         .task { if estado.primeirosPassosConcluidos { await prepararNotificacoes() }; await estado.atualizarSugestoes() }
-        .onChange(of: fase) { nova in if nova == .active { Task { await estado.atualizarSugestoes(); await Lembretes.reagendar() } } }
+        .onChange(of: fase) { nova in if nova == .active { WidgetCenter.shared.reloadAllTimelines(); Task { await estado.atualizarSugestoes(); await Lembretes.reagendar() } } }
         .onChange(of: estado.destino) { _ in abrirDestino() }
         .onAppear { abrirDestino() }
     }

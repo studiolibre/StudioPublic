@@ -1101,6 +1101,9 @@ class Painel(nuvem.ManipuladorBase):
                 if chave == "conta":
                     self._json(200, {"ok": True, **app_api.conta(app_api.token_do_cabecalho(self.headers))})
                     return
+                if chave == "widget":
+                    self._json(200, {"ok": True, **saude.resumo_widget()})
+                    return
                 if chave == "sugestoes":
                     self._json(200, {"ok": True, "modo": "aparelho", "sugestoes": [
                         {"id": x["id"], "tipo": x["tipo"], "titulo": x["titulo"], "motivo": x["motivo"], "quando": x["quando"] or "", "sugerido": (x.get("criado") or "")[:10], "compromisso": x["compromisso"] or "", "contexto": x.get("contexto", ""),

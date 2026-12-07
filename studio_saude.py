@@ -1301,6 +1301,39 @@ def alerta_fc(dia: str = None):
                        "procure atendimento. Detalhes na página Hoje do painel de saúde.")}
 
 
+# Medidas do widget do Painel de Saúde: (métrica, rótulo, unidade curta, casas, acumula ao longo do dia)
+_WIDGET_NOITE = (("sono_total", "Sono", "", 0, False), ("sono_profundo", "Sono profundo", "", 0, False), ("sono_rem", "Sono REM", "", 0, False),
+                 ("fc_repouso", "Pulso em repouso", "bpm", 0, False), ("hrv", "Variabilidade (HRV)", "ms", 0, False),
+                 ("resp", "Respiração no sono", "rpm", 1, False), ("spo2", "Oxigênio no sangue", "%", 1, False))
+_WIDGET_DIA = (("passos", "Passos", "", 0, True), ("x:apple_exercise_time", "Exercício", "min", 0, True), ("energia", "Energia ativa", "kcal", 0, True))
+
+
+def resumo_widget() -> dict:
+    """Dados do dia e da noite para os widgets (pequeno, médio e grande): valor de hoje e, com 7 dias ou mais de histórico, o dia típico (mediana)."""
+    hoje = datetime.now().strftime("%Y-%m-%d")
+    de = _dias_atras(31)
+
+    def texto(m, v, un, casas):
+        return _tempo.duracao(v) if m.startswith("sono") else _num(v, casas)
+
+    def bloco(medidas):
+        saida = []
+        for m, rotulo, un, casas, acumula in medidas:
+            serie = _serie(m, de) if m != "sono_profundo" and m != "sono_rem" else _serie_bruta(m, de)
+            v = serie.get(hoje)
+            tipico = [x for d, x in serie.items() if d < hoje]
+            item = {"chave": m, "rotulo": rotulo, "unidade": un, "valor": None if v is None else texto(m, v, un, casas), "tipico": None, "acumula": acumula}
+            if v is not None and len(tipico) >= 7:
+                med = statistics.median(tipico)
+                item["tipico"] = texto(m, med, un, casas)
+                limite = max(abs(med) * 0.05, 1e-9)
+                item["situacao"] = "acima" if v > med + limite else "abaixo" if v < med - limite else "igual"
+            saida.append(item)
+        return saida
+
+    return {"dia": hoje, "gerado": datetime.now().isoformat(timespec="minutes"), "noite": bloco(_WIDGET_NOITE), "dia_atual": bloco(_WIDGET_DIA)}
+
+
 @_em_portugues
 def relatorio_hoje() -> str:
     """O que já chegou de hoje, comparado com o seu dia típico; se nada chegou, diz isso e quando foi o último dado."""
