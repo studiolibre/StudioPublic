@@ -1497,7 +1497,9 @@ class Painel(nuvem.ManipuladorBase):
         if not email or papel not in capi.PAPEIS:
             self._enviar(403, "Este acesso não está liberado para o Controls.".encode("utf-8"), "text/plain; charset=utf-8")
             return
-        codigo = app_api.codigo_de_entrada("dono" if papel == "dono" else email, email, servico=capi.SERVICO_TOKEN, papel=papel)
+        import studio_conta
+        codigo = app_api.codigo_de_entrada("dono" if papel == "dono" else email, email, servico=capi.SERVICO_TOKEN, papel=papel,
+                                           nome=studio_conta.pessoa(cabecalhos=self.headers).get("nome", ""))
         auditar(self._ip(), "app: entrada aprovada pelo Access", papel)
         self.send_response(302)
         self.send_header("Location", "studiolibre://entrada?codigo=" + codigo)
@@ -1586,6 +1588,15 @@ class Painel(nuvem.ManipuladorBase):
                 self._json(400, {"ok": False, "motivo": "token de notificação inválido"})
         elif sub == "conta" and metodo == "GET":
             self._json(200, {"ok": True, **capi.conta(reg)})
+        elif sub == "conta/perfil" and metodo == "GET":
+            self._json(200, {"ok": True, **app_api.perfil_comum(reg)})
+        elif sub == "conta/perfil" and metodo == "POST":
+            import studio_perfil
+            c = self._api_corpo()
+            try:
+                self._json(200, {"ok": True, **app_api.definir_perfil_comum(reg, str(c.get("campo", "")), c.get("valor"))})
+            except studio_perfil.ErroPerfil as ex:
+                self._json(400, {"ok": False, "motivo": str(ex)[:160]})
         elif sub == "resumo" and metodo == "GET":
             if exige("resumo"):
                 self._json(200, {"ok": True, **capi.resumo_de(self._lista_de_servicos())})

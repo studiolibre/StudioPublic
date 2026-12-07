@@ -1073,7 +1073,7 @@ class Painel(nuvem.ManipuladorBase):
         if app_api.ativa() and self.command == "POST" and chave0 == "conferir":
             self._api_conferir()
             return
-        if app_api.ativa() and self.command == "POST" and chave0 in ("sugestoes", "agenda", "perguntar", "alimentacao", "metas", "humor", "remedios", "sintomas", "perfil", "ciclo", "lembretes"):
+        if app_api.ativa() and self.command == "POST" and chave0 in ("sugestoes", "agenda", "perguntar", "alimentacao", "metas", "humor", "remedios", "sintomas", "perfil", "ciclo", "lembretes", "conta/perfil"):
             self._api_agenda(chave0)
             return
         if not app_api.ativa() or self.command not in ("GET", "HEAD"):
@@ -1100,6 +1100,9 @@ class Painel(nuvem.ManipuladorBase):
                     return
                 if chave == "conta":
                     self._json(200, {"ok": True, **app_api.conta(app_api.token_do_cabecalho(self.headers))})
+                    return
+                if chave == "conta/perfil":
+                    self._json(200, {"ok": True, **app_api.perfil_comum(app_api.registro(app_api.token_do_cabecalho(self.headers)) or {})})
                     return
                 if chave == "widget":
                     self._json(200, {"ok": True, **saude.resumo_widget()})
@@ -1400,6 +1403,9 @@ class Painel(nuvem.ManipuladorBase):
                 elif quem == "humor":
                     r = humor.registrar(dado.get("nivel"), str(dado.get("dia") or "")[:10], acrescentar=lembretes.humor_por_periodos())
                     self._json(200, {"ok": True, **r})
+                elif quem == "conta/perfil":
+                    r = app_api.definir_perfil_comum(app_api.registro(app_api.token_do_cabecalho(self.headers)) or {}, str(dado.get("campo", "")), dado.get("valor"))
+                    self._json(200, {"ok": True, **r})
                 elif quem == "perfil":
                     if isinstance(dado.get("aparelho"), dict):
                         r = perfil_saude.aplicar_aparelho(dado["aparelho"])
@@ -1478,7 +1484,8 @@ class Painel(nuvem.ManipuladorBase):
             self._enviar(403, "Este acesso não está liberado para o Studio Health.".encode("utf-8"), "text/plain; charset=utf-8")
             return
         pessoa = "dono" if papel == "dono" else pessoas.id_da(email)
-        codigo = app_api.codigo_de_entrada(pessoa, email)
+        import studio_conta
+        codigo = app_api.codigo_de_entrada(pessoa, email, nome=studio_conta.pessoa(cabecalhos=self.headers).get("nome", ""))   # nome da conta Microsoft, para o menu Conta
         sys.stderr.write(f"{time.strftime('%H:%M:%S')} entrada do app pelo Access ({papel})\n")
         self.send_response(302)
         self.send_header("Location", "studiolibre://entrada?codigo=" + codigo)

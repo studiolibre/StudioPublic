@@ -79,31 +79,75 @@ def validar(token: str, servico: str = "health"):
     return reg.get("pessoa") if reg else None
 
 
+CAMPOS_PERFIL_COMUM = ("nome", "sexo", "genero", "nascimento")
+
+
+def _nome_preferido(pessoa: str) -> str:
+    """Nome que a pessoa prefere ser chamada (Perfil comum a todos os apps), ou ""."""
+    try:
+        import studio_banco as banco
+        import studio_perfil as perfil
+        with banco.da_pessoa(pessoa or "dono"):
+            return str(perfil.ler().get("nome") or "")
+    except Exception:  # noqa: BLE001 - o nome preferido é um extra: sem ele vale o nome da conta
+        return ""
+
+
+def nome_da_conta(reg: dict) -> tuple:
+    """(nome exibido, nome da conta). O nome preferido do Perfil vence o nome da conta Microsoft guardado na entrada; sem nenhum dos dois, o dono usa o do .env."""
+    dono = reg.get("pessoa") == "dono"
+    da_conta = reg.get("quem") or (os.environ.get("STUDIO_DONO_NOME", "").strip()[:80] if dono else "") or ("Dono" if dono else "")
+    return (_nome_preferido(reg.get("pessoa", "")) or da_conta), da_conta
+
+
 def conta(token: str) -> dict:
     """Dados do menu Conta do app: quem é a pessoa, o papel e os serviços a que ela tem acesso (nome real de cada um)."""
     reg = _ler().get(_hash((token or "").strip())) or {}
     dono = reg.get("pessoa") == "dono"
-    nome = reg.get("quem") or (os.environ.get("STUDIO_DONO_NOME", "").strip()[:80] if dono else "") or ("Dono" if dono else "")
+    nome, nome_conta = nome_da_conta(reg)
     p = {"papel": "dono" if dono else "convidado", "email": reg.get("email", "")}
     try:
         import studio_conta
         servicos = [{"chave": k, "nome": n} for k, n, _ in studio_conta.servicos_da(p)]
     except Exception:  # noqa: BLE001
         servicos = []
-    return {"nome": nome, "email": reg.get("email", ""), "papel": p["papel"], "servicos": servicos}
+    return {"nome": nome, "nome_conta": nome_conta, "email": reg.get("email", ""), "papel": p["papel"], "servicos": servicos}
 
 
-_CODIGOS = {}          # código de uso único da entrada pelo Cloudflare Access: {código: (pessoa, e-mail, validade, serviço, papel)}
+def perfil_comum(reg: dict) -> dict:
+    """Perfil mínimo de todos os apps (nome preferido, sexo biológico, identidade de gênero e nascimento), com as opções de cada lista.
+    Vive no banco da pessoa e vale para todos os apps e para iPhone e Android. As informações próprias de cada produto ficam no produto."""
+    import studio_banco as banco
+    import studio_perfil as perfil
+    with banco.da_pessoa(reg.get("pessoa", "") or "dono"):
+        p = perfil.ler()
+    nome, nome_conta = nome_da_conta(reg)
+    return {"nome": p["nome"], "nome_exibido": nome, "nome_conta": nome_conta, "sexo": p["sexo"], "genero": p["genero"], "nascimento": p["nascimento"],
+            "opcoes": {"sexos": [{"valor": v, "rotulo": r} for v, r in perfil.SEXOS], "generos": [{"valor": v, "rotulo": r} for v, r in perfil.GENEROS]}}
+
+
+def definir_perfil_comum(reg: dict, campo: str, valor) -> dict:
+    """Grava um campo do perfil comum. Levanta studio_perfil.ErroPerfil quando o valor não é aceito."""
+    import studio_banco as banco
+    import studio_perfil as perfil
+    if campo not in CAMPOS_PERFIL_COMUM:
+        raise perfil.ErroPerfil("Campo desconhecido.")
+    with banco.da_pessoa(reg.get("pessoa", "") or "dono"):
+        perfil.definir(campo, valor)
+    return perfil_comum(reg)
+
+
+_CODIGOS = {}          # código de uso único da entrada pelo Cloudflare Access: {código: (pessoa, e-mail, validade, serviço, papel, nome da conta)}
 _VALIDADE_CODIGO = 120
 
 
-def codigo_de_entrada(pessoa: str, email: str, servico: str = "health", papel: str = "") -> str:
+def codigo_de_entrada(pessoa: str, email: str, servico: str = "health", papel: str = "", nome: str = "") -> str:
     """Código de uso único (2 minutos) entregue ao app depois da aprovação no autenticador; o app o troca por um token."""
     agora = time.time()
     for k in [k for k, v in _CODIGOS.items() if v[2] < agora]:
         del _CODIGOS[k]
     codigo = secrets.token_urlsafe(24)
-    _CODIGOS[codigo] = (pessoa, email, agora + _VALIDADE_CODIGO, servico, papel)
+    _CODIGOS[codigo] = (pessoa, email, agora + _VALIDADE_CODIGO, servico, papel, (nome or "")[:80])
     return codigo
 
 
@@ -121,7 +165,7 @@ def trocar_codigo(codigo: str, aparelho: str = "iPhone"):
     if not reg or reg[2] < time.time():
         return None
     primeira = not any(r.get("pessoa") == reg[0] for r in _ler().values())
-    token = criar(reg[0], aparelho, "", reg[1], servico=reg[3], papel=reg[4])
+    token = criar(reg[0], aparelho, reg[5], reg[1], servico=reg[3], papel=reg[4])
     if reg[0] != "dono" and primeira:
         _avisar_dono("convite_aceito", reg[1])
     return token

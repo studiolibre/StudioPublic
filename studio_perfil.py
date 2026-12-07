@@ -16,7 +16,8 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import studio_banco as banco  # noqa: E402
 
-SEXOS = (("feminino", "Feminino"), ("masculino", "Masculino"), ("nao_informado", "Prefiro não informar"))
+SEXOS = (("feminino", "Feminino"), ("masculino", "Masculino"), ("nao_informado", "Prefiro não dizer"))     # sexo biológico: define as funções do corpo (ciclo, gestação)
+GENEROS = (("mulher", "Mulher"), ("homem", "Homem"), ("nao_binario", "Não binário"), ("nao_informado", "Prefiro não dizer"))   # identidade de gênero: só informa como a pessoa se vê
 ATIVIDADE = (("nao_informado", "Prefiro não informar"), ("assexual", "Assexual"), ("nao", "Sem atividade sexual no momento"),
              ("fixa", "Com parceria fixa"), ("varias", "Com mais de uma parceria"))
 FASES = (("nenhuma", "Nenhuma"), ("adulto_jovem", "Adulto jovem"), ("meia_idade", "Meia-idade"), ("terceira_idade", "Terceira idade"),
@@ -29,8 +30,8 @@ FASES_DO_SEXO = {"gestante": "feminino", "pos_parto": "feminino", "amamentando":
                  "pos_menopausa": "feminino", "paternidade_recente": "masculino", "andropausa": "masculino"}
 SANGUE = ("", "A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-")
 FLUXOS = ((1, "Leve"), (2, "Moderado"), (3, "Intenso"))
-CAMPOS = ("nome", "sexo", "ciclo", "nascimento", "sangue", "atividade", "fase")
-PADRAO = {"nome": "", "sexo": "nao_informado", "ciclo": "0", "nascimento": "", "sangue": "", "atividade": "nao_informado", "fase": "nenhuma"}
+CAMPOS = ("nome", "sexo", "genero", "ciclo", "nascimento", "sangue", "atividade", "fase")
+PADRAO = {"nome": "", "sexo": "nao_informado", "genero": "nao_informado", "ciclo": "0", "nascimento": "", "sangue": "", "atividade": "nao_informado", "fase": "nenhuma"}
 
 
 def fase_serve(fase: str, sexo: str) -> bool:
@@ -80,6 +81,8 @@ def ler() -> dict:
         p["ciclo"] = "1"
     if not fase_serve(p["fase"], p["sexo"]):
         p["fase"] = "nenhuma"
+    if p["genero"] not in [x[0] for x in GENEROS]:
+        p["genero"] = "nao_informado"
     p["gestacao"] = p["fase"] if p["fase"] in ("gestante", "amamentando") else "nao"
     p["origem"] = {c: bruto.get("po_" + c, "") for c in CAMPOS}
     return p
@@ -106,7 +109,7 @@ def opcoes(p: dict = None) -> dict:
     s = p["sexo"]
     fases = [f for f in FASES if fase_serve(f[0], s)]
     return {"mostrar_caixa_ciclo": s == "nao_informado", "fases": [{"valor": v, "rotulo": r} for v, r in fases],
-            "sexos": [{"valor": v, "rotulo": r} for v, r in SEXOS], "atividade": [{"valor": v, "rotulo": r} for v, r in ATIVIDADE],
+            "sexos": [{"valor": v, "rotulo": r} for v, r in SEXOS], "generos": [{"valor": v, "rotulo": r} for v, r in GENEROS], "atividade": [{"valor": v, "rotulo": r} for v, r in ATIVIDADE],
             "sangue": [s_ for s_ in SANGUE if s_]}
 
 
@@ -114,7 +117,7 @@ def definir(campo: str, valor, origem: str = "usuario") -> dict:
     if campo not in CAMPOS:
         raise ErroPerfil("Campo desconhecido.")
     v = str(valor if valor is not None else "").strip()
-    validos = {"sexo": [x[0] for x in SEXOS], "atividade": [x[0] for x in ATIVIDADE], "fase": [x[0] for x in FASES],
+    validos = {"sexo": [x[0] for x in SEXOS], "genero": [x[0] for x in GENEROS], "atividade": [x[0] for x in ATIVIDADE], "fase": [x[0] for x in FASES],
                "sangue": list(SANGUE), "ciclo": ["0", "1"]}
     if campo == "ciclo":
         v = "1" if v in ("1", "true", "True", "on", "sim") else "0"

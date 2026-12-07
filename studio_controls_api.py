@@ -71,7 +71,7 @@ def telas_do_papel(papel: str) -> list:
 
 def conta(reg: dict) -> dict:
     papel = papel_do_registro(reg)
-    nome = reg.get("quem") or (os.environ.get("STUDIO_DONO_NOME", "").strip()[:80] if papel == "dono" else "") or PAPEIS.get(papel, {}).get("nome", "")
+    nome = app_api.nome_da_conta(reg)[0] or PAPEIS.get(papel, {}).get("nome", "")
     return {"nome": nome, "email": reg.get("email", ""), "papel": papel, "papel_nome": PAPEIS.get(papel, {}).get("nome", ""),
             "telas": [{"chave": t["chave"], "titulo": t["titulo"]} for t in telas_do_papel(papel)],
             "acoes": [k for k in PERMISSOES if permitido(papel, k) and (k.endswith((".alternar", ".alterar", ".responder")) or k in SOMENTE_DONO)]}
