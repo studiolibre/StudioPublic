@@ -12,7 +12,7 @@ struct OpcoesPerfil: Decodable {
     let sangue: [String]
     enum CodingKeys: String, CodingKey { case mostrarCaixaCiclo = "mostrar_caixa_ciclo", mostrarGestacao = "mostrar_gestacao", fases, sexos, atividade, gestacao, sangue }
 }
-struct CamposPerfil: Decodable { let sexo: String; let ciclo: String; let nascimento: String; let sangue: String; let atividade: String; let fase: String; let gestacao: String }
+struct CamposPerfil: Decodable { let nome: String?; let sexo: String; let ciclo: String; let nascimento: String; let sangue: String; let atividade: String; let fase: String; let gestacao: String }
 struct ItemPerfilApp: Decodable, Identifiable { let id: Int; let tipo: String; let texto: String; let desde: String }
 struct RespostaPerfil: Decodable {
     let perfil: CamposPerfil
@@ -89,22 +89,36 @@ struct PerfilView: View {
     @State private var dados: RespostaPerfil?
     @State private var erro: String?
     @State private var aviso: String?
-    @State private var nascimento = ""
+    @State private var nome = ""
+    @State private var nascimento = Calendar.current.date(from: DateComponents(year: 1990, month: 1, day: 1)) ?? Date()
+    @FocusState private var focoNome: Bool
+
+    private static let formato: DateFormatter = {
+        let f = DateFormatter(); f.locale = Locale(identifier: "en_US_POSIX"); f.dateFormat = "yyyy-MM-dd"; return f
+    }()
+    private var textoNascimento: String { Self.formato.string(from: nascimento) }
 
     var body: some View {
         Form {
             if let erro = erro { Section("Alerta") { Text(erro).foregroundColor(Cor.erro) }.grupoStudio() }
             if let d = dados {
                 Section("Dados pessoais") {
+                    TextField("Nome", text: $nome).textContentType(.name).focused($focoNome).submitLabel(.done)
+                        .onSubmit { Task { await gravar("nome", nome) } }
+                        .onChange(of: focoNome) { foco in
+                            if !foco, nome != (dados?.perfil.nome ?? "") { Task { await gravar("nome", nome) } }
+                        }
                     Picker("Sexo", selection: ligacao("sexo", d.perfil.sexo)) { ForEach(d.opcoes.sexos) { Text($0.rotulo).tag($0.valor) } }
-                    TextField("Data de nascimento (AAAA-MM-DD)", text: $nascimento).keyboardType(.numbersAndPunctuation)
-                        .onSubmit { Task { await gravar("nascimento", nascimento) } }
+                    DatePicker("Data de nascimento", selection: $nascimento, in: ...Date(), displayedComponents: .date)
+                        .environment(\.locale, Locale(identifier: "pt_BR"))
+                    if textoNascimento != d.perfil.nascimento {
+                        Button("Salvar data de nascimento") { Task { await gravar("nascimento", textoNascimento) } }.botaoStudio()
+                    }
                     Picker("Tipo sanguíneo", selection: ligacao("sangue", d.perfil.sangue)) {
                         Text("Prefiro não informar").tag("")
                         ForEach(d.opcoes.sangue, id: \.self) { Text($0).tag($0) }
                     }
                     Picker("Atividade sexual", selection: ligacao("atividade", d.perfil.atividade)) { ForEach(d.opcoes.atividade) { Text($0.rotulo).tag($0.valor) } }
-                    Button("Salvar data de nascimento") { Task { await gravar("nascimento", nascimento) } }.botaoStudio()
                 }.grupoStudio()
                 Section("Fase da vida") {
                     Picker("Fase da vida", selection: ligacao("fase", d.perfil.fase)) { ForEach(d.opcoes.fases) { Text($0.rotulo).tag($0.valor) } }
@@ -141,7 +155,10 @@ struct PerfilView: View {
         }
         do {
             let r = try await Painel.perfil()
-            dados = r; nascimento = r.perfil.nascimento; erro = nil
+            // O que a pessoa está digitando ou escolhendo e ainda não salvou não é sobrescrito por uma recarga.
+            if nome == (dados?.perfil.nome ?? "") { nome = r.perfil.nome ?? "" }
+            if textoNascimento == (dados?.perfil.nascimento ?? ""), let n = Self.formato.date(from: r.perfil.nascimento) { nascimento = n }
+            dados = r; erro = nil
             Estado.compartilhado.cicloAtivo = r.cicloAtivo
         } catch { erro = (error as? LocalizedError)?.errorDescription ?? error.localizedDescription }
     }

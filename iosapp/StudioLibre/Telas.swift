@@ -56,7 +56,9 @@ struct RaizView: View {
             NavigationStack { ProntuarioView(atual: $subProntuario) }
                 .tabItem { Label("Prontuário", systemImage: "doc.text") }.tag(3)
         }
-        .task { await prepararNotificacoes(); await estado.atualizarSugestoes() }
+        .fullScreenCover(isPresented: Binding(get: { !estado.primeirosPassosConcluidos }, set: { _ in })) { PrimeirosPassosView().environmentObject(estado).tint(Cor.acento) }
+        .onChange(of: estado.primeirosPassosConcluidos) { feito in if feito { Task { await prepararNotificacoes(); await estado.atualizarSugestoes() } } }
+        .task { if estado.primeirosPassosConcluidos { await prepararNotificacoes() }; await estado.atualizarSugestoes() }
         .onChange(of: fase) { nova in if nova == .active { Task { await estado.atualizarSugestoes(); await Lembretes.reagendar() } } }
         .onChange(of: estado.destino) { _ in abrirDestino() }
         .onAppear { abrirDestino() }
@@ -183,7 +185,7 @@ struct ContaView: View {
     @State private var conta: ContaApp?
     @State private var erro: String?
     @State private var confirmarSaida = false
-    @AppStorage("nomeDaPessoa") private var nomeLocal = ""
+    @State private var nomeDoPerfil = ""
 
     var body: some View {
         Form {
@@ -192,7 +194,7 @@ struct ContaView: View {
             }
             if let c = conta {
                 Section("Conectado como") {
-                    TextField("Seu nome", text: $nomeLocal).textContentType(.name)
+                    LabeledContent("Nome", value: nomeDoPerfil.isEmpty ? "Não informado. Preencha em Perfil de saúde." : nomeDoPerfil)
                     if !c.email.isEmpty { Text(c.email) }
                     Text(c.papel == "dono" ? "Dono" : "Convidado")
                 }.grupoStudio()
@@ -225,7 +227,7 @@ struct ContaView: View {
         .task {
             do {
                 conta = try await Painel.conta(); erro = nil
-                if nomeLocal.isEmpty, let n = conta?.nome, !n.isEmpty, n != "Dono" { nomeLocal = n }
+                if let r = try? await Painel.perfil() { nomeDoPerfil = r.perfil.nome ?? "" }
             } catch {
                 erro = (error as? LocalizedError)?.errorDescription ?? "Sem conexão com o servidor. Tente de novo."
             }

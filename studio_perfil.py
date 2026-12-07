@@ -17,13 +17,23 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import studio_banco as banco  # noqa: E402
 
 SEXOS = (("feminino", "Feminino"), ("masculino", "Masculino"), ("nao_informado", "Prefiro não informar"))
-ATIVIDADE = (("nao_informado", "Prefiro não informar"), ("sim", "Sim"), ("nao", "Não"))
-FASES = (("nenhuma", "Nenhuma"), ("climaterio", "Climatério"), ("menopausa", "Menopausa"), ("andropausa", "Andropausa"))
+ATIVIDADE = (("nao_informado", "Prefiro não informar"), ("nao", "Sem atividade sexual no momento"), ("fixa", "Com parceria fixa"),
+             ("varias", "Com mais de uma parceria"), ("sim", "Sim, sem detalhar"))
+FASES = (("nenhuma", "Nenhuma"), ("planejando", "Planejando ter filhos"), ("terapia_hormonal", "Em terapia hormonal"), ("pos_parto", "Pós-parto"),
+         ("climaterio", "Climatério"), ("menopausa", "Menopausa"), ("pos_menopausa", "Pós-menopausa"), ("andropausa", "Andropausa"))
+# Fases que só se aplicam a um sexo; as demais valem para todos. "Prefiro não informar" vê todas.
+FASES_DO_SEXO = {"pos_parto": "feminino", "climaterio": "feminino", "menopausa": "feminino", "pos_menopausa": "feminino", "andropausa": "masculino"}
 GESTACAO = (("nao", "Não"), ("gestante", "Gestante"), ("amamentando", "Amamentando"))
 SANGUE = ("", "A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-")
 FLUXOS = ((1, "Leve"), (2, "Moderado"), (3, "Intenso"))
-CAMPOS = ("sexo", "ciclo", "nascimento", "sangue", "atividade", "fase", "gestacao")
-PADRAO = {"sexo": "nao_informado", "ciclo": "0", "nascimento": "", "sangue": "", "atividade": "nao_informado", "fase": "nenhuma", "gestacao": "nao"}
+CAMPOS = ("nome", "sexo", "ciclo", "nascimento", "sangue", "atividade", "fase", "gestacao")
+PADRAO = {"nome": "", "sexo": "nao_informado", "ciclo": "0", "nascimento": "", "sangue": "", "atividade": "nao_informado", "fase": "nenhuma", "gestacao": "nao"}
+
+
+def fase_serve(fase: str, sexo: str) -> bool:
+    """A fase se aplica ao sexo informado? Sem sexo informado, todas se aplicam."""
+    exclusiva = FASES_DO_SEXO.get(fase)
+    return exclusiva is None or sexo in (exclusiva, "nao_informado")
 DIAS_EDITAVEIS = 365      # o ciclo aceita histórico: a pessoa pode informar as últimas menstruações de uma vez
 
 
@@ -53,18 +63,17 @@ def ler() -> dict:
     """Os campos do perfil já coerentes entre si (masculino nunca tem ciclo nem gestação)."""
     bruto = {r["chave"]: r["valor"] for r in _ler("SELECT chave, valor FROM perfil_ajustes WHERE chave LIKE 'p\\_%' ESCAPE '\\' OR chave LIKE 'po\\_%' ESCAPE '\\'")}
     p = {c: bruto.get("p_" + c, PADRAO[c]) or PADRAO[c] for c in CAMPOS}
+    p["nome"] = bruto.get("p_nome", "")
     p["nascimento"] = bruto.get("p_nascimento", "")
     p["sangue"] = bruto.get("p_sangue", "")
     if p["sexo"] == "masculino":
         p["ciclo"], p["gestacao"] = "0", "nao"
-        if p["fase"] in ("climaterio", "menopausa"):
-            p["fase"] = "nenhuma"
     elif p["sexo"] == "feminino":
         p["ciclo"] = "1"
-        if p["fase"] == "andropausa":
-            p["fase"] = "nenhuma"
     elif p["ciclo"] != "1":
         p["gestacao"] = "nao"
+    if not fase_serve(p["fase"], p["sexo"]):
+        p["fase"] = "nenhuma"
     p["origem"] = {c: bruto.get("po_" + c, "") for c in CAMPOS}
     return p
 
@@ -88,7 +97,7 @@ def opcoes(p: dict = None) -> dict:
     """O que a tela deve oferecer para o sexo escolhido: caixa do ciclo só para 'prefiro não informar'; fases e gestação conforme o caso."""
     p = p or ler()
     s = p["sexo"]
-    fases = [f for f in FASES if f[0] == "nenhuma" or (f[0] == "andropausa" and s != "feminino") or (f[0] in ("climaterio", "menopausa") and s != "masculino")]
+    fases = [f for f in FASES if fase_serve(f[0], s)]
     return {"mostrar_caixa_ciclo": s == "nao_informado", "mostrar_gestacao": ciclo_ativo(p), "fases": [{"valor": v, "rotulo": r} for v, r in fases],
             "sexos": [{"valor": v, "rotulo": r} for v, r in SEXOS], "atividade": [{"valor": v, "rotulo": r} for v, r in ATIVIDADE],
             "gestacao": [{"valor": v, "rotulo": r} for v, r in GESTACAO], "sangue": [s_ for s_ in SANGUE if s_]}
@@ -104,6 +113,8 @@ def definir(campo: str, valor, origem: str = "usuario") -> dict:
         v = "1" if v in ("1", "true", "True", "on", "sim") else "0"
     if campo in validos and v not in validos[campo]:
         raise ErroPerfil("Escolha uma das opções da lista.")
+    if campo == "nome":
+        v = " ".join(v.split())[:80]
     if campo == "nascimento":
         try:
             n = date.fromisoformat(v) if v else None
@@ -112,9 +123,8 @@ def definir(campo: str, valor, origem: str = "usuario") -> dict:
         if n and not (date(1900, 1, 1) <= n <= date.today()):
             raise ErroPerfil("Data de nascimento inválida.")
     atual = ler()
-    if campo == "fase":
-        if (v in ("climaterio", "menopausa") and atual["sexo"] == "masculino") or (v == "andropausa" and atual["sexo"] == "feminino"):
-            raise ErroPerfil("Essa opção não se aplica ao sexo informado.")
+    if campo == "fase" and not fase_serve(v, atual["sexo"]):
+        raise ErroPerfil("Essa opção não se aplica ao sexo informado.")
     if campo == "gestacao" and v != "nao" and not ciclo_ativo(atual):
         raise ErroPerfil("A gestação só se informa quando o ciclo menstrual é registrado.")
     if campo == "ciclo" and v == "1" and atual["sexo"] == "masculino":
@@ -220,7 +230,7 @@ def sugestoes(f: dict, hoje: date, cand) -> list:
         saida.append(cand(f"perfil|prenatal|{sem}", "consulta", "Manter o acompanhamento pré-natal em dia",
                           "Você informou que está gestante e não há consulta de obstetrícia ou ginecologia registrada nos últimos 60 dias. "
                           "Para quê: as consultas regulares permitem acompanhar a gestação e tirar dúvidas.", hoje.isoformat(), [], acao="marcar consulta de pré-natal"))
-    if ciclo_ativo(p) and p["gestacao"] == "nao" and p["fase"] != "menopausa":
+    if ciclo_ativo(p) and p["gestacao"] == "nao" and p["fase"] not in ("menopausa", "pos_menopausa"):
         c = ciclos(hoje)
         irregular = len(c["duracoes"]) >= 3 and (min(c["duracoes"][-6:]) < 21 or max(c["duracoes"][-6:]) > 38 or max(c["duracoes"][-6:]) - min(c["duracoes"][-6:]) > 9)
         atrasado = len(c["duracoes"]) >= 2 and c["dias_desde_o_ultimo"] > max(45, c["media"] + 14)
@@ -230,9 +240,10 @@ def sugestoes(f: dict, hoje: date, cand) -> list:
             saida.append(cand(f"perfil|ciclo|{sem}", "consulta", "Conversar com o ginecologista sobre o ciclo menstrual", motivo +
                               " Para quê: levar o registro dos ciclos ajuda o médico a entender o padrão e a combinar o acompanhamento.", hoje.isoformat(), [], acao="conversar com o ginecologista sobre o ciclo"))
     a = idade(p, hoje)
-    if p["sexo"] == "feminino" and (p["fase"] in ("climaterio", "menopausa") or a >= 40) and not _consulta_recente(f, gineco, 365, hoje):
+    if p["sexo"] == "feminino" and (p["fase"] in ("climaterio", "menopausa", "pos_menopausa", "pos_parto") or a >= 40) and not _consulta_recente(f, gineco, 365, hoje):
+        rotulo_fase = dict(FASES)[p["fase"]].lower()
         saida.append(cand("perfil|ginecologia", "consulta", "Marcar a consulta ginecológica de acompanhamento",
-                          "Não há consulta de ginecologia registrada no último ano" + (f" e você informou {p['fase'].replace('climaterio', 'climatério')}." if p["fase"] != "nenhuma" else ".") +
+                          "Não há consulta de ginecologia registrada no último ano" + (f" e você informou a fase {rotulo_fase}." if p["fase"] != "nenhuma" else ".") +
                           " Para quê: o acompanhamento regular nesta fase da vida ajuda a cuidar de sintomas e de exames de rotina.", hoje.isoformat(), [], acao="marcar consulta ginecológica"))
     if p["sexo"] == "masculino" and (p["fase"] == "andropausa" or a >= 45) and not _consulta_recente(f, r"urolog|endocrin|clinic", 365, hoje):
         saida.append(cand("perfil|urologia", "consulta", "Marcar a consulta de acompanhamento da saúde do homem",

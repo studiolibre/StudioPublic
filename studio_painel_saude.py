@@ -482,7 +482,8 @@ def pg_perfil(q: dict) -> tuple:
 
     def _sel(id_, rotulo, nome, itens, atual):
         return f'<p><label for="{id_}">{e(rotulo)}</label><select id="{id_}" name="{nome}">' + "".join(f'<option value="{e(v)}"{" selected" if v == atual else ""}>{e(r)}</option>' for v, r in itens) + "</select></p>"
-    campos = (_sel("perfil-sexo", "Sexo", "sexo", [(x["valor"], x["rotulo"]) for x in op["sexos"]], pp["sexo"])
+    campos = (f'<p><label for="perfil-nome">Nome</label><input type="text" id="perfil-nome" name="nome" value="{e(pp["nome"])}" autocomplete="name" maxlength="80"></p>'
+              + _sel("perfil-sexo", "Sexo", "sexo", [(x["valor"], x["rotulo"]) for x in op["sexos"]], pp["sexo"])
               + f'<p><label for="perfil-nascimento">Data de nascimento (AAAA-MM-DD)</label><input type="text" id="perfil-nascimento" name="nascimento" value="{e(pp["nascimento"])}" inputmode="numeric" autocomplete="off" maxlength="10"></p>'
               + _sel("perfil-sangue", "Tipo sanguíneo", "sangue", [("", "Prefiro não informar")] + [(x, x) for x in op["sangue"]], pp["sangue"])
               + _sel("perfil-atividade", "Atividade sexual", "atividade", [(x["valor"], x["rotulo"]) for x in op["atividade"]], pp["atividade"]))
@@ -696,6 +697,7 @@ def acao_clinica(rota: str, c: dict, dono: bool) -> tuple:
                 if perfil_saude.opcoes()["mostrar_caixa_ciclo"]:
                     perfil_saude.definir("ciclo", "1" if c.get("ciclo") else "0")
             else:
+                perfil_saude.definir("nome", c.get("nome", ""))
                 perfil_saude.definir("sexo", c.get("sexo", "nao_informado"))
                 perfil_saude.definir("nascimento", c.get("nascimento", ""))
                 perfil_saude.definir("sangue", c.get("sangue", ""))

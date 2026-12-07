@@ -70,12 +70,15 @@ final class Estado: ObservableObject {
     @Published var erro: String?
     @Published var enviando = false
     @Published var permissaoPedida: Bool { didSet { padroes.set(permissaoPedida, forKey: "permissaoPedida") } }
+    /// Os primeiros passos (permissões de saúde e perfil) foram concluídos neste aparelho.
+    @Published var primeirosPassosConcluidos: Bool { didSet { padroes.set(primeirosPassosConcluidos, forKey: "primeirosPassosConcluidos") } }
 
     private init() {
         envioAutomatico = padroes.bool(forKey: "automatico")
         avisos = padroes.bool(forKey: "avisos")
         notificacoes = padroes.object(forKey: "notificacoes") as? Bool ?? true
         permissaoPedida = padroes.bool(forKey: "permissaoPedida")
+        primeirosPassosConcluidos = padroes.bool(forKey: "primeirosPassosConcluidos")
         ultimoEnvio = padroes.object(forKey: "ultimoEnvio") as? Date
         Cofre.apagar()   // o token de envio digitado deixou de existir: a coleta usa o login
         temTokenPainel = Cofre.ler(Cofre.contaPainel) != nil

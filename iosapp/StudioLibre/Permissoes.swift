@@ -77,3 +77,12 @@ struct SecaoPermissoes: View {
         .task { await conferir() }
     }
 }
+
+enum Permissoes {
+    /// Todos os dados de saúde que o app lê já foram permitidos ou respondidos.
+    static func saudeEmOrdem() async -> Bool {
+        guard HKHealthStore.isHealthDataAvailable() else { return true }
+        let r = try? await HKHealthStore().statusForAuthorizationRequest(toShare: [], read: Saude.compartilhado.tiposParaConferir)
+        return r == .unnecessary
+    }
+}
