@@ -238,8 +238,9 @@ final class Xiaomi: ObservableObject {
     }
 
     /// Entra na conta Xiaomi, busca os aspiradores e guarda o token de cada um no Keychain. A senha não é guardada.
-    func conectarConta(usuario: String, senha: String) async -> Bool {
+    func conectarConta(usuario: String, senha: String, depoisDaVerificacao: Bool = false) async -> Bool {
         aviso = ""
+        anunciar("Conectando à conta Xiaomi.")
         verificacaoURL = nil
         entrando = true
         defer { entrando = false }
@@ -259,6 +260,7 @@ final class Xiaomi: ObservableObject {
                     if await adicionar(ip: ip, nome: a.nome, tokenHex: a.token) { adicionados += 1; break }
                 }
             }
+            XiaomiNuvem.esquecerVerificacao()
             conta = usuario
             UserDefaults.standard.set(usuario, forKey: "xiaomi.conta")
             if adicionados == 0 {
@@ -272,12 +274,16 @@ final class Xiaomi: ObservableObject {
             aviso = "E-mail ou senha incorretos."
         } catch XiaomiNuvem.Falha.verificacao(let url) {
             verificacaoURL = url
-            aviso = "A Xiaomi pediu uma verificação de segurança para entrar por este aparelho. Use o botão Abrir verificação da Xiaomi, conclua o código enviado e volte para tentar de novo."
+            aviso = depoisDaVerificacao
+                ? "A Xiaomi ainda pede verificação de segurança. Tente conectar de novo em alguns minutos."
+                : "A Xiaomi pediu uma verificação de segurança. Conclua o código enviado; a entrada continua sozinha."
+            if depoisDaVerificacao { verificacaoURL = nil }
         } catch XiaomiNuvem.Falha.captcha {
             aviso = "A Xiaomi pediu um desafio de imagem (captcha) que o app ainda não consegue mostrar. Tente de novo mais tarde ou use o token manual."
         } catch {
             aviso = "Não foi possível falar com a Xiaomi. Confira a conexão e tente de novo."
         }
+        if !aviso.isEmpty { anunciar(aviso) }
         return false
     }
 

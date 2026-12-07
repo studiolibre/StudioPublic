@@ -1,5 +1,6 @@
 import SwiftUI
 import UIKit
+import WebKit
 
 /// Aspiradores Xiaomi da categoria Aspiradores: estado do cadastro e comandos.
 struct SecaoDeAspiradoresXiaomi: View {
@@ -83,40 +84,96 @@ struct AdicionarAspiradorXiaomiView: View {
     }
 }
 
+/// Página de verificação de segurança da Xiaomi dentro do app. Ao terminar, avisa para o login continuar sozinho.
+struct VerificacaoXiaomiWeb: UIViewRepresentable {
+    let url: URL
+    let usuario: String
+    let aoConcluir: () -> Void
+
+    func makeCoordinator() -> Coord { Coord(aoConcluir) }
+
+    func makeUIView(context: Context) -> WKWebView {
+        let cfg = WKWebViewConfiguration()
+        cfg.websiteDataStore = .nonPersistent()
+        let web = WKWebView(frame: .zero, configuration: cfg)
+        web.navigationDelegate = context.coordinator
+        for (n, v) in [("userId", usuario), ("deviceId", XiaomiNuvem.idDoAparelho), ("sdkVersion", "3.8.6")] {
+            if let c = HTTPCookie(properties: [.name: n, .value: v, .domain: ".xiaomi.com", .path: "/"]) { cfg.websiteDataStore.httpCookieStore.setCookie(c) }
+        }
+        web.isAccessibilityElement = false
+        web.load(URLRequest(url: url))
+        return web
+    }
+
+    func updateUIView(_ web: WKWebView, context: Context) {}
+
+    final class Coord: NSObject, WKNavigationDelegate {
+        let aoConcluir: () -> Void
+        private var feito = false
+        init(_ f: @escaping () -> Void) { aoConcluir = f }
+
+        func webView(_ web: WKWebView, didFinish navigation: WKNavigation!) {
+            guard !feito, let host = web.url?.host, host.hasSuffix("sts.api.io.mi.com") else { return }
+            feito = true
+            web.configuration.websiteDataStore.httpCookieStore.getAllCookies { cookies in
+                XiaomiNuvem.guardarCookiesDaVerificacao(cookies)
+                DispatchQueue.main.async { self.aoConcluir() }
+            }
+        }
+    }
+}
+
 /// Entrada na conta Xiaomi: busca e guarda o token dos aspiradores sem mostrá-lo.
 struct ContaXiaomiView: View {
     @EnvironmentObject var xiaomi: Xiaomi
     @Environment(\.dismiss) private var voltar
     @State private var usuario = ""
     @State private var senha = ""
+    @State private var verificando = false
+    @State private var jaVerificou = false
+
+    private func conectar() {
+        Task {
+            let ok = await xiaomi.conectarConta(usuario: usuario.trimmingCharacters(in: .whitespaces), senha: senha, depoisDaVerificacao: jaVerificou)
+            if ok { senha = ""; jaVerificou = false; voltar() }
+            else if xiaomi.verificacaoURL != nil && !jaVerificou { verificando = true }
+            else { jaVerificou = false }
+        }
+    }
 
     var body: some View {
         List {
-            if !xiaomi.aviso.isEmpty {
-                Section {
-                    Text(xiaomi.aviso).foregroundColor(Cor.erro)
-                    if let u = xiaomi.verificacaoURL {
-                        Link("Abrir verificação da Xiaomi", destination: u)
-                    }
-                }.grupoStudio()
+            if xiaomi.entrando {
+                Section { Text("Conectando à conta Xiaomi. Aguarde.").foregroundColor(Cor.texto) }.grupoStudio()
+            } else if !xiaomi.aviso.isEmpty {
+                Section { Text(xiaomi.aviso).foregroundColor(Cor.erro) }.grupoStudio()
             }
             Section("Conta Xiaomi") {
                 TextField("E-mail ou número da conta", text: $usuario)
                     .keyboardType(.emailAddress).textInputAutocapitalization(.never).autocorrectionDisabled()
                 SecureField("Senha", text: $senha)
-                Button(xiaomi.entrando ? "Entrando" : "Conectar conta") {
-                    Task {
-                        let ok = await xiaomi.conectarConta(usuario: usuario.trimmingCharacters(in: .whitespaces), senha: senha)
-                        senha = ""
-                        if ok { voltar() }
-                    }
-                }
+                Button(xiaomi.entrando ? "Entrando" : "Conectar conta") { conectar() }
                 .botaoStudio(.principal).disabled(xiaomi.entrando || usuario.isEmpty || senha.isEmpty)
                 .listRowBackground(Color.clear)
             }.grupoStudio()
         }
         .temaStudio()
         .navigationTitle("Conta Xiaomi")
+        .sheet(isPresented: $verificando) {
+            NavigationStack {
+                if let u = xiaomi.verificacaoURL {
+                    VerificacaoXiaomiWeb(url: u, usuario: usuario.trimmingCharacters(in: .whitespaces)) {
+                        verificando = false
+                        jaVerificou = true
+                        UIAccessibility.post(notification: .announcement, argument: "Verificação concluída. Continuando a entrada.")
+                        conectar()
+                    }
+                    .navigationTitle("Verificação da Xiaomi")
+                    .navigationBarTitleDisplayMode(.inline)
+                    .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Cancelar") { verificando = false } } }
+                }
+            }
+        }
     }
 }
 

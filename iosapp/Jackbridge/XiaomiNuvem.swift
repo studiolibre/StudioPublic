@@ -54,6 +54,31 @@ enum XiaomiNuvem {
         return (URLSession(configuration: cfg), armazem)
     }
 
+    /// Identificador do aparelho, fixo, para a Xiaomi reconhecer o iPhone depois da verificação de segurança.
+    static var idDoAparelho: String {
+        if let v = UserDefaults.standard.string(forKey: "xiaomi.deviceId") { return v }
+        let letras = Array("abcdefghijklmnopqrstuvwxyz")
+        let v = String((0..<6).map { _ in letras.randomElement()! })
+        UserDefaults.standard.set(v, forKey: "xiaomi.deviceId")
+        return v
+    }
+
+    /// Guarda os cookies da verificação feita na janela do app, para o próximo login usá-los.
+    static func guardarCookiesDaVerificacao(_ cookies: [HTTPCookie]) {
+        let l = cookies.filter { $0.domain.contains("xiaomi.com") || $0.domain.contains("mi.com") }
+            .map { ["name": $0.name, "value": $0.value, "domain": $0.domain, "path": $0.path] }
+        UserDefaults.standard.set(l, forKey: "xiaomi.cookies")
+    }
+
+    private static func restaurarCookies(em armazem: HTTPCookieStorage) {
+        let l = UserDefaults.standard.array(forKey: "xiaomi.cookies") as? [[String: String]] ?? []
+        for d in l {
+            if let c = HTTPCookie(properties: [.name: d["name"] ?? "", .value: d["value"] ?? "", .domain: d["domain"] ?? ".xiaomi.com", .path: d["path"] ?? "/"]) { armazem.setCookie(c) }
+        }
+    }
+
+    static func esquecerVerificacao() { UserDefaults.standard.removeObject(forKey: "xiaomi.cookies") }
+
     private static func cookie(_ nome: String, _ valor: String, em armazem: HTTPCookieStorage) {
         if let c = HTTPCookie(properties: [.name: nome, .value: valor, .domain: ".xiaomi.com", .path: "/"]) { armazem.setCookie(c) }
     }
@@ -74,10 +99,10 @@ enum XiaomiNuvem {
 
     private static func entrar(usuario: String, senha: String) async throws -> Sessao {
         let (rede, armazem) = novaSessao()
-        let letras = Array("abcdefghijklmnopqrstuvwxyz")
+        restaurarCookies(em: armazem)
         cookie("userId", usuario, em: armazem)
         cookie("sdkVersion", "3.8.6", em: armazem)
-        cookie("deviceId", String((0..<6).map { _ in letras.randomElement()! }), em: armazem)
+        cookie("deviceId", idDoAparelho, em: armazem)
         do {
             // Passo 1: pede a assinatura de entrada.
             let (d1, _) = try await rede.data(from: URL(string: "https://account.xiaomi.com/pass/serviceLogin?sid=xiaomiio&_json=true")!)
