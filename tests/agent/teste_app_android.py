@@ -38,12 +38,12 @@ confere("coleta pelo Health Connect só com leitura, no formato do Health Auto E
         and all(n in fontes["Coleta.kt"] for n in ('"step_count"', '"sleep_analysis"', '"heart_rate"', '"blood_pressure"', '"blood_glucose"', '"workouts"', "yyyy-MM-dd HH:mm:ss Z")))
 confere("manifesto: política de privacidade do Health Connect e consulta ao pacote",
         "ACTION_SHOW_PERMISSIONS_RATIONALE" in manifesto and "VIEW_PERMISSION_USAGE" in manifesto and "com.google.android.apps.healthdata" in manifesto)
-confere("entrada por senha e código, token guardado criptografado, nunca digitado",
-        '"entrar"' in fontes["Api.kt"] and "EncryptedSharedPreferences" in fontes["Api.kt"] and "Bearer" in fontes["Api.kt"] and "token" not in fontes["Raiz.kt"].lower().replace("sessao.token", ""))
-rotas = ("sugestoes", "habitos", "metas", "alimentacao", "humor", "sintomas", "remedios", "perfil", "ciclo", "agenda", "perguntar", "coletar", "conta")
+confere("entrada pela conta Microsoft (navegador e código de uso único), token guardado criptografado, nunca digitado",
+        '"trocar"' in fontes["Api.kt"] and "/app/entrar" in fontes["Raiz.kt"] and "studiolibre" in manifesto and "PasswordVisualTransformation" not in todo and "EncryptedSharedPreferences" in fontes["Api.kt"] and "Bearer" in fontes["Api.kt"] and "token" not in fontes["Raiz.kt"].lower().replace("sessao.token", ""))
+rotas = ("conta/avisos", "conta/ajuda", "conta/perfil", "sugestoes", "habitos", "metas", "alimentacao", "humor", "sintomas", "remedios", "perfil", "ciclo", "agenda", "perguntar", "coletar", "conta")
 confere("mesma API do iPhone (rotas de leitura e escrita)", all(f'"{r}' in fontes["Api.kt"] for r in rotas))
 confere("paridade de telas: Resumo, Sugestões, Hábitos (remédios, sintomas, humor, alimentação), Ciclo condicionado, Perfil, Agenda, Perguntar",
-        all(t in todo for t in ("Remédios de hoje", "Registrar sintoma", "Humor de hoje", "Alimentação e água de hoje", "Perfil de saúde", "Faça sua pergunta:", "ciclo_ativo", "fun AgendaTela", "fun Sugestoes")))
+        all(t in todo for t in ("Remédios de hoje", "Registrar sintoma", "Humor de hoje", "Alimentação e água de hoje", "fun PerfilTela", "Faça sua pergunta:", "ciclo_ativo", "fun AgendaTela", "fun Sugestoes")))
 confere("no máximo 5 abas de baixo", len(re.findall(r'"[^"]+"', re.search(r"val ABAS = listOf\(([^)]*)\)", fontes["Raiz.kt"]).group(1))) <= 5)
 confere("sugestão: botões só depois de abrir; aceitar cria no calendário e conclui", "Abrir detalhes" in fontes["Acompanhamento.kt"] and "Agendador.criar" in fontes["Acompanhamento.kt"] and '"concluir"' in fontes["Acompanhamento.kt"])
 confere("remoções pedem confirmação (sair da conta)", "AlertDialog" in fontes["Conta.kt"] and "Cancelar" in fontes["Conta.kt"])
@@ -65,5 +65,9 @@ if fluxo_privado.exists():
     _f = fluxo_privado.read_text(encoding="utf-8")
     confere("o fluxo decodifica a chave dos segredos do repositório privado e a passa ao Gradle", "ANDROID_KEYSTORE_BASE64" in _f and "ANDROID_KEYSTORE_PASSWORD" in _f and "-PchaveArquivo" in _f)
 confere("sem segredo no projeto", not re.search(r"(?i)(api[_-]?key|secret|password)\s*=\s*\"[^\"]+\"", todo + gradle))
+conta = fontes["Conta.kt"]
+confere("menu Conta na ordem: Notificações, Perfil, Novidades e Ajuda, com nome, e-mail e papel; sair pede confirmação", conta.index('"Notificações"') < conta.index('"Perfil"') < conta.index('"Novidades"') < conta.index('"Ajuda"') and "Conectado como" in conta and "Sair deste aparelho?" in conta)
+confere("Perfil traz a base comum (nome preferido, sexo biológico, identidade de gênero, nascimento) antes da saúde", all(x in conta for x in ("Nome pelo qual prefere ser chamado", "Sexo biológico", "Identidade de gênero", "Data de nascimento")) and conta.index("Sexo biológico") < conta.index("Atividade sexual"))
+confere("Ajuda com perguntas frequentes e formulário; Novidades vem do Novidades.json empacotado", "Perguntas frequentes" in conta and "Enviar uma mensagem ao suporte" in conta and "Novidades.json" in conta and "copiarNovidades" in gradle)
 print("falhas:", falhas)
 sys.exit(1 if falhas else 0)

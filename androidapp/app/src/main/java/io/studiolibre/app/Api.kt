@@ -51,7 +51,7 @@ object Painel {
             val texto = (if (codigo in 200..299) con.inputStream else con.errorStream)?.bufferedReader()?.use { it.readText() } ?: ""
             val json = try { JSONObject(texto) } catch (_: Exception) { JSONObject() }
             when {
-                codigo == 401 && token == null -> throw ErroPainel(codigo, "Senha ou código incorretos. O código muda a cada 30 segundos: use o código atual.")
+                codigo == 401 && token == null -> throw ErroPainel(codigo, "A entrada não foi aceita ou venceu. Toque em Entrar e confirme de novo no autenticador.")
                 codigo == 401 -> throw ErroPainel(codigo, "O servidor não reconheceu este aparelho. Entre de novo com a senha e o código do autenticador.")
                 codigo == 429 -> throw ErroPainel(codigo, "Tentativas demais. Aguarde 15 minutos e tente de novo.")
                 (codigo == 400 || codigo == 502) && (json.has("motivo") || json.has("texto")) ->
@@ -62,8 +62,9 @@ object Painel {
         } finally { con.disconnect() }
     }
 
-    suspend fun entrar(c: Context, senha: String, codigo: String) {
-        val r = requisitar("entrar", null, JSONObject().put("senha", senha).put("codigo", codigo).put("aparelho", aparelho()))
+    /** Troca o código de uso único, entregue ao app depois da aprovação no autenticador (Cloudflare Access, conta Microsoft), por um token de app. */
+    suspend fun trocar(c: Context, codigo: String) {
+        val r = requisitar("trocar", null, JSONObject().put("codigo", codigo).put("aparelho", aparelho()))
         val t = r.optString("token")
         if (t.isEmpty()) throw ErroPainel(0, "A resposta do servidor não pôde ser lida. Tente de novo mais tarde.")
         Sessao.salvar(c, t)
@@ -86,6 +87,11 @@ object Painel {
     }
 
     suspend fun conta(c: Context) = chamar(c, "conta")
+    suspend fun perfilComum(c: Context) = chamar(c, "conta/perfil")
+    suspend fun definirPerfilComum(c: Context, campo: String, valor: String) = chamar(c, "conta/perfil", JSONObject().put("campo", campo).put("valor", valor))
+    suspend fun avisos(c: Context) = chamar(c, "conta/avisos")
+    suspend fun ajuda(c: Context) = chamar(c, "conta/ajuda")
+    suspend fun enviarMensagem(c: Context, assunto: String, mensagem: String) = chamar(c, "conta/ajuda", JSONObject().put("assunto", assunto).put("mensagem", mensagem))
     suspend fun relatorio(c: Context, chave: String, dias: Int = 30) = chamar(c, "$chave?dias=$dias")
     suspend fun sugestoes(c: Context) = chamar(c, "sugestoes")
     suspend fun agirSugestao(c: Context, id: Int, acao: String, data: String = "", hora: String = "") =

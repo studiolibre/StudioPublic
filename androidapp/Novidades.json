@@ -18,5 +18,17 @@
       "As próximas versões de teste passam a ser instaladas por cima da anterior, sem desinstalar o app. Nesta mudança, desinstale a versão atual uma vez antes de instalar."
     ],
     "tipo": "correcao"
+  },
+  {
+    "id": 3,
+    "data": "2026-12-07",
+    "titulo": "Entrada com a conta Microsoft e menu Conta padronizado",
+    "itens": [
+      "O app passa a pedir a entrada com a mesma conta Microsoft dos outros apps do StudioLibre; a confirmação é feita no autenticador, no navegador.",
+      "O menu Conta mostra nome, e-mail e papel, e traz Notificações, Perfil, Novidades e Ajuda.",
+      "Perfil com o nome pelo qual prefere ser chamado, sexo biológico, identidade de gênero e data de nascimento, antes das informações de saúde.",
+      "Ajuda com perguntas frequentes e formulário para enviar uma mensagem ao suporte."
+    ],
+    "tipo": "grande"
   }
 ]

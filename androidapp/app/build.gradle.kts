@@ -44,6 +44,8 @@ android {
     }
     kotlinOptions { jvmTarget = "17" }
     buildFeatures { compose = true }
+    // O histórico de novidades (Novidades.json, na raiz do projeto Android) vai dentro do pacote, para o app mostrá-lo em Conta.
+    sourceSets.getByName("main").assets.srcDir(layout.buildDirectory.dir("generated/novidades"))
     composeOptions { kotlinCompilerExtensionVersion = "1.5.14" }
 }
 
@@ -57,3 +59,9 @@ dependencies {
     implementation("androidx.work:work-runtime-ktx:2.9.0")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.8.1")
 }
+
+val copiarNovidades by tasks.registering(Copy::class) {
+    from(rootProject.file("Novidades.json"))
+    into(layout.buildDirectory.dir("generated/novidades"))
+}
+tasks.matching { it.name.startsWith("merge") && it.name.endsWith("Assets") }.configureEach { dependsOn(copiarNovidades) }
