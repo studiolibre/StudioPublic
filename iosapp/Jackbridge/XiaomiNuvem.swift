@@ -130,17 +130,20 @@ enum XiaomiNuvem {
             pedido.httpBody = formulario(campos)
             let (d2, _) = try await rede.data(for: pedido)
             guard let r2 = json(d2) else { throw Falha.rede }
-            if let aviso = r2["notificationUrl"] as? String, !aviso.isEmpty {
-                let completo = aviso.hasPrefix("http") ? aviso : "https://account.xiaomi.com" + aviso
-                throw Falha.verificacao(URL(string: completo), codigoDaResposta(r2))
-            }
-            if let captcha = r2["captchaUrl"] as? String, !captcha.isEmpty { throw Falha.captcha }
             guard (r2["result"] as? String) == "ok" else {
                 if "\(r2["code"] ?? "")" == "70016" || "\(r2["code"] ?? "")" == "70002" { throw Falha.credenciais }
                 throw Falha.recusada(codigoDaResposta(r2))
             }
-            guard let ssecurity = r2["ssecurity"] as? String,
-                  let local = r2["location"] as? String, !local.isEmpty, let url = URL(string: local) else { throw Falha.credenciais }
+            // Código 0 com ssecurity e endereço de retorno é entrada concluída, mesmo que a resposta traga um aviso (como termos).
+            guard let ssecurity = r2["ssecurity"] as? String, !ssecurity.isEmpty,
+                  let local = r2["location"] as? String, !local.isEmpty, let url = URL(string: local) else {
+                if let aviso = r2["notificationUrl"] as? String, !aviso.isEmpty {
+                let completo = aviso.hasPrefix("http") ? aviso : "https://account.xiaomi.com" + aviso
+                throw Falha.verificacao(URL(string: completo), codigoDaResposta(r2))
+            }
+            if let captcha = r2["captchaUrl"] as? String, !captcha.isEmpty { throw Falha.captcha }
+                throw Falha.recusada(codigoDaResposta(r2))
+            }
             let idUsuario = "\(r2["userId"] ?? "")"
             // Passo 3: troca o endereço de retorno pelo token de serviço, entregue num cookie.
             _ = try await rede.data(from: url)
