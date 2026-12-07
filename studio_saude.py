@@ -958,7 +958,7 @@ def _dur(min_) -> str:
     if min_ is None:
         return "sem duração"
     m = int(round(min_))
-    return f"{m // 60}h{m % 60:02d}" if m >= 60 else f"{m} minutos"
+    return f"{m // 60}h{m % 60:02d}min" if m >= 60 else f"{m} minutos"
 
 
 def _media(v: list):

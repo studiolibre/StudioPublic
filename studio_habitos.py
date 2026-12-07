@@ -43,7 +43,7 @@ def _media(serie: dict, ini: date, fim: date):
 
 def _horas(min_: float) -> str:
     m = int(round(min_))
-    return f"{m // 60}h{m % 60:02d}"
+    return f"{m // 60}h{m % 60:02d}min"
 
 
 def _semana(hoje: date) -> str:
