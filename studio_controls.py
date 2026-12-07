@@ -1588,6 +1588,20 @@ class Painel(nuvem.ManipuladorBase):
                 self._json(400, {"ok": False, "motivo": "token de notificação inválido"})
         elif sub == "conta" and metodo == "GET":
             self._json(200, {"ok": True, **capi.conta(reg)})
+        elif sub == "conta/avisos" and metodo == "GET":
+            import studio_app_conta
+            self._json(200, {"ok": True, "avisos": studio_app_conta.listar_avisos(reg.get("pessoa", ""), "controls")})
+        elif sub == "conta/ajuda" and metodo == "GET":
+            import studio_app_conta
+            self._json(200, {"ok": True, **studio_app_conta.ajuda("controls")})
+        elif sub == "conta/ajuda" and metodo == "POST":
+            import studio_app_conta
+            import studio_ajuda
+            c = self._api_corpo()
+            try:
+                self._json(200, {"ok": True, **studio_app_conta.enviar_mensagem(reg, "controls", str(c.get("assunto", "")), str(c.get("mensagem", "")))})
+            except studio_ajuda.ErroSuporte as ex:
+                self._json(400, {"ok": False, "motivo": str(ex)[:200]})
         elif sub == "conta/perfil" and metodo == "GET":
             self._json(200, {"ok": True, **app_api.perfil_comum(reg)})
         elif sub == "conta/perfil" and metodo == "POST":

@@ -187,7 +187,6 @@ struct ContaView: View {
     @State private var conta: ContaApp?
     @State private var erro: String?
     @State private var confirmarSaida = false
-    @State private var nomeDoPerfil = ""
 
     var body: some View {
         Form {
@@ -196,7 +195,7 @@ struct ContaView: View {
             }
             if let c = conta {
                 Section("Conectado como") {
-                    LabeledContent("Nome", value: nomeDoPerfil.isEmpty ? "Não informado. Preencha em Perfil de saúde." : nomeDoPerfil)
+                    LabeledContent("Nome", value: c.nome.isEmpty ? "Não informado. Preencha em Perfil." : c.nome)
                     if !c.email.isEmpty { Text(c.email) }
                     Text(c.papel == "dono" ? "Dono" : "Convidado")
                 }.grupoStudio()
@@ -204,9 +203,11 @@ struct ContaView: View {
                 Text("Carregando.")
             }
             Section {
-                NavigationLink("Perfil de saúde") { PerfilView() }
+                NavigationLink("Notificações") { NotificacoesView() }
+                NavigationLink("Perfil") { PerfilView() }
                 NavigationLink("Novidades") { NovidadesView() }
                 NavigationLink("Ajustes") { AjustesView() }
+                NavigationLink("Ajuda") { AjudaView() }
             }.grupoStudio()
             Section {
                 Button("Sair deste aparelho", role: .destructive) { confirmarSaida = true }.botaoStudio(.destrutivo)
@@ -230,7 +231,6 @@ struct ContaView: View {
         .task {
             do {
                 conta = try await Painel.conta(); erro = nil
-                if let r = try? await Painel.perfil() { nomeDoPerfil = r.perfil.nome ?? "" }
             } catch {
                 erro = (error as? LocalizedError)?.errorDescription ?? "Sem conexão com o servidor. Tente de novo."
             }

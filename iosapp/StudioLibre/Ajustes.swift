@@ -1,18 +1,17 @@
 import SwiftUI
 import UIKit
 
-/// Ajustes: botão no topo, nunca aba. As subabas ficam no topo da tela: Dados, Avisos, Lembretes e Ajuda (Ajuda por último).
+/// Ajustes: botão no topo, nunca aba. As subabas ficam no topo da tela: Dados, Avisos e Lembretes. A Ajuda fica no menu Conta.
 struct AjustesView: View {
     @State private var atual = 0
-    private let titulos = ["Dados", "Avisos", "Lembretes", "Ajuda"]
+    private let titulos = ["Dados", "Avisos", "Lembretes"]
 
     var body: some View {
         SubabasView(titulos: titulos, atual: $atual) { i in
             switch i {
             case 0: DadosView()
             case 1: AvisosView()
-            case 2: LembretesView()
-            default: AjudaView()
+            default: LembretesView()
             }
         }
         .navigationTitle("Ajustes")
@@ -168,24 +167,4 @@ struct AvisosView: View {
     }
 
     private func dizer(_ texto: String) { aviso = texto; anunciar(texto) }
-}
-
-struct AjudaView: View {
-    var body: some View {
-        Form {
-            Section("Ajuda") {
-                Text("O app lê os dados do app Saúde deste aparelho e os traz para o seu Studio Health. A leitura é só de consulta: nada é gravado no app Saúde.")
-                Text("Os dados ficam na sua conta do Studio Health. Eles não são vendidos, não são compartilhados com anunciantes nem repassados a outras empresas.")
-                Text("Para parar a coleta, saia da conta no menu Conta ou retire a permissão em Ajustes do iPhone, Saúde, Acesso a Dados e Aparelhos.")
-            }.grupoStudio()
-            Section("Versão") {
-                let v = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "?"
-                let c = Bundle.main.infoDictionary?["CFBundleVersion"] as? String ?? "?"
-                Text("Versão \(v), compilação \(c)")
-            }.grupoStudio()
-            Section {
-                Text("© \(Calendar.current.component(.year, from: Date())) StudioLibre. Todos os direitos reservados.").font(.footnote)
-            }.grupoStudio()
-        }.temaStudio()
-    }
 }

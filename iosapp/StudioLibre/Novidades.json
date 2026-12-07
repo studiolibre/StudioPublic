@@ -53,5 +53,17 @@
       "Para adicionar, toque e segure a tela inicial, escolha o botão de adicionar widget e procure Painel de Saúde."
     ],
     "tipo": "recurso"
+  },
+  {
+    "id": 6,
+    "data": "2026-12-07",
+    "titulo": "Menu Conta com Notificações e Ajuda",
+    "itens": [
+      "Em Conta, o nome é o que você prefere ser chamado no Perfil; sem ele, aparece o nome da sua conta.",
+      "Novo: Notificações, com todos os avisos que o app enviou e acesso de novo à tela de cada um.",
+      "Novo: Ajuda, com perguntas frequentes e um formulário para escrever ao suporte.",
+      "No Perfil, o sexo passa a se chamar Sexo biológico e há a Identidade de gênero, que muda o tratamento nas análises e no Perguntar."
+    ],
+    "tipo": "recurso"
   }
 ]

@@ -161,6 +161,11 @@ def enviar(payload: dict, pessoa: str = None, app: str = APP_PADRAO) -> bool:
     try:
         pessoa = pessoa or pessoas.atual()
         entregue = False
+        try:
+            import studio_app_conta
+            studio_app_conta.registrar_aviso(pessoa, app, payload)   # a lista Notificações do app mostra cada aviso enviado
+        except Exception:  # noqa: BLE001
+            pass
         if configurado():
             for ap in aparelhos(pessoa, app):
                 codigo = _enviar_apns(ap, payload)

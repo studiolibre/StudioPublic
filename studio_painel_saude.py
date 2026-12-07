@@ -1079,7 +1079,7 @@ class Painel(nuvem.ManipuladorBase):
         if app_api.ativa() and self.command == "POST" and chave0 == "conferir":
             self._api_conferir()
             return
-        if app_api.ativa() and self.command == "POST" and chave0 in ("sugestoes", "agenda", "perguntar", "alimentacao", "metas", "humor", "remedios", "sintomas", "perfil", "ciclo", "lembretes", "conta/perfil"):
+        if app_api.ativa() and self.command == "POST" and chave0 in ("sugestoes", "agenda", "perguntar", "alimentacao", "metas", "humor", "remedios", "sintomas", "perfil", "ciclo", "lembretes", "conta/perfil", "conta/ajuda"):
             self._api_agenda(chave0)
             return
         if not app_api.ativa() or self.command not in ("GET", "HEAD"):
@@ -1109,6 +1109,14 @@ class Painel(nuvem.ManipuladorBase):
                     return
                 if chave == "conta/perfil":
                     self._json(200, {"ok": True, **app_api.perfil_comum(app_api.registro(app_api.token_do_cabecalho(self.headers)) or {})})
+                    return
+                if chave == "conta/avisos":
+                    import studio_app_conta
+                    self._json(200, {"ok": True, "avisos": studio_app_conta.listar_avisos(pessoa, "health")})
+                    return
+                if chave == "conta/ajuda":
+                    import studio_app_conta
+                    self._json(200, {"ok": True, **studio_app_conta.ajuda("health")})
                     return
                 if chave == "widget":
                     self._json(200, {"ok": True, **saude.resumo_widget()})
@@ -1409,6 +1417,14 @@ class Painel(nuvem.ManipuladorBase):
                 elif quem == "humor":
                     r = humor.registrar(dado.get("nivel"), str(dado.get("dia") or "")[:10], acrescentar=lembretes.humor_por_periodos())
                     self._json(200, {"ok": True, **r})
+                elif quem == "conta/ajuda":
+                    import studio_app_conta
+                    import studio_ajuda
+                    try:
+                        r = studio_app_conta.enviar_mensagem(app_api.registro(app_api.token_do_cabecalho(self.headers)) or {}, "health", str(dado.get("assunto", "")), str(dado.get("mensagem", "")))
+                        self._json(200, {"ok": True, **r})
+                    except studio_ajuda.ErroSuporte as ex:
+                        self._json(400, {"ok": False, "motivo": str(ex)[:200]})
                 elif quem == "conta/perfil":
                     r = app_api.definir_perfil_comum(app_api.registro(app_api.token_do_cabecalho(self.headers)) or {}, str(dado.get("campo", "")), dado.get("valor"))
                     self._json(200, {"ok": True, **r})

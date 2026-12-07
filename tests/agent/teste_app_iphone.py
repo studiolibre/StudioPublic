@@ -87,10 +87,10 @@ confere("no máximo 5 abas e uma palavra em cada", len(re.findall(r"\.tabItem", 
 confere("subabas no topo de cada aba", "SubabasView" in fontes["Telas.swift"] and "GrupoView" in fontes["Telas.swift"] and "UISegmentedControl" in fontes["Telas.swift"])
 confere("menu Conta à esquerda e Perguntar à direita, com Ajustes dentro de Conta", "BotaoConta" in fontes["Telas.swift"] and "navigationBarLeading" in fontes["Telas.swift"] and "BotaoPerguntar()" in fontes["Telas.swift"] and 'NavigationLink("Ajustes")' in fontes["Telas.swift"] and "/api/app/v1/conta" in todo)
 confere("Sair da conta pede confirmação", "Sair deste aparelho" in fontes["Telas.swift"] and "confirmationDialog" in fontes["Telas.swift"])
-confere("Ajustes com subabas e Ajuda por último", '["Dados", "Avisos", "Lembretes", "Ajuda"]' in fontes["Ajustes.swift"])
+confere("Ajustes com subabas Dados, Avisos e Lembretes; a Ajuda fica no menu Conta", '["Dados", "Avisos", "Lembretes"]' in fontes["Ajustes.swift"] and 'NavigationLink("Ajuda") { AjudaView() }' in fontes["Telas.swift"])
 confere("nenhum campo de token digitado em Ajustes", "TokenGrupo" not in fontes["Ajustes.swift"] and "Token" not in fontes["Ajustes.swift"] and "ServidorGrupo" not in fontes["Ajustes.swift"])
 confere("coleta, não envio, nos textos do app", "Coletar agora" in fontes["Ajustes.swift"] and "Enviar agora" not in todo and "Dados enviados" not in todo)
-confere("Ajuda diz que os dados não são vendidos nem repassados", "não são vendidos" in fontes["Ajustes.swift"])
+confere("Ajuda diz que os dados não são vendidos nem repassados", "não são vendidos" in fontes["MenuConta.swift"])
 confere("app lê ruído, caminhada, peso e outras medidas do app Saúde", all(x in fontes["Saude.swift"] for x in ("environmental_audio_exposure", "walking_speed", "weight_body_mass", "basal_energy_burned", "vo2_max")))
 
 confere("entrada por senha e código do autenticador, sem colar token", "LoginView" in fontes["Telas.swift"] and "oneTimeCode" in fontes["Telas.swift"] and "/api/app/v1/entrar" in todo and "/api/app/v1/sair" in todo)
@@ -100,7 +100,7 @@ confere("entrada pela aprovação no autenticador (Access)", "ASWebAuthenticatio
 confere("subabas sem rótulo improvisado de posição (só nome e traço de selecionado)", not re.search(r"aba \\\(", todo) and "UISegmentedControl" in fontes["Telas.swift"])
 confere("envio automático não fala nem avisa na tela (só o manual)", "origem == .manual" in fontes["Envio.swift"] and fontes["Envio.swift"].count("origem == .manual") >= 2)
 confere("relatório: uma linha por item, sem título repetido, e seletor sem texto cortado", 'separatedBy: "\\n")' in fontes["Relatorios.swift"] and "Section(titulo)" not in fontes["Relatorios.swift"] and "apportionsSegmentWidthsByContent" in fontes["Telas.swift"])
-confere("Ajuda mostra a versão e a compilação", "CFBundleVersion" in fontes["Ajustes.swift"])
+confere("Ajuda mostra a versão e a compilação", "CFBundleVersion" in fontes["MenuConta.swift"])
 confere("documentos pelo app: câmera de digitalização, arquivo e envio autenticado", "VNDocumentCameraViewController" in fontes["Documentos.swift"] and "fileImporter" in fontes["Documentos.swift"] and "/api/app/v1/documento" in todo and "NSCameraUsageDescription" in yml)
 confere("documentos: vários arquivos de uma vez e aviso com o nome de cada documento recebido", "allowsMultipleSelection: true" in fontes["Documentos.swift"] and "Recebidos \\(recebidos.count) documentos" in fontes["Documentos.swift"] and "Recebido: \\(lista)" in fontes["Documentos.swift"])
 confere("prontuário com Exames, Consultas, Receitas e Documentos, sem passar de 5 abas", "ProntuarioView" in fontes["Telas.swift"] and "Painel.prontuario" in fontes["Documentos.swift"])
@@ -125,7 +125,11 @@ tl = (RAIZ / "iosapp/StudioLibre/Telas.swift").read_text(encoding="utf-8")
 ps = (RAIZ / "iosapp/StudioLibre/PrimeirosPassos.swift").read_text(encoding="utf-8")
 confere("Perfil: nome, data de nascimento em seletor salvo sozinho (sem botão que some) e atividade/fase vindas do servidor", 'TextField("Nome"' in pp and "DatePicker(" in pp and 'TextField("Data de nascimento' not in pp and 'Button("Salvar data de nascimento")' not in pp and "agendarGravacaoDaData" in pp and "fecharPendencias" in pp and pp.index("DatePicker(") < pp.index('Picker("Tipo sanguíneo"'))
 confere("Perfil: condições, cirurgias e alergias se adicionam e removem no app, sem mandar para a web", "adicionarItemPerfil" in pp and "removerItemPerfil" in pp and "Studio Health na web" not in pp)
-confere("Conta mostra o nome do Perfil só para leitura, sem campo de texto", "nomeDoPerfil" in tl and 'TextField("Seu nome"' not in tl and "nomeDaPessoa" not in tl)
+confere("menu Conta: nome do servidor (nome preferido do Perfil ou nome da conta) só para leitura, depois Notificações, Perfil, Novidades, Ajustes e Ajuda",
+        "c.nome.isEmpty" in tl and tl.index('NavigationLink("Notificações")') < tl.index('NavigationLink("Perfil")') < tl.index('NavigationLink("Novidades")') < tl.index('NavigationLink("Ajustes")') < tl.index('NavigationLink("Ajuda")') and 'TextField("Seu nome"' not in tl and "nomeDaPessoa" not in tl)
+confere("Notificações lista os avisos e o toque abre a tela de destino; Ajuda traz perguntas frequentes e o formulário ao suporte, com o perfil e a identidade de gênero no Perfil",
+        "conta/avisos" in fontes["MenuConta.swift"] and "estado.destino = a.destino" in fontes["MenuConta.swift"] and "conta/ajuda" in fontes["MenuConta.swift"] and "Enviar mensagem" in fontes["MenuConta.swift"]
+        and "Identidade de gênero" in fontes["Perfil.swift"] and "Sexo biológico" in fontes["Perfil.swift"])
 confere("Primeira abertura: primeiros passos com permissões de saúde e perfil, antes das notificações", "primeirosPassosConcluidos" in tl and "fullScreenCover" in tl and "SecaoPermissoes()" in ps and "PerfilView()" in ps and "saudeEmOrdem" in ps)
 confere("compartilhamento: a extensão recebe PDF e imagem e envia pela mesma rota do app", "com.apple.share-services" in yml_txt and "UTType.pdf" in ext_fonte and "UTType.image" in ext_fonte and "/api/app/v1/documento" in ext_fonte)
 confere("compartilhamento: o token vem do cofre compartilhado, sem pedir senha, e a extensão não usa UIApplication", "keychain-access-groups" in yml_txt and yml_txt.count("$(AppIdentifierPrefix)io.studiolibre.studio") >= 2 and "UIApplication.shared" not in ext_fonte and "senha" not in ext_fonte.lower())
@@ -157,9 +161,9 @@ confere("humor do dia no app: seletor em Hábitos, com a semana, pela API do app
 confere("água do app Saúde é lida e a alimentação tem registro simples no app, com a descrição de permissão atualizada",
         "DietaryWater" in fontes["Saude.swift"] and '"dietary_water"' in fontes["Saude.swift"] and "struct HabitosView" in fontes["Agenda.swift"] and "registrarAlimentacao" in fontes["Agenda.swift"] and 'chamar("habitos")' in fontes["Agenda.swift"] and 'chamar("metas"' in fontes["Agenda.swift"] and 'case "habitos": subAcompanhamento = 3' in fontes["Telas.swift"]
         and "água" in yml.split("NSHealthShareUsageDescription")[1].split("\n")[0])
-confere("lembretes do Studio Health no app: notificações locais agendadas do servidor, botões Tomei e Adiar em segundo plano, tela em Ajustes (Ajuda por último)",
+confere("lembretes do Studio Health no app: notificações locais agendadas do servidor, botões Tomei e Adiar em segundo plano, tela em Ajustes (a Ajuda fica no menu Conta)",
         "struct LembretesView" in fontes["Lembretes.swift"] and "UNCalendarNotificationTrigger" in fontes["Lembretes.swift"] and 'chamar("lembretes"' in fontes["Lembretes.swift"] and 'identifier: "tomei"' in fontes["Lembretes.swift"] and 'identifier: "adiar"' in fontes["Lembretes.swift"]
-        and "beginBackgroundTask" in fontes["StudioApp.swift"] and "Lembretes.registrarCategorias()" in fontes["StudioApp.swift"] and 'titulos = ["Dados", "Avisos", "Lembretes", "Ajuda"]' in fontes["Ajustes.swift"]
+        and "beginBackgroundTask" in fontes["StudioApp.swift"] and "Lembretes.registrarCategorias()" in fontes["StudioApp.swift"] and 'titulos = ["Dados", "Avisos", "Lembretes"]' in fontes["Ajustes.swift"]
         and "Lembretes.reagendar()" in fontes["Agenda.swift"] and "Lembretes.reagendar()" in fontes["Telas.swift"] and "Incluir no Lembretes" not in todo)
 wid = (RAIZ / "iosapp/Widgets/PainelWidget.swift").read_text(encoding="utf-8")
 yml = (RAIZ / "iosapp/project.yml").read_text(encoding="utf-8")

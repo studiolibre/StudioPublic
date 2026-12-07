@@ -6,11 +6,12 @@ struct OpcoesPerfil: Decodable {
     let mostrarCaixaCiclo: Bool
     let fases: [OpcaoPerfil]
     let sexos: [OpcaoPerfil]
+    let generos: [OpcaoPerfil]?
     let atividade: [OpcaoPerfil]
     let sangue: [String]
-    enum CodingKeys: String, CodingKey { case mostrarCaixaCiclo = "mostrar_caixa_ciclo", fases, sexos, atividade, sangue }
+    enum CodingKeys: String, CodingKey { case mostrarCaixaCiclo = "mostrar_caixa_ciclo", fases, sexos, generos, atividade, sangue }
 }
-struct CamposPerfil: Decodable { let nome: String?; let sexo: String; let ciclo: String; let nascimento: String; let sangue: String; let atividade: String; let fase: String }
+struct CamposPerfil: Decodable { let nome: String?; let sexo: String; let genero: String?; let ciclo: String; let nascimento: String; let sangue: String; let atividade: String; let fase: String }
 struct ItemPerfilApp: Decodable, Identifiable { let id: Int; let tipo: String; let texto: String; let desde: String }
 struct RespostaPerfil: Decodable {
     let perfil: CamposPerfil
@@ -126,7 +127,10 @@ struct PerfilView: View {
                         .onChange(of: focoNome) { foco in
                             if !foco { Task { await gravarNome() } }
                         }
-                    Picker("Sexo", selection: ligacao("sexo", d.perfil.sexo)) { ForEach(d.opcoes.sexos) { Text($0.rotulo).tag($0.valor) } }
+                    Picker("Sexo biológico", selection: ligacao("sexo", d.perfil.sexo)) { ForEach(d.opcoes.sexos) { Text($0.rotulo).tag($0.valor) } }
+                    if let generos = d.opcoes.generos {
+                        Picker("Identidade de gênero", selection: ligacao("genero", d.perfil.genero ?? "nao_informado")) { ForEach(generos) { Text($0.rotulo).tag($0.valor) } }
+                    }
                     DatePicker("Data de nascimento", selection: $nascimento, in: ...Date(), displayedComponents: .date)
                         .environment(\.locale, Locale(identifier: "pt_BR"))
                         .onChange(of: nascimento) { _ in agendarGravacaoDaData() }
@@ -164,7 +168,7 @@ struct PerfilView: View {
             }
         }
         .temaStudio()
-        .navigationTitle("Perfil de saúde")
+        .navigationTitle("Perfil")
         .avisoTemporario($aviso)
         .confirmationDialog("Remover este item do perfil de saúde?", isPresented: Binding(get: { removendo != nil }, set: { if !$0 { removendo = nil } }), titleVisibility: .visible) {
             Button("Remover", role: .destructive) { if let x = removendo { Task { await remover(x) } } }
