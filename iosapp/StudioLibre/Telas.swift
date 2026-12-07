@@ -183,6 +183,7 @@ struct ContaView: View {
     @State private var conta: ContaApp?
     @State private var erro: String?
     @State private var confirmarSaida = false
+    @AppStorage("nomeDaPessoa") private var nomeLocal = ""
 
     var body: some View {
         Form {
@@ -191,14 +192,9 @@ struct ContaView: View {
             }
             if let c = conta {
                 Section("Conectado como") {
-                    Text(c.nome.isEmpty ? "Sem nome" : c.nome)
+                    TextField("Seu nome", text: $nomeLocal).textContentType(.name)
                     if !c.email.isEmpty { Text(c.email) }
                     Text(c.papel == "dono" ? "Dono" : "Convidado")
-                }.grupoStudio()
-                Section("Serviços do StudioLibre") {
-                    ForEach(c.servicos, id: \.chave) { s in
-                        LabeledContent(s.nome, value: s.chave == "saude" ? "Neste app" : "Na web")
-                    }
                 }.grupoStudio()
             } else if erro == nil {
                 Text("Carregando.")
@@ -227,7 +223,10 @@ struct ContaView: View {
         }.temaStudio()
         .navigationTitle("Conta")
         .task {
-            do { conta = try await Painel.conta(); erro = nil } catch {
+            do {
+                conta = try await Painel.conta(); erro = nil
+                if nomeLocal.isEmpty, let n = conta?.nome, !n.isEmpty, n != "Dono" { nomeLocal = n }
+            } catch {
                 erro = (error as? LocalizedError)?.errorDescription ?? "Sem conexão com o servidor. Tente de novo."
             }
         }
