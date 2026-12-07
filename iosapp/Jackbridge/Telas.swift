@@ -61,6 +61,7 @@ private struct ContaView: View {
                     EscolhaDeContaTuya()
                 }
             }.grupoStudio()
+            SecaoGoogleNaConta()
         }
         .temaStudio()
         .navigationTitle("Conta")
@@ -175,11 +176,13 @@ private struct AdicionarAspiradorView: View {
 /// Lâmpadas: as pareadas pela conta do Jackbridge e as da Apple Casa.
 private struct PaginaLampadas: View {
     @EnvironmentObject var casa: Casa
+    @EnvironmentObject var google: GoogleCasa
 
     var body: some View {
         List {
             EstadoDaCasa()
             SecaoDeLampadasTuya()
+            SecaoDeLampadasGoogle()
             AparelhosDaCasa(tipo: .luz)
         }
         .temaStudio()
@@ -187,7 +190,7 @@ private struct PaginaLampadas: View {
         .toolbar {
             BarraDoTopo { NavigationLink("Adicionar") { AdicionarLampadaView() } }
         }
-        .refreshable { await casa.reler() }
+        .refreshable { await casa.reler(); await google.reler() }
         .task { await casa.reler() }
     }
 }

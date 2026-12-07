@@ -72,3 +72,6 @@ iosapp/StudioCompartilhar/StudioCompartilhar.entitlements
 iosapp/Pods/
 iosapp/*.xcworkspace/
 iosapp/Podfile.lock
+
+# SDK de terceiros (licença própria; cada Mac baixa o seu)
+iosapp/ThirdParty/

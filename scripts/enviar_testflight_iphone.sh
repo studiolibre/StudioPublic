@@ -20,6 +20,15 @@ if [ -n "$KEY_ID" ] && [ -n "$ISSUER" ] && [ -f "$KEY_PATH" ]; then
   AUTH=(-authenticationKeyPath "$KEY_PATH" -authenticationKeyID "$KEY_ID" -authenticationKeyIssuerID "$ISSUER")
 fi
 cd iosapp || exit 1
+# Google Home (opcional, só no Jackbridge): entra quando o SDK está em iosapp/ThirdParty e o ID do cliente está no arquivo privado do Mac.
+export INCLUDE_GOOGLE_HOME=false; GOOGLE=()
+if [ "$ESQUEMA" = "Jackbridge" ] && [ -f ThirdParty/GoogleHomeSDK/GoogleHomeSDK/Package.swift ] && [ -f "$HOME/.studio/jackbridge-google.env" ]; then
+  GCLIENTE="$(grep -E '^STUDIO_JACKBRIDGE_GOOGLE_CLIENT_ID=' "$HOME/.studio/jackbridge-google.env" | cut -d= -f2- | tr -d "'\"")"
+  if [ -n "$GCLIENTE" ]; then
+    export INCLUDE_GOOGLE_HOME=true
+    GOOGLE=(GOOGLE_HOME_CLIENT_ID="$GCLIENTE" GOOGLE_HOME_CLIENT_REVERSED="${GCLIENTE%.apps.googleusercontent.com}")
+  fi
+fi
 xcodegen generate --quiet || exit 1
 # Jackbridge usa o SDK de aparelhos (CocoaPods) e lê as chaves de um arquivo privado do Mac, nunca do repositório.
 PROJ=(-project StudioLibre.xcodeproj); CHAVES=()
@@ -35,7 +44,7 @@ fi
 BUILD="$(date +%y%m%d%H%M)"   # número de compilação sempre crescente, exigido pelo TestFlight
 rm -rf build/$ESQUEMA.xcarchive build/export
 xcodebuild "${PROJ[@]}" -scheme "$ESQUEMA" -configuration Release -destination 'generic/platform=iOS' \
-  -archivePath build/$ESQUEMA.xcarchive DEVELOPMENT_TEAM="$TEAM" CURRENT_PROJECT_VERSION="$BUILD" "${CHAVES[@]}" \
+  -archivePath build/$ESQUEMA.xcarchive DEVELOPMENT_TEAM="$TEAM" CURRENT_PROJECT_VERSION="$BUILD" "${CHAVES[@]}" "${GOOGLE[@]}" \
   -allowProvisioningUpdates "${AUTH[@]}" archive 2>&1 | tail -25
 [ "${PIPESTATUS[0]}" = 0 ] || { echo "Falha ao gerar o arquivo."; exit 1; }
 cat > build/ExportOptions.plist <<PL

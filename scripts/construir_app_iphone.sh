@@ -22,6 +22,7 @@ if ! command -v xcodegen >/dev/null 2>&1; then
   if command -v brew >/dev/null 2>&1; then brew install xcodegen || exit 1; else echo "Falta o xcodegen e o Homebrew. Instale o Homebrew e rode de novo."; exit 1; fi
 fi
 cd iosapp || exit 1
+export INCLUDE_GOOGLE_HOME=false
 xcodegen generate --quiet || exit 1
 if [ "$MODO" = "simulador" ]; then
   xcodebuild -project StudioLibre.xcodeproj -scheme StudioLibre -configuration Debug \

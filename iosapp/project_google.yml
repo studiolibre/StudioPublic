@@ -1,0 +1,28 @@
+# Parte opcional do Jackbridge: Google Home APIs. Só entra no projeto quando o SDK está em
+# ThirdParty/GoogleHomeSDK e as chaves estão no arquivo privado do Mac (os scripts de compilação decidem).
+# O SDK do Google exige iOS 17 e fica fora do git (licença própria).
+packages:
+  GoogleHomeSDK:
+    path: ThirdParty/GoogleHomeSDK/GoogleHomeSDK
+targets:
+  Jackbridge:
+    deploymentTarget: "17.0"
+    dependencies:
+      - package: GoogleHomeSDK
+        product: GoogleHomeSDK
+      - package: GoogleHomeSDK
+        product: GoogleHomeTypes
+    info:
+      properties:
+        GoogleHomeClientID: "$(GOOGLE_HOME_CLIENT_ID)"
+        GoogleHomeTeamID: "$(DEVELOPMENT_TEAM)"
+        GoogleHomeAppGroup: group.io.studiolibre.jackbridge
+        CFBundleURLTypes:
+          - CFBundleURLName: io.studiolibre.jackbridge.google
+            CFBundleURLSchemes:
+              - "com.googleusercontent.apps.$(GOOGLE_HOME_CLIENT_REVERSED)"
+    entitlements:
+      properties:
+        com.apple.security.application-groups:
+          - group.io.studiolibre.jackbridge
+        com.apple.developer.devicecheck.appattest-environment: production

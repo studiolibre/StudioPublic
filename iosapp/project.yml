@@ -1,4 +1,7 @@
 name: StudioLibre
+include:
+  - path: project_google.yml
+    enable: ${INCLUDE_GOOGLE_HOME}
 options:
   bundleIdPrefix: io.studiolibre
   deploymentTarget:
