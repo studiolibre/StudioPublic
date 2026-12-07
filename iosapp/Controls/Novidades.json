@@ -7,7 +7,8 @@
       "Avisos de serviço fora do ar e de volta, nova mensagem de suporte, convite aceito e mudanças de usuários.",
       "O toque no aviso abre a aba correspondente.",
       "A permissão de notificação é pedida depois do login."
-    ]
+    ],
+    "tipo": "recurso"
   },
   {
     "id": 2,
@@ -16,6 +17,7 @@
     "itens": [
       "Depois de cada atualização o app mostra o que mudou.",
       "O botão Novidades, em Conta, guarda o histórico de mudanças."
-    ]
+    ],
+    "tipo": "recurso"
   }
 ]

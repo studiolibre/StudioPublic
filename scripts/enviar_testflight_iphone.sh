@@ -41,13 +41,12 @@ if [ "$ESQUEMA" = "Jackbridge" ]; then
   SEGREDO="$(grep -E '^STUDIO_JACKBRIDGE_TUYA_APPSECRET=' "$ARQ_CHAVES" | cut -d= -f2-)"
   PROJ=(-workspace StudioLibre.xcworkspace); CHAVES=(TUYA_APPKEY="$CHAVE" TUYA_APPSECRET="$SEGREDO")
 fi
-# Versão do app: <série de iosapp/versao.txt>.<n>, em que n conta os envios do app (marcas ios-<app>-* no git, mais um). A compilação é o mesmo n:
-# cada envio tem versão nova, então o TestFlight aceita; a série (1.1, 1.2...) muda à mão em iosapp/versao.txt quando houver uma mudança maior.
+# Versão do app (MAJOR.MINOR.PATCH): calculada do histórico do app em Novidades.json pela regra de scripts/versao_do_app.py (nunca digitada à mão).
+# A compilação é um contador curto de envios do app (marcas ios-<app>-* no git, mais um): sobe a cada envio, mesmo repetindo a versão.
 NOME="$(echo "$ESQUEMA" | tr '[:upper:]' '[:lower:]')"; [ "$NOME" = "studiolibre" ] && NOME="health"
 git fetch -q --tags origin >/dev/null 2>&1
-SERIE="$(head -1 versao.txt | tr -d '[:space:]')"
-N=$(( $(git tag -l "ios-$NOME-*" | wc -l | tr -d ' ') + 1 ))
-VERSAO="$SERIE.$N"; BUILD="$N"
+VERSAO="$(python3 ../scripts/versao_do_app.py "$ESQUEMA")" || { echo "Falha ao calcular a versão (confira o tipo de cada entrada em Novidades.json)."; exit 1; }
+BUILD=$(( $(git tag -l "ios-$NOME-*" | wc -l | tr -d ' ') + 1 ))
 rm -rf build/$ESQUEMA.xcarchive build/export
 xcodebuild "${PROJ[@]}" -scheme "$ESQUEMA" -configuration Release -destination 'generic/platform=iOS' \
   -archivePath build/$ESQUEMA.xcarchive DEVELOPMENT_TEAM="$TEAM" CURRENT_PROJECT_VERSION="$BUILD" MARKETING_VERSION="$VERSAO" "${CHAVES[@]}" "${GOOGLE[@]}" \
@@ -69,8 +68,8 @@ xcodebuild -exportArchive -archivePath build/$ESQUEMA.xcarchive -exportPath buil
 [ "${PIPESTATUS[0]}" = 0 ] || { echo "Falha no envio ao TestFlight."; exit 1; }
 echo "Enviado ao TestFlight (versão $VERSAO, compilação $BUILD). A Apple leva alguns minutos para processar; depois a versão aparece no app TestFlight do iPhone."
 # Marca de versão: cada envio fica ligado ao commit (git tag -l 'ios-*'), para achar o que mudou e quando.
-if git tag "ios-$NOME-$VERSAO" >/dev/null 2>&1; then
-  git push -q origin "ios-$NOME-$VERSAO" >/dev/null 2>&1 && echo "Marca de versão ios-$NOME-$VERSAO criada." || echo "Marca ios-$NOME-$VERSAO criada só neste Mac (envie com git push --tags)."
+if git tag "ios-$NOME-$VERSAO-b$BUILD" >/dev/null 2>&1; then
+  git push -q origin "ios-$NOME-$VERSAO-b$BUILD" >/dev/null 2>&1 && echo "Marca de versão ios-$NOME-$VERSAO-b$BUILD criada." || echo "Marca ios-$NOME-$VERSAO-b$BUILD criada só neste Mac (envie com git push --tags)."
 fi
 # Android beta (só no esquema principal): dispara a compilação no StudioPrivate (o APK fica só lá, substituindo o anterior).
 if [ "$ESQUEMA" = "StudioLibre" ] && command -v gh >/dev/null 2>&1; then

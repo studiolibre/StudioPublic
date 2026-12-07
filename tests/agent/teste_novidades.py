@@ -38,8 +38,21 @@ confere("botão Novidades no menu Conta dos três apps", all("NovidadesView()" i
 confere("as novidades aparecem depois de cada atualização (Health só depois dos primeiros passos)", "novidadesAoAbrir(ativo: estado.primeirosPassosConcluidos)" in (IOS / "StudioLibre/Telas.swift").read_text(encoding="utf-8")
         and "novidadesAoAbrir()" in (IOS / "Controls/ControlsApp.swift").read_text(encoding="utf-8") and "novidadesAoAbrir()" in (IOS / "Jackbridge/JackbridgeApp.swift").read_text(encoding="utf-8"))
 script = (RAIZ / "scripts" / "enviar_testflight_iphone.sh").read_text(encoding="utf-8")
-confere("cada envio ao TestFlight cria a marca de versão ios-<app>-<versão> no git", 'git tag "ios-$NOME-$VERSAO"' in script)
-confere("a versão é <série>.<n> (série em iosapp/versao.txt, n conta os envios) e a compilação é o mesmo n", 'VERSAO="$SERIE.$N"; BUILD="$N"' in script and 'MARKETING_VERSION="$VERSAO"' in script
-        and re.fullmatch(r"\d+\.\d+", (IOS / "versao.txt").read_text(encoding="utf-8").strip()))
+confere("cada envio ao TestFlight cria a marca de versão ios-<app>-<versão>-b<compilação> no git", 'git tag "ios-$NOME-$VERSAO-b$BUILD"' in script)
+sys_path = str(RAIZ / "scripts")
+_sys.path.insert(0, sys_path)
+import versao_do_app as vd  # noqa: E402
+E = lambda i, t: {"id": i, "tipo": t}
+confere("regra: começa em 1.0.0; recurso sobe a 2ª casa, correção a 3ª, grande a 1ª (zerando as seguintes)", vd.versao([]) == "1.0.0" and vd.versao([E(1, "recurso"), E(2, "correcao"), E(3, "correcao")]) == "1.1.2"
+        and vd.versao([E(1, "recurso"), E(2, "correcao"), E(3, "recurso")]) == "1.2.0" and vd.versao([E(1, "recurso"), E(2, "correcao"), E(3, "grande"), E(4, "correcao")]) == "2.0.1" and vd.versao([E(2, "recurso"), E(1, "grande")]) == "2.1.0")
+try:
+    vd.versao([{"id": 1, "tipo": "outro"}])
+    confere("tipo desconhecido é recusado", False)
+except ValueError:
+    confere("tipo desconhecido é recusado", True)
+confere("toda entrada tem tipo válido e a versão de cada app sai do histórico", all(e.get("tipo") in vd.TIPOS for p_ in ("StudioLibre", "Controls", "Jackbridge") for e in json.loads((IOS / p_ / "Novidades.json").read_text(encoding="utf-8")))
+        and all(re.fullmatch(r"\d+\.\d+\.\d+", vd.do_app(p_)) for p_ in ("StudioLibre", "Controls", "Jackbridge")))
+confere("o envio calcula a versão pela regra e a compilação é o contador de envios", "versao_do_app.py" in script and 'MARKETING_VERSION="$VERSAO"' in script and "BUILD=$(( $(git tag" in script)
+confere("o app mostra a versão de cada entrada pela mesma regra", 'case "grande"' in nov and 'case "recurso"' in nov and "Versão \\(versoes" in nov)
 print("falhas: %d" % falhas)
 raise SystemExit(1 if falhas else 0)

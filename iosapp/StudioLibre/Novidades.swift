@@ -5,6 +5,7 @@ struct EntradaNovidade: Decodable, Identifiable, Equatable {
     let id: Int
     let data: String
     let titulo: String
+    let tipo: String
     let itens: [String]
 }
 
@@ -18,6 +19,21 @@ enum Novidades {
               let dados = try? Data(contentsOf: url),
               let lista = try? JSONDecoder().decode([EntradaNovidade].self, from: dados) else { return [] }
         return lista.sorted { $0.id > $1.id }
+    }
+
+    /// Versão em que cada entrada chegou, pela mesma regra do envio (scripts/versao_do_app.py): grande sobe a 1ª casa, recurso a 2ª, correção a 3ª.
+    static func versoes(_ lista: [EntradaNovidade]) -> [Int: String] {
+        var maior = 1, menor = 0, ajuste = 0
+        var saida: [Int: String] = [:]
+        for e in lista.sorted(by: { $0.id < $1.id }) {
+            switch e.tipo {
+            case "grande": maior += 1; menor = 0; ajuste = 0
+            case "recurso": menor += 1; ajuste = 0
+            default: ajuste += 1
+            }
+            saida[e.id] = "\(maior).\(menor).\(ajuste)"
+        }
+        return saida
     }
 
     static var versaoTexto: String {
@@ -43,6 +59,7 @@ struct NovidadesView: View {
 
     var body: some View {
         let lista = somentePendentes ? Novidades.pendentes() : Novidades.todas()
+        let versoes = Novidades.versoes(Novidades.todas())
         List {
             Section("Este app") {
                 Text(Novidades.versaoTexto).foregroundColor(Cor.suave)
@@ -51,7 +68,7 @@ struct NovidadesView: View {
                 Section { Text("Ainda não há novidades registradas.").foregroundColor(Cor.suave) }.grupoStudio()
             }
             ForEach(lista) { e in
-                Section("\(e.titulo), \(e.data)") {
+                Section("Versão \(versoes[e.id] ?? "?"), \(e.titulo), \(e.data)") {
                     ForEach(e.itens, id: \.self) { Text($0).foregroundColor(Cor.texto) }
                 }.grupoStudio()
             }
