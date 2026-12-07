@@ -152,6 +152,9 @@ struct AdicionarLampadaTuyaView: View {
                         Text("Acenda a lâmpada e ligue e desligue o interruptor três vezes seguidas até ela piscar rápido. Deixe-a perto do roteador.")
                             .foregroundColor(Cor.suave)
                     }.grupoStudio()
+                    Section("Luz da lâmpada") {
+                        NavigationLink("Verificar a luz com a câmera") { VerificarLuzView() }
+                    }.grupoStudio()
                     Section("Rede Wi-Fi") {
                         if rede.isEmpty || senha.isEmpty {
                             Text("Defina a rede Wi-Fi de 2,4 GHz que a lâmpada vai usar.").foregroundColor(Cor.suave)

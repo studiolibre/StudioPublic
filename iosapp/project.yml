@@ -78,7 +78,7 @@ targets:
         NSBluetoothAlwaysUsageDescription: O Studio Jackbridge usa o Bluetooth para encontrar e parear lâmpadas e outros aparelhos da casa que aceitam esse tipo de ligação. Nada é enviado a terceiros.
         NSBluetoothPeripheralUsageDescription: O Studio Jackbridge usa o Bluetooth para encontrar e parear lâmpadas e outros aparelhos da casa que aceitam esse tipo de ligação.
         NSLocationWhenInUseUsageDescription: O Studio Jackbridge usa a localização apenas para descobrir o nome da rede Wi-Fi em que o iPhone está conectado, ao parear uma lâmpada. A localização não é guardada nem enviada.
-        NSCameraUsageDescription: O Studio Jackbridge usa a câmera para ler em voz alta o texto da tela da televisão, como o endereço da rede. As imagens não são guardadas nem enviadas.
+        NSCameraUsageDescription: O Studio Jackbridge usa a câmera para ler em voz alta o texto da tela da televisão e para dizer se uma lâmpada está acesa, apagada ou piscando. As imagens não são guardadas nem enviadas.
         NSAppTransportSecurity:
           NSAllowsLocalNetworking: true
         TuyaAppKey: "$(TUYA_APPKEY)"

@@ -4,6 +4,7 @@ Registro dos recursos do StudioLibre, do mais recente ao mais antigo. Cada recur
 
 ## 2026-12-06
 
+- Studio Jackbridge (iPhone): ao parear uma lâmpada Wi-Fi, a opção Verificar a luz com a câmera anuncia por voz se a luz está apagada, acesa ou piscando e emite um tom que fica mais agudo com o brilho, para quem não enxerga a lâmpada. As imagens não são guardadas nem enviadas.
 - Studio Jackbridge (iPhone): ligação com o Google Home pela conta Google, no menu Conta: as lâmpadas do Google aparecem na aba Lâmpadas, com Ligar e Desligar. Exige um hub compatível com o Google Home na casa e iOS 17; o recurso fica oculto quando a ligação não está configurada.
 - Studio Jackbridge (iPhone): aspiradores Xiaomi pela rede Wi-Fi, sem nuvem: o app procura o aparelho na rede, confere o token e guarda no Keychain; comandos Iniciar limpeza, Pausar, Voltar à base e Localizar na aba Aspiradores, ao lado dos aparelhos da Apple Casa.
 - Studio Jackbridge (iPhone): as telas Lâmpadas e Televisão deixam de repetir o título numa seção; a conta dos aparelhos Wi-Fi fica só no menu Conta, e a aba Lâmpadas mostra apenas as lâmpadas pareadas e, sem conta, orienta a entrar pelo menu Conta.
