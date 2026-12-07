@@ -14,9 +14,56 @@ struct CasaView: View {
     }
 }
 
-private struct BotaoAjustes: ToolbarContent {
+/// Topo de toda aba: Conta à esquerda; Adicionar e Ajustes à direita (nessa ordem de leitura: Conta, Adicionar, Ajustes).
+private struct BarraDoTopo<Adicionar: View>: ToolbarContent {
+    let adicionar: Adicionar
+    init(@ViewBuilder adicionar: () -> Adicionar) { self.adicionar = adicionar() }
+
     var body: some ToolbarContent {
-        ToolbarItem(placement: .navigationBarTrailing) { NavigationLink("Ajustes") { AjustesView() } }
+        ToolbarItem(placement: .navigationBarLeading) { NavigationLink("Conta") { ContaView() } }
+        ToolbarItemGroup(placement: .navigationBarTrailing) {
+            adicionar
+            NavigationLink("Ajustes") { AjustesView() }
+        }
+    }
+}
+
+/// Conta: onde ficam as ligações do Jackbridge com as casas e as contas dos aparelhos.
+private struct ContaView: View {
+    @EnvironmentObject var casa: Casa
+    @EnvironmentObject var tuya: Tuya
+
+    private var estadoCasa: String {
+        switch casa.situacao {
+        case .pronta: return "Conectada. \(casa.aparelhos.count == 1 ? "1 aparelho" : "\(casa.aparelhos.count) aparelhos")."
+        case .carregando: return "Carregando."
+        case .semPermissao: return "Sem permissão. Permita o acesso em Ajustes do iPhone, Privacidade e Segurança, Casa."
+        case .semCasa: return "Nenhuma casa encontrada. Crie uma no app Casa da Apple."
+        }
+    }
+
+    var body: some View {
+        List {
+            Section("Apple Casa") {
+                Text(estadoCasa).foregroundColor(Cor.texto)
+                if casa.situacao == .semPermissao {
+                    Button("Abrir Ajustes do iPhone") {
+                        if let u = URL(string: UIApplication.openSettingsURLString) { UIApplication.shared.open(u) }
+                    }.botaoStudio(.secundario)
+                }
+            }.grupoStudio()
+            Section("Aparelhos Wi-Fi do Jackbridge") {
+                if tuya.logado {
+                    Text("Conectada: \(tuya.email)").foregroundColor(Cor.texto)
+                    Button("Sair da conta dos aparelhos") { tuya.sair() }.botaoStudio(.secundario)
+                } else {
+                    Text("Não conectada.").foregroundColor(Cor.suave)
+                    EscolhaDeContaTuya()
+                }
+            }.grupoStudio()
+        }
+        .temaStudio()
+        .navigationTitle("Conta")
     }
 }
 
@@ -78,8 +125,7 @@ private struct PaginaDaCasa: View {
         .temaStudio()
         .navigationTitle(titulo)
         .toolbar {
-            ToolbarItem(placement: .navigationBarLeading) { Button("Adicionar") { Task { await casa.adicionarAparelho() } } }
-            BotaoAjustes()
+            BarraDoTopo { Button("Adicionar") { Task { await casa.adicionarAparelho() } } }
         }
         .refreshable { await casa.reler() }
         .task { await casa.reler() }
@@ -99,8 +145,7 @@ private struct PaginaLampadas: View {
         .temaStudio()
         .navigationTitle("Lâmpadas")
         .toolbar {
-            ToolbarItem(placement: .navigationBarLeading) { NavigationLink("Adicionar") { AdicionarLampadaView() } }
-            BotaoAjustes()
+            BarraDoTopo { NavigationLink("Adicionar") { AdicionarLampadaView() } }
         }
         .refreshable { await casa.reler() }
         .task { await casa.reler() }
@@ -151,8 +196,7 @@ private struct PaginaTelevisao: View {
         .temaStudio()
         .navigationTitle("Televisão")
         .toolbar {
-            ToolbarItem(placement: .navigationBarLeading) { NavigationLink("Adicionar") { AdicionarTVView() } }
-            BotaoAjustes()
+            BarraDoTopo { NavigationLink("Adicionar") { AdicionarTVView() } }
         }
         .refreshable { await tv.atualizarEstado() }
         .task { await tv.atualizarEstado() }
