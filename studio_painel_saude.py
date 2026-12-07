@@ -1125,7 +1125,8 @@ class Painel(nuvem.ManipuladorBase):
                 if chave == "perfil":
                     pp = perfil_saude.ler()
                     self._json(200, {"ok": True, "perfil": {k: pp[k] for k in perfil_saude.CAMPOS}, "idade": perfil_saude.idade(pp), "ciclo_ativo": perfil_saude.ciclo_ativo(pp), "opcoes": perfil_saude.opcoes(pp),
-                                     "itens": [{"id": r["id"], "tipo": r["tipo"], "texto": r["texto"], "desde": r["desde"]} for r in clinico.perfil_listar()]})
+                                     "itens": [{"id": r["id"], "tipo": r["tipo"], "texto": r["texto"], "desde": r["desde"]} for r in clinico.perfil_listar()],
+                                     "tipos": [{"valor": k, "rotulo": v.capitalize()} for k, v in clinico.PERFIL_TIPOS.items()]})
                     return
                 if chave == "ciclo":
                     hoje_ = date.today()
@@ -1404,6 +1405,12 @@ class Painel(nuvem.ManipuladorBase):
                     if isinstance(dado.get("aparelho"), dict):
                         r = perfil_saude.aplicar_aparelho(dado["aparelho"])
                         r = {"aplicados": r["aplicados"]}
+                    elif dado.get("acao") == "adicionar_item":
+                        clinico.perfil_adicionar(str(dado.get("tipo", "")), str(dado.get("texto", "")), str(dado.get("desde", "")).strip())
+                        r = {}
+                    elif dado.get("acao") == "remover_item":
+                        clinico.perfil_remover(int(dado.get("id") or 0))
+                        r = {}
                     else:
                         perfil_saude.definir(str(dado.get("campo", "")), dado.get("valor"))
                         r = {}

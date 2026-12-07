@@ -20,7 +20,8 @@ struct RespostaPerfil: Decodable {
     let cicloAtivo: Bool
     let opcoes: OpcoesPerfil
     let itens: [ItemPerfilApp]
-    enum CodingKeys: String, CodingKey { case perfil, idade, cicloAtivo = "ciclo_ativo", opcoes, itens }
+    let tipos: [OpcaoPerfil]?
+    enum CodingKeys: String, CodingKey { case perfil, idade, cicloAtivo = "ciclo_ativo", opcoes, itens, tipos }
 }
 struct FluxoApp: Decodable, Identifiable { let nivel: Int; let rotulo: String; var id: Int { nivel } }
 struct DiaFluxo: Decodable, Identifiable { let dia: String; let fluxo: Int; var id: String { dia } }
@@ -41,6 +42,14 @@ extension Painel {
 
     static func definirPerfil(_ campo: String, _ valor: String) async throws {
         _ = try await chamar("perfil", corpo: ["campo": campo, "valor": valor])
+    }
+
+    static func adicionarItemPerfil(tipo: String, texto: String, desde: String) async throws {
+        _ = try await chamar("perfil", corpo: ["acao": "adicionar_item", "tipo": tipo, "texto": texto, "desde": desde])
+    }
+
+    static func removerItemPerfil(_ id: Int) async throws {
+        _ = try await chamar("perfil", corpo: ["acao": "remover_item", "id": id])
     }
 
     /// Envia a ficha de saúde do aparelho (sexo biológico, nascimento e tipo sanguíneo); o servidor só completa o que a pessoa ainda não preencheu.
@@ -92,6 +101,10 @@ struct PerfilView: View {
     @State private var nome = ""
     @State private var nascimento = Calendar.current.date(from: DateComponents(year: 1990, month: 1, day: 1)) ?? Date()
     @FocusState private var focoNome: Bool
+    @State private var tipoNovo = "condicao"
+    @State private var textoNovo = ""
+    @State private var desdeNovo = ""
+    @State private var removendo: ItemPerfilApp?
 
     private static let formato: DateFormatter = {
         let f = DateFormatter(); f.locale = Locale(identifier: "en_US_POSIX"); f.dateFormat = "yyyy-MM-dd"; return f
@@ -130,8 +143,21 @@ struct PerfilView: View {
                     }
                 }.grupoStudio()
                 Section("Condições, cirurgias e alergias") {
-                    if d.itens.isEmpty { Text("Nada informado. Adicione pelo Studio Health na web, em Ajustes, Perfil de saúde.") }
-                    ForEach(d.itens) { i in Text(i.desde.isEmpty ? i.texto : "\(i.texto) (desde \(i.desde))") }
+                    if d.itens.isEmpty { Text("Nada informado. Use o formulário abaixo para adicionar uma condição, cirurgia, alergia ou convênio.") }
+                    ForEach(d.itens) { i in
+                        HStack {
+                            Text(i.desde.isEmpty ? i.texto : "\(i.texto) (desde \(i.desde))")
+                            Spacer()
+                            Button("Remover") { removendo = i }.botaoStudio()
+                        }
+                    }
+                }.grupoStudio()
+                Section("Adicionar ao perfil") {
+                    Picker("Tipo", selection: $tipoNovo) { ForEach(d.tipos ?? [OpcaoPerfil(valor: "condicao", rotulo: "Condição ou doença")]) { Text($0.rotulo).tag($0.valor) } }
+                    TextField("Informação", text: $textoNovo)
+                    TextField("Desde (ano, opcional)", text: $desdeNovo).keyboardType(.numberPad)
+                    Button("Adicionar") { Task { await adicionar() } }.botaoStudio(.principal)
+                        .disabled(textoNovo.trimmingCharacters(in: .whitespaces).count < 2)
                 }.grupoStudio()
             } else if erro == nil {
                 Text("Carregando.")
@@ -140,6 +166,10 @@ struct PerfilView: View {
         .temaStudio()
         .navigationTitle("Perfil de saúde")
         .avisoTemporario($aviso)
+        .confirmationDialog("Remover este item do perfil de saúde?", isPresented: Binding(get: { removendo != nil }, set: { if !$0 { removendo = nil } }), titleVisibility: .visible) {
+            Button("Remover", role: .destructive) { if let x = removendo { Task { await remover(x) } } }
+            Button("Cancelar", role: .cancel) { removendo = nil }
+        }
         .task { await carregar(aplicarFicha: true) }
         .refreshable { await carregar(aplicarFicha: false) }
     }
@@ -161,6 +191,21 @@ struct PerfilView: View {
             dados = r; erro = nil
             Estado.compartilhado.cicloAtivo = r.cicloAtivo
         } catch { erro = (error as? LocalizedError)?.errorDescription ?? error.localizedDescription }
+    }
+
+    private func adicionar() async {
+        do {
+            try await Painel.adicionarItemPerfil(tipo: tipoNovo, texto: textoNovo, desde: desdeNovo)
+            textoNovo = ""; desdeNovo = ""; erro = nil; aviso = "Adicionado ao perfil."; anunciar("Adicionado ao perfil.")
+        } catch { let m = (error as? LocalizedError)?.errorDescription ?? error.localizedDescription; erro = m; anunciar(m) }
+        await carregar(aplicarFicha: false)
+    }
+
+    private func remover(_ x: ItemPerfilApp) async {
+        removendo = nil
+        do { try await Painel.removerItemPerfil(x.id); erro = nil; aviso = "Removido do perfil."; anunciar("Removido do perfil.") }
+        catch { let m = (error as? LocalizedError)?.errorDescription ?? error.localizedDescription; erro = m; anunciar(m) }
+        await carregar(aplicarFicha: false)
     }
 
     private func gravar(_ campo: String, _ valor: String) async {
