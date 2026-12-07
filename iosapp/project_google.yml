@@ -12,6 +12,14 @@ targets:
         product: GoogleHomeSDK
       - package: GoogleHomeSDK
         product: GoogleHomeTypes
+    # O Xcode embute por engano a biblioteca estática GoogleHomeTypes; o guia do SDK manda removê-la do pacote do app.
+    postBuildScripts:
+      - name: Remover GoogleHomeTypes.framework embutido
+        basedOnDependencyAnalysis: false
+        script: rm -rf "${TARGET_BUILD_DIR}/${FRAMEWORKS_FOLDER_PATH}/GoogleHomeTypes.framework"
+    settings:
+      base:
+        ENABLE_USER_SCRIPT_SANDBOXING: NO
     info:
       properties:
         GoogleHomeClientID: "$(GOOGLE_HOME_CLIENT_ID)"
