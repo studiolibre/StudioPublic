@@ -6,7 +6,7 @@ struct CasaView: View {
         TabView {
             NavigationStack { PaginaLampadas() }.tabItem { Label("Lâmpadas", systemImage: "lightbulb") }
             NavigationStack { PaginaTelevisao() }.tabItem { Label("Televisão", systemImage: "tv") }
-            NavigationStack { PaginaDaCasa(tipo: .aspirador, titulo: "Aspiradores", vazio: "Nenhum aspirador na Apple Casa. Toque em Adicionar para parear um aspirador compatível com Matter ou HomeKit.") }
+            NavigationStack { PaginaAspiradores() }
                 .tabItem { Label("Aspiradores", systemImage: "fan") }
             NavigationStack { PaginaDaCasa(tipo: .outro, titulo: "Outros", vazio: "Nenhum outro aparelho na Apple Casa. Toque em Adicionar para parear um aparelho compatível com Matter ou HomeKit.") }
                 .tabItem { Label("Outros", systemImage: "house") }
@@ -132,6 +132,46 @@ private struct PaginaDaCasa: View {
     }
 }
 
+/// Aspiradores: os Xiaomi controlados pela rede Wi-Fi e os da Apple Casa.
+private struct PaginaAspiradores: View {
+    @EnvironmentObject var casa: Casa
+    @EnvironmentObject var xiaomi: Xiaomi
+
+    var body: some View {
+        List {
+            EstadoDaCasa()
+            SecaoDeAspiradoresXiaomi()
+            AparelhosDaCasa(tipo: .aspirador)
+            if xiaomi.aspiradores.isEmpty && !casa.aparelhos.contains(where: { $0.tipo == .aspirador }) && casa.situacao == .pronta {
+                Section { Text("Nenhum aspirador adicionado. Toque em Adicionar para escolher como.").foregroundColor(Cor.suave) }.grupoStudio()
+            }
+        }
+        .temaStudio()
+        .navigationTitle("Aspiradores")
+        .toolbar {
+            BarraDoTopo { NavigationLink("Adicionar") { AdicionarAspiradorView() } }
+        }
+        .refreshable { await casa.reler() }
+        .task { await casa.reler() }
+    }
+}
+
+/// Escolha de como adicionar um aspirador.
+private struct AdicionarAspiradorView: View {
+    @EnvironmentObject var casa: Casa
+
+    var body: some View {
+        List {
+            Section("Escolha como adicionar") {
+                NavigationLink("Aspirador Xiaomi (rede Wi-Fi)") { AdicionarAspiradorXiaomiView() }
+                Button("Aspirador da Apple Casa (Matter e HomeKit)") { Task { await casa.adicionarAparelho() } }
+            }.grupoStudio()
+        }
+        .temaStudio()
+        .navigationTitle("Adicionar aspirador")
+    }
+}
+
 /// Lâmpadas: as pareadas pela conta do Jackbridge e as da Apple Casa.
 private struct PaginaLampadas: View {
     @EnvironmentObject var casa: Casa
@@ -207,7 +247,7 @@ struct AjustesView: View {
     var body: some View {
         List {
             Section("Ajuda") {
-                Text("O Jackbridge controla aparelhos da casa em um só lugar. Hoje ele trabalha com aparelhos da Apple Casa (Matter e HomeKit), com televisões Samsung pela rede Wi-Fi e com lâmpadas Wi-Fi pareadas pelo próprio app. Outros tipos e marcas serão acrescentados; quando um aparelho não for compatível, o app avisa.")
+                Text("O Jackbridge controla aparelhos da casa em um só lugar. Hoje ele trabalha com aparelhos da Apple Casa (Matter e HomeKit), com televisões Samsung e aspiradores Xiaomi pela rede Wi-Fi e com lâmpadas Wi-Fi pareadas pelo próprio app. Outros tipos e marcas serão acrescentados; quando um aparelho não for compatível, o app avisa.")
                     .foregroundColor(Cor.texto)
                 Text("Se um aparelho não aparece, confira se ele está ligado, na mesma rede Wi-Fi do iPhone, e se o acesso à rede local está permitido em Ajustes do iPhone, Jackbridge.")
                     .foregroundColor(Cor.suave)
