@@ -2,6 +2,10 @@
 
 Registro dos recursos do StudioLibre, do mais recente ao mais antigo. Cada recurso novo ganha um bloco "## AAAA-MM-DD - título" com itens iniciados por hífen, acima dos anteriores. As páginas do site são geradas deste arquivo.
 
+## 2026-12-07
+
+- Studio Health (iPhone): em Ajustes, a seção Permissões mostra a situação do app Saúde, das notificações, do Calendário, dos Lembretes e da câmera, e pede todas de uma vez. Falta de permissão de um tipo de dado não interrompe mais a coleta.
+
 ## 2026-12-06
 - Jackbridge: entrada na conta Xiaomi dentro do app (e-mail e senha). O app encontra os aspiradores da conta, guarda o token com segurança, sem guardar a senha, e mostra a conta como conectada no menu Conta.
 

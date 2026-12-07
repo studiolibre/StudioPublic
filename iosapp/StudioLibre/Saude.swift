@@ -50,6 +50,8 @@ final class Saude {
     private let freqCardiaca = HKQuantityType.quantityType(forIdentifier: .heartRate)!
     private let sono = HKCategoryType.categoryType(forIdentifier: .sleepAnalysis)!
 
+    var tiposParaConferir: Set<HKObjectType> { tiposLeitura }
+
     private var tiposLeitura: Set<HKObjectType> {
         var s = Set<HKObjectType>()
         // Tipos que a versão do iOS não conhece (os mais novos) são pulados em vez de derrubar o app.

@@ -118,6 +118,8 @@ yml_txt = (APP / "project.yml").read_text(encoding="utf-8")
 confere("o nome curto do app (usado no cabeçalho das notificações) acompanha o nome de exibição", yml_txt.count("CFBundleName: Studio") >= 4)
 av = (RAIZ / "iosapp/StudioLibre/Avisos.swift").read_text(encoding="utf-8") if "RAIZ" in globals() else ""
 confere("falha de permissão do Saúde vira frase em português com atalho para o app Saúde", "explicarPermissao" in av and "x-apple-health://" in (RAIZ / "iosapp/StudioLibre/StudioApp.swift").read_text(encoding="utf-8"))
+pm = (RAIZ / "iosapp/StudioLibre/Permissoes.swift").read_text(encoding="utf-8")
+confere("Ajustes tem Permissões: confere a situação de cada uma e pede todas de uma vez", "statusForAuthorizationRequest" in pm and "pedirTodas" in pm and "SecaoPermissoes()" in (RAIZ / "iosapp/StudioLibre/Ajustes.swift").read_text(encoding="utf-8"))
 confere("compartilhamento: a extensão recebe PDF e imagem e envia pela mesma rota do app", "com.apple.share-services" in yml_txt and "UTType.pdf" in ext_fonte and "UTType.image" in ext_fonte and "/api/app/v1/documento" in ext_fonte)
 confere("compartilhamento: o token vem do cofre compartilhado, sem pedir senha, e a extensão não usa UIApplication", "keychain-access-groups" in yml_txt and yml_txt.count("$(AppIdentifierPrefix)io.studiolibre.studio") >= 2 and "UIApplication.shared" not in ext_fonte and "senha" not in ext_fonte.lower())
 confere("compartilhamento: serviço, conta do token e endereço iguais aos do app", all(x in ext_fonte for x in ('"io.studiolibre.studio"', '"token-painel"', '"https://health.studiolibre.io"')) and "https://health.studiolibre.io" in fontes["Estado.swift"] and 'contaPainel = "token-painel"' in fontes["Estado.swift"])
