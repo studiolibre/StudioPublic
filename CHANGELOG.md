@@ -4,6 +4,7 @@ Registro dos recursos do StudioLibre, do mais recente ao mais antigo. Cada recur
 
 ## 2026-12-07
 
+- Studio Health (iPhone): no Perfil de saúde, a data de nascimento passa a ser salva sozinha depois da escolha (antes dependia de um botão que desaparecia), nome e data pendentes são salvos ao sair da tela, e a abertura do perfil repete a leitura uma vez em caso de falha passageira do servidor e oferece Tentar de novo.
 - Apps do iPhone (Health, Controls e Jackbridge): depois de cada atualização o app mostra as novidades, e o botão Novidades, no menu Conta, guarda o histórico de mudanças. A versão de cada app segue o versionamento semântico (MAJOR.MINOR.PATCH) e é calculada do histórico de novidades: mudança grande sobe o primeiro número, recurso novo o segundo e correção o terceiro. Cada envio ao TestFlight recebe uma marca no git (ios-<app>-<versão>-b<compilação>).
 - Studio Health (iPhone): o perfil tem mais opções de fase da vida para homens e mulheres (adulto, paternidade recente, gestante, pós-parto, amamentando, entre outras) e a atividade sexual inclui Assexual; o texto das permissões do sistema cita o Studio Health.
 - Studio Controls (iPhone): notificações de serviço fora do ar (e de volta), nova mensagem de suporte, convite aceito, convidado adicionado, alterado, removido ou que saiu do app. O toque abre a aba correspondente.

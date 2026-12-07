@@ -103,6 +103,8 @@ struct PerfilView: View {
     @State private var textoNovo = ""
     @State private var desdeNovo = ""
     @State private var removendo: ItemPerfilApp?
+    @State private var tarefaData: Task<Void, Never>?
+    @State private var nomeEnviado: String?
 
     private static let formato: DateFormatter = {
         let f = DateFormatter(); f.locale = Locale(identifier: "en_US_POSIX"); f.dateFormat = "yyyy-MM-dd"; return f
@@ -111,20 +113,23 @@ struct PerfilView: View {
 
     var body: some View {
         Form {
-            if let erro = erro { Section("Alerta") { Text(erro).foregroundColor(Cor.erro) }.grupoStudio() }
+            if let erro = erro {
+                Section("Alerta") {
+                    Text(erro).foregroundColor(Cor.erro)
+                    if dados == nil { Button("Tentar de novo") { Task { await carregar(aplicarFicha: false) } }.botaoStudio(.principal) }
+                }.grupoStudio()
+            }
             if let d = dados {
                 Section("Dados pessoais") {
                     TextField("Nome", text: $nome).textContentType(.name).focused($focoNome).submitLabel(.done)
-                        .onSubmit { Task { await gravar("nome", nome) } }
+                        .onSubmit { Task { await gravarNome() } }
                         .onChange(of: focoNome) { foco in
-                            if !foco, nome != (dados?.perfil.nome ?? "") { Task { await gravar("nome", nome) } }
+                            if !foco { Task { await gravarNome() } }
                         }
                     Picker("Sexo", selection: ligacao("sexo", d.perfil.sexo)) { ForEach(d.opcoes.sexos) { Text($0.rotulo).tag($0.valor) } }
                     DatePicker("Data de nascimento", selection: $nascimento, in: ...Date(), displayedComponents: .date)
                         .environment(\.locale, Locale(identifier: "pt_BR"))
-                    if textoNascimento != d.perfil.nascimento {
-                        Button("Salvar data de nascimento") { Task { await gravar("nascimento", textoNascimento) } }.botaoStudio()
-                    }
+                        .onChange(of: nascimento) { _ in agendarGravacaoDaData() }
                     Picker("Tipo sanguíneo", selection: ligacao("sangue", d.perfil.sangue)) {
                         Text("Prefiro não informar").tag("")
                         ForEach(d.opcoes.sangue, id: \.self) { Text($0).tag($0) }
@@ -167,6 +172,36 @@ struct PerfilView: View {
         }
         .task { await carregar(aplicarFicha: true) }
         .refreshable { await carregar(aplicarFicha: false) }
+        .onDisappear { fecharPendencias() }
+    }
+
+    /// A data é salva sozinha, pouco depois da última escolha (sem botão que aparece e some), e ao sair da tela.
+    private func agendarGravacaoDaData() {
+        guard let d = dados, textoNascimento != d.perfil.nascimento else { return }
+        tarefaData?.cancel()
+        tarefaData = Task {
+            try? await Task.sleep(nanoseconds: 1_200_000_000)
+            if Task.isCancelled { return }
+            await gravarData()
+        }
+    }
+
+    private func gravarData() async {
+        guard let d = dados, textoNascimento != d.perfil.nascimento else { return }
+        await gravar("nascimento", textoNascimento, aviso: "Data de nascimento salva.")
+    }
+
+    private func gravarNome() async {
+        let atual = nomeEnviado ?? dados?.perfil.nome ?? ""
+        guard nome != atual else { return }
+        nomeEnviado = nome
+        await gravar("nome", nome, aviso: "Nome salvo.")
+    }
+
+    /// Ao sair da tela, o que ainda não foi enviado (nome ou data) é enviado, sem depender de um toque a mais.
+    private func fecharPendencias() {
+        tarefaData?.cancel()
+        Task { await gravarNome(); await gravarData() }
     }
 
     private func ligacao(_ campo: String, _ atual: String) -> Binding<String> {
@@ -203,9 +238,12 @@ struct PerfilView: View {
         await carregar(aplicarFicha: false)
     }
 
-    private func gravar(_ campo: String, _ valor: String) async {
-        do { try await Painel.definirPerfil(campo, valor); erro = nil; aviso = "Perfil salvo."; anunciar("Perfil salvo.") }
-        catch { let m = (error as? LocalizedError)?.errorDescription ?? error.localizedDescription; erro = m; anunciar(m) }
+    private func gravar(_ campo: String, _ valor: String, aviso texto: String = "Perfil salvo.") async {
+        do { try await Painel.definirPerfil(campo, valor); erro = nil; aviso = texto; anunciar(texto) }
+        catch {
+            let m = (error as? LocalizedError)?.errorDescription ?? error.localizedDescription; erro = m; anunciar(m)
+            if campo == "nome" { nomeEnviado = nil }
+        }
         await carregar(aplicarFicha: false)
     }
 }

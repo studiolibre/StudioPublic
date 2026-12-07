@@ -22,5 +22,16 @@
       "O botão Novidades, em Conta, guarda o histórico de mudanças."
     ],
     "tipo": "recurso"
+  },
+  {
+    "id": 3,
+    "data": "2026-12-07",
+    "titulo": "Perfil de saúde mais confiável",
+    "itens": [
+      "A data de nascimento é salva sozinha, logo depois da escolha, sem botão que aparece e some.",
+      "Nome e data que ainda não foram enviados são salvos ao sair da tela.",
+      "Se o servidor falhar por um instante ao abrir o perfil, o app tenta de novo sozinho e oferece Tentar de novo."
+    ],
+    "tipo": "correcao"
   }
 ]

@@ -114,8 +114,14 @@ extension Painel {
             pedido.setValue("application/json", forHTTPHeaderField: "Content-Type")
             pedido.httpBody = try JSONSerialization.data(withJSONObject: corpo)
         }
-        let (dados, resposta) = try await URLSession.shared.data(for: pedido)
-        let c = (resposta as? HTTPURLResponse)?.statusCode ?? 0
+        var (dados, resposta) = try await URLSession.shared.data(for: pedido)
+        var c = (resposta as? HTTPURLResponse)?.statusCode ?? 0
+        // Falha passageira do caminho até o servidor (503 ou 504): uma única nova tentativa, só em leitura.
+        if corpo == nil, c == 503 || c == 504 {
+            try? await Task.sleep(nanoseconds: 1_500_000_000)
+            (dados, resposta) = try await URLSession.shared.data(for: pedido)
+            c = (resposta as? HTTPURLResponse)?.statusCode ?? 0
+        }
         if c == 401 { throw ErroPainel.tokenRecusado }
         if c == 429 { throw ErroPainel.tentativasDemais }
         if c == 400 || c == 502, let j = try? JSONSerialization.jsonObject(with: dados) as? [String: Any], let m = (j["motivo"] as? String) ?? (j["texto"] as? String) { throw ErroPainel.recusado(m) }
