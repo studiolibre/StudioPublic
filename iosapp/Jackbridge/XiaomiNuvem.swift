@@ -24,8 +24,13 @@ enum XiaomiNuvem {
     private static let regioes = ["de", "us", "sg", "cn", "ru", "i2"]
 
     /// Entra na conta e devolve os aparelhos de todas as regiões.
-    static func listar(usuario: String, senha: String) async throws -> [Aparelho] {
-        let sessao = try await entrar(usuario: usuario, senha: senha)
+    static func listar(usuario: String, senha: String, depoisDaVerificacao: Bool = false) async throws -> [Aparelho] {
+        let sessao: Sessao
+        if depoisDaVerificacao, let p = pendente, let t = tokenDaVerificacao() {
+            sessao = Sessao(userId: p.userId, servico: t, ssecurity: p.ssecurity)
+        } else {
+            sessao = try await entrar(usuario: usuario, senha: senha)
+        }
         var todos: [String: Aparelho] = [:]
         for regiao in regioes {
             if let lista = try? await aparelhos(sessao, regiao: regiao) {
@@ -41,6 +46,14 @@ enum XiaomiNuvem {
         let userId: String
         let servico: String
         let ssecurity: String
+    }
+
+    /// Dados da primeira resposta da Xiaomi, usados quando a verificação de segurança termina na janela do app.
+    private static var pendente: (userId: String, ssecurity: String)?
+
+    private static func tokenDaVerificacao() -> String? {
+        let l = UserDefaults.standard.array(forKey: "xiaomi.cookies") as? [[String: String]] ?? []
+        return l.first { $0["name"] == "serviceToken" && !($0["value"] ?? "").isEmpty }?["value"]
     }
 
     private static func codigoDaResposta(_ r: [String: Any]) -> String {
@@ -139,7 +152,7 @@ enum XiaomiNuvem {
                   let local = r2["location"] as? String, !local.isEmpty, let url = URL(string: local) else {
                 if let aviso = r2["notificationUrl"] as? String, !aviso.isEmpty {
                 let completo = aviso.hasPrefix("http") ? aviso : "https://account.xiaomi.com" + aviso
-                throw Falha.verificacao(URL(string: completo), codigoDaResposta(r2))
+                throw Falha.verificacao(URL(string: completo), codigoDaResposta(r2) + ", campos: " + r2.keys.sorted().joined(separator: " "))
             }
             if let captcha = r2["captchaUrl"] as? String, !captcha.isEmpty { throw Falha.captcha }
                 throw Falha.recusada(codigoDaResposta(r2))

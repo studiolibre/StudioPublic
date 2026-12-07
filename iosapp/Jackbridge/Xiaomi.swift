@@ -245,7 +245,7 @@ final class Xiaomi: ObservableObject {
         entrando = true
         defer { entrando = false }
         do {
-            let todos = try await XiaomiNuvem.listar(usuario: usuario, senha: senha)
+            let todos = try await XiaomiNuvem.listar(usuario: usuario, senha: senha, depoisDaVerificacao: depoisDaVerificacao)
             let aspiradoresDaConta = todos.filter { $0.modelo.lowercased().contains("vacuum") }
             guard !aspiradoresDaConta.isEmpty else {
                 aviso = "A conta foi aceita, mas não há aspiradores nela."
