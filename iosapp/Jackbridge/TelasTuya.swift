@@ -193,7 +193,7 @@ struct SecaoDeLampadasTuya: View {
             if !tuya.logado {
                 EscolhaDeContaTuya()
             } else if tuya.lampadas.isEmpty {
-                Text("Nenhuma lâmpada na conta. Use a aba Adicionar, Lâmpada Wi-Fi.").foregroundColor(Cor.suave)
+                Text("Nenhuma lâmpada na conta. Toque em Adicionar, Lâmpada Wi-Fi.").foregroundColor(Cor.suave)
             }
             ForEach(tuya.lampadas) { l in
                 LinhaLampadaTuya(lampada: l, remover: { removendo = l })

@@ -4,6 +4,7 @@ Registro dos recursos do StudioLibre, do mais recente ao mais antigo. Cada recur
 
 ## 2026-12-06
 
+- Studio Jackbridge (iPhone): as abas de baixo passam a ser categorias (Lâmpadas, Televisão, Aspiradores e Outros), cada uma com o seu botão Adicionar; Ajustes fica no topo.
 - Studio Jackbridge (iPhone): o app guarda a rede Wi-Fi e a senha no aparelho depois do primeiro pareamento e tem uma tela própria para a rede, que já identifica a rede atual do iPhone, com as opções Usar outra rede e Guardar rede; o pareamento mostra só a rede guardada e o botão Alterar rede; a busca da lâmpada mostra o andamento e termina sozinha em até 2 minutos, dizendo o que conferir. O Jackbridge deixa de usar o app Atalhos da Apple: aparelhos entram só por pareamento (Apple Casa, televisão e lâmpada Wi-Fi).
 - Studio Controls (web e iPhone): Usuários com o botão Adicionar usuário, que abre uma tela com nome, e-mail e os produtos liberados. Todo usuário, inclusive o dono, passa a ter nome, que aparece na lista e pode ser editado. Convidados podem receber Health e Finance, junto com Games, Learn, Miner, News, Trading e Hub; Chat, Lab e os serviços de apoio continuam só do dono.
 - App Studio Health (iPhone): os avisos e os textos do app passam a usar o nome Studio Health, e o aviso de falha na coleta informa o motivo.

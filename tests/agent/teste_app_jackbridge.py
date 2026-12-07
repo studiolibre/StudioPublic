@@ -58,3 +58,6 @@ confere("o pareamento sugere a rede atual do iPhone", "NEHotspotNetwork.fetchCur
 confere("o Info.plist explica o uso do Bluetooth exigido pelo SDK dos aparelhos", "NSBluetoothAlwaysUsageDescription" in open(RAIZ / "iosapp" / "project.yml", encoding="utf-8").read())
 print("falhas: %d" % falhas)
 raise SystemExit(1 if falhas else 0)
+telas = (J / "Telas.swift").read_text(encoding="utf-8")
+confere("abas por categoria: Lâmpadas, Televisão, Aspiradores e Outros, cada uma com o seu Adicionar, e Ajustes no topo", all(x in telas for x in ('Label("Lâmpadas"', 'Label("Televisão"', 'Label("Aspiradores"', 'Label("Outros"', "BotaoAjustes")) and 'Label("Adicionar"' not in telas and "AdicionarView()" not in telas)
+

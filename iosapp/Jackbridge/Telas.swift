@@ -2,69 +2,132 @@ import SwiftUI
 import HomeKit
 
 struct CasaView: View {
-    @EnvironmentObject var casa: Casa
-
     var body: some View {
         TabView {
-            NavigationStack {
-                Lista()
-                    .temaStudio()
-                    .navigationTitle("Aparelhos")
-                    .toolbar { ToolbarItem(placement: .navigationBarTrailing) { NavigationLink("Ajustes") { AjustesView() } } }
-            }
-            .tabItem { Label("Aparelhos", systemImage: "house") }
-            NavigationStack {
-                AdicionarView()
-                    .temaStudio()
-                    .navigationTitle("Adicionar")
-            }
-            .tabItem { Label("Adicionar", systemImage: "plus.circle") }
+            NavigationStack { PaginaLampadas() }.tabItem { Label("Lâmpadas", systemImage: "lightbulb") }
+            NavigationStack { PaginaTelevisao() }.tabItem { Label("Televisão", systemImage: "tv") }
+            NavigationStack { PaginaDaCasa(tipo: .aspirador, titulo: "Aspiradores", vazio: "Nenhum aspirador na Apple Casa. Toque em Adicionar para parear um aspirador compatível com Matter ou HomeKit.") }
+                .tabItem { Label("Aspiradores", systemImage: "fan") }
+            NavigationStack { PaginaDaCasa(tipo: .outro, titulo: "Outros", vazio: "Nenhum outro aparelho na Apple Casa. Toque em Adicionar para parear um aparelho compatível com Matter ou HomeKit.") }
+                .tabItem { Label("Outros", systemImage: "house") }
         }
     }
 }
 
-/// Adicionar: um lugar só para todo tipo de aparelho. Cada fonte (rede local, Apple Casa, e as futuras) entra aqui.
-struct AdicionarView: View {
+private struct BotaoAjustes: ToolbarContent {
+    var body: some ToolbarContent {
+        ToolbarItem(placement: .navigationBarTrailing) { NavigationLink("Ajustes") { AjustesView() } }
+    }
+}
+
+/// Avisos e estado da Apple Casa, mostrados em toda categoria que depende dela.
+private struct EstadoDaCasa: View {
+    @EnvironmentObject var casa: Casa
+
+    var body: some View {
+        if !casa.aviso.isEmpty {
+            Section { Text(casa.aviso).foregroundColor(Cor.erro).accessibilityAddTraits(.isStaticText) }.grupoStudio()
+        }
+        switch casa.situacao {
+        case .semPermissao:
+            Section("Apple Casa") {
+                Text("Para mostrar os aparelhos da Apple Casa, permita o acesso em Ajustes do iPhone, Privacidade e Segurança, Casa.").foregroundColor(Cor.suave)
+            }.grupoStudio()
+        case .semCasa:
+            Section("Apple Casa") {
+                Text("Nenhuma casa foi encontrada na Apple Casa. Crie uma no app Casa para usar aparelhos Matter e HomeKit aqui.").foregroundColor(Cor.suave)
+            }.grupoStudio()
+        default: EmptyView()
+        }
+    }
+}
+
+/// Aparelhos da Apple Casa de um tipo, agrupados por cômodo.
+private struct AparelhosDaCasa: View {
+    @EnvironmentObject var casa: Casa
+    let tipo: Aparelho.Tipo
+    var vazio: String? = nil
+
+    private var lista: [Aparelho] { casa.aparelhos.filter { $0.tipo == tipo } }
+    private var comodos: [String] { Array(Set(lista.map { $0.comodo })).sorted() }
+
+    var body: some View {
+        ForEach(comodos, id: \.self) { comodo in
+            Section(comodo) {
+                ForEach(lista.filter { $0.comodo == comodo }) { LinhaDeAparelho(aparelho: $0) }
+            }.grupoStudio()
+        }
+        if let vazio, lista.isEmpty, casa.situacao == .pronta {
+            Section { Text(vazio).foregroundColor(Cor.suave) }.grupoStudio()
+        }
+    }
+}
+
+/// Uma categoria alimentada só pela Apple Casa (aspiradores e demais aparelhos).
+private struct PaginaDaCasa: View {
+    @EnvironmentObject var casa: Casa
+    let tipo: Aparelho.Tipo
+    let titulo: String
+    let vazio: String
+
+    var body: some View {
+        List {
+            EstadoDaCasa()
+            AparelhosDaCasa(tipo: tipo, vazio: vazio)
+        }
+        .temaStudio()
+        .navigationTitle(titulo)
+        .toolbar {
+            ToolbarItem(placement: .navigationBarLeading) { Button("Adicionar") { Task { await casa.adicionarAparelho() } } }
+            BotaoAjustes()
+        }
+        .refreshable { await casa.reler() }
+        .task { await casa.reler() }
+    }
+}
+
+/// Lâmpadas: as pareadas pela conta do Jackbridge e as da Apple Casa.
+private struct PaginaLampadas: View {
     @EnvironmentObject var casa: Casa
 
     var body: some View {
         List {
-            Section("Escolha o tipo de aparelho") {
-                NavigationLink("Lâmpada Wi-Fi (conta do Jackbridge)") { AdicionarLampadaTuyaView() }
-                NavigationLink("Televisão") { AdicionarTVView() }
-                Button("Aparelho da Apple Casa (Matter e HomeKit)") { Task { await casa.adicionarAparelho() } }
-            }.grupoStudio()
+            EstadoDaCasa()
+            SecaoDeLampadasTuya()
+            AparelhosDaCasa(tipo: .luz)
         }
+        .temaStudio()
+        .navigationTitle("Lâmpadas")
+        .toolbar {
+            ToolbarItem(placement: .navigationBarLeading) { NavigationLink("Adicionar") { AdicionarLampadaView() } }
+            BotaoAjustes()
+        }
+        .refreshable { await casa.reler() }
+        .task { await casa.reler() }
     }
 }
 
-struct AjustesView: View {
+/// Escolha de como adicionar uma lâmpada.
+private struct AdicionarLampadaView: View {
+    @EnvironmentObject var casa: Casa
+
     var body: some View {
         List {
-            Section("Ajuda") {
-                Text("O Jackbridge controla aparelhos da casa em um só lugar. Hoje ele trabalha com aparelhos da Apple Casa (Matter e HomeKit), com televisões Samsung pela rede Wi-Fi e com lâmpadas Wi-Fi pareadas pelo próprio app. Outros tipos e marcas serão acrescentados; quando um aparelho não for compatível, o app avisa.")
-                    .foregroundColor(Cor.texto)
-                Text("Se um aparelho não aparece, confira se ele está ligado, na mesma rede Wi-Fi do iPhone, e se o acesso à rede local está permitido em Ajustes do iPhone, Jackbridge.")
-                    .foregroundColor(Cor.suave)
+            Section("Escolha como adicionar") {
+                NavigationLink("Lâmpada Wi-Fi (conta do Jackbridge)") { AdicionarLampadaTuyaView() }
+                Button("Lâmpada da Apple Casa (Matter e HomeKit)") { Task { await casa.adicionarAparelho() } }
             }.grupoStudio()
         }
         .temaStudio()
-        .navigationTitle("Ajustes")
+        .navigationTitle("Adicionar lâmpada")
     }
 }
 
-private struct Lista: View {
-    @EnvironmentObject var casa: Casa
+private struct PaginaTelevisao: View {
     @EnvironmentObject var tv: Televisao
-
-    private var comodos: [String] { Array(Set(casa.aparelhos.map { $0.comodo })).sorted() }
 
     var body: some View {
         List {
-            if !casa.aviso.isEmpty {
-                Text(casa.aviso).foregroundColor(Cor.erro).accessibilityAddTraits(.isStaticText)
-                    .grupoStudio()
-            }
             Section("Televisão") {
                 if let d = tv.dados {
                     NavigationLink {
@@ -80,40 +143,34 @@ private struct Lista: View {
                         NavigationLink("Concluir a conexão com a TV") { AdicionarTVView() }
                     }
                 } else {
-                    Text("Nenhuma televisão adicionada. Use a aba Adicionar.").foregroundColor(Cor.suave)
+                    Text("Nenhuma televisão adicionada. Toque em Adicionar para procurar uma na rede.").foregroundColor(Cor.suave)
                 }
             }.grupoStudio()
-            switch casa.situacao {
-            case .semPermissao:
-                Section("Apple Casa") {
-                    Text("Para mostrar os aparelhos da Apple Casa, permita o acesso em Ajustes do iPhone, Privacidade e Segurança, Casa.")
-                        .foregroundColor(Cor.suave)
-                }.grupoStudio()
-            case .semCasa:
-                Section("Apple Casa") {
-                    Text("Nenhuma casa foi encontrada na Apple Casa. Crie uma no app Casa para usar aparelhos Matter e HomeKit aqui.")
-                        .foregroundColor(Cor.suave)
-                }.grupoStudio()
-            default:
-                if casa.aparelhos.isEmpty && casa.situacao == .pronta {
-                    Section("Apple Casa") {
-                        Text("A Apple Casa ainda não tem aparelhos. Use a aba Adicionar para aparelhos compatíveis com Matter ou HomeKit.")
-                            .foregroundColor(Cor.suave)
-                    }.grupoStudio()
-                }
-            }
-            SecaoDeLampadasTuya()
-            ForEach(comodos, id: \.self) { comodo in
-                Section(comodo) {
-                    ForEach(casa.aparelhos.filter { $0.comodo == comodo }) { aparelho in
-                        LinhaDeAparelho(aparelho: aparelho)
-                    }.grupoStudio()
-                }
-            }
+            AparelhosDaCasa(tipo: .televisao)
         }
         .temaStudio()
-        .refreshable { await casa.reler(); await tv.atualizarEstado() }
-        .task { await casa.reler(); await tv.atualizarEstado() }
+        .navigationTitle("Televisão")
+        .toolbar {
+            ToolbarItem(placement: .navigationBarLeading) { NavigationLink("Adicionar") { AdicionarTVView() } }
+            BotaoAjustes()
+        }
+        .refreshable { await tv.atualizarEstado() }
+        .task { await tv.atualizarEstado() }
+    }
+}
+
+struct AjustesView: View {
+    var body: some View {
+        List {
+            Section("Ajuda") {
+                Text("O Jackbridge controla aparelhos da casa em um só lugar. Hoje ele trabalha com aparelhos da Apple Casa (Matter e HomeKit), com televisões Samsung pela rede Wi-Fi e com lâmpadas Wi-Fi pareadas pelo próprio app. Outros tipos e marcas serão acrescentados; quando um aparelho não for compatível, o app avisa.")
+                    .foregroundColor(Cor.texto)
+                Text("Se um aparelho não aparece, confira se ele está ligado, na mesma rede Wi-Fi do iPhone, e se o acesso à rede local está permitido em Ajustes do iPhone, Jackbridge.")
+                    .foregroundColor(Cor.suave)
+            }.grupoStudio()
+        }
+        .temaStudio()
+        .navigationTitle("Ajustes")
     }
 }
 
