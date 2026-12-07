@@ -14,11 +14,26 @@ android {
         versionCode = (project.findProperty("versaoCodigo") as String?)?.toIntOrNull() ?: 1
         versionName = (project.findProperty("versaoNome") as String?) ?: "1.0"
     }
+    // Chave fixa de assinatura da versão beta: caminho e senha vêm do fluxo de build (-PchaveArquivo e -PchaveSenha), nunca do repositório.
+    // Sem elas (compilação local), usa a chave de testes padrão.
+    val chaveArquivo = project.findProperty("chaveArquivo") as String?
+    val chaveSenha = project.findProperty("chaveSenha") as String?
+    signingConfigs {
+        if (chaveArquivo != null && chaveSenha != null) {
+            create("beta") {
+                storeFile = file(chaveArquivo)
+                storePassword = chaveSenha
+                keyAlias = "studiolibre-beta"
+                keyPassword = chaveSenha
+            }
+        }
+    }
     buildTypes {
         release { isMinifyEnabled = false }
-        // Versão beta: assinada com a chave local de testes, instalável nos aparelhos de quem testa.
+        // Versão beta: assinada com a chave fixa quando informada, para cada compilação poder atualizar a anterior no aparelho.
         create("beta") {
             initWith(getByName("debug"))
+            signingConfigs.findByName("beta")?.let { signingConfig = it }
             versionNameSuffix = "-beta"
             matchingFallbacks += listOf("debug")
         }

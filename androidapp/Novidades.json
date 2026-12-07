@@ -9,5 +9,14 @@
       "Resumo, sugestões de acompanhamento, hábitos, ciclo e perfil de saúde."
     ],
     "tipo": "recurso"
+  },
+  {
+    "id": 2,
+    "data": "2026-12-07",
+    "titulo": "Atualização por cima da versão instalada",
+    "itens": [
+      "As próximas versões de teste passam a ser instaladas por cima da anterior, sem desinstalar o app. Nesta mudança, desinstale a versão atual uma vez antes de instalar."
+    ],
+    "tipo": "correcao"
   }
 ]

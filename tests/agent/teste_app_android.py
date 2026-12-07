@@ -60,6 +60,10 @@ _nov = _json.loads((APP / "Novidades.json").read_text(encoding="utf-8"))
 confere("novidades do Android: entradas com id, título, itens e tipo válido", all({"id", "titulo", "itens", "tipo"} <= set(e) and e["tipo"] in ("grande", "recurso", "correcao") for e in _nov) and len({e["id"] for e in _nov}) == len(_nov))
 if fluxo is not None:
     confere("o fluxo publica o APK junto do android-beta.json com a compilação", "android-beta.json" in fluxo and "GITHUB_RUN_NUMBER" in fluxo and "versao_do_app.py Android" in fluxo)
+confere("assinatura fixa da beta lida de propriedades do fluxo, com a chave de testes como reserva", "chaveArquivo" in gradle and "chaveSenha" in gradle and 'signingConfigs.findByName("beta")' in gradle)
+if fluxo_privado.exists():
+    _f = fluxo_privado.read_text(encoding="utf-8")
+    confere("o fluxo decodifica a chave dos segredos do repositório privado e a passa ao Gradle", "ANDROID_KEYSTORE_BASE64" in _f and "ANDROID_KEYSTORE_PASSWORD" in _f and "-PchaveArquivo" in _f)
 confere("sem segredo no projeto", not re.search(r"(?i)(api[_-]?key|secret|password)\s*=\s*\"[^\"]+\"", todo + gradle))
 print("falhas:", falhas)
 sys.exit(1 if falhas else 0)
