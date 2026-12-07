@@ -849,6 +849,12 @@ def contexto_saude() -> str:
     dia_sem = ["segunda-feira", "terça-feira", "quarta-feira", "quinta-feira", "sexta-feira", "sábado", "domingo"][hoje.weekday()]
     partes = [f"## Data\nHoje é {hoje.strftime('%d/%m/%Y')}, {dia_sem}. Para \"esta semana\", \"nos últimos dias\" ou \"recentemente\", use os últimos 7 dias dos relatórios "
               "(\"Como você está agora\" traz médias de 7 dias); para \"este mês\", os 30 dias."]
+    try:
+        trat = perfil_saude.tratamento()
+        if trat:
+            partes.append("## Tratamento da pessoa\n" + trat)
+    except Exception:  # noqa: BLE001
+        pass
     for nome, f, teto in (("Hoje", saude.relatorio_hoje, 1500), ("Como você está agora", saude.relatorio_estado_atual, 2000), ("Tendências de 90 dias", lambda: saude.relatorio_tendencias(90), 2000),
                           ("Sono de 30 dias", lambda: saude.relatorio_sono(30), 1800), ("Atividade de 30 dias", lambda: saude.relatorio_atividade(30), 1500),
                           ("Recuperação", lambda: saude.relatorio_recuperacao(30), 1500), ("Perfil de saúde", clinico.relatorio_perfil, 1200),

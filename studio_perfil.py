@@ -88,6 +88,27 @@ def ler() -> dict:
     return p
 
 
+def tratamento(p: dict = None) -> str:
+    """Instrução de tratamento para as análises e para o Perguntar (vazia quando a pessoa não informou o gênero).
+    A linguagem segue a identidade de gênero; o sexo biológico continua valendo só para o corpo (faixas de referência, ciclo, gestação, fases da vida)."""
+    p = p or ler()
+    g, s = p.get("genero", "nao_informado"), p.get("sexo", "nao_informado")
+    linguagem = {"mulher": "Trate a pessoa no feminino (a paciente, ela).", "homem": "Trate a pessoa no masculino (o paciente, ele).",
+                 "nao_binario": "Use linguagem neutra, sem flexão de gênero (evite o/a, ele/ela, adjetivos que marquem gênero; prefira 'a pessoa')."}.get(g, "")
+    if not linguagem:
+        return ""
+    corpo = {"feminino": "feminino", "masculino": "masculino"}.get(s)
+    base = {"mulher": "feminino", "homem": "masculino"}.get(g)
+    if corpo and corpo != base:
+        nota = (f" O sexo biológico informado é {corpo}: use-o, e só ele, para faixas de referência, ciclo, gestação, fases da vida e outras funções do corpo. "
+                "Não comente a diferença entre sexo biológico e identidade de gênero, não pergunte sobre isso e não sugira mudar nenhum dos dois.")
+    elif corpo:
+        nota = f" O sexo biológico informado é {corpo}; use-o para faixas de referência, ciclo, gestação e fases da vida."
+    else:
+        nota = " O sexo biológico não foi informado: não presuma funções do corpo (ciclo, gestação) pela identidade de gênero."
+    return linguagem + nota
+
+
 def ciclo_ativo(p: dict = None) -> bool:
     p = p or ler()
     return p["sexo"] == "feminino" or (p["sexo"] == "nao_informado" and p["ciclo"] == "1")

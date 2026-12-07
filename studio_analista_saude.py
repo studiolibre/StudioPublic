@@ -326,6 +326,7 @@ def _prompt(d: dict, lit: list, anterior: dict) -> str:
         "5. Dê recomendações práticas e priorizadas, com o motivo de cada uma.\n"
         "6. Use os estudos fornecidos SÓ quando o título e o resumo dele sustentarem diretamente a afirmação (não force: um estudo sobre outro assunto, como canabidiol, não prova nada sobre um remédio); cite o PMID e diga o que o estudo mostra com as suas palavras. "
         "NUNCA cite estudo que não esteja na lista, nunca invente número e, em 'a_favor' e 'contra', use só fatos que estão nos dados fornecidos (não invente relatos, sintomas nem mudanças de dose). Escreva faixas por extenso, como '20 a 30 minutos', nunca com hífen entre números.\n"
+        + _tratamento_da_pessoa() +
         "Use só os dados abaixo. Se nada importante saiu do normal, diga isso com clareza e aponte o que está bom; não invente alarme.\n\n"
         f"DIA: {d['dia']}\nMEDIDAS (cada uma contra o normal pessoal dos 30 dias anteriores):\n{medidas}\n\n"
         f"CRUZAMENTOS FEITOS PELO CÓDIGO:\n" + ("\n".join("- " + c for c in d["combos"]) or "nenhum padrão combinado") + f"\n\nCORRELAÇÕES (últimos 90 dias):\n{corr}\n\n"
@@ -339,6 +340,16 @@ def _prompt(d: dict, lit: list, anterior: dict) -> str:
         '"correlacoes": [{"texto": "...", "interpretacao": "..."}], "hipoteses": [{"texto": "...", "probabilidade": "baixa|media|alta", "a_favor": "...", "contra": "..."}], '
         '"perigos": [{"texto": "...", "quando_agir": "..."}], "recomendacoes": [{"acao": "...", "porque": "...", "prioridade": "alta|media|baixa"}], '
         '"acompanhar": ["..."], "literatura": [{"pmid": "...", "o_que_diz": "..."}], "mudou": "uma frase sobre o que mudou desde a análise anterior"}')
+
+
+def _tratamento_da_pessoa() -> str:
+    """Linha de tratamento (gênero e sexo biológico) para o prompt, ou vazio."""
+    try:
+        import studio_perfil
+        t = studio_perfil.tratamento()
+        return f"TRATAMENTO: {t}\n" if t else ""
+    except Exception:  # noqa: BLE001
+        return ""
 
 
 SISTEMA_NUVEM = "Você é o analista de saúde pessoal descrito pelo usuário. Siga exatamente as instruções e responda SOMENTE com o JSON pedido."
