@@ -9,10 +9,11 @@ struct JackbridgeApp: App {
     @StateObject private var tuya = Tuya()
     @StateObject private var xiaomi = Xiaomi()
     @StateObject private var google = GoogleCasa()
+    @StateObject private var sessao = SessaoStudio()
 
     var body: some Scene {
         WindowGroup {
-            CasaView().environmentObject(casa).environmentObject(tv)
+            RaizStudioView().environmentObject(sessao).environmentObject(casa).environmentObject(tv)
                 .environmentObject(tuya).environmentObject(xiaomi).environmentObject(google).tint(Cor.acento)
                 .novidadesAoAbrir()
                 .task { await google.iniciar() }

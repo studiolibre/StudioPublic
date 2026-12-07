@@ -2,73 +2,64 @@ import SwiftUI
 import HomeKit
 
 struct CasaView: View {
+    @ObservedObject private var destino = DestinoCasa.compartilhado
+
     var body: some View {
-        TabView {
-            NavigationStack { PaginaLampadas() }.tabItem { Label("Lâmpadas", systemImage: "lightbulb") }
-            NavigationStack { PaginaTelevisao() }.tabItem { Label("Televisão", systemImage: "tv") }
+        TabView(selection: $destino.aba) {
+            NavigationStack { PaginaLampadas() }.tabItem { Label("Lâmpadas", systemImage: "lightbulb") }.tag(0)
+            NavigationStack { PaginaTelevisao() }.tabItem { Label("Televisão", systemImage: "tv") }.tag(1)
             NavigationStack { PaginaAspiradores() }
-                .tabItem { Label("Aspiradores", systemImage: "fan") }
+                .tabItem { Label("Aspiradores", systemImage: "fan") }.tag(2)
             NavigationStack { PaginaDaCasa(tipo: .outro, titulo: "Outros", vazio: "Nenhum outro aparelho na Apple Casa. Toque em Adicionar para parear um aparelho compatível com Matter ou HomeKit.") }
-                .tabItem { Label("Outros", systemImage: "house") }
+                .tabItem { Label("Outros", systemImage: "house") }.tag(3)
         }
     }
 }
 
-/// Topo de toda aba: Conta à esquerda; Adicionar e Ajustes à direita (nessa ordem de leitura: Conta, Adicionar, Ajustes).
+/// Topo de toda aba: Conta à esquerda e Adicionar à direita.
 private struct BarraDoTopo<Adicionar: View>: ToolbarContent {
     let adicionar: Adicionar
     init(@ViewBuilder adicionar: () -> Adicionar) { self.adicionar = adicionar() }
 
     var body: some ToolbarContent {
         ToolbarItem(placement: .navigationBarLeading) { NavigationLink("Conta") { ContaView() } }
-        ToolbarItemGroup(placement: .navigationBarTrailing) {
-            adicionar
-            NavigationLink("Ajustes") { AjustesView() }
-        }
+        ToolbarItem(placement: .navigationBarTrailing) { adicionar }
     }
 }
 
-/// Conta: onde ficam as ligações do Jackbridge com as casas e as contas dos aparelhos.
+/// Conta: quem é a pessoa; Notificações, Perfil, Novidades, Ajustes (as ligações com as casas e as contas dos aparelhos) e Ajuda.
 private struct ContaView: View {
-    @EnvironmentObject var casa: Casa
-    @EnvironmentObject var tuya: Tuya
-
-    private var estadoCasa: String {
-        switch casa.situacao {
-        case .pronta: return "Conectada. \(casa.aparelhos.count == 1 ? "1 aparelho" : "\(casa.aparelhos.count) aparelhos")."
-        case .carregando: return "Carregando."
-        case .semPermissao: return "Sem permissão. Permita o acesso em Ajustes do iPhone, Privacidade e Segurança, Casa."
-        case .semCasa: return "Nenhuma casa encontrada. Crie uma no app Casa da Apple."
-        }
-    }
+    @EnvironmentObject var sessao: SessaoStudio
+    @State private var confirmando = false
 
     var body: some View {
         List {
+            Section("Conectado como") {
+                if let c = sessao.conta {
+                    if !c.nome.isEmpty { Text(c.nome) }
+                    if !c.email.isEmpty { Text(c.email).foregroundColor(Cor.suave) }
+                    Text("Papel: \(c.papel == "dono" ? "Dono" : "Convidado")").foregroundColor(Cor.suave)
+                }
+            }.grupoStudio()
             Section {
+                NavigationLink("Notificações") { NotificacoesView() }
+                NavigationLink("Perfil") { PerfilView() }
                 NavigationLink("Novidades") { NovidadesView() }
+                NavigationLink("Ajustes") { AjustesView() }
+                NavigationLink("Ajuda") { AjudaView() }
             }.grupoStudio()
-            Section("Apple Casa") {
-                Text(estadoCasa).foregroundColor(Cor.texto)
-                if casa.situacao == .semPermissao {
-                    Button("Abrir Ajustes do iPhone") {
-                        if let u = URL(string: UIApplication.openSettingsURLString) { UIApplication.shared.open(u) }
-                    }.botaoStudio(.secundario)
-                }
+            Section("Este aparelho") {
+                Button("Sair deste aparelho") { confirmando = true }.botaoStudio(.destrutivo)
             }.grupoStudio()
-            Section("Aparelhos Wi-Fi do Jackbridge") {
-                if tuya.logado {
-                    Text("Conectada: \(tuya.email)").foregroundColor(Cor.texto)
-                    Button("Sair da conta dos aparelhos") { tuya.sair() }.botaoStudio(.secundario)
-                } else {
-                    Text("Não conectada.").foregroundColor(Cor.suave)
-                    EscolhaDeContaTuya()
-                }
-            }.grupoStudio()
-            SecaoXiaomiNaConta()
-            SecaoGoogleNaConta()
         }
         .temaStudio()
         .navigationTitle("Conta")
+        .confirmationDialog("Sair deste aparelho?", isPresented: $confirmando, titleVisibility: .visible) {
+            Button("Sair", role: .destructive) { Task { await sessao.sair() } }
+            Button("Cancelar", role: .cancel) {}
+        } message: {
+            Text("Para voltar, será preciso entrar de novo.")
+        }
     }
 }
 
@@ -250,15 +241,41 @@ private struct PaginaTelevisao: View {
     }
 }
 
+/// Ajustes: as ligações do Jackbridge com as casas e as contas dos aparelhos.
 struct AjustesView: View {
+    @EnvironmentObject var casa: Casa
+    @EnvironmentObject var tuya: Tuya
+
+    private var estadoCasa: String {
+        switch casa.situacao {
+        case .pronta: return "Conectada. \(casa.aparelhos.count == 1 ? "1 aparelho" : "\(casa.aparelhos.count) aparelhos")."
+        case .carregando: return "Carregando."
+        case .semPermissao: return "Sem permissão. Permita o acesso em Ajustes do iPhone, Privacidade e Segurança, Casa."
+        case .semCasa: return "Nenhuma casa encontrada. Crie uma no app Casa da Apple."
+        }
+    }
+
     var body: some View {
         List {
-            Section("Ajuda") {
-                Text("O Jackbridge controla aparelhos da casa em um só lugar. Hoje ele trabalha com aparelhos da Apple Casa (Matter e HomeKit), com televisões Samsung e aspiradores Xiaomi pela rede Wi-Fi e com lâmpadas Wi-Fi pareadas pelo próprio app. Outros tipos e marcas serão acrescentados; quando um aparelho não for compatível, o app avisa.")
-                    .foregroundColor(Cor.texto)
-                Text("Se um aparelho não aparece, confira se ele está ligado, na mesma rede Wi-Fi do iPhone, e se o acesso à rede local está permitido em Ajustes do iPhone, Jackbridge.")
-                    .foregroundColor(Cor.suave)
+            Section("Apple Casa") {
+                Text(estadoCasa).foregroundColor(Cor.texto)
+                if casa.situacao == .semPermissao {
+                    Button("Abrir Ajustes do iPhone") {
+                        if let u = URL(string: UIApplication.openSettingsURLString) { UIApplication.shared.open(u) }
+                    }.botaoStudio(.secundario)
+                }
             }.grupoStudio()
+            Section("Aparelhos Wi-Fi do Jackbridge") {
+                if tuya.logado {
+                    Text("Conectada: \(tuya.email)").foregroundColor(Cor.texto)
+                    Button("Sair da conta dos aparelhos") { tuya.sair() }.botaoStudio(.secundario)
+                } else {
+                    Text("Não conectada.").foregroundColor(Cor.suave)
+                    EscolhaDeContaTuya()
+                }
+            }.grupoStudio()
+            SecaoXiaomiNaConta()
+            SecaoGoogleNaConta()
         }
         .temaStudio()
         .navigationTitle("Ajustes")

@@ -57,6 +57,7 @@ import studio_integracoes as integ  # noqa: E402
 import studio_ajuda as ajuda  # noqa: E402  (perguntas frequentes, suporte e políticas)
 import studio_apk as apk  # noqa: E402  (APK de teste do Android)
 import studio_usuarios as usuarios_mod  # noqa: E402
+import studio_app_api as app_api  # noqa: E402  (token do app do iPhone)
 
 e = html.escape
 PORT = int(os.environ.get("STUDIO_ACCOUNT_PORT", "8018"))
@@ -205,6 +206,106 @@ class Account(nuvem.ManipuladorBase):
         local = self._host() in LOCAIS and not self.headers.get("Cf-Access-Jwt-Assertion")
         return conta.pessoa(logado_local=local, cabecalhos=self.headers)
 
+    # ---------------------------------------------------------------- app do iPhone (Jackbridge)
+    SERVICO_APP = "jackbridge"
+
+    def _ip(self) -> str:
+        return (self.headers.get("CF-Connecting-IP") or self.client_address[0]).strip()[:64]
+
+    def _app_json(self, status: int, dados: dict) -> None:
+        self._responder(status, json.dumps(dados, ensure_ascii=False).encode("utf-8"), "application/json; charset=utf-8")
+
+    def _app_entrar(self) -> None:
+        """Entrada do app pela aprovação no Cloudflare Access (Microsoft): devolve ao app um código de uso único. Qualquer pessoa liberada no Account pode entrar."""
+        if not app_api.ativa():
+            return self._responder(404, b"indisponivel", "text/plain; charset=utf-8")
+        p = self._quem()
+        if not p or not p.get("access") or not p.get("email"):
+            return self._responder(403, "Este acesso não está liberado para o Studio Jackbridge.".encode("utf-8"), "text/plain; charset=utf-8")
+        import studio_pessoas as pessoas
+        pessoa = "dono" if p.get("papel") == "dono" else pessoas.id_da(p["email"])
+        codigo = app_api.codigo_de_entrada(pessoa, p["email"], servico=self.SERVICO_APP, papel=p.get("papel", ""), nome=p.get("nome", ""))
+        self.send_response(302)
+        self.send_header("Location", "studiolibre://entrada?codigo=" + codigo)
+        self.send_header("Cache-Control", "no-store")
+        self.send_header("Content-Length", "0")
+        self.end_headers()
+
+    def _app_corpo(self) -> dict:
+        n = min(int(self.headers.get("Content-Length") or 0), 4096)
+        d = json.loads(self.rfile.read(n).decode("utf-8", "replace") or "{}") if n else {}
+        if not isinstance(d, dict):
+            raise ValueError("pedido inválido")
+        return d
+
+    def _api_app(self, metodo: str) -> None:
+        if not app_api.ativa():
+            return self._responder(404, b"indisponivel", "text/plain; charset=utf-8")
+        ip = self._ip()
+        sub = self.path.split("?", 1)[0][len("/api/app/v1"):].strip("/")
+        try:
+            if nuvem.login_bloqueado(ip):
+                return self._app_json(429, {"ok": False, "motivo": "tentativas demais"})
+            if sub == "trocar" and metodo == "POST":
+                c = self._app_corpo()
+                aparelho = "".join(ch for ch in str(c.get("aparelho", "iPhone")) if ch.isalnum() or ch in " .-_")[:40] or "iPhone"
+                token = app_api.trocar_codigo(str(c.get("codigo", ""))[:100], aparelho)
+                if token and not app_api.registro(token, self.SERVICO_APP):   # código de outro serviço: o token trocado não vale aqui
+                    app_api.revogar_token(token)
+                    token = None
+                if not token:
+                    nuvem.registrar_falha(ip)
+                    return self._app_json(401, {"ok": False, "motivo": "código inválido ou vencido"})
+                return self._app_json(200, {"ok": True, "token": token})
+            token = app_api.token_do_cabecalho(self.headers)
+            reg = app_api.registro(token, self.SERVICO_APP)
+            if not reg:
+                nuvem.registrar_falha(ip)
+                return self._app_json(401, {"ok": False, "motivo": "token inválido"})
+            import studio_app_conta
+            pessoa = reg.get("pessoa", "")
+            if sub == "sair" and metodo == "POST":
+                app_api.revogar_token(token)
+                self._app_json(200, {"ok": True})
+            elif sub == "conta" and metodo == "GET":
+                self._app_json(200, {"ok": True, **app_api.conta(token)})
+            elif sub == "conta/avisos" and metodo == "GET":
+                self._app_json(200, {"ok": True, "avisos": studio_app_conta.listar_avisos(pessoa, self.SERVICO_APP)})
+            elif sub == "conta/ajuda" and metodo == "GET":
+                self._app_json(200, {"ok": True, **studio_app_conta.ajuda(self.SERVICO_APP)})
+            elif sub == "conta/ajuda" and metodo == "POST":
+                c = self._app_corpo()
+                try:
+                    self._app_json(200, {"ok": True, **studio_app_conta.enviar_mensagem(reg, self.SERVICO_APP, str(c.get("assunto", "")), str(c.get("mensagem", "")))})
+                except ajuda.ErroSuporte as ex:
+                    self._app_json(400, {"ok": False, "motivo": str(ex)[:200]})
+            elif sub == "conta/perfil" and metodo == "GET":
+                self._app_json(200, {"ok": True, **app_api.perfil_comum(reg)})
+            elif sub == "conta/perfil" and metodo == "POST":
+                import studio_perfil
+                c = self._app_corpo()
+                try:
+                    self._app_json(200, {"ok": True, **app_api.definir_perfil_comum(reg, str(c.get("campo", "")), c.get("valor"))})
+                except studio_perfil.ErroPerfil as ex:
+                    self._app_json(400, {"ok": False, "motivo": str(ex)[:160]})
+            elif sub == "aparelho" and metodo == "POST":
+                import studio_notificar as notificar
+                c = self._app_corpo()
+                if c.get("acao") == "remover":
+                    notificar.remover(pessoa, str(c.get("token", "")))
+                    self._app_json(200, {"ok": True})
+                elif notificar.registrar(pessoa, str(c.get("token", "")), str(c.get("ambiente", "producao")), self.SERVICO_APP):
+                    self._app_json(200, {"ok": True, "envio": notificar.configurado()})
+                else:
+                    self._app_json(400, {"ok": False, "motivo": "token de notificação inválido"})
+            else:
+                self._app_json(404, {"ok": False, "motivo": "rota desconhecida"})
+        except ValueError as ex:
+            self._app_json(400, {"ok": False, "motivo": str(ex)[:200]})
+        except Exception as ex:  # noqa: BLE001
+            sys.stderr.write(f"{time.strftime('%H:%M:%S')} erro na API do app {sub}: {type(ex).__name__}: {str(ex)[:200]}\n")
+            self._app_json(500, {"ok": False, "motivo": "erro interno"})
+
     def do_OPTIONS(self):
         if self._host() not in hosts_ok():
             return self._responder(421, b"", "text/plain")
@@ -225,6 +326,10 @@ class Account(nuvem.ManipuladorBase):
         caminho = self.path.split("?", 1)[0]
         if caminho == "/saude":
             return self._responder(200, b"ok", "text/plain")
+        if caminho == "/app/entrar":
+            return self._app_entrar()
+        if caminho.startswith("/api/app/v1"):
+            return self._api_app("GET")
         p = self._quem()
         if caminho == "/quem.json":
             if not p or (host not in LOCAIS and not p.get("access")):
@@ -280,6 +385,8 @@ class Account(nuvem.ManipuladorBase):
         if host not in hosts_ok():
             return self._responder(421, "Endereço não permitido.".encode(), "text/plain; charset=utf-8")
         caminho = self.path.split("?", 1)[0]
+        if caminho.startswith("/api/app/v1"):
+            return self._api_app("POST")
         acoes = {"/integracoes/saude/ativar": integ.ativar_saude, "/integracoes/saude/desativar": integ.desativar_saude}
         if caminho == "/suporte":
             return self._suporte(host)

@@ -106,7 +106,7 @@ enum AvisosCasa {
         var v = carregar(fonte)
         let avisos = v.conferir(dispositivos, agora: Date(), foraMinimo: fonte == "tv" ? LIMITE_TV : VigiaCasa.FORA_MINIMO)
         gravar(v, fonte)
-        for a in avisos { notificar(a) }
+        for a in avisos { notificar(a, fonte: fonte) }
     }
 
     /// Apple Casa: converte os aparelhos da leitura atual.
@@ -114,7 +114,8 @@ enum AvisosCasa {
         conferir(fonte: "apple", aparelhos.map { Dispositivo(chave: $0.id.uuidString, nome: $0.nome, local: $0.comodo, alcancavel: $0.alcancavel) })
     }
 
-    private static func notificar(_ a: AvisoCasa) {
+    private static func notificar(_ a: AvisoCasa, fonte: String) {
+        HistoricoAvisos.registrar(titulo: a.titulo, texto: a.texto, fonte: fonte)
         let c = UNMutableNotificationContent()
         c.title = a.titulo
         c.body = a.texto

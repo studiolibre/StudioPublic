@@ -120,6 +120,7 @@ def perfil_comum(reg: dict) -> dict:
     import studio_banco as banco
     import studio_perfil as perfil
     with banco.da_pessoa(reg.get("pessoa", "") or "dono"):
+        banco.iniciar()   # quem ainda não usou outro serviço não tem as tabelas
         p = perfil.ler()
     nome, nome_conta = nome_da_conta(reg)
     return {"nome": p["nome"], "nome_exibido": nome, "nome_conta": nome_conta, "sexo": p["sexo"], "genero": p["genero"], "nascimento": p["nascimento"],
@@ -133,6 +134,7 @@ def definir_perfil_comum(reg: dict, campo: str, valor) -> dict:
     if campo not in CAMPOS_PERFIL_COMUM:
         raise perfil.ErroPerfil("Campo desconhecido.")
     with banco.da_pessoa(reg.get("pessoa", "") or "dono"):
+        banco.iniciar()
         perfil.definir(campo, valor)
     return perfil_comum(reg)
 

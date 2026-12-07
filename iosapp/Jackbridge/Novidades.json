@@ -19,5 +19,18 @@
       "O botão Novidades, em Conta, guarda o histórico de mudanças."
     ],
     "tipo": "recurso"
+  },
+  {
+    "id": 3,
+    "data": "2026-12-07",
+    "titulo": "Entrada com a conta Microsoft e menu Conta padronizado",
+    "itens": [
+      "O app passa a pedir a entrada com a mesma conta Microsoft dos outros apps do StudioLibre; a confirmação é feita no autenticador.",
+      "O menu Conta mostra nome, e-mail e papel, e traz Notificações, Perfil, Novidades, Ajustes e Ajuda.",
+      "Notificações guarda os avisos da casa e abre de novo a aba do aparelho.",
+      "Perfil com o nome pelo qual prefere ser chamado, sexo biológico, identidade de gênero e data de nascimento.",
+      "Adicionar fica à direita no topo; as ligações com as casas e as contas dos aparelhos ficam em Ajustes."
+    ],
+    "tipo": "grande"
   }
 ]
