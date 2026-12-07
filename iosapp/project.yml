@@ -24,6 +24,7 @@ targets:
       path: StudioLibre/Info.plist
       properties:
         CFBundleDisplayName: Studio Health
+        CFBundleName: Studio Health
         CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
         CFBundleShortVersionString: "$(MARKETING_VERSION)"
         CFBundleDevelopmentRegion: pt-BR
@@ -66,6 +67,7 @@ targets:
       path: Jackbridge/Info.plist
       properties:
         CFBundleDisplayName: Studio Jackbridge
+        CFBundleName: Studio Jackbridge
         CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
         CFBundleShortVersionString: "$(MARKETING_VERSION)"
         CFBundleDevelopmentRegion: pt-BR
@@ -109,6 +111,7 @@ targets:
       path: Controls/Info.plist
       properties:
         CFBundleDisplayName: Studio Controls
+        CFBundleName: Studio Controls
         CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
         CFBundleShortVersionString: "$(MARKETING_VERSION)"
         CFBundleDevelopmentRegion: pt-BR
@@ -132,6 +135,7 @@ targets:
       path: StudioCompartilhar/Info.plist
       properties:
         CFBundleDisplayName: Studio Health
+        CFBundleName: Studio Health
         CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
         CFBundleShortVersionString: "$(MARKETING_VERSION)"
         CFBundleDevelopmentRegion: pt-BR

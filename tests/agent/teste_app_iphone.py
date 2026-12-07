@@ -115,6 +115,7 @@ confere("conferência dentro do app: guardar com itens de fora e descartar com c
 confere("conferência: editar à mão e deixar de fora cada item, sem campo de números", "EditarItemView" in fontes["Documentos.swift"] and 'Button("Editar")' in fontes["Documentos.swift"] and 'acao: "editar"' in fontes["Documentos.swift"] and "Itens a deixar de fora" not in fontes["Documentos.swift"])
 ext_fonte = (APP / "StudioCompartilhar" / "ShareViewController.swift").read_text(encoding="utf-8")
 yml_txt = (APP / "project.yml").read_text(encoding="utf-8")
+confere("o nome curto do app (usado no cabeçalho das notificações) acompanha o nome de exibição", yml_txt.count("CFBundleName: Studio") >= 4)
 confere("compartilhamento: a extensão recebe PDF e imagem e envia pela mesma rota do app", "com.apple.share-services" in yml_txt and "UTType.pdf" in ext_fonte and "UTType.image" in ext_fonte and "/api/app/v1/documento" in ext_fonte)
 confere("compartilhamento: o token vem do cofre compartilhado, sem pedir senha, e a extensão não usa UIApplication", "keychain-access-groups" in yml_txt and yml_txt.count("$(AppIdentifierPrefix)io.studiolibre.studio") >= 2 and "UIApplication.shared" not in ext_fonte and "senha" not in ext_fonte.lower())
 confere("compartilhamento: serviço, conta do token e endereço iguais aos do app", all(x in ext_fonte for x in ('"io.studiolibre.studio"', '"token-painel"', '"https://health.studiolibre.io"')) and "https://health.studiolibre.io" in fontes["Estado.swift"] and 'contaPainel = "token-painel"' in fontes["Estado.swift"])
