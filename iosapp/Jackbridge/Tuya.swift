@@ -3,6 +3,7 @@ import SwiftUI
 import UIKit
 import ThingSmartHomeKit
 import ThingSmartActivatorKit
+import ThingSmartBLEKit
 import NetworkExtension
 
 /// Lâmpada da conta Tuya do Jackbridge (aparelhos como a linha Elgin Smart).
@@ -15,7 +16,7 @@ struct LampadaTuya: Identifiable, Equatable {
 }
 
 /// Conta, pareamento e controle de aparelhos Tuya direto no iPhone, sem Mac e sem app de terceiros.
-final class Tuya: NSObject, ObservableObject, ThingSmartActivatorDelegate, ThingSmartHomeDelegate {
+final class Tuya: NSObject, ObservableObject, ThingSmartActivatorDelegate, ThingSmartHomeDelegate, ThingSmartBLEManagerDelegate, ThingSmartBLEWifiActivatorDelegate {
     @Published var logado = false
     @Published var email = ""
     @Published var aviso = ""
@@ -218,10 +219,76 @@ final class Tuya: NSObject, ObservableObject, ThingSmartActivatorDelegate, Thing
     private var redePendente: (String, String)?
     private var vigia: Timer?
 
+    private var bluetoothAtivo = false
+    private var bluetoothEmPareamento = false
+
     private func encerrarPareamento() {
         vigia?.invalidate(); vigia = nil
         ativador?.stopConfigWiFi(); ativador = nil
+        if bluetoothAtivo {
+            ThingSmartBLEManager.sharedInstance().stopListening(true)
+            ThingSmartBLEWifiActivator.sharedInstance().stopDiscover()
+        }
+        bluetoothAtivo = false; bluetoothEmPareamento = false
         pareando = false
+    }
+
+    /// Pareamento por Bluetooth: o iPhone encontra a lâmpada que ainda não foi configurada e entrega a ela a rede Wi-Fi da casa.
+    func parearPorBluetooth(rede: String, senha: String) {
+        guard let casaId = home?.homeId else { statusPareamento = "A casa da conta ainda não carregou."; return }
+        redePendente = (rede, senha)
+        pareando = true; statusPareamento = "Procurando a lâmpada por Bluetooth. Mantenha-a acesa, piscando, perto do iPhone."
+        vigia?.invalidate()
+        vigia = Timer.scheduledTimer(withTimeInterval: 120, repeats: false) { [weak self] _ in
+            DispatchQueue.main.async {
+                guard let self, self.pareando else { return }
+                self.encerrarPareamento()
+                self.statusPareamento = "A busca por Bluetooth terminou sem encontrar a lâmpada. Confirme que o Bluetooth do iPhone está ligado e que o Jackbridge tem permissão, que a lâmpada pisca e que não está ligada a outro app; depois tente de novo."
+                UIAccessibility.post(notification: .announcement, argument: self.statusPareamento)
+            }
+        }
+        casaDoBluetooth = casaId
+        bluetoothAtivo = true
+        let g = ThingSmartBLEManager.sharedInstance()
+        g.delegate = self
+        g.startListening(true)
+    }
+
+    private var casaDoBluetooth: Int64 = 0
+
+    func didDiscoveryDevice(withDeviceInfo deviceInfo: ThingBLEAdvModel) {
+        DispatchQueue.main.async {
+            guard self.pareando, self.bluetoothAtivo, !self.bluetoothEmPareamento, !deviceInfo.isActive,
+                  let r = self.redePendente, let uuid = deviceInfo.uuid, let pid = deviceInfo.productId else { return }
+            self.bluetoothEmPareamento = true
+            self.statusPareamento = "Lâmpada encontrada por Bluetooth. Entregando a rede Wi-Fi a ela."
+            UIAccessibility.post(notification: .announcement, argument: self.statusPareamento)
+            ThingSmartBLEManager.sharedInstance().stopListening(true)
+            let a = ThingSmartBLEWifiActivator.sharedInstance()
+            a.bleWifiDelegate = self
+            a.startConfigBLEWifiDevice(withUUID: uuid, homeId: self.casaDoBluetooth, productId: pid, ssid: r.0, password: r.1, timeout: 100, success: {}, failure: {
+                DispatchQueue.main.async {
+                    guard self.pareando else { return }
+                    self.encerrarPareamento()
+                    self.statusPareamento = "Não foi possível entregar a rede à lâmpada por Bluetooth. Confirme a rede de 2,4 GHz e a senha e tente de novo."
+                    UIAccessibility.post(notification: .announcement, argument: self.statusPareamento)
+                }
+            })
+        }
+    }
+
+    func bleWifiActivator(_ activator: ThingSmartBLEWifiActivator, didReceiveBLEWifiConfigDevice deviceModel: ThingSmartDeviceModel?, error: Error?) {
+        DispatchQueue.main.async {
+            self.encerrarPareamento()
+            if let m = deviceModel {
+                if let r = self.redePendente { Cofre.gravar("wifi.rede", r.0); Cofre.gravar("wifi.senha", r.1) }
+                self.statusPareamento = "Lâmpada \(m.name ?? "") adicionada."
+                self.home?.syncHomeDeviceList(success: { self.atualizarLista() }, failure: { _ in })
+            } else {
+                self.statusPareamento = "Não encontramos a lâmpada. " + (error.map { self.erro($0) } ?? "Confirme a rede de 2,4 GHz e a senha e tente de novo.")
+            }
+            UIAccessibility.post(notification: .announcement, argument: self.statusPareamento)
+        }
     }
 
     /// Modo EZ: a lâmpada pisca rápido e recebe a rede por difusão (o iOS exige uma autorização especial da Apple para isso).
