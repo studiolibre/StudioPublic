@@ -88,9 +88,11 @@ struct AdicionarAspiradorXiaomiView: View {
 struct VerificacaoXiaomiWeb: UIViewRepresentable {
     let url: URL
     let usuario: String
+    let pedirConsulta: Int
     let aoConcluir: () -> Void
+    let aoFalhar: (String) -> Void
 
-    func makeCoordinator() -> Coord { Coord(aoConcluir) }
+    func makeCoordinator() -> Coord { Coord(aoConcluir, aoFalhar) }
 
     func makeUIView(context: Context) -> WKWebView {
         let cfg = WKWebViewConfiguration()
@@ -102,23 +104,68 @@ struct VerificacaoXiaomiWeb: UIViewRepresentable {
             if let c = HTTPCookie(properties: [.name: n, .value: v, .domain: ".xiaomi.com", .path: "/"]) { cfg.websiteDataStore.httpCookieStore.setCookie(c) }
         }
         web.isAccessibilityElement = false
+        context.coordinator.web = web
         web.load(URLRequest(url: url))
         return web
     }
 
-    func updateUIView(_ web: WKWebView, context: Context) {}
+    func updateUIView(_ web: WKWebView, context: Context) {
+        if pedirConsulta > context.coordinator.consultasAtendidas {
+            context.coordinator.consultasAtendidas = pedirConsulta
+            context.coordinator.consultar()
+        }
+    }
 
+    /// Depois da verificação, a própria janela (que guarda a sessão da Xiaomi) pede a chave de segurança e o endereço de retorno,
+    /// abre o endereço para receber o token de serviço e entrega tudo ao app. Nada disso depende de copiar cookies entre sessões.
     final class Coord: NSObject, WKNavigationDelegate {
+        enum Etapa { case verificando, consultando, trocando, pronto }
         let aoConcluir: () -> Void
-        private var feito = false
-        init(_ f: @escaping () -> Void) { aoConcluir = f }
+        let aoFalhar: (String) -> Void
+        weak var web: WKWebView?
+        var consultasAtendidas = 0
+        private var etapa = Etapa.verificando
+        init(_ f: @escaping () -> Void, _ e: @escaping (String) -> Void) { aoConcluir = f; aoFalhar = e }
+
+        func consultar() {
+            guard etapa == .verificando, let web = web else { return }
+            etapa = .consultando
+            web.load(URLRequest(url: URL(string: "https://account.xiaomi.com/pass/serviceLogin?sid=xiaomiio&_json=true")!))
+        }
 
         func webView(_ web: WKWebView, didFinish navigation: WKNavigation!) {
-            guard !feito, let host = web.url?.host, host.hasSuffix("sts.api.io.mi.com") else { return }
-            feito = true
-            web.configuration.websiteDataStore.httpCookieStore.getAllCookies { cookies in
-                XiaomiNuvem.guardarCookiesDaVerificacao(cookies)
-                DispatchQueue.main.async { self.aoConcluir() }
+            let host = web.url?.host ?? ""
+            switch etapa {
+            case .verificando:
+                if host.hasSuffix("sts.api.io.mi.com") { consultar() }
+            case .consultando:
+                web.evaluateJavaScript("document.body ? document.body.innerText : ''") { [weak self] texto, _ in
+                    guard let self = self else { return }
+                    let r = XiaomiNuvem.json(Data(((texto as? String) ?? "").utf8))
+                    if let ss = r?["ssecurity"] as? String, !ss.isEmpty, let loc = r?["location"] as? String, !loc.isEmpty, let u = URL(string: loc) {
+                        XiaomiNuvem.pendente = ("\(r?["userId"] ?? "")", ss)
+                        self.etapa = .trocando
+                        web.load(URLRequest(url: u))
+                    } else {
+                        self.etapa = .verificando
+                        let campos = r?.keys.sorted().joined(separator: " ") ?? "sem resposta"
+                        self.aoFalhar("A Xiaomi ainda não liberou a entrada (\(campos)). Conclua a verificação na página e toque em Concluí a verificação.")
+                    }
+                }
+            case .trocando:
+                web.configuration.websiteDataStore.httpCookieStore.getAllCookies { [weak self] cookies in
+                    guard let self = self else { return }
+                    XiaomiNuvem.guardarCookiesDaVerificacao(cookies)
+                    if XiaomiNuvem.tokenDaVerificacao() != nil {
+                        self.etapa = .pronto
+                        DispatchQueue.main.async { self.aoConcluir() }
+                    } else {
+                        self.etapa = .verificando
+                        DispatchQueue.main.async { self.aoFalhar("A Xiaomi não entregou o token de serviço. Tente de novo.") }
+                    }
+                }
+            case .pronto:
+                break
             }
         }
     }
@@ -132,6 +179,8 @@ struct ContaXiaomiView: View {
     @State private var senha = ""
     @State private var verificando = false
     @State private var jaVerificou = false
+    @State private var consulta = 0
+    @State private var avisoVerificacao = ""
 
     private func conectar() {
         Task {
@@ -163,15 +212,27 @@ struct ContaXiaomiView: View {
         .sheet(isPresented: $verificando) {
             NavigationStack {
                 if let u = xiaomi.verificacaoURL {
-                    VerificacaoXiaomiWeb(url: u, usuario: usuario.trimmingCharacters(in: .whitespaces)) {
-                        verificando = false
-                        jaVerificou = true
-                        UIAccessibility.post(notification: .announcement, argument: "Verificação concluída. Continuando a entrada.")
-                        conectar()
+                    VStack(spacing: 0) {
+                        if !avisoVerificacao.isEmpty {
+                            Text(avisoVerificacao).foregroundColor(Cor.erro).padding().accessibilityAddTraits(.updatesFrequently)
+                        }
+                        VerificacaoXiaomiWeb(url: u, usuario: usuario.trimmingCharacters(in: .whitespaces), pedirConsulta: consulta, aoConcluir: {
+                            verificando = false
+                            avisoVerificacao = ""
+                            jaVerificou = true
+                            UIAccessibility.post(notification: .announcement, argument: "Verificação concluída. Continuando a entrada.")
+                            conectar()
+                        }, aoFalhar: { texto in
+                            avisoVerificacao = texto
+                            UIAccessibility.post(notification: .announcement, argument: texto)
+                        })
                     }
                     .navigationTitle("Verificação da Xiaomi")
                     .navigationBarTitleDisplayMode(.inline)
-                    .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Cancelar") { verificando = false } } }
+                    .toolbar {
+                        ToolbarItem(placement: .cancellationAction) { Button("Cancelar") { verificando = false; avisoVerificacao = "" } }
+                        ToolbarItem(placement: .confirmationAction) { Button("Concluí a verificação") { avisoVerificacao = ""; consulta += 1 } }
+                    }
                 }
             }
         }

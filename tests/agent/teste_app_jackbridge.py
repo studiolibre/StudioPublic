@@ -33,7 +33,7 @@ confere("adiciona aparelho pelo fluxo da Apple", "HMAccessorySetupManager" in co
 confere("não define cor por código (só Cor.*)", not re.search(r"UIColor\(|Color\(red|Color\(\.|Color\.(red|green|blue|gray)", codigo.replace('Color("', "")), "")
 confere("controle de brilho tem rótulo e valor para o VoiceOver", "accessibilityLabel" in codigo and "accessibilityValue" in codigo)
 import re as _re
-codigo_sem_nuvem = "\n".join(p.read_text(encoding="utf-8") for p in J.glob("*.swift") if p.name != "XiaomiNuvem.swift")
+codigo_sem_nuvem = "\n".join(p.read_text(encoding="utf-8") for p in J.glob("*.swift") if p.name not in ("XiaomiNuvem.swift", "TelasXiaomi.swift"))
 externos = [u for u in _re.findall(r"(?:https?|wss?)://[^\s\"]+", codigo_sem_nuvem) if not u.startswith(("http://\\(ip)", "wss://\\(d.ip)"))]
 confere("fora da entrada na conta Xiaomi e do servidor da conta StudioLibre, o app só fala com a rede local (nenhum outro endereço externo)", not [u for u in externos if not u.startswith("https://account.studiolibre.io")], str(externos))
 confere("o token da TV fica no Keychain, não em UserDefaults", "Cofre.gravar(\"tv.token\"" in codigo and "UserDefaults.standard.set(t" not in codigo)

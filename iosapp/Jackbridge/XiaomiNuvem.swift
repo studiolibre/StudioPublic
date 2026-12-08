@@ -49,9 +49,9 @@ enum XiaomiNuvem {
     }
 
     /// Dados da primeira resposta da Xiaomi, usados quando a verificação de segurança termina na janela do app.
-    private static var pendente: (userId: String, ssecurity: String)?
+    static var pendente: (userId: String, ssecurity: String)?
 
-    private static func tokenDaVerificacao() -> String? {
+    static func tokenDaVerificacao() -> String? {
         let l = UserDefaults.standard.array(forKey: "xiaomi.cookies") as? [[String: String]] ?? []
         return l.first { $0["name"] == "serviceToken" && !($0["value"] ?? "").isEmpty }?["value"]
     }
@@ -108,7 +108,7 @@ enum XiaomiNuvem {
         if let c = HTTPCookie(properties: [.name: nome, .value: valor, .domain: ".xiaomi.com", .path: "/"]) { armazem.setCookie(c) }
     }
 
-    private static func json(_ dados: Data) -> [String: Any]? {
+    static func json(_ dados: Data) -> [String: Any]? {
         var texto = String(decoding: dados, as: UTF8.self)
         texto = texto.replacingOccurrences(of: "&&&START&&&", with: "")
         return (try? JSONSerialization.jsonObject(with: Data(texto.utf8))) as? [String: Any]

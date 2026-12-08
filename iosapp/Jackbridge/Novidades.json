@@ -32,5 +32,14 @@
       "Adicionar fica à direita no topo; as ligações com as casas e as contas dos aparelhos ficam em Ajustes."
     ],
     "tipo": "grande"
+  },
+  {
+    "id": 4,
+    "data": "2026-12-07",
+    "titulo": "Entrada na conta Xiaomi",
+    "itens": [
+      "Depois da verificação de segurança da Xiaomi, a entrada continua na própria janela, com o botão Concluí a verificação."
+    ],
+    "tipo": "correcao"
   }
 ]
