@@ -149,7 +149,7 @@ struct AdicionarLampadaTuyaView: View {
             } else {
                 List {
                     Section("Preparar a lâmpada") {
-                        Text("Acenda a lâmpada e ligue e desligue o interruptor três vezes seguidas até ela piscar rápido. Deixe-a perto do roteador.")
+                        Text("Acenda a lâmpada e ligue e desligue o interruptor três vezes seguidas até ela piscar. Se piscar rápido, repita as três vezes até ela piscar devagar, uma vez a cada 2 segundos. Deixe-a perto do iPhone.")
                             .foregroundColor(Cor.suave)
                     }.grupoStudio()
                     Section("Luz da lâmpada") {
@@ -170,7 +170,7 @@ struct AdicionarLampadaTuyaView: View {
                                 .accessibilityElement(children: .combine)
                             Button("Cancelar pareamento") { tuya.cancelarPareamento() }.botaoStudio(.secundario)
                         } else {
-                            Button("Procurar lâmpada") { tuya.parear(rede: rede, senha: senha) }
+                            Button("Procurar lâmpada") { tuya.parear(rede: rede, senha: senha, pontoDeAcesso: true) }
                                 .botaoStudio(.principal).disabled(rede.isEmpty || senha.isEmpty)
                         }
                         if !tuya.statusPareamento.isEmpty && !tuya.pareando {

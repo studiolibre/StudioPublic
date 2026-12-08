@@ -41,5 +41,14 @@
       "Depois da verificação de segurança da Xiaomi, a entrada continua na própria janela, com o botão Concluí a verificação."
     ],
     "tipo": "correcao"
+  },
+  {
+    "id": 5,
+    "data": "2026-12-07",
+    "titulo": "Pareamento de lâmpadas",
+    "itens": [
+      "O pareamento de lâmpadas Wi-Fi passa a usar a rede própria da lâmpada (ela pisca devagar), o que funciona no iPhone sem depender de autorização extra. O iPhone pede permissão para entrar na rede SmartLife durante o pareamento."
+    ],
+    "tipo": "correcao"
   }
 ]

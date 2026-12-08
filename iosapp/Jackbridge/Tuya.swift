@@ -3,6 +3,7 @@ import SwiftUI
 import UIKit
 import ThingSmartHomeKit
 import ThingSmartActivatorKit
+import NetworkExtension
 
 /// Lâmpada da conta Tuya do Jackbridge (aparelhos como a linha Elgin Smart).
 struct LampadaTuya: Identifiable, Equatable {
@@ -223,7 +224,9 @@ final class Tuya: NSObject, ObservableObject, ThingSmartActivatorDelegate, Thing
         pareando = false
     }
 
-    func parear(rede: String, senha: String) {
+    /// Modo EZ: a lâmpada pisca rápido e recebe a rede por difusão (o iOS exige uma autorização especial da Apple para isso).
+    /// Modo AP: a lâmpada pisca devagar e cria uma rede própria, à qual o iPhone se junta só durante o pareamento.
+    func parear(rede: String, senha: String, pontoDeAcesso: Bool = true) {
         guard let casaId = home?.homeId else { statusPareamento = "A casa da conta ainda não carregou."; return }
         redePendente = (rede, senha)
         pareando = true; statusPareamento = "Preparando o pareamento."
@@ -233,7 +236,7 @@ final class Tuya: NSObject, ObservableObject, ThingSmartActivatorDelegate, Thing
             DispatchQueue.main.async {
                 guard let self, self.pareando else { return }
                 self.encerrarPareamento()
-                self.statusPareamento = "A busca terminou sem encontrar a lâmpada. Confirme que ela pisca rápido, que não está ligada a outro app e que a rede é de 2,4 GHz; depois toque em Procurar lâmpada de novo."
+                self.statusPareamento = "A busca terminou sem encontrar a lâmpada. Confirme que ela pisca devagar, que não está ligada a outro app e que a rede é de 2,4 GHz; depois toque em Procurar lâmpada de novo."
                 UIAccessibility.post(notification: .announcement, argument: self.statusPareamento)
             }
         }
@@ -244,7 +247,26 @@ final class Tuya: NSObject, ObservableObject, ThingSmartActivatorDelegate, Thing
                 let a = ThingSmartActivator()
                 a.delegate = self
                 self.ativador = a
-                a.startConfigWiFi(.EZ, ssid: rede, password: senha, token: token ?? "", timeout: 100)
+                guard pontoDeAcesso else {
+                    a.startConfigWiFi(.EZ, ssid: rede, password: senha, token: token ?? "", timeout: 100)
+                    return
+                }
+                self.statusPareamento = "Conectando o iPhone à rede da lâmpada. Aceite o pedido do iPhone para entrar na rede SmartLife."
+                let cfg = NEHotspotConfiguration(ssidPrefix: "SmartLife-")
+                cfg.joinOnce = true
+                NEHotspotConfigurationManager.shared.apply(cfg) { [weak self] erro in
+                    DispatchQueue.main.async {
+                        guard let self, self.pareando else { return }
+                        if let e = erro as NSError?, e.code != NEHotspotConfigurationError.alreadyAssociated.rawValue {
+                            self.encerrarPareamento()
+                            self.statusPareamento = "Não foi possível entrar na rede da lâmpada. Confirme que ela pisca devagar (uma vez a cada 2 segundos) e tente de novo, ou entre na rede SmartLife nos Ajustes do iPhone e toque em Procurar lâmpada."
+                            UIAccessibility.post(notification: .announcement, argument: self.statusPareamento)
+                            return
+                        }
+                        self.statusPareamento = "Procurando a lâmpada. Mantenha-a acesa piscando devagar e perto do iPhone."
+                        a.startConfigWiFi(.AP, ssid: rede, password: senha, token: token ?? "", timeout: 100)
+                    }
+                }
             }
         }, failure: { [weak self] e in
             DispatchQueue.main.async { self?.encerrarPareamento(); self?.statusPareamento = self?.erro(e) ?? "" }
@@ -265,7 +287,7 @@ final class Tuya: NSObject, ObservableObject, ThingSmartActivatorDelegate, Thing
                 self.statusPareamento = "Lâmpada \(m.name ?? "") adicionada."
                 self.home?.syncHomeDeviceList(success: { self.atualizarLista() }, failure: { _ in })
             } else {
-                self.statusPareamento = "Não encontramos a lâmpada. Confirme a rede de 2,4 GHz, a senha e se a lâmpada pisca rápido."
+                self.statusPareamento = "Não encontramos a lâmpada. Confirme a rede de 2,4 GHz, a senha e se a lâmpada pisca devagar."
             }
         }
     }
