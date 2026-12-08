@@ -4,6 +4,7 @@ Registro dos recursos do StudioLibre, do mais recente ao mais antigo. Cada recur
 
 ## 2026-12-07
 
+- Studio Jackbridge (iPhone): a aba Outros ganha o botão Procurar aparelhos da casa, que lista por cerca de 15 segundos o que os aparelhos próximos anunciam pela rede Wi-Fi e por Bluetooth e informa, para cada um, se o Jackbridge já o controla.
 - Studio Jackbridge (iPhone): o pareamento de lâmpadas Wi-Fi ganha o modo por Bluetooth: o iPhone encontra a lâmpada próxima e entrega a ela a rede da casa. O modo pela rede da lâmpada continua disponível.
 - Studio Jackbridge (iPhone): na tela de pareamento de lâmpadas, um botão liga e desliga a câmera que diz se a luz está apagada, piscando rápido, piscando devagar ou acesa, e repete a situação a cada poucos segundos. A tela separada de verificação deixou de existir.
 - Studio Jackbridge (iPhone): o pareamento de lâmpadas Wi-Fi passa a usar a rede própria da lâmpada (ela pisca devagar), que funciona no iPhone sem autorização extra da Apple; o iPhone pede permissão para entrar na rede da lâmpada durante o pareamento.

@@ -68,5 +68,14 @@
       "Na tela de pareamento, o botão Procurar lâmpada por Bluetooth encontra a lâmpada ao lado do iPhone e entrega a ela a rede Wi-Fi da casa, sem precisar da rede própria da lâmpada. O modo da rede da lâmpada continua disponível."
     ],
     "tipo": "recurso"
+  },
+  {
+    "id": 8,
+    "data": "2026-12-07",
+    "titulo": "Procurar aparelhos da casa",
+    "itens": [
+      "Na aba Outros, o botão Procurar aparelhos da casa ouve por cerca de 15 segundos o que os aparelhos próximos anunciam pela rede Wi-Fi e por Bluetooth e diz, para cada um, se o Jackbridge já o controla."
+    ],
+    "tipo": "recurso"
   }
 ]

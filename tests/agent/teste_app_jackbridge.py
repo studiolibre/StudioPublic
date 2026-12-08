@@ -96,5 +96,11 @@ confere("o Jackbridge entra pela conta Microsoft (Access) e guarda o token no Ke
 confere("Conta na ordem: Notificações, Perfil, Novidades, Ajustes e Ajuda; Ajustes não fica mais no topo", telas.index('NavigationLink("Notificações")') < telas.index('NavigationLink("Perfil")') < telas.index('NavigationLink("Novidades")') < telas.index('NavigationLink("Ajustes")') < telas.index('NavigationLink("Ajuda")') and 'ToolbarItemGroup' not in telas)
 confere("Notificações guarda o histórico no aparelho e abre de novo a aba do aparelho", "HistoricoAvisos.registrar" in (J / "AvisosCasa.swift").read_text(encoding="utf-8") and "DestinoCasa" in cs and "TabView(selection" in telas)
 confere("Perfil comum e Ajuda com perguntas frequentes e formulário", all(x in cs for x in ("Sexo biológico", "Identidade de gênero", "Data de nascimento", "Perguntas frequentes", "conta/ajuda")))
+_desc = (RAIZ / "iosapp" / "Jackbridge" / "DescobertaDaCasa.swift").read_text(encoding="utf-8")
+_yml = (RAIZ / "iosapp" / "project.yml").read_text(encoding="utf-8")
+confere("a descoberta de aparelhos procura por Bonjour, Xiaomi e Bluetooth", all(t in _desc for t in ("NWBrowser", "Miio.procurar", "CBCentralManager")))
+confere("a descoberta declara os serviços Bonjour no Info.plist", "NSBonjourServices" in _yml and "_googlecast._tcp" in _yml)
+confere("a aba Outros leva à tela Procurar aparelhos da casa", "ProcurarAparelhosView()" in (RAIZ / "iosapp" / "Jackbridge" / "Telas.swift").read_text(encoding="utf-8"))
+
 print("falhas: %d" % falhas)
 raise SystemExit(1 if falhas else 0)
