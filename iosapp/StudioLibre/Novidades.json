@@ -74,5 +74,14 @@
       "O widget Painel de Saúde mostra o dado mais recente quando ainda não chegou o de hoje, como de madrugada, indicando de quando é (por exemplo, de ontem)."
     ],
     "tipo": "correcao"
+  },
+  {
+    "id": 8,
+    "data": "2026-12-08",
+    "titulo": "Novidades aparecem só uma vez",
+    "itens": [
+      "As novidades passam a aparecer uma só vez, na primeira abertura depois de cada atualização, e não mais a cada vez que o app é aberto."
+    ],
+    "tipo": "correcao"
   }
 ]

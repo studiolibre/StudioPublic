@@ -56,9 +56,11 @@ enum Novidades {
 /// Lista de novidades: com `somentePendentes`, só o que mudou desde a última vez; sem ele, o histórico completo (botão Novidades do menu Conta).
 struct NovidadesView: View {
     var somentePendentes = false
+    /// Lista já definida por quem abriu a tela (a janela de depois da atualização guarda o que ia mostrar antes de marcar como visto).
+    var entradas: [EntradaNovidade]? = nil
 
     var body: some View {
-        let lista = somentePendentes ? Novidades.pendentes() : Novidades.todas()
+        let lista = entradas ?? (somentePendentes ? Novidades.pendentes() : Novidades.todas())
         let versoes = Novidades.versoes(Novidades.todas())
         List {
             Section("Este app") {
@@ -81,15 +83,22 @@ struct NovidadesView: View {
 private struct NovidadesAoAbrir: ViewModifier {
     let ativo: Bool
     @State private var mostrar = false
+    @State private var lista: [EntradaNovidade] = []
 
     func body(content: Content) -> some View {
         content
             .task(id: ativo) {
-                if ativo && !Novidades.pendentes().isEmpty { mostrar = true }
+                guard ativo, !mostrar else { return }
+                let novas = Novidades.pendentes()
+                if novas.isEmpty { return }
+                // Marca como visto ao mostrar, não ao fechar: assim a janela aparece uma só vez por atualização, mesmo que o app seja encerrado com ela aberta.
+                lista = novas
+                Novidades.marcarVistas()
+                mostrar = true
             }
-            .sheet(isPresented: $mostrar, onDismiss: { Novidades.marcarVistas() }) {
+            .sheet(isPresented: $mostrar) {
                 NavigationStack {
-                    NovidadesView(somentePendentes: true)
+                    NovidadesView(entradas: lista)
                         .toolbar { ToolbarItem(placement: .navigationBarTrailing) { Button("Fechar") { mostrar = false } } }
                 }.tint(Cor.acento)
             }

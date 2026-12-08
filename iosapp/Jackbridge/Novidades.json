@@ -125,5 +125,14 @@
       "Lâmpadas que recusavam na hora a entrega da rede por Bluetooth passam a ser tentadas também pelo modo plug and play, e a mensagem de falha diz qual modo foi usado."
     ],
     "tipo": "correcao"
+  },
+  {
+    "id": 14,
+    "data": "2026-12-08",
+    "titulo": "Novidades aparecem só uma vez",
+    "itens": [
+      "As novidades passam a aparecer uma só vez, na primeira abertura depois de cada atualização, e não mais a cada vez que o app é aberto."
+    ],
+    "tipo": "correcao"
   }
 ]
