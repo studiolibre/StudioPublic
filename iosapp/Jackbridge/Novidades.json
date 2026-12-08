@@ -97,5 +97,15 @@
       "Quando a lâmpada não aceita a rede por Bluetooth, a mensagem agora diz em que etapa o pareamento parou e o código informado, para facilitar achar a causa."
     ],
     "tipo": "correcao"
+  },
+  {
+    "id": 11,
+    "data": "2026-12-08",
+    "titulo": "Busca de aparelhos mais precisa",
+    "itens": [
+      "A busca só diz que o Jackbridge controla a televisão quando ela já está pareada; caso contrário, explica como parear.",
+      "Os aparelhos Bluetooth sem nome passam a aparecer numa seção própria, com o fabricante e o tipo quando o anúncio revela, e a distância."
+    ],
+    "tipo": "correcao"
   }
 ]
