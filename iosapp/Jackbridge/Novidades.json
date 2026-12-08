@@ -207,5 +207,15 @@
       "Os avisos de aparelho fora do ar, que voltou e novo passam a usar o nome personalizado do aparelho."
     ],
     "tipo": "correcao"
+  },
+  {
+    "id": 23,
+    "data": "2026-12-08",
+    "titulo": "Diagnóstico da lâmpada e música na própria lâmpada",
+    "itens": [
+      "A tela de cada lâmpada ganhou Diagnóstico da lâmpada, que lista o que ela informa ao app: modelo, comandos, faixas, valores atuais e se tem recurso de som. Há o botão Copiar diagnóstico.",
+      "Se a lâmpada tem modo música próprio, a opção Luz que acompanha a música usa esse modo e continua funcionando com o app fechado; sem ele, o iPhone escuta o som enquanto o app está aberto."
+    ],
+    "tipo": "recurso"
   }
 ]

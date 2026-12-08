@@ -350,11 +350,16 @@ struct DetalheDaLampadaTuya: View {
                         Toggle(isOn: Binding(get: { musica.ligada(l.id) }, set: { musica.alternar(l, tuya: tuya, ligar: $0) })) {
                             Text("Luz que acompanha a música").foregroundColor(Cor.texto)
                         }
-                        Text("O iPhone escuta o som do ambiente enquanto o app está aberto e a lâmpada muda de cor e de intensidade no ritmo. Nada é gravado. Desligado por padrão.")
+                        Text(l.musicaNativa
+                             ? "Esta lâmpada escuta o som sozinha e reage à música, mesmo com o app fechado. Desligado por padrão."
+                             : "O iPhone escuta o som do ambiente enquanto o app está aberto e a lâmpada muda de cor e de intensidade no ritmo. Nada é gravado. Desligado por padrão.")
                             .font(.footnote).foregroundColor(Cor.suave)
                         if !musica.aviso.isEmpty { Text(musica.aviso).foregroundColor(Cor.suave).accessibilityAddTraits(.updatesFrequently) }
                     }.grupoStudio()
                 }
+                Section {
+                    NavigationLink("Diagnóstico da lâmpada") { DiagnosticoDaLampadaView(lampada: l) }
+                }.grupoStudio()
                 Section {
                     Button("Remover \(l.nome)") { removendo = true }.botaoStudio(.secundario)
                 }.grupoStudio()
@@ -387,5 +392,30 @@ struct DetalheDaLampadaTuya: View {
         guard let c = CoresDaLampada.todas.first(where: { $0.nome == nome }) else { return }
         if let b = c.branco { temperatura = Double(b); tuya.definirTemperatura(l, b) }
         else { matiz = Double(c.matiz); tuya.definirCor(l, matiz: c.matiz, saturacao: c.saturacao) }
+    }
+}
+
+/// Lista o que a lâmpada informa ao app (modelo, comandos, faixas e valores). Útil para saber o que ela aceita.
+struct DiagnosticoDaLampadaView: View {
+    @EnvironmentObject var tuya: Tuya
+    let lampada: LampadaTuya
+    @State private var copiado = false
+
+    var body: some View {
+        let linhas = tuya.diagnostico(lampada)
+        List {
+            Section {
+                Button(copiado ? "Copiado" : "Copiar diagnóstico") {
+                    UIPasteboard.general.string = linhas.joined(separator: "\n")
+                    copiado = true
+                }.botaoStudio(.secundario).listRowBackground(Color.clear)
+            }
+            Section("O que a lâmpada informa") {
+                ForEach(Array(linhas.enumerated()), id: \.offset) { _, l in Text(l).foregroundColor(Cor.texto) }
+            }.grupoStudio()
+        }
+        .temaStudio()
+        .navigationTitle("Diagnóstico")
+        .navigationBarTitleDisplayMode(.inline)
     }
 }

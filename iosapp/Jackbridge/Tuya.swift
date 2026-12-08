@@ -22,6 +22,8 @@ struct LampadaTuya: Identifiable, Equatable {
     var temperatura: Int?
     /// A lâmpada tem o modo música da Tuya (a luz acompanha o som que o iPhone escuta).
     var aceitaMusica = false
+    /// O modo música roda na própria lâmpada (ela escuta o som); sem isso, o iPhone escuta e envia as cores.
+    var musicaNativa = false
     var aceitaCor: Bool { matiz != nil }
     var aceitaTemperatura: Bool { temperatura != nil }
 
@@ -199,7 +201,10 @@ final class Tuya: NSObject, ObservableObject, ThingSmartActivatorDelegate, Thing
                     let max = (self.faixa(m, d)?.max ?? 1000)
                     l.brilho = Int((Double(v) / max * 100).rounded())
                 }
-                l.aceitaMusica = self.dpId(m, "music_data") != nil
+                let modos = self.opcoes(m, "work_mode")
+                let temDados = self.dpId(m, "music_data") != nil
+                l.musicaNativa = modos.contains("music") && !temDados
+                l.aceitaMusica = temDados || l.musicaNativa
                 if let d = self.dpId(m, "work_mode"), let modo = dps[d] as? String { l.modo = modo }
                 if let d = self.dpId(m, "colour_data_v2") ?? self.dpId(m, "colour_data") {
                     let bruto = dps[d]
@@ -219,6 +224,33 @@ final class Tuya: NSObject, ObservableObject, ThingSmartActivatorDelegate, Thing
             }
             AvisosCasa.conferir(fonte: "tuya", self.lampadas.map { Dispositivo(chave: "tuya-" + $0.id, nome: $0.nome, local: "Lâmpada Tuya", alcancavel: $0.online) })
         }
+    }
+
+    private func opcoes(_ m: ThingSmartDeviceModel, _ codigo: String) -> [String] {
+        (m.schemaArray?.first(where: { $0.code == codigo })?.property?.range as? [String]) ?? []
+    }
+
+    /// Tudo o que a lâmpada informa ao app: modelo, comandos aceitos, faixas e valores atuais. Para diagnóstico.
+    func diagnostico(_ l: LampadaTuya) -> [String] {
+        guard let m = home?.deviceList.first(where: { $0.devId == l.id }) else { return ["Lâmpada não encontrada na conta."] }
+        var linhas = ["Nome: \(m.name ?? "sem nome")", "Produto: \(m.productId ?? "desconhecido")", "Conexão: \(m.isOnline ? "ligada à rede" : "sem conexão")"]
+        let dps = m.dps ?? [:]
+        let modos = opcoes(m, "work_mode")
+        linhas.append(modos.isEmpty ? "Modos de funcionamento: não informa" : "Modos de funcionamento: " + modos.joined(separator: ", "))
+        linhas.append("Modo música: " + (l.musicaNativa ? "na própria lâmpada, ela escuta o som" : (l.aceitaMusica ? "pelo app, o iPhone escuta o som e envia as cores" : "a lâmpada não informa esse recurso")))
+        let suspeitos = (m.schemaArray ?? []).filter { s in ["mic", "sound", "sens", "music"].contains { (s.code ?? "").lowercased().contains($0) } }.compactMap { $0.code }
+        linhas.append(suspeitos.isEmpty ? "Recursos de som ou microfone: nenhum informado" : "Recursos de som ou microfone: " + suspeitos.joined(separator: ", "))
+        linhas.append("Comandos que a lâmpada informa, com o valor atual:")
+        for s in (m.schemaArray ?? []).sorted(by: { (Int($0.dpId ?? "0") ?? 0) < (Int($1.dpId ?? "0") ?? 0) }) {
+            var faixa = ""
+            if let p = s.property {
+                if let r = p.range as? [String], !r.isEmpty { faixa = ", opções " + r.joined(separator: " ou ") }
+                else if p.max > p.min { faixa = ", de \(Int(p.min)) a \(Int(p.max))" }
+            }
+            let valor = dps[s.dpId ?? ""].map { "\($0)" } ?? "sem valor"
+            linhas.append("\(s.code ?? "sem código") (número \(s.dpId ?? "?"), \(s.mode ?? "?")\(faixa)): \(valor)")
+        }
+        return linhas
     }
 
     private func dpId(_ m: ThingSmartDeviceModel, _ codigo: String) -> String? {

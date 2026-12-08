@@ -16,6 +16,12 @@ final class MusicaDaLampada: ObservableObject {
 
     func alternar(_ l: LampadaTuya, tuya: Tuya, ligar: Bool) {
         self.tuya = tuya
+        if l.musicaNativa {
+            // A própria lâmpada escuta o som: basta trocar o modo, sem microfone do iPhone.
+            if ligar { ativas.insert(l.id) } else { ativas.remove(l.id) }
+            tuya.modoMusica(l, ligar)
+            return
+        }
         if !ligar {
             ativas.remove(l.id); tuya.modoMusica(l, false)
             if ativas.isEmpty { parar() }
@@ -68,7 +74,10 @@ final class MusicaDaLampada: ObservableObject {
 
     /// Desliga o modo em todas as lâmpadas (ao sair do app ou da tela).
     func pararTudo(tuya: Tuya) {
-        for l in tuya.lampadas where ativas.contains(l.id) { tuya.modoMusica(l, false) }
-        ativas.removeAll(); parar()
+        // Na lâmpada com som próprio, o modo continua depois de sair do app.
+        for l in tuya.lampadas where ativas.contains(l.id) && !l.musicaNativa { tuya.modoMusica(l, false) }
+        ativas = ativas.filter { id in tuya.lampadas.first { $0.id == id }?.musicaNativa == true }
+        if !ativas.isEmpty { return }
+        parar()
     }
 }
