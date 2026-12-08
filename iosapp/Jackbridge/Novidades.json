@@ -59,5 +59,14 @@
       "Na tela de pareamento de lâmpadas, um botão liga e desliga a câmera que diz se a luz está apagada, piscando rápido, piscando devagar ou acesa, repetindo a situação a cada poucos segundos."
     ],
     "tipo": "recurso"
+  },
+  {
+    "id": 7,
+    "data": "2026-12-07",
+    "titulo": "Pareamento de lâmpadas por Bluetooth",
+    "itens": [
+      "Na tela de pareamento, o botão Procurar lâmpada por Bluetooth encontra a lâmpada ao lado do iPhone e entrega a ela a rede Wi-Fi da casa, sem precisar da rede própria da lâmpada. O modo da rede da lâmpada continua disponível."
+    ],
+    "tipo": "recurso"
   }
 ]
