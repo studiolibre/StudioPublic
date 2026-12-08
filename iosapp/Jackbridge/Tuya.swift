@@ -255,12 +255,25 @@ final class Tuya: NSObject, ObservableObject, ThingSmartActivatorDelegate, Thing
     }
 
     private var casaDoBluetooth: Int64 = 0
+    /// Última etapa e erro informados pela lâmpada durante o pareamento por Bluetooth (para dizer onde falhou).
+    private var etapaDoBluetooth = ""
+
+    func bleWifiActivator(_ activator: ThingSmartBLEWifiActivator, didReceiveConfigMiddleStateModel configState: ThingBLEConfigStateModel) {
+        DispatchQueue.main.async { self.etapaDoBluetooth = "etapa \(configState.configStage), situação \(configState.status)" }
+    }
+
+    func bleWifiActivator(_ activator: ThingSmartBLEWifiActivator, notConfigStateWithError error: Error) {
+        DispatchQueue.main.async {
+            self.etapaDoBluetooth = "a lâmpada não está em modo de pareamento (\((error as NSError).code))"
+        }
+    }
 
     func didDiscoveryDevice(withDeviceInfo deviceInfo: ThingBLEAdvModel) {
         DispatchQueue.main.async {
             guard self.pareando, self.bluetoothAtivo, !self.bluetoothEmPareamento, !deviceInfo.isActive,
                   let r = self.redePendente, let uuid = deviceInfo.uuid, let pid = deviceInfo.productId else { return }
             self.bluetoothEmPareamento = true
+            self.etapaDoBluetooth = ""
             self.statusPareamento = "Lâmpada encontrada por Bluetooth. Entregando a rede Wi-Fi a ela."
             UIAccessibility.post(notification: .announcement, argument: self.statusPareamento)
             ThingSmartBLEManager.sharedInstance().stopListening(true)
@@ -270,7 +283,8 @@ final class Tuya: NSObject, ObservableObject, ThingSmartActivatorDelegate, Thing
                 DispatchQueue.main.async {
                     guard self.pareando else { return }
                     self.encerrarPareamento()
-                    self.statusPareamento = "Não foi possível entregar a rede à lâmpada por Bluetooth. Confirme a rede de 2,4 GHz e a senha e tente de novo."
+                    let motivo = self.etapaDoBluetooth.isEmpty ? "A lâmpada não respondeu." : "Parou na \(self.etapaDoBluetooth)."
+                    self.statusPareamento = "Não foi possível entregar a rede à lâmpada por Bluetooth. \(motivo) Aproxime o iPhone da lâmpada, confirme a rede de 2,4 GHz e tente de novo."
                     UIAccessibility.post(notification: .announcement, argument: self.statusPareamento)
                 }
             })
@@ -285,7 +299,8 @@ final class Tuya: NSObject, ObservableObject, ThingSmartActivatorDelegate, Thing
                 self.statusPareamento = "Lâmpada \(m.name ?? "") adicionada."
                 self.home?.syncHomeDeviceList(success: { self.atualizarLista() }, failure: { _ in })
             } else {
-                self.statusPareamento = "Não encontramos a lâmpada. " + (error.map { self.erro($0) } ?? "Confirme a rede de 2,4 GHz e a senha e tente de novo.")
+                let detalhe = error.map { "\(self.erro($0)) (código \(($0 as NSError).code))" } ?? "Confirme a rede de 2,4 GHz e a senha e tente de novo."
+                self.statusPareamento = "Não foi possível concluir o pareamento. " + detalhe + (self.etapaDoBluetooth.isEmpty ? "" : " Última informação: \(self.etapaDoBluetooth).")
             }
             UIAccessibility.post(notification: .announcement, argument: self.statusPareamento)
         }

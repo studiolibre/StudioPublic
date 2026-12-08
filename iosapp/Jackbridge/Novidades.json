@@ -88,5 +88,14 @@
       "Ao conectar a televisão, o app avisa em voz alta para apertar o botão central (OK) do controle remoto da TV, que aceita o pedido de permissão sem precisar ver a tela."
     ],
     "tipo": "recurso"
+  },
+  {
+    "id": 10,
+    "data": "2026-12-08",
+    "titulo": "Motivo da falha no pareamento por Bluetooth",
+    "itens": [
+      "Quando a lâmpada não aceita a rede por Bluetooth, a mensagem agora diz em que etapa o pareamento parou e o código informado, para facilitar achar a causa."
+    ],
+    "tipo": "correcao"
   }
 ]
