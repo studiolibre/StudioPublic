@@ -211,6 +211,7 @@ private struct AdicionarLampadaView: View {
 
 private struct PaginaTelevisao: View {
     @EnvironmentObject var tv: Televisao
+    @ObservedObject private var apelidos = Apelidos.shared
 
     var body: some View {
         List {
@@ -220,11 +221,12 @@ private struct PaginaTelevisao: View {
                         ControleTVView()
                     } label: {
                         VStack(alignment: .leading) {
-                            Text(d.nome).foregroundColor(Cor.texto)
+                            Text(apelidos.nome("tv-" + d.ip, d.nome)).foregroundColor(Cor.texto)
                             Text("Televisão, \(tv.ligada == nil ? "estado desconhecido" : (tv.ligada == true ? "ligada" : "desligada"))")
                                 .font(.footnote).foregroundColor(Cor.suave)
                         }
                     }
+                    .renomeavel(id: "tv-" + d.ip, original: d.nome)
                     if !tv.pareada {
                         NavigationLink("Concluir a conexão com a TV") { AdicionarTVView() }
                     }
@@ -287,7 +289,9 @@ struct AjustesView: View {
 
 private struct LinhaDeAparelho: View {
     @EnvironmentObject var casa: Casa
+    @ObservedObject private var apelidos = Apelidos.shared
     let aparelho: Aparelho
+    private var nome: String { apelidos.nome("apple-" + aparelho.id.uuidString, aparelho.nome) }
     @State private var brilho: Double = 0
 
     private var estado: String {
@@ -301,14 +305,14 @@ private struct LinhaDeAparelho: View {
             if aparelho.ligado != nil {
                 Toggle(isOn: Binding(get: { aparelho.ligado ?? false }, set: { novo in Task { await casa.ligar(aparelho, novo) } })) {
                     VStack(alignment: .leading) {
-                        Text(aparelho.nome).foregroundColor(Cor.texto)
+                        Text(nome).foregroundColor(Cor.texto)
                         Text("\(aparelho.rotuloDoTipo), \(estado)").font(.footnote).foregroundColor(Cor.suave)
                     }
                 }
                 .disabled(!aparelho.alcancavel)
             } else {
                 VStack(alignment: .leading) {
-                    Text(aparelho.nome).foregroundColor(Cor.texto)
+                    Text(nome).foregroundColor(Cor.texto)
                     Text("\(aparelho.rotuloDoTipo), \(estado)").font(.footnote).foregroundColor(Cor.suave)
                 }
                 .accessibilityElement(children: .combine)
@@ -319,12 +323,13 @@ private struct LinhaDeAparelho: View {
                     Slider(value: $brilho, in: 0...100, step: 5) { editando in
                         if !editando { Task { await casa.definirBrilho(aparelho, Int(brilho)) } }
                     }
-                    .accessibilityLabel("Brilho de \(aparelho.nome)")
+                    .accessibilityLabel("Brilho de \(nome)")
                     .accessibilityValue("\(Int(brilho)) por cento")
                 }
                 .onAppear { brilho = Double(atual) }
             }
         }
+        .renomeavel(id: "apple-" + aparelho.id.uuidString, original: aparelho.nome)
     }
 }
 

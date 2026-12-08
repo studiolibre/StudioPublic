@@ -189,5 +189,14 @@
       "Nas lâmpadas que têm esse recurso, a tela da lâmpada ganhou a opção Luz que acompanha a música, desligada por padrão. Ligada, o iPhone escuta o som do ambiente enquanto o app está aberto e a lâmpada muda de cor e de intensidade no ritmo. O som não é gravado nem enviado, e o modo desliga ao sair do app."
     ],
     "tipo": "recurso"
+  },
+  {
+    "id": 21,
+    "data": "2026-12-08",
+    "titulo": "Nome personalizado para qualquer aparelho",
+    "itens": [
+      "Lâmpadas da Apple Casa e do Google Home, televisão e aspiradores agora podem ganhar um nome personalizado: deslize a linha e toque em Renomear, ou use a ação Renomear do VoiceOver. Na TV e no aspirador, há também o botão Renomear na tela do aparelho. Deixar em branco volta ao nome original."
+    ],
+    "tipo": "recurso"
   }
 ]

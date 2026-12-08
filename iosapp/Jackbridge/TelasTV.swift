@@ -50,6 +50,7 @@ struct AdicionarTVView: View {
 /// Controle remoto da televisão.
 struct ControleTVView: View {
     @EnvironmentObject var tv: Televisao
+    @ObservedObject private var apelidos = Apelidos.shared
     @State private var confirmaEsquecer = false
 
     private func tecla(_ rotulo: String, _ codigo: String) -> some View {
@@ -89,11 +90,12 @@ struct ControleTVView: View {
                 NavigationLink("Ler a tela da televisão pela câmera") { LerTelaDaTVView() }.grupoStudio()
             }
             Section {
+                if let d = tv.dados { BotaoRenomear(id: "tv-" + d.ip, original: d.nome) }
                 Button("Esquecer esta TV") { confirmaEsquecer = true }.botaoStudio(.destrutivo).listRowBackground(Color.clear)
             }
         }
         .temaStudio()
-        .navigationTitle(tv.dados?.nome ?? "Televisão")
+        .navigationTitle(tv.dados.map { apelidos.nome("tv-" + $0.ip, $0.nome) } ?? "Televisão")
         .navigationBarTitleDisplayMode(.inline)
         .task { await tv.atualizarEstado() }
         .confirmationDialog("Esquecer esta TV? O Jackbridge deixa de controlá-la até você adicioná-la de novo.", isPresented: $confirmaEsquecer, titleVisibility: .visible) {

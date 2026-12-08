@@ -3,6 +3,7 @@ import SwiftUI
 /// Lâmpadas do Google Home, na aba Lâmpadas. Não aparece sem o SDK nem sem a conta conectada.
 struct SecaoDeLampadasGoogle: View {
     @EnvironmentObject var google: GoogleCasa
+    @ObservedObject private var apelidos = Apelidos.shared
 
     var body: some View {
         if GoogleCasa.disponivel && google.conectada {
@@ -13,15 +14,16 @@ struct SecaoDeLampadasGoogle: View {
                 ForEach(google.lampadas) { l in
                     HStack {
                         VStack(alignment: .leading) {
-                            Text(l.nome).foregroundColor(Cor.texto)
+                            Text(apelidos.nome("google-" + l.id, l.nome)).foregroundColor(Cor.texto)
                             Text(l.ligada == true ? "Ligada" : (l.ligada == false ? "Desligada" : "Estado desconhecido"))
                                 .font(.footnote).foregroundColor(Cor.suave)
                         }
                         Spacer()
                         Button(l.ligada == true ? "Desligar" : "Ligar") { Task { await google.alternar(l) } }
                             .botaoStudio(.secundario).disabled(google.ocupado)
-                            .accessibilityLabel("\(l.ligada == true ? "Desligar" : "Ligar") \(l.nome)")
+                            .accessibilityLabel("\(l.ligada == true ? "Desligar" : "Ligar") \(apelidos.nome("google-" + l.id, l.nome))")
                     }
+                    .renomeavel(id: "google-" + l.id, original: l.nome)
                 }
             }.grupoStudio()
         }

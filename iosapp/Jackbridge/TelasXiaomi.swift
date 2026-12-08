@@ -5,6 +5,7 @@ import WebKit
 /// Aspiradores Xiaomi da categoria Aspiradores: estado do cadastro e comandos.
 struct SecaoDeAspiradoresXiaomi: View {
     @EnvironmentObject var xiaomi: Xiaomi
+    @ObservedObject private var apelidos = Apelidos.shared
     @State private var removendo: AspiradorXiaomi?
 
     var body: some View {
@@ -13,11 +14,12 @@ struct SecaoDeAspiradoresXiaomi: View {
         }
         if !xiaomi.aspiradores.isEmpty {
             ForEach(xiaomi.aspiradores) { a in
-                Section(a.nome) {
+                Section(apelidos.nome("xiaomi-" + a.ip, a.nome)) {
                     Button("Iniciar limpeza") { Task { await xiaomi.executar(.iniciar, em: a) } }.botaoStudio(.principal).listRowBackground(Color.clear)
                     Button("Pausar") { Task { await xiaomi.executar(.pausar, em: a) } }.botaoStudio(.secundario).listRowBackground(Color.clear)
                     Button("Voltar à base") { Task { await xiaomi.executar(.voltar, em: a) } }.botaoStudio(.secundario).listRowBackground(Color.clear)
                     Button("Localizar") { Task { await xiaomi.executar(.localizar, em: a) } }.botaoStudio(.secundario).listRowBackground(Color.clear)
+                    BotaoRenomear(id: "xiaomi-" + a.ip, original: a.nome)
                     Button("Remover aspirador", role: .destructive) { removendo = a }.botaoStudio(.secundario).listRowBackground(Color.clear)
                 }
                 .grupoStudio()
