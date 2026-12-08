@@ -4,6 +4,7 @@ Registro dos recursos do StudioLibre, do mais recente ao mais antigo. Cada recur
 
 ## 2026-12-08
 
+- Studio Jackbridge (iPhone): cor e temperatura do branco da lâmpada como dois controles de ajuste por deslize, com o valor falado a cada passo.
 - Studio Jackbridge (iPhone): Efeitos de cor renomeada para Animação e brancos da lâmpada reunidos em uma lista de cinco opções, sem o controle de temperatura repetido.
 - Studio Jackbridge (iPhone): telas da lâmpada sem títulos repetidos, Cenas renomeada para Efeitos de cor (com descrição e opção de parar o efeito) e câmera silenciosa nos testes de modos.
 - Studio Jackbridge (iPhone): Ritmo do dia (até 8 horários com brilho e temperatura da luz branca) e Ciclo (acende e apaga em voltas dentro de uma janela) programados na própria lâmpada Wi-Fi.

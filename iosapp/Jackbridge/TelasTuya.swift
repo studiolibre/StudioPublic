@@ -276,6 +276,8 @@ struct DetalheDaLampadaTuya: View {
     @State private var envioBrilho: Task<Void, Never>?
     @State private var envioMatiz: Task<Void, Never>?
     @State private var envioTemperatura: Task<Void, Never>?
+    @State private var corLocal: Int?
+    @State private var tempLocal: Int?
 
     private var lampada: LampadaTuya? { tuya.lampadas.first { $0.id == id } }
 
@@ -317,22 +319,22 @@ struct DetalheDaLampadaTuya: View {
                 }
                 if l.online, l.aceitaCor || l.aceitaTemperatura {
                     Section {
-                        Picker("Cor", selection: Binding(
-                            get: { CoresDaLampada.escolhaAtual(modo: l.modo, matiz: l.matiz, saturacao: l.saturacao, temperatura: l.temperatura) ?? "" },
-                            set: { nome in aplicar(nome, em: l) }
-                        )) {
-                            Text("Sem escolha").tag("")
-                            ForEach(opcoes(l)) { Text($0.nome).tag($0.nome) }
+                        if l.aceitaCor {
+                            AjusteDeslizante(titulo: "Cor", valor: corAtual(l).map { CoresDaLampada.coloridas[$0].nome } ?? "Nenhuma, luz branca") { passo in
+                                let n = CoresDaLampada.coloridas.count
+                                let base = corAtual(l) ?? (passo > 0 ? -1 : n)
+                                let novo = min(max(base + passo, 0), n - 1)
+                                corLocal = novo; tempLocal = nil
+                                enviarCor(l, CoresDaLampada.coloridas[novo])
+                            }
                         }
-                        if l.aceitaCor, l.modo == "colour" {
-                            Text("Ajuste fino da cor").font(.footnote).foregroundColor(Cor.suave).accessibilityHidden(true)
-                            Slider(value: $matiz, in: 0...350, step: 10)
-                                .accessibilityLabel("Ajuste fino da cor")
-                                .accessibilityValue(CoresDaLampada.nomeDoMatiz(Int(matiz)))
-                                .onChange(of: matiz) { novo in
-                                    envioMatiz?.cancel()
-                                    envioMatiz = Task { try? await Task.sleep(nanoseconds: 600_000_000); if !Task.isCancelled { tuya.definirCor(l, matiz: Int(novo), saturacao: max(l.saturacao ?? 100, 50)) } }
-                                }
+                        if l.aceitaTemperatura {
+                            AjusteDeslizante(titulo: "Temperatura do branco", valor: tempAtual(l).map { "\(CoresDaLampada.nomeDoBranco($0)), \($0) por cento" } ?? "Nenhuma, luz colorida") { passo in
+                                let base = tempAtual(l) ?? (passo > 0 ? -10 : 110)
+                                let novo = min(max(base + passo * 10, 0), 100)
+                                tempLocal = novo; corLocal = nil
+                                enviarTemperatura(l, novo)
+                            }
                         }
                     }.grupoStudio()
                 }
@@ -392,8 +394,26 @@ struct DetalheDaLampadaTuya: View {
         return String(texto.prefix(1)).uppercased() + String(texto.dropFirst())
     }
 
-    private func opcoes(_ l: LampadaTuya) -> [CorNomeada] {
-        (l.aceitaTemperatura ? CoresDaLampada.brancos : []) + (l.aceitaCor ? CoresDaLampada.coloridas : [])
+    private func corAtual(_ l: LampadaTuya) -> Int? {
+        if let c = corLocal { return c }
+        guard l.modo == "colour", let m = l.matiz else { return nil }
+        return CoresDaLampada.coloridas.firstIndex { $0.nome == CoresDaLampada.nomeDoMatiz(m) }
+    }
+
+    private func tempAtual(_ l: LampadaTuya) -> Int? {
+        if let t = tempLocal { return t }
+        guard l.modo != "colour", let t = l.temperatura else { return nil }
+        return min(max((t / 10) * 10, 0), 100)
+    }
+
+    private func enviarCor(_ l: LampadaTuya, _ c: CorNomeada) {
+        envioMatiz?.cancel()
+        envioMatiz = Task { try? await Task.sleep(nanoseconds: 400_000_000); if !Task.isCancelled { tuya.definirCor(l, matiz: c.matiz, saturacao: c.saturacao) } }
+    }
+
+    private func enviarTemperatura(_ l: LampadaTuya, _ t: Int) {
+        envioTemperatura?.cancel()
+        envioTemperatura = Task { try? await Task.sleep(nanoseconds: 400_000_000); if !Task.isCancelled { tuya.definirTemperatura(l, t) } }
     }
 
     private func carregar() {
@@ -402,12 +422,6 @@ struct DetalheDaLampadaTuya: View {
         if let b = l.brilho { brilho = Double(max(b, 5)) }
         if let m = l.matiz { matiz = Double(m) }
         if let t = l.temperatura { temperatura = Double(t) }
-    }
-
-    private func aplicar(_ nome: String, em l: LampadaTuya) {
-        guard let c = CoresDaLampada.todas.first(where: { $0.nome == nome }) else { return }
-        if let b = c.branco { temperatura = Double(b); tuya.definirTemperatura(l, b) }
-        else { matiz = Double(c.matiz); tuya.definirCor(l, matiz: c.matiz, saturacao: c.saturacao) }
     }
 }
 
@@ -738,6 +752,34 @@ struct CicloDaLampadaView: View {
             carregado = true
             ciclo = tuya.ciclo(id)
             salvo = false
+        }
+    }
+}
+
+
+/// Controle que se ajusta deslizando o dedo para cima e para baixo com o VoiceOver, ou pelos botões na tela.
+struct AjusteDeslizante: View {
+    let titulo: String
+    let valor: String
+    let ajustar: (Int) -> Void
+
+    var body: some View {
+        HStack {
+            Text(titulo).foregroundColor(Cor.texto)
+            Spacer()
+            Text(valor).foregroundColor(Cor.suave)
+            Button { ajustar(-1) } label: { Image(systemName: "minus.circle") }.buttonStyle(.borderless)
+            Button { ajustar(1) } label: { Image(systemName: "plus.circle") }.buttonStyle(.borderless)
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(titulo)
+        .accessibilityValue(valor)
+        .accessibilityAdjustableAction { direcao in
+            switch direcao {
+            case .increment: ajustar(1)
+            case .decrement: ajustar(-1)
+            @unknown default: break
+            }
         }
     }
 }

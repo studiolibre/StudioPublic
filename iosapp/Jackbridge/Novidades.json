@@ -306,5 +306,14 @@
    "Efeitos de cor passa a se chamar Animação. Na cor da lâmpada, o branco agora tem cinco opções em uma só lista (quente, morno, neutro, fresco e frio) e o controle de temperatura separado foi retirado, porque repetia a mesma informação."
   ],
   "tipo": "correcao"
+ },
+ {
+  "id": 34,
+  "data": "2026-12-08",
+  "titulo": "Cor e temperatura deslizantes",
+  "itens": [
+   "Na tela da lâmpada, Cor e Temperatura do branco passam a ser dois controles que se ajustam deslizando o dedo para cima e para baixo com o VoiceOver (ou pelos botões de mais e menos). Cor percorre vermelho, laranja, amarelo, verde, verde-água, azul-claro, azul, roxo e rosa; Temperatura vai de quente a fria em passos de 10 por cento e diz o valor a cada passo."
+  ],
+  "tipo": "correcao"
  }
 ]
