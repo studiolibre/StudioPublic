@@ -47,18 +47,20 @@ enum TestesDeModos {
         }
         let p = agora(inicio), f = agora(fim)
 
-        add("Vela", "Vela, um byte ligado", "candle_mode_data", hex([1]))
-        add("Vela", "Vela, um byte desligado", "candle_mode_data", hex([0]))
-        add("Vela", "Vela, versão e ligado", "candle_mode_data", hex([0, 1]))
-        add("Vela", "Vela, versão, ligado e intensidade 50", "candle_mode_data", hex([0, 1, 50]))
-        add("Vela", "Vela, ligado, intensidade 50 e velocidade 50", "candle_mode_data", hex([1, 50, 50]))
+        add("Vela", "Vela, um byte ligado", "candle_mode_data", hex([1]), espera: 15)
+        add("Vela", "Vela, um byte desligado", "candle_mode_data", hex([0]), espera: 15)
+        add("Vela", "Vela, versão e ligado", "candle_mode_data", hex([0, 1]), espera: 15)
+        add("Vela", "Vela, versão, ligado e intensidade 50", "candle_mode_data", hex([0, 1, 50]), espera: 15)
+        add("Vela", "Vela, ligado, intensidade 50 e velocidade 50", "candle_mode_data", hex([1, 50, 50]), espera: 15)
 
-        add("Vela", "Vela, 10 bytes, só ligada", "candle_mode_data", hex([1, 0, 0, 0, 0, 0, 0, 0, 0, 0]))
+        add("Vela", "Vela, 10 bytes, só ligada", "candle_mode_data", hex([1, 0, 0, 0, 0, 0, 0, 0, 0, 0]), espera: 15)
         for posicao in 1...9 {
             var bytes = [1, 0, 0, 0, 0, 0, 0, 0, 0, 0]
             bytes[posicao] = 100
-            add("Vela", "Vela, 10 bytes, byte \(posicao + 1) em 100", "candle_mode_data", hex(bytes))
+            add("Vela", "Vela, 10 bytes, byte \(posicao + 1) em 100", "candle_mode_data", hex(bytes), espera: 15)
         }
+        add("Vela", "Vela, 10 bytes, todos em 100", "candle_mode_data", hex([1] + Array(repeating: 100, count: 9)), espera: 15)
+        add("Vela", "Vela, 10 bytes, todos em 50", "candle_mode_data", hex([1] + Array(repeating: 50, count: 9)), espera: 15)
 
         let corRitmo = [1, p.hora, p.minuto] + matiz(120) + [100, 60, 0, 0]
         let brancoRitmo = [1, p.hora, p.minuto] + matiz(0) + [0, 0, 60, 50]
@@ -133,8 +135,16 @@ struct TestesDeModosView: View {
                 Button(sequencia ? "Parar o teste completo" : "Iniciar o teste completo") {
                     if sequencia { tarefa?.cancel() } else { executarTodos() }
                 }.botaoStudio(.principal)
-                Text("Executa todos os testes em sequência, em cerca de 30 minutos, e fala cada teste e o resultado. Deixe o iPhone parado, com a câmera de trás voltada para a lâmpada, e a tela pode ficar para baixo. No fim, volte aqui e copie o registro.")
+                Text("Executa todos os testes em sequência, em cerca de 35 minutos, e fala cada teste e o resultado. Deixe o iPhone parado, com a câmera de trás voltada para a lâmpada, e a tela pode ficar para baixo. No fim, volte aqui e copie o registro.")
                     .foregroundColor(Cor.suave)
+                Button("Repetir só a vela e o último teste") {
+                    if !sequencia { executar(pendentes(), nome: "Repetição dos pendentes") }
+                }
+                .botaoStudio(.secundario)
+                .disabled(sequencia)
+                if sequencia {
+                    Text("Em andamento. Não pare antes de ouvir que os testes terminaram.").foregroundColor(Cor.suave)
+                }
             }.grupoStudio()
             Section("Observar a lâmpada") {
                 Button(detector.rodando ? "Desligar a câmera" : "Ligar a câmera para observar") {
@@ -225,7 +235,14 @@ struct TestesDeModosView: View {
     }
 
     /// Executa todos os testes um depois do outro, falando o andamento e gravando tudo no registro.
-    private func executarTodos() {
+    private func executarTodos() { executar(TestesDeModos.lista(inicio: 1, fim: 3), nome: "Teste completo") }
+
+    /// Os testes da vela e o que fecha o aleatório, que ficaram de fora ou não deram resultado claro.
+    private func pendentes() -> [TesteDeModo] {
+        TestesDeModos.lista(inicio: 1, fim: 3).filter { $0.grupo == "Vela" || $0.nome == "Aleatório, limpar" }
+    }
+
+    private func executar(_ selecionados: [TesteDeModo], nome: String) {
         sequencia = true
         copiado = false
         UIApplication.shared.isIdleTimerDisabled = true
@@ -238,16 +255,16 @@ struct TestesDeModosView: View {
             }
             detector.marcarInicio()
             tuya.ligar(lampada, true)
-            let total = TestesDeModos.lista().count
-            let previsto = TestesDeModos.lista().reduce(0) { $0 + max($1.espera, 6) + 4 }
-            registro.anotarLinha("=== Teste completo começou às \(ident.string(from: Date())), \(total) testes, câmera " + (detector.semPermissao ? "sem permissão" : "ligada"))
-            fala.dizer("Teste completo começando. São \(total) testes e leva cerca de \(previsto / 60) minutos. Deixe o iPhone parado, com a câmera voltada para a lâmpada.")
+            let total = selecionados.count
+            let previsto = selecionados.reduce(0) { $0 + max($1.espera, 6) + 14 }
+            registro.anotarLinha("=== \(nome) começou às \(ident.string(from: Date())), \(total) testes, câmera " + (detector.semPermissao ? "sem permissão" : "ligada"))
+            fala.dizer("Testes começando. São \(total) testes e leva cerca de \(previsto / 60) minutos. Deixe o iPhone parado, com a câmera voltada para a lâmpada.")
             try? await Task.sleep(nanoseconds: 8_000_000_000)
             for indice in 0..<total {
                 if Task.isCancelled { break }
-                let t = TestesDeModos.lista(inicio: 1, fim: 3)[indice]
+                let t = selecionados[indice]
                 resultado = "Teste \(indice + 1) de \(total): \(t.nome)."
-                fala.dizer("Teste \(indice + 1) de \(total). \(t.nome).")
+                fala.dizer("Teste \(indice + 1) de \(total)" + (indice + 1 == total ? ", o último" : "") + ". \(t.nome).")
                 try? await Task.sleep(nanoseconds: 3_000_000_000)
                 detector.marcarInicio()
                 let original = await enviarEsperando(t)
@@ -273,11 +290,11 @@ struct TestesDeModosView: View {
                 try? await Task.sleep(nanoseconds: 6_000_000_000)
             }
             let cancelado = Task.isCancelled
-            registro.anotarLinha("=== Teste completo " + (cancelado ? "interrompido" : "terminou") + " às \(ident.string(from: Date()))\n")
+            registro.anotarLinha("=== \(nome) " + (cancelado ? "interrompido" : "terminou") + " às \(ident.string(from: Date()))\n")
             UIApplication.shared.isIdleTimerDisabled = false
             sequencia = false
-            resultado = cancelado ? "Teste completo interrompido. O registro guarda o que já foi feito." : "Teste completo terminado. Copie o registro."
-            fala.dizer(cancelado ? "Teste completo interrompido." : "Todos os testes terminaram. Volte ao app e copie o registro.")
+            resultado = cancelado ? "Teste interrompido. O registro guarda o que já foi feito." : "Testes terminados. Copie o registro."
+            fala.dizer(cancelado ? "Teste interrompido." : "Todos os testes terminaram. Volte ao app e copie o registro.")
         }
     }
 

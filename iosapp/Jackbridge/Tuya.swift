@@ -473,6 +473,98 @@ final class Tuya: NSObject, ObservableObject, ThingSmartActivatorDelegate, Thing
         publicar(id, dps)
     }
 
+    // MARK: Ritmo do dia e ciclo (programações da própria lâmpada)
+
+    /// Um horário do ritmo: a luz branca passa a ter este brilho e esta temperatura (0 a 100 por cento).
+    struct NoDeRitmo: Identifiable, Equatable {
+        var id = UUID()
+        var hora = 7
+        var minuto = 0
+        var brilho = 100
+        var temperatura = 50
+    }
+
+    struct RitmoDaLampada: Equatable {
+        var ativo = false
+        var dias = 0x7f
+        var nos: [NoDeRitmo] = []
+    }
+
+    struct CicloDaLampada: Equatable {
+        var ativo = false
+        var dias = 0
+        var inicio = 18 * 60
+        var fim = 22 * 60
+        /// Minutos acesa e minutos apagada em cada volta.
+        var acesaMin = 5
+        var apagadaMin = 5
+        var brilho = 60
+        var temperatura = 50
+    }
+
+    func aceitaRitmo(_ id: String) -> Bool { aceitaComando(id, "rhythm_mode") }
+    func aceitaCiclo(_ id: String) -> Bool { aceitaComando(id, "cycle_timing") }
+
+    private func bytesDoDP(_ id: String, _ codigo: String) -> [Int]? {
+        guard let (m, dps) = dpsDe(id), let d = dpId(m, codigo), let t = dps[d] as? String else { return nil }
+        return stride(from: 0, to: t.count - 1, by: 2).compactMap { i -> Int? in
+            let a = t.index(t.startIndex, offsetBy: i)
+            return Int(t[a..<t.index(a, offsetBy: 2)], radix: 16)
+        }
+    }
+
+    private static func texto(_ bytes: [Int]) -> String { bytes.map { String(format: "%02x", $0) }.joined() }
+
+    private static func aproximar(_ valor: Int, _ passo: Int, _ minimo: Int, _ maximo: Int) -> Int {
+        min(max(Int((Double(valor) / Double(passo)).rounded()) * passo, minimo), maximo)
+    }
+
+    func ritmo(_ id: String) -> RitmoDaLampada {
+        var r = RitmoDaLampada()
+        guard let b = bytesDoDP(id, "rhythm_mode"), b.count >= 5, b[0] == 0 else { return r }
+        r.ativo = b[1] == 1
+        r.dias = b[3]
+        for i in 0..<min(b[4], 8) {
+            let o = 5 + i * 9
+            guard o + 9 <= b.count, b[o] == 1 else { break }
+            r.nos.append(NoDeRitmo(hora: min(b[o + 1], 23), minuto: min(b[o + 2], 59),
+                                   brilho: Tuya.aproximar(b[o + 7], 10, 10, 100), temperatura: Tuya.aproximar(b[o + 8], 25, 0, 100)))
+        }
+        return r
+    }
+
+    /// Cabeçalho (versão, ativo, modo, dias, quantidade) e, para cada horário, ligado, hora, minuto, matiz, saturação, brilho da cor, brilho do branco e temperatura.
+    func definirRitmo(_ id: String, _ r: RitmoDaLampada) {
+        guard let (m, _) = dpsDe(id), let d = dpId(m, "rhythm_mode") else { aviso = "Este aparelho não aceita o ritmo do dia."; return }
+        let nos = Array(r.nos.prefix(8))
+        guard !nos.isEmpty else { publicar(id, [d: Tuya.texto([0, 0, 0, 0, 0])]); return }
+        var bytes = [0, r.ativo ? 1 : 0, 0, r.dias, nos.count]
+        for n in nos { bytes += [1, n.hora, n.minuto, 0, 0, 0, 0, n.brilho, n.temperatura] }
+        publicar(id, [d: Tuya.texto(bytes)])
+    }
+
+    func ciclo(_ id: String) -> CicloDaLampada {
+        var c = CicloDaLampada()
+        guard let b = bytesDoDP(id, "cycle_timing"), b.count >= 18, b[0] == 0, b[1] == 16 else { return c }
+        c.ativo = b[2] & 1 == 1
+        c.dias = b[3]
+        c.inicio = min((b[4] << 8) | b[5], 1439)
+        c.fim = min((b[6] << 8) | b[7], 1439)
+        c.acesaMin = max((b[8] << 8) | b[9], 1)
+        c.apagadaMin = max((b[10] << 8) | b[11], 1)
+        c.brilho = Tuya.aproximar(b[16], 10, 10, 100)
+        c.temperatura = Tuya.aproximar(b[17], 25, 0, 100)
+        return c
+    }
+
+    /// Versão, tamanho do nó e o nó: chave, dias, início, fim, tempo acesa, tempo apagada, matiz, saturação, brilho da cor, brilho do branco e temperatura.
+    func definirCiclo(_ id: String, _ c: CicloDaLampada) {
+        guard let (m, _) = dpsDe(id), let d = dpId(m, "cycle_timing") else { aviso = "Este aparelho não aceita o ciclo."; return }
+        func dois(_ n: Int) -> [Int] { [(n >> 8) & 0xff, n & 0xff] }
+        let bytes = [0, 16, c.ativo ? 1 : 0, c.dias] + dois(c.inicio) + dois(c.fim) + dois(c.acesaMin) + dois(c.apagadaMin) + [0, 0, 0, 0, c.brilho, c.temperatura]
+        publicar(id, [d: Tuya.texto(bytes)])
+    }
+
     // MARK: Testes de modos sem formato confirmado
 
     /// Valores atuais por código de comando, para comparar antes e depois de um teste.

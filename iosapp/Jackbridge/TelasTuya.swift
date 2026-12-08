@@ -367,7 +367,7 @@ struct DetalheDaLampadaTuya: View {
                         .botaoStudio(.secundario)
                         .disabled(novoNome.trimmingCharacters(in: .whitespaces).isEmpty || novoNome == l.nome)
                 }.grupoStudio()
-                if l.online, tuya.aceitaTemporizador(l.id) || tuya.aceitaMemoria(l.id) || tuya.aceitaTransicao(l.id) || tuya.aceitaRotina(l.id, .dormir) || tuya.aceitaRotina(l.id, .acordar) {
+                if l.online, tuya.aceitaTemporizador(l.id) || tuya.aceitaMemoria(l.id) || tuya.aceitaTransicao(l.id) || tuya.aceitaRotina(l.id, .dormir) || tuya.aceitaRotina(l.id, .acordar) || tuya.aceitaRitmo(l.id) || tuya.aceitaCiclo(l.id) {
                     Section {
                         if tuya.aceitaCenas(l.id) { NavigationLink("Cenas") { CenasDaLampadaView(id: l.id) } }
                         NavigationLink("Ajustes da lâmpada") { AjustesDaLampadaView(id: l.id) }
@@ -471,10 +471,12 @@ struct AjustesDaLampadaView: View {
 
     var body: some View {
         List {
-            if tuya.aceitaRotina(id, .dormir) || tuya.aceitaRotina(id, .acordar) {
+            if tuya.aceitaRotina(id, .dormir) || tuya.aceitaRotina(id, .acordar) || tuya.aceitaRitmo(id) || tuya.aceitaCiclo(id) {
                 Section("Rotinas") {
                     if tuya.aceitaRotina(id, .dormir) { NavigationLink("Dormir") { RotinaDaLampadaView(id: id, tipo: .dormir) } }
                     if tuya.aceitaRotina(id, .acordar) { NavigationLink("Acordar") { RotinaDaLampadaView(id: id, tipo: .acordar) } }
+                    if tuya.aceitaRitmo(id) { NavigationLink("Ritmo do dia") { RitmoDaLampadaView(id: id) } }
+                    if tuya.aceitaCiclo(id) { NavigationLink("Ciclo") { CicloDaLampadaView(id: id) } }
                 }.grupoStudio()
             }
             if tuya.aceitaTemporizador(id) {
@@ -591,5 +593,152 @@ struct RotinaDaLampadaView: View {
         rotina.minuto = c.minute ?? 0
         tuya.definirRotina(id, tipo, rotina)
         salvo = true
+    }
+}
+
+
+private let opcoesDeDias: [(String, Int)] = [("Todos os dias", 0x7f), ("De segunda a sexta", 0x3e), ("Sábado e domingo", 0x41), ("Uma vez só", 0)]
+private let opcoesDeBrilho = Array(stride(from: 10, through: 100, by: 10))
+private let opcoesDeTemperatura: [(String, Int)] = [("Quente", 0), ("Morna", 25), ("Neutra", 50), ("Fresca", 75), ("Fria", 100)]
+
+private func data(_ hora: Int, _ minuto: Int) -> Date {
+    Calendar.current.date(bySettingHour: hora, minute: minuto, second: 0, of: Date()) ?? Date()
+}
+
+private func hm(_ d: Date) -> (Int, Int) {
+    let c = Calendar.current.dateComponents([.hour, .minute], from: d)
+    return (c.hour ?? 0, c.minute ?? 0)
+}
+
+/// Horários do dia em que a própria lâmpada muda o brilho e a temperatura da luz branca, mesmo com o app fechado.
+struct RitmoDaLampadaView: View {
+    @EnvironmentObject var tuya: Tuya
+    let id: String
+    @State private var ritmo = Tuya.RitmoDaLampada()
+    @State private var carregado = false
+    @State private var salvo = false
+    @State private var removendo: UUID?
+
+    var body: some View {
+        List {
+            Section {
+                Toggle(isOn: $ritmo.ativo) { Text("Ativar").foregroundColor(Cor.texto) }
+                    .disabled(ritmo.nos.isEmpty)
+                Picker("Dias", selection: $ritmo.dias) {
+                    ForEach(opcoesDeDias, id: \.1) { Text($0.0).tag($0.1) }
+                    if !opcoesDeDias.contains(where: { $0.1 == ritmo.dias }) { Text("Dias personalizados").tag(ritmo.dias) }
+                }
+                Text("Em cada horário, a lâmpada muda sozinha o brilho e a temperatura da luz branca.")
+                    .font(.footnote).foregroundColor(Cor.suave)
+            }.grupoStudio()
+            ForEach($ritmo.nos) { $no in
+                Section("Horário \((ritmo.nos.firstIndex(where: { $0.id == no.id }) ?? 0) + 1)") {
+                    DatePicker("Horário", selection: Binding(get: { data(no.hora, no.minuto) }, set: { v in
+                        let (h, m) = hm(v); no.hora = h; no.minuto = m
+                    }), displayedComponents: .hourAndMinute)
+                    Picker("Brilho", selection: $no.brilho) {
+                        ForEach(opcoesDeBrilho, id: \.self) { Text("\($0) por cento").tag($0) }
+                    }
+                    Picker("Temperatura da luz", selection: $no.temperatura) {
+                        ForEach(opcoesDeTemperatura, id: \.1) { Text($0.0).tag($0.1) }
+                    }
+                    Button("Remover este horário", role: .destructive) { removendo = no.id }
+                }.grupoStudio()
+            }
+            Section {
+                if ritmo.nos.count < 8 {
+                    Button("Adicionar horário") {
+                        let ultimo = ritmo.nos.last
+                        ritmo.nos.append(Tuya.NoDeRitmo(hora: min((ultimo?.hora ?? 6) + 4, 23), minuto: 0, brilho: ultimo?.brilho ?? 100, temperatura: ultimo?.temperatura ?? 50))
+                    }.botaoStudio(.secundario)
+                }
+                Button(salvo ? "Salvo" : "Salvar") {
+                    if ritmo.nos.isEmpty { ritmo.ativo = false }
+                    tuya.definirRitmo(id, ritmo)
+                    salvo = true
+                }.botaoStudio(.principal)
+            }.listRowBackground(Color.clear)
+        }
+        .temaStudio()
+        .navigationTitle("Ritmo do dia")
+        .navigationBarTitleDisplayMode(.inline)
+        .onChange(of: ritmo) { _ in salvo = false }
+        .onAppear {
+            guard !carregado else { return }
+            carregado = true
+            ritmo = tuya.ritmo(id)
+            salvo = false
+        }
+        .confirmationDialog("Remover este horário?", isPresented: Binding(get: { removendo != nil }, set: { if !$0 { removendo = nil } }), titleVisibility: .visible) {
+            Button("Remover horário", role: .destructive) {
+                ritmo.nos.removeAll { $0.id == removendo }
+                removendo = nil
+            }
+            Button("Cancelar", role: .cancel) { removendo = nil }
+        } message: { Text("O horário sai da lista. Salve para a lâmpada passar a usar a nova lista.") }
+    }
+}
+
+/// A lâmpada acende e apaga em voltas, dentro de uma janela de horário, sozinha e com o app fechado.
+struct CicloDaLampadaView: View {
+    @EnvironmentObject var tuya: Tuya
+    let id: String
+    @State private var ciclo = Tuya.CicloDaLampada()
+    @State private var carregado = false
+    @State private var salvo = false
+
+    private let minutos = [1, 2, 5, 10, 15, 30, 60]
+
+    private var janelaValida: Bool { ciclo.fim > ciclo.inicio }
+
+    var body: some View {
+        List {
+            Section {
+                Toggle(isOn: $ciclo.ativo) { Text("Ativar").foregroundColor(Cor.texto) }
+                DatePicker("Começar às", selection: Binding(get: { data(ciclo.inicio / 60, ciclo.inicio % 60) }, set: { let (h, m) = hm($0); ciclo.inicio = h * 60 + m }), displayedComponents: .hourAndMinute)
+                DatePicker("Terminar às", selection: Binding(get: { data(ciclo.fim / 60, ciclo.fim % 60) }, set: { let (h, m) = hm($0); ciclo.fim = h * 60 + m }), displayedComponents: .hourAndMinute)
+                if !janelaValida {
+                    Text("O horário de término precisa ser depois do início, no mesmo dia.").foregroundColor(Cor.suave)
+                }
+                Picker("Dias", selection: $ciclo.dias) {
+                    ForEach(opcoesDeDias, id: \.1) { Text($0.0).tag($0.1) }
+                    if !opcoesDeDias.contains(where: { $0.1 == ciclo.dias }) { Text("Dias personalizados").tag(ciclo.dias) }
+                }
+            }.grupoStudio()
+            Section("Em cada volta") {
+                Picker("Fica acesa por", selection: $ciclo.acesaMin) {
+                    ForEach(minutos, id: \.self) { Text("\($0) min").tag($0) }
+                    if !minutos.contains(ciclo.acesaMin) { Text("\(ciclo.acesaMin) min").tag(ciclo.acesaMin) }
+                }
+                Picker("Fica apagada por", selection: $ciclo.apagadaMin) {
+                    ForEach(minutos, id: \.self) { Text("\($0) min").tag($0) }
+                    if !minutos.contains(ciclo.apagadaMin) { Text("\(ciclo.apagadaMin) min").tag(ciclo.apagadaMin) }
+                }
+                Picker("Brilho", selection: $ciclo.brilho) {
+                    ForEach(opcoesDeBrilho, id: \.self) { Text("\($0) por cento").tag($0) }
+                }
+                Picker("Temperatura da luz", selection: $ciclo.temperatura) {
+                    ForEach(opcoesDeTemperatura, id: \.1) { Text($0.0).tag($0.1) }
+                }
+                Text("Dentro da janela, a lâmpada acende e apaga em voltas. Ao terminar a janela, ela fica acesa.")
+                    .font(.footnote).foregroundColor(Cor.suave)
+            }.grupoStudio()
+            Section {
+                Button(salvo ? "Salvo" : "Salvar") {
+                    tuya.definirCiclo(id, ciclo)
+                    salvo = true
+                }.botaoStudio(.principal).disabled(!janelaValida)
+            }.listRowBackground(Color.clear)
+        }
+        .temaStudio()
+        .navigationTitle("Ciclo")
+        .navigationBarTitleDisplayMode(.inline)
+        .onChange(of: ciclo) { _ in salvo = false }
+        .onAppear {
+            guard !carregado else { return }
+            carregado = true
+            ciclo = tuya.ciclo(id)
+            salvo = false
+        }
     }
 }

@@ -279,5 +279,14 @@
    "Nos Testes de modos do diagnóstico, a câmera pode medir a lâmpada (brilho, oscilação e cor) e o acompanhamento de 6 minutos grava a cada 10 segundos o que a lâmpada informa, para analisar sem precisar ver a luz. A vela ganha tentativas com os 10 bytes completos. O teste completo executa todas as tentativas em sequência e fala o andamento e o resultado de cada uma."
   ],
   "tipo": "correcao"
+ },
+ {
+  "id": 31,
+  "data": "2026-12-08",
+  "titulo": "Ritmo do dia e Ciclo na lâmpada",
+  "itens": [
+   "Em Ajustes da lâmpada, Ritmo do dia muda sozinho o brilho e a temperatura da luz branca em até 8 horários, nos dias que você escolher. Ciclo faz a lâmpada acender e apagar em voltas dentro de uma janela de horário, com o tempo acesa e apagada, o brilho e a temperatura à sua escolha. As duas programações rodam na própria lâmpada, com o app fechado."
+  ],
+  "tipo": "recurso"
  }
 ]
