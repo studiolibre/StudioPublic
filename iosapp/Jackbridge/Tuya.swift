@@ -257,6 +257,8 @@ final class Tuya: NSObject, ObservableObject, ThingSmartActivatorDelegate, Thing
     private var casaDoBluetooth: Int64 = 0
     /// Última etapa e erro informados pela lâmpada durante o pareamento por Bluetooth (para dizer onde falhou).
     private var etapaDoBluetooth = ""
+    private var inicioDoBluetooth = Date()
+    private var descricaoDaLampadaBLE = ""
 
     func bleWifiActivator(_ activator: ThingSmartBLEWifiActivator, didReceiveConfigMiddleStateModel configState: ThingBLEConfigStateModel) {
         DispatchQueue.main.async { self.etapaDoBluetooth = "etapa \(configState.configStage), situação \(configState.status)" }
@@ -274,6 +276,8 @@ final class Tuya: NSObject, ObservableObject, ThingSmartActivatorDelegate, Thing
                   let r = self.redePendente, let uuid = deviceInfo.uuid, let pid = deviceInfo.productId else { return }
             self.bluetoothEmPareamento = true
             self.etapaDoBluetooth = ""
+            self.inicioDoBluetooth = Date()
+            self.descricaoDaLampadaBLE = "tipo \(deviceInfo.bleType.rawValue), produto \(pid), 5 GHz \(deviceInfo.isSupport5G ? "sim" : "não"), sinal \(deviceInfo.rssi)"
             self.statusPareamento = "Lâmpada encontrada por Bluetooth. Entregando a rede Wi-Fi a ela."
             UIAccessibility.post(notification: .announcement, argument: self.statusPareamento)
             ThingSmartBLEManager.sharedInstance().stopListening(true)
@@ -283,7 +287,8 @@ final class Tuya: NSObject, ObservableObject, ThingSmartActivatorDelegate, Thing
                 DispatchQueue.main.async {
                     guard self.pareando else { return }
                     self.encerrarPareamento()
-                    let motivo = self.etapaDoBluetooth.isEmpty ? "A lâmpada não respondeu." : "Parou na \(self.etapaDoBluetooth)."
+                    let seg = Int(Date().timeIntervalSince(self.inicioDoBluetooth))
+                    let motivo = (self.etapaDoBluetooth.isEmpty ? "A lâmpada não respondeu" : "Parou na \(self.etapaDoBluetooth)") + " após \(seg) segundos (\(self.descricaoDaLampadaBLE))."
                     self.statusPareamento = "Não foi possível entregar a rede à lâmpada por Bluetooth. \(motivo) Aproxime o iPhone da lâmpada, confirme a rede de 2,4 GHz e tente de novo."
                     UIAccessibility.post(notification: .announcement, argument: self.statusPareamento)
                 }

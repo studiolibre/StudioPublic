@@ -107,5 +107,14 @@
       "Os aparelhos Bluetooth sem nome passam a aparecer numa seção própria, com o fabricante e o tipo quando o anúncio revela, e a distância."
     ],
     "tipo": "correcao"
+  },
+  {
+    "id": 12,
+    "data": "2026-12-08",
+    "titulo": "Mais detalhes na falha do Bluetooth",
+    "itens": [
+      "A mensagem de falha do pareamento por Bluetooth passa a informar o tempo até a falha e o tipo da lâmpada anunciado por ela, para achar a causa."
+    ],
+    "tipo": "correcao"
   }
 ]

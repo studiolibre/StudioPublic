@@ -4,6 +4,7 @@ Registro dos recursos do StudioLibre, do mais recente ao mais antigo. Cada recur
 
 ## 2026-12-08
 
+- Studio Jackbridge (iPhone): a falha do pareamento por Bluetooth informa também o tempo até falhar e o tipo da lâmpada anunciado por ela.
 - Studio Jackbridge (iPhone): a busca de aparelhos só afirma que controla a televisão quando ela está pareada e lista os aparelhos Bluetooth sem nome com fabricante e tipo, quando o anúncio revela.
 - Studio Jackbridge (iPhone): a falha do pareamento de lâmpada por Bluetooth passa a informar a etapa em que parou e o código devolvido pela lâmpada.
 - Studio Jackbridge (iPhone): o pareamento de lâmpadas ganha a opção Mostrar a senha, para conferir a senha da rede Wi-Fi digitada ou guardada; a busca de aparelhos reconhece as televisões Samsung; ao conectar a TV, o app orienta apertar o OK do controle remoto para permitir.
