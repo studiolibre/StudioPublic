@@ -364,7 +364,7 @@ final class Tuya: NSObject, ObservableObject, ThingSmartActivatorDelegate, Thing
         guard let (m, dps) = dpsDe(id), let d = dpId(m, "power_memory") else { aviso = "Este aparelho não aceita essa opção."; return }
         let atual = (dps[d] as? String) ?? ""
         // Mantém a versão e os valores atuais; troca só o modo (segundo byte).
-        let resto = atual.count >= 24 ? String(atual.dropFirst(4)) : "000003e803e803e803e8"
+        let resto = atual.count >= 24 ? String(atual.dropFirst(4)) : String(format: "%04x%04x%04x%04x%04x", 0, 1000, 1000, 1000, 1000)
         publicar(id, [d: String(format: "00%02x", modo) + resto])
     }
 
