@@ -26,15 +26,21 @@ enum XiaomiNuvem {
     /// Entra na conta e devolve os aparelhos de todas as regiões.
     static func listar(usuario: String, senha: String, depoisDaVerificacao: Bool = false) async throws -> [Aparelho] {
         let sessao: Sessao
+        DiagnosticoXiaomi.anotar("listar: depois da verificação \(depoisDaVerificacao ? "sim" : "não"), dados pendentes \(pendente != nil ? "sim" : "não"), token da verificação \(tokenDaVerificacao() != nil ? "sim" : "não")")
         if depoisDaVerificacao, let p = pendente, let t = tokenDaVerificacao() {
             sessao = Sessao(userId: p.userId, servico: t, ssecurity: p.ssecurity)
         } else {
+            if depoisDaVerificacao { DiagnosticoXiaomi.anotar("listar: faltou dado da verificação; entrando de novo com a senha") }
             sessao = try await entrar(usuario: usuario, senha: senha)
         }
         var todos: [String: Aparelho] = [:]
         for regiao in regioes {
-            if let lista = try? await aparelhos(sessao, regiao: regiao) {
+            do {
+                let lista = try await aparelhos(sessao, regiao: regiao)
+                DiagnosticoXiaomi.anotar("região \(regiao): \(lista.count) aparelhos")
                 for a in lista { todos[a.did] = a }
+            } catch {
+                DiagnosticoXiaomi.anotar("região \(regiao): falhou (\(error))")
             }
         }
         return Array(todos.values).sorted { $0.nome < $1.nome }
@@ -55,6 +61,8 @@ enum XiaomiNuvem {
         let l = UserDefaults.standard.array(forKey: "xiaomi.cookies") as? [[String: String]] ?? []
         return l.first { $0["name"] == "serviceToken" && !($0["value"] ?? "").isEmpty }?["value"]
     }
+
+    static func codigoPublico(_ r: [String: Any]) -> String { codigoDaResposta(r) }
 
     private static func codigoDaResposta(_ r: [String: Any]) -> String {
         "código \(r["code"] ?? "?"), \((r["desc"] as? String) ?? "sem descrição")"
@@ -132,6 +140,7 @@ enum XiaomiNuvem {
             // Passo 1: pede a assinatura de entrada.
             let (d1, _) = try await rede.data(from: URL(string: "https://account.xiaomi.com/pass/serviceLogin?sid=xiaomiio&_json=true")!)
             let r1 = json(d1)
+            DiagnosticoXiaomi.anotar("entrar passo 1: \(codigoDaResposta(r1 ?? [:])), campos: \((r1 ?? [:]).keys.sorted().joined(separator: " ")), cookies restaurados: \((armazem.cookies ?? []).map { $0.name }.sorted().joined(separator: " "))")
             // Depois da verificação, o cookie de sessão faz esta primeira resposta já trazer a chave e o endereço de retorno.
             if let ss = r1?["ssecurity"] as? String, !ss.isEmpty, let loc = r1?["location"] as? String, !loc.isEmpty, let u = URL(string: loc) {
                 _ = try await rede.data(from: u)
@@ -150,7 +159,8 @@ enum XiaomiNuvem {
             if !assinatura.isEmpty { campos.append(("_sign", assinatura)) }
             pedido.httpBody = formulario(campos)
             let (d2, _) = try await rede.data(for: pedido)
-            guard let r2 = json(d2) else { throw Falha.rede }
+            guard let r2 = json(d2) else { DiagnosticoXiaomi.anotar("entrar passo 2: resposta ilegível"); throw Falha.rede }
+            DiagnosticoXiaomi.anotar("entrar passo 2: resultado \(r2["result"] ?? "?"), \(codigoDaResposta(r2)), campos: \(r2.keys.sorted().joined(separator: " ")), ssecurity \(((r2["ssecurity"] as? String) ?? "").isEmpty ? "não" : "sim"), endereço de retorno \(((r2["location"] as? String) ?? "").isEmpty ? "não" : "sim")")
             guard (r2["result"] as? String) == "ok" else {
                 if "\(r2["code"] ?? "")" == "70016" || "\(r2["code"] ?? "")" == "70002" { throw Falha.credenciais }
                 throw Falha.recusada(codigoDaResposta(r2))
@@ -160,6 +170,7 @@ enum XiaomiNuvem {
                   let local = r2["location"] as? String, !local.isEmpty, let url = URL(string: local) else {
                 if let aviso = r2["notificationUrl"] as? String, !aviso.isEmpty {
                 let completo = aviso.hasPrefix("http") ? aviso : "https://account.xiaomi.com" + aviso
+                DiagnosticoXiaomi.anotar("entrar: a Xiaomi pediu verificação em \(DiagnosticoXiaomi.local(URL(string: completo)))")
                 throw Falha.verificacao(URL(string: completo), codigoDaResposta(r2) + ", campos: " + r2.keys.sorted().joined(separator: " "))
             }
             if let captcha = r2["captchaUrl"] as? String, !captcha.isEmpty { throw Falha.captcha }
@@ -169,6 +180,7 @@ enum XiaomiNuvem {
             // Passo 3: troca o endereço de retorno pelo token de serviço, entregue num cookie.
             _ = try await rede.data(from: url)
             let c = armazem.cookies?.first { $0.name == "serviceToken" && !$0.value.isEmpty }
+            DiagnosticoXiaomi.anotar("entrar passo 3: token de serviço \(c != nil ? "sim" : "não"), cookies: \((armazem.cookies ?? []).map { $0.name }.sorted().joined(separator: " "))")
             guard let servico = c?.value else { throw Falha.sessao }
             return Sessao(userId: idUsuario, servico: servico, ssecurity: ssecurity)
         } catch let f as Falha {

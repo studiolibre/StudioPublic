@@ -379,5 +379,14 @@
    "As listas vazias dizem só o que falta, sem citar empresas: Nenhuma lâmpada conectada, Nenhum aspirador conectado, Nenhuma televisão conectada."
   ],
   "tipo": "recurso"
+ },
+ {
+  "id": 42,
+  "data": "2026-12-08",
+  "titulo": "Diagnóstico da entrada na conta Xiaomi",
+  "itens": [
+   "Na tela Conta Xiaomi há um diagnóstico da entrada: ele registra cada etapa da verificação, sem senha, código nem chave, e permite copiar o registro para enviar. Serve para achar por que a verificação volta ao início."
+  ],
+  "tipo": "recurso"
  }
 ]

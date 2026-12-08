@@ -137,6 +137,7 @@ struct VerificacaoXiaomiWeb: UIViewRepresentable {
 
         func webView(_ web: WKWebView, didFinish navigation: WKNavigation!) {
             let host = web.url?.host ?? ""
+            DiagnosticoXiaomi.anotar("janela: terminou de carregar \(DiagnosticoXiaomi.local(web.url)), etapa \(etapa)")
             switch etapa {
             case .verificando:
                 if host.hasSuffix("sts.api.io.mi.com") { consultar() }
@@ -144,6 +145,7 @@ struct VerificacaoXiaomiWeb: UIViewRepresentable {
                 web.evaluateJavaScript("document.body ? document.body.innerText : ''") { [weak self] texto, _ in
                     guard let self = self else { return }
                     let r = XiaomiNuvem.json(Data(((texto as? String) ?? "").utf8))
+                    DiagnosticoXiaomi.anotar("janela: consulta \(XiaomiNuvem.codigoPublico(r ?? [:])), campos: \((r ?? [:]).keys.sorted().joined(separator: " ")), ssecurity \(((r?["ssecurity"] as? String) ?? "").isEmpty ? "não" : "sim"), endereço de retorno \(((r?["location"] as? String) ?? "").isEmpty ? "não" : "sim")")
                     if let ss = r?["ssecurity"] as? String, !ss.isEmpty, let loc = r?["location"] as? String, !loc.isEmpty, let u = URL(string: loc) {
                         XiaomiNuvem.pendente = ("\(r?["userId"] ?? "")", ss)
                         self.etapa = .trocando
@@ -158,6 +160,7 @@ struct VerificacaoXiaomiWeb: UIViewRepresentable {
                 web.configuration.websiteDataStore.httpCookieStore.getAllCookies { [weak self] cookies in
                     guard let self = self else { return }
                     XiaomiNuvem.guardarCookiesDaVerificacao(cookies)
+                    DiagnosticoXiaomi.anotar("janela: cookies \(cookies.map { "\($0.name)@\($0.domain)" }.sorted().joined(separator: " "))")
                     if XiaomiNuvem.tokenDaVerificacao() != nil {
                         self.etapa = .pronto
                         DispatchQueue.main.async { self.aoConcluir() }
@@ -183,10 +186,16 @@ struct ContaXiaomiView: View {
     @State private var jaVerificou = false
     @State private var consulta = 0
     @State private var avisoVerificacao = ""
+    @State private var registro = DiagnosticoXiaomi.texto
+    @State private var copiado = false
+    @State private var apagando = false
 
     private func conectar() {
         Task {
+            DiagnosticoXiaomi.anotar("conectar: depois da verificação \(jaVerificou ? "sim" : "não")")
             let ok = await xiaomi.conectarConta(usuario: usuario.trimmingCharacters(in: .whitespaces), senha: senha, depoisDaVerificacao: jaVerificou)
+            DiagnosticoXiaomi.anotar("conectar: terminou \(ok ? "com sucesso" : "sem sucesso"). Aviso: \(xiaomi.aviso)")
+            registro = DiagnosticoXiaomi.texto
             if ok { senha = ""; jaVerificou = false; voltar() }
             else if xiaomi.verificacaoURL != nil && !jaVerificou { verificando = true }
             else { jaVerificou = false }
@@ -208,8 +217,23 @@ struct ContaXiaomiView: View {
                 .botaoStudio(.principal).disabled(xiaomi.entrando || usuario.isEmpty || senha.isEmpty)
                 .listRowBackground(Color.clear)
             }.grupoStudio()
+            Section("Diagnóstico da entrada") {
+                Button(copiado ? "Copiado" : "Copiar registro") {
+                    registro = DiagnosticoXiaomi.texto
+                    UIPasteboard.general.string = registro
+                    copiado = true
+                }.botaoStudio(.secundario).disabled(registro.isEmpty).listRowBackground(Color.clear)
+                Button("Apagar registro", role: .destructive) { apagando = true }
+                    .botaoStudio(.secundario).disabled(registro.isEmpty).listRowBackground(Color.clear)
+                Text(registro.isEmpty ? "O registro está vazio. Ele guarda só as etapas da entrada, sem senha, código nem chave." : registro)
+                    .foregroundColor(Cor.suave)
+            }.grupoStudio()
         }
         .temaStudio()
+        .confirmationDialog("Apagar o registro da entrada?", isPresented: $apagando, titleVisibility: .visible) {
+            Button("Apagar registro", role: .destructive) { DiagnosticoXiaomi.apagar(); registro = ""; copiado = false }
+            Button("Cancelar", role: .cancel) {}
+        }
         .navigationTitle("Conta Xiaomi")
         .sheet(isPresented: $verificando) {
             NavigationStack {
