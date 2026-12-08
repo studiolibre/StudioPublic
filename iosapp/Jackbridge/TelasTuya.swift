@@ -273,6 +273,8 @@ struct DetalheDaLampadaTuya: View {
     @EnvironmentObject var musica: MusicaDaLampada
     @State private var removendo = false
     @State private var novoNome = ""
+    @State private var editandoNome = false
+    @FocusState private var campoDoNome: Bool
     @State private var envioBrilho: Task<Void, Never>?
     @State private var envioMatiz: Task<Void, Never>?
     @State private var envioTemperatura: Task<Void, Never>?
@@ -285,6 +287,24 @@ struct DetalheDaLampadaTuya: View {
     var body: some View {
         List {
             if let l = lampada {
+                Section {
+                    Text(l.nome).font(.title2.bold()).foregroundColor(Cor.texto).accessibilityAddTraits(.isHeader)
+                    if editandoNome {
+                        TextField("Nome da lâmpada, por exemplo Sala ou teto", text: $novoNome)
+                            .textInputAutocapitalization(.sentences)
+                            .submitLabel(.done)
+                            .focused($campoDoNome)
+                            .onSubmit { salvarNome(l) }
+                        Button("Salvar nome") { salvarNome(l) }.botaoStudio(.principal)
+                        Button("Cancelar") { editandoNome = false }.botaoStudio(.secundario)
+                    } else {
+                        Button("Alterar nome") {
+                            novoNome = l.nome
+                            editandoNome = true
+                            campoDoNome = true
+                        }.botaoStudio(.secundario)
+                    }
+                }.grupoStudio()
                 Section {
                     if l.ligada != nil {
                         Toggle(isOn: Binding(get: { l.ligada ?? false }, set: { tuya.ligar(l, $0) })) {
@@ -346,14 +366,6 @@ struct DetalheDaLampadaTuya: View {
                         if !musica.aviso.isEmpty { Text(musica.aviso).foregroundColor(Cor.suave).accessibilityAddTraits(.updatesFrequently) }
                     }.grupoStudio()
                 }
-                Section {
-                    TextField("Nome da lâmpada, por exemplo Sala ou teto", text: $novoNome)
-                        .textInputAutocapitalization(.sentences)
-                        .submitLabel(.done)
-                    Button("Salvar nome") { tuya.renomear(l, novoNome) }
-                        .botaoStudio(.secundario)
-                        .disabled(novoNome.trimmingCharacters(in: .whitespaces).isEmpty || novoNome == l.nome)
-                }.grupoStudio()
                 if l.online, tuya.aceitaTemporizador(l.id) || tuya.aceitaMemoria(l.id) || tuya.aceitaTransicao(l.id) || tuya.aceitaRotina(l.id, .dormir) || tuya.aceitaRotina(l.id, .acordar) || tuya.aceitaRitmo(l.id) || tuya.aceitaCiclo(l.id) {
                     Section {
                         if tuya.aceitaCenas(l.id) { NavigationLink("Animação") { CenasDaLampadaView(id: l.id) } }
@@ -371,7 +383,7 @@ struct DetalheDaLampadaTuya: View {
             }
         }
         .temaStudio()
-        .navigationTitle(lampada?.nome ?? "Lâmpada")
+        .navigationTitle("Lâmpada")
         .onAppear { carregar() }
         .confirmationDialog("Remover \(lampada?.nome ?? "lâmpada")?", isPresented: $removendo, titleVisibility: .visible) {
             Button("Remover lâmpada", role: .destructive) { if let l = lampada { tuya.remover(l) }; dismiss() }
@@ -417,6 +429,12 @@ struct DetalheDaLampadaTuya: View {
     private func enviarTemperatura(_ l: LampadaTuya, _ t: Int) {
         envioTemperatura?.cancel()
         envioTemperatura = Task { try? await Task.sleep(nanoseconds: 400_000_000); if !Task.isCancelled { tuya.definirTemperatura(l, t) } }
+    }
+
+    private func salvarNome(_ l: LampadaTuya) {
+        let novo = novoNome.trimmingCharacters(in: .whitespacesAndNewlines)
+        if !novo.isEmpty, novo != l.nome { tuya.renomear(l, novo) }
+        if !novo.isEmpty { editandoNome = false; campoDoNome = false }
     }
 
     private func carregar() {

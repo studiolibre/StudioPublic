@@ -324,5 +324,14 @@
    "Na tela da lâmpada, Cor, Temperatura e Brilho são três controles ajustáveis por deslize. Cor começa em Luz branca e passa por vermelho, laranja, amarelo, verde, verde-água, azul-claro, azul, roxo e rosa. O segundo controle é a Temperatura do branco quando a luz é branca e passa a ser a Intensidade da cor, de suave a forte, quando a luz é colorida. Cada passo fala o valor."
   ],
   "tipo": "correcao"
+ },
+ {
+  "id": 36,
+  "data": "2026-12-08",
+  "titulo": "Nome da lâmpada no topo",
+  "itens": [
+   "Na tela da lâmpada, o nome aparece no topo, com o botão Alterar nome. O campo para digitar só aparece depois de tocar nesse botão, e o botão Concluir do teclado salva o nome, como o botão Salvar nome."
+  ],
+  "tipo": "correcao"
  }
 ]
