@@ -4,6 +4,7 @@ Registro dos recursos do StudioLibre, do mais recente ao mais antigo. Cada recur
 
 ## 2026-12-08
 
+- Studio Jackbridge (iPhone): textos de Cor, Temperatura e Intensidade da lâmpada sem palavras repetidas; a intensidade diz também o nome da cor.
 - Studio Jackbridge (iPhone): Ajustes da lâmpada dividido em Rotinas (Dormir, Acordar, Ritmo do dia, Ciclo e desligamento automático) e Comportamento (energia e transição).
 - Studio Jackbridge (iPhone): botão de ligar e desligar visível em cada lâmpada da lista, com a mesma ação no rotor do VoiceOver.
 - Studio Jackbridge (iPhone): nome da lâmpada no topo da tela, com o botão Alterar nome que abre o campo de digitação; Concluir do teclado salva.

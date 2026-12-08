@@ -351,5 +351,14 @@
    "Ajustes da lâmpada se divide em duas telas com um assunto cada. Rotinas reúne Dormir, Acordar, Ritmo do dia, Ciclo e o desligamento automático. Comportamento reúne o que a lâmpada faz quando a energia volta e ao acender e apagar."
   ],
   "tipo": "correcao"
+ },
+ {
+  "id": 39,
+  "data": "2026-12-08",
+  "titulo": "Cor, Temperatura e Intensidade sem repetição",
+  "itens": [
+   "Na tela da lâmpada, Cor passa a dizer só o nome (Branco, Vermelho, Azul...). Temperatura diz o tom e o valor, por exemplo Quente, 30 por cento. Com luz colorida, o segundo controle passa a se chamar Intensidade e diz a cor e o valor, por exemplo Vermelho, 100 por cento."
+  ],
+  "tipo": "correcao"
  }
 ]

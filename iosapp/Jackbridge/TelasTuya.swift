@@ -339,13 +339,13 @@ struct DetalheDaLampadaTuya: View {
                             }
                         }
                         if posicao(l) > 0, l.aceitaCor {
-                            AjusteDeslizante(titulo: "Intensidade da cor", valor: "\(intensidadeAtual(l)) por cento") { passo in
+                            AjusteDeslizante(titulo: "Intensidade", valor: "\(nomeDaPosicao(posicao(l))), \(intensidadeAtual(l)) por cento") { passo in
                                 let nova = min(max(intensidadeAtual(l) + passo * 10, 10), 100)
                                 satLocal = nova
                                 enviarCor(l, CoresDaLampada.coloridas[posicao(l) - 1].matiz, nova)
                             }
                         } else if l.aceitaTemperatura {
-                            AjusteDeslizante(titulo: "Temperatura do branco", valor: "\(CoresDaLampada.nomeDoBranco(tempAtual(l))), \(tempAtual(l)) por cento") { passo in
+                            AjusteDeslizante(titulo: "Temperatura", valor: "\(CoresDaLampada.tomDoBranco(tempAtual(l))), \(tempAtual(l)) por cento") { passo in
                                 let nova = min(max(tempAtual(l) + passo * 10, 0), 100)
                                 tempLocal = nova
                                 enviarTemperatura(l, nova)
@@ -422,7 +422,7 @@ struct DetalheDaLampadaTuya: View {
         return i + 1
     }
 
-    private func nomeDaPosicao(_ p: Int) -> String { p == 0 ? "Luz branca" : CoresDaLampada.coloridas[p - 1].nome }
+    private func nomeDaPosicao(_ p: Int) -> String { p == 0 ? "Branco" : CoresDaLampada.coloridas[p - 1].nome }
 
     private func tempAtual(_ l: LampadaTuya) -> Int {
         if let t = tempLocal { return t }
