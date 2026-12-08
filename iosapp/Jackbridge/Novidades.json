@@ -342,5 +342,14 @@
    "Na lista de lâmpadas, cada lâmpada ganha um botão de ligar e desligar visível ao lado do nome, sem entrar na tela dela. Com o VoiceOver, a mesma ação continua no rotor de ações da lâmpada (Ligar ou Desligar), sem parada extra na leitura."
   ],
   "tipo": "recurso"
+ },
+ {
+  "id": 38,
+  "data": "2026-12-08",
+  "titulo": "Rotinas e Comportamento na lâmpada",
+  "itens": [
+   "Ajustes da lâmpada se divide em duas telas com um assunto cada. Rotinas reúne Dormir, Acordar, Ritmo do dia, Ciclo e o desligamento automático. Comportamento reúne o que a lâmpada faz quando a energia volta e ao acender e apagar."
+  ],
+  "tipo": "correcao"
  }
 ]
