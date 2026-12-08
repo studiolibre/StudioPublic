@@ -4,7 +4,7 @@ Registro dos recursos do StudioLibre, do mais recente ao mais antigo. Cada recur
 
 ## 2026-12-08
 
-- Studio Jackbridge (iPhone): o pareamento de lâmpadas ganha a opção Mostrar a senha, para conferir a senha da rede Wi-Fi digitada ou guardada; a busca de aparelhos reconhece as televisões Samsung.
+- Studio Jackbridge (iPhone): o pareamento de lâmpadas ganha a opção Mostrar a senha, para conferir a senha da rede Wi-Fi digitada ou guardada; a busca de aparelhos reconhece as televisões Samsung; ao conectar a TV, o app orienta apertar o OK do controle remoto para permitir.
 
 ## 2026-12-07
 

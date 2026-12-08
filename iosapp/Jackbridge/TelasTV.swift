@@ -34,7 +34,7 @@ struct AdicionarTVView: View {
             }
             if tv.dados != nil && !tv.pareada {
                 Section("Permissão na TV") {
-                    Text("Quando o Jackbridge se conectar, a TV mostra um pedido de permissão. Aceite em Permitir, com o controle remoto.")
+                    Text("Quando o Jackbridge se conectar, a TV mostra um pedido de permissão com Permitir já selecionado. Aperte o botão central, o OK, do controle remoto da TV em até 40 segundos; não é preciso ver a tela.")
                         .foregroundColor(Cor.suave).grupoStudio()
                     Button("Conectar de novo") { Task { await tv.parear(); if tv.pareada { voltar() } } }.botaoStudio(.principal)
                         .listRowBackground(Color.clear)

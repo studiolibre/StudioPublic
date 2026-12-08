@@ -197,6 +197,9 @@ final class Televisao: ObservableObject {
 
     /// Conecta e, na primeira vez, a TV mostra um pedido de permissão que deve ser aceito com o controle remoto.
     func parear() async {
+        if Cofre.ler("tv.token") == nil {
+            anunciar("A TV vai mostrar um pedido de permissão. Aperte agora o botão central, o OK, do controle remoto da TV. Você tem cerca de 40 segundos.")
+        }
         await enviar([])
         if pareada && aviso.isEmpty { anunciar("TV pareada.") }
     }
@@ -215,7 +218,7 @@ final class Televisao: ObservableObject {
             t.cancel(with: .normalClosure, reason: nil)
             aviso = ""
         } catch ErroTV.recusada {
-            aviso = "A TV não permitiu o Jackbridge. Aceite o pedido que aparece na TV, em Permitir, com o controle remoto, e tente de novo. Use Ler a tela da TV para conferir o que ela mostra."
+            aviso = "A TV não permitiu o Jackbridge. Toque em Conectar de novo e, em seguida, aperte o botão central, o OK, do controle remoto da TV, que aceita o pedido Permitir sem precisar ver a tela. Use Ler a tela da TV para conferir o que ela mostra."
         } catch {
             aviso = "Não foi possível falar com a TV. Confira se ela está ligada e na mesma rede Wi-Fi do iPhone."
         }
