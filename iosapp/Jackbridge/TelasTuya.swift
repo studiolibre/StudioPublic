@@ -134,6 +134,7 @@ struct AdicionarLampadaTuyaView: View {
     @EnvironmentObject var tuya: Tuya
     @State private var rede = Cofre.ler("wifi.rede") ?? ""
     @State private var senha = Cofre.ler("wifi.senha") ?? ""
+    @StateObject private var detector = DetectorDeLuz()
 
     var body: some View {
         Group {
@@ -153,7 +154,19 @@ struct AdicionarLampadaTuyaView: View {
                             .foregroundColor(Cor.suave)
                     }.grupoStudio()
                     Section("Luz da lâmpada") {
-                        NavigationLink("Verificar a luz com a câmera") { VerificarLuzView() }
+                        Button(detector.rodando ? "Desligar a câmera" : "Ligar a câmera para ouvir a luz") {
+                            if detector.rodando { detector.parar() } else { Task { await detector.iniciar() } }
+                        }.botaoStudio(.secundario)
+                        if detector.rodando {
+                            Text("Aponte a câmera de trás para a lâmpada, a uns 50 centímetros. O app diz: luz apagada, piscando rápido, piscando devagar ou luz acesa. O tom fica mais agudo quanto mais forte a luz.")
+                                .foregroundColor(Cor.suave)
+                            Text(detector.situacao.rawValue).font(.title3).foregroundColor(Cor.texto)
+                                .accessibilityAddTraits(.updatesFrequently)
+                            Button(detector.tomLigado ? "Desligar o tom" : "Ligar o tom") { detector.alternarTom() }.botaoStudio(.secundario)
+                        }
+                        if detector.semPermissao {
+                            Text("Sem permissão da câmera. Permita o acesso em Ajustes do iPhone, Privacidade e Segurança, Câmera.").foregroundColor(Cor.suave)
+                        }
                     }.grupoStudio()
                     Section("Rede Wi-Fi") {
                         if rede.isEmpty || senha.isEmpty {
@@ -181,6 +194,7 @@ struct AdicionarLampadaTuyaView: View {
                 .temaStudio()
                 .navigationTitle("Adicionar lâmpada")
                 .onAppear { rede = Cofre.ler("wifi.rede") ?? ""; senha = Cofre.ler("wifi.senha") ?? "" }
+                .onDisappear { detector.parar() }
             }
         }
     }

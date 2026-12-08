@@ -7,11 +7,12 @@ enum SituacaoDaLuz: String {
     case procurando = "Procurando a luz. Aponte a câmera para a lâmpada."
     case apagada = "Luz apagada"
     case acesa = "Luz acesa"
-    case piscando = "Luz piscando"
+    case piscandoRapido = "Luz piscando rápido"
+    case piscandoDevagar = "Luz piscando devagar"
 }
 
-/// Usa a câmera para dizer se a lâmpada está apagada, acesa ou piscando, para quem não enxerga a luz.
-/// Mede o brilho da parte mais clara da imagem, 15 vezes por segundo, e decide pela variação nos últimos 3 segundos.
+/// Usa a câmera para dizer se a lâmpada está apagada, acesa, piscando rápido ou piscando devagar, para quem não enxerga a luz.
+/// Mede o brilho da parte mais clara da imagem, 15 vezes por segundo, e decide pela variação nos últimos 5 segundos. Piscar rápido tem meio ciclo de cerca de 0,25 s e devagar de cerca de 1 s.
 /// Nada é guardado nem enviado: as imagens são descartadas assim que medidas.
 @MainActor
 final class DetectorDeLuz: NSObject, ObservableObject {
@@ -70,31 +71,47 @@ final class DetectorDeLuz: NSObject, ObservableObject {
         if !tomLigado { tom?.parar(); tom = nil } else if rodando { tom = TomDeBrilho(); tom?.iniciar() }
     }
 
+    private var ultimoAviso: TimeInterval = 0
+
     /// Recebe o brilho (0 a 1) da parte mais clara da imagem e decide a situação.
     fileprivate func medir(_ v: Double, em t: TimeInterval) {
         tom?.definir(brilho: v)
         amostras.append((t, v))
-        amostras.removeAll { t - $0.t > 3 }
-        guard amostras.count >= 15 else { return }
+        amostras.removeAll { t - $0.t > 5 }
+        guard amostras.count >= 8, t - (amostras.first?.t ?? t) >= 1 else { return }
         let valores = amostras.map(\.v)
         let maior = valores.max() ?? 0, menor = valores.min() ?? 0
         let meio = (maior + menor) / 2
-        var viradas = 0
+        // Instantes em que a luz passou de clara para escura ou o contrário.
+        var viradas: [TimeInterval] = []
         var acima = valores[0] > meio
-        for x in valores.dropFirst() {
+        for (i, x) in valores.enumerated().dropFirst() {
             let a = x > meio + 0.04 ? true : (x < meio - 0.04 ? false : acima)
-            if a != acima { viradas += 1; acima = a }
+            if a != acima { viradas.append(amostras[i].t); acima = a }
         }
         let nova: SituacaoDaLuz
-        if maior - menor > 0.2 && viradas >= 2 { nova = .piscando }
-        else if menor > 0.55 { nova = .acesa }
-        else if maior < 0.35 { nova = .apagada }
-        else { nova = situacao == .procurando ? .procurando : situacao }
-        // Só muda depois de se manter por meio segundo, para não falar a cada oscilação.
+        let pisca = maior - menor > 0.2 && viradas.count >= 2 && t - (viradas.last ?? 0) < 2.5
+        if pisca {
+            let intervalos = zip(viradas.dropFirst(), viradas).map { $0 - $1 }.sorted()
+            let meioCiclo = intervalos[intervalos.count / 2]
+            nova = meioCiclo < 0.6 ? .piscandoRapido : .piscandoDevagar
+        } else {
+            let recentes = amostras.filter { t - $0.t <= 2 }.map(\.v)
+            let menorRecente = recentes.min() ?? 0, maiorRecente = recentes.max() ?? 0
+            if menorRecente > 0.55 { nova = .acesa }
+            else if maiorRecente < 0.35 { nova = .apagada }
+            else { nova = situacao == .procurando ? .procurando : situacao }
+        }
+        // Só muda depois de um terço de segundo estável, para não falar a cada oscilação.
         if nova != candidata { candidata = nova; desde = t }
-        if nova != situacao && t - desde >= 0.5 {
+        if nova != situacao && t - desde >= 0.35 {
             situacao = nova
+            ultimoAviso = t
             UIAccessibility.post(notification: .announcement, argument: nova.rawValue)
+        } else if situacao != .procurando && t - ultimoAviso >= 3 {
+            // Repete a situação a cada 3 segundos, para quem não vê a luz acompanhar sem esperar uma mudança.
+            ultimoAviso = t
+            UIAccessibility.post(notification: .announcement, argument: situacao.rawValue)
         }
     }
 }
@@ -169,28 +186,4 @@ final class TomDeBrilho: @unchecked Sendable {
 
     func definir(brilho: Double) { frequencia = 200 + brilho * 1000 }
     func parar() { motor.stop() }
-}
-
-/// Tela de verificação da luz: a câmera fica apontada para a lâmpada e a situação é anunciada.
-struct VerificarLuzView: View {
-    @StateObject private var detector = DetectorDeLuz()
-
-    var body: some View {
-        List {
-            Section("Verificar a luz") {
-                Text("Aponte a câmera de trás para a lâmpada, a uns 50 centímetros. O app diz quando a luz está apagada, acesa ou piscando. O tom fica mais agudo quanto mais forte a luz.")
-                    .foregroundColor(Cor.suave)
-                Text(detector.situacao.rawValue).font(.title3).foregroundColor(Cor.texto)
-                    .accessibilityAddTraits(.updatesFrequently)
-                if detector.semPermissao {
-                    Text("Sem permissão da câmera. Permita o acesso em Ajustes do iPhone, Privacidade e Segurança, Câmera.").foregroundColor(Cor.suave)
-                }
-                Button(detector.tomLigado ? "Desligar o tom" : "Ligar o tom") { detector.alternarTom() }.botaoStudio(.secundario)
-            }.grupoStudio()
-        }
-        .temaStudio()
-        .navigationTitle("Verificar a luz")
-        .task { await detector.iniciar() }
-        .onDisappear { detector.parar() }
-    }
 }

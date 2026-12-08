@@ -4,6 +4,7 @@ Registro dos recursos do StudioLibre, do mais recente ao mais antigo. Cada recur
 
 ## 2026-12-07
 
+- Studio Jackbridge (iPhone): na tela de pareamento de lâmpadas, um botão liga e desliga a câmera que diz se a luz está apagada, piscando rápido, piscando devagar ou acesa, e repete a situação a cada poucos segundos. A tela separada de verificação deixou de existir.
 - Studio Jackbridge (iPhone): o pareamento de lâmpadas Wi-Fi passa a usar a rede própria da lâmpada (ela pisca devagar), que funciona no iPhone sem autorização extra da Apple; o iPhone pede permissão para entrar na rede da lâmpada durante o pareamento.
 - Studio Jackbridge (iPhone): a entrada na conta Xiaomi passa a continuar na própria janela de verificação depois do código de segurança, com o botão Concluí a verificação, para obter a chave e o token sem depender de nova tentativa.
 - Studio Health (Android): o app passa a pedir a entrada com a conta Microsoft, a mesma dos outros apps (a confirmação é feita no autenticador, no navegador), e o menu Conta segue o padrão: nome, e-mail e papel, e depois Notificações, Perfil, Novidades e Ajuda. Perfil traz o nome preferido, sexo biológico, identidade de gênero e data de nascimento antes das informações de saúde; Ajuda traz as perguntas frequentes e um formulário de mensagem ao suporte, com protocolo.

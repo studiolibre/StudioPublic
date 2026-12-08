@@ -50,5 +50,14 @@
       "O pareamento de lâmpadas Wi-Fi passa a usar a rede própria da lâmpada (ela pisca devagar), o que funciona no iPhone sem depender de autorização extra. O iPhone pede permissão para entrar na rede SmartLife durante o pareamento."
     ],
     "tipo": "correcao"
+  },
+  {
+    "id": 6,
+    "data": "2026-12-07",
+    "titulo": "Verificação da luz no pareamento",
+    "itens": [
+      "Na tela de pareamento de lâmpadas, um botão liga e desliga a câmera que diz se a luz está apagada, piscando rápido, piscando devagar ou acesa, repetindo a situação a cada poucos segundos."
+    ],
+    "tipo": "recurso"
   }
 ]
