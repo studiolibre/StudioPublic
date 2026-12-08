@@ -294,7 +294,7 @@ struct DetalheDaLampadaTuya: View {
                         Slider(value: $brilho, in: 5...100, step: 5)
                             .accessibilityLabel("Brilho")
                             .accessibilityValue("\(Int(brilho)) por cento")
-                            .onChange(of: brilho) { _, novo in
+                            .onChange(of: brilho) { novo in
                                 envioBrilho?.cancel()
                                 envioBrilho = Task { try? await Task.sleep(nanoseconds: 600_000_000); if !Task.isCancelled { tuya.definirBrilho(l, Int(novo)) } }
                             }
@@ -319,7 +319,7 @@ struct DetalheDaLampadaTuya: View {
                             Slider(value: $matiz, in: 0...350, step: 10)
                                 .accessibilityLabel("Ajuste fino da cor")
                                 .accessibilityValue(CoresDaLampada.nomeDoMatiz(Int(matiz)))
-                                .onChange(of: matiz) { _, novo in
+                                .onChange(of: matiz) { novo in
                                     envioMatiz?.cancel()
                                     envioMatiz = Task { try? await Task.sleep(nanoseconds: 600_000_000); if !Task.isCancelled { tuya.definirCor(l, matiz: Int(novo), saturacao: max(l.saturacao ?? 100, 50)) } }
                                 }
@@ -328,7 +328,7 @@ struct DetalheDaLampadaTuya: View {
                             Slider(value: $temperatura, in: 0...100, step: 10)
                                 .accessibilityLabel("Temperatura do branco")
                                 .accessibilityValue(CoresDaLampada.nomeDoBranco(Int(temperatura)))
-                                .onChange(of: temperatura) { _, novo in
+                                .onChange(of: temperatura) { novo in
                                     envioTemperatura?.cancel()
                                     envioTemperatura = Task { try? await Task.sleep(nanoseconds: 600_000_000); if !Task.isCancelled { tuya.definirTemperatura(l, Int(novo)) } }
                                 }
