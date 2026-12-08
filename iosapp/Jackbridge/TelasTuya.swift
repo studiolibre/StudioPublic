@@ -436,6 +436,9 @@ struct DiagnosticoDaLampadaView: View {
                     copiado = true
                 }.botaoStudio(.secundario).listRowBackground(Color.clear)
             }
+            Section {
+                NavigationLink("Testes de modos") { TestesDeModosView(lampada: lampada) }
+            }.grupoStudio()
             Section("O que a lâmpada informa") {
                 ForEach(Array(linhas.enumerated()), id: \.offset) { _, l in Text(l).foregroundColor(Cor.texto) }
             }.grupoStudio()

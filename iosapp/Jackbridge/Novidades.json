@@ -261,5 +261,14 @@
    "Na tela da lâmpada, Cenas oferece efeitos prontos em que as cores mudam sozinhas: Pôr do sol, Oceano, Respiração, Aurora e Festa. O efeito roda na própria lâmpada."
   ],
   "tipo": "recurso"
+ },
+ {
+  "id": 29,
+  "data": "2026-12-08",
+  "titulo": "Testes de modos no diagnóstico",
+  "itens": [
+   "No Diagnóstico da lâmpada, a tela Testes de modos envia tentativas para modos ainda sem formato confirmado (vela, ritmo e agendamentos) e guarda o resultado de cada uma em um registro que pode ser copiado."
+  ],
+  "tipo": "correcao"
  }
 ]

@@ -473,6 +473,53 @@ final class Tuya: NSObject, ObservableObject, ThingSmartActivatorDelegate, Thing
         publicar(id, dps)
     }
 
+    // MARK: Testes de modos sem formato confirmado
+
+    /// Valores atuais por código de comando, para comparar antes e depois de um teste.
+    private func fotografia(_ m: ThingSmartDeviceModel) -> [String: String] {
+        var r: [String: String] = [:]
+        let dps = m.dps ?? [:]
+        for s in m.schemaArray ?? [] {
+            guard let c = s.code, let d = s.dpId, let v = dps[d] else { continue }
+            r[c] = "\(v)"
+        }
+        return r
+    }
+
+    /// Número, direção e tipo do comando, como a lâmpada informa.
+    func descricaoDoComando(_ id: String, _ codigo: String) -> String {
+        guard let (m, _) = dpsDe(id), let s = m.schemaArray?.first(where: { $0.code == codigo }) else { return "a lâmpada não informa esse comando" }
+        var partes = ["número \(s.dpId ?? "?")", s.mode ?? "?"]
+        let nome = NSSelectorFromString("type")
+        if s.responds(to: nome), let t = s.value(forKey: "type") { partes.append("tipo \(t)") }
+        if let p = s.property as? NSObject, p.responds(to: nome), let t = p.value(forKey: "type") { partes.append("propriedade \(t)") }
+        return partes.joined(separator: ", ")
+    }
+
+    func aceitaComando(_ id: String, _ codigo: String) -> Bool { dpsDe(id).map { dpId($0.m, codigo) != nil } ?? false }
+
+    /// Envia um valor de teste e, três segundos depois, conta o que mudou na lâmpada.
+    func enviarTeste(_ id: String, codigo: String, valor: String, fim: @escaping (String) -> Void) {
+        guard let (m, _) = dpsDe(id), let d = dpId(m, codigo) else { fim("A lâmpada não informa o comando \(codigo)."); return }
+        let antes = fotografia(m)
+        ThingSmartDevice(deviceId: id)?.publishDps([d: valor], success: { [weak self] in
+            DispatchQueue.main.asyncAfter(deadline: .now() + 3) {
+                guard let self = self, let (m2, _) = self.dpsDe(id) else { fim("Aceito pela lâmpada, sem leitura depois."); return }
+                let depois = self.fotografia(m2)
+                let mudou = depois.sorted(by: { $0.key < $1.key }).filter { antes[$0.key] != $0.value }.map { "\($0.key): \(antes[$0.key] ?? "sem valor") para \($0.value)" }
+                let resumo = mudou.isEmpty ? "nenhum valor mudou em 3 segundos" : "mudou " + mudou.joined(separator: "; ")
+                fim("Aceito pela lâmpada; \(resumo); valor de \(codigo) agora: \(depois[codigo] ?? "sem valor").")
+            }
+        }, failure: { e in
+            DispatchQueue.main.async { fim("Recusado pela lâmpada: " + (e?.localizedDescription ?? "sem descrição do erro") + ".") }
+        })
+    }
+
+    func identificacao(_ id: String) -> String {
+        guard let (m, _) = dpsDe(id) else { return "lâmpada não encontrada" }
+        return "\(m.name ?? "sem nome"), produto \(m.productId ?? "desconhecido")"
+    }
+
     func renomear(_ l: LampadaTuya, _ nome: String) {
         let novo = nome.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !novo.isEmpty else { aviso = "Digite um nome para a lâmpada."; return }

@@ -4,6 +4,7 @@ Registro dos recursos do StudioLibre, do mais recente ao mais antigo. Cada recur
 
 ## 2026-12-08
 
+- Studio Jackbridge (iPhone): a tela Testes de modos, no diagnóstico da lâmpada, envia tentativas de formato para vela, ritmo e agendamentos e grava o resultado de cada uma em um registro copiável.
 - Studio Jackbridge (iPhone): cenas prontas na lâmpada Wi-Fi (Pôr do sol, Oceano, Respiração, Aurora e Festa), com as cores mudando na própria lâmpada.
 - Studio Jackbridge (iPhone): rotinas Dormir e Acordar programadas na própria lâmpada Wi-Fi, com horário, dias da semana e duração da mudança gradual.
 - Studio Jackbridge (iPhone): ajustes da lâmpada Wi-Fi: temporizador para desligar, comportamento ao religar na tomada e tempo de acender e apagar, mostrando só o que cada lâmpada oferece.
