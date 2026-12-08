@@ -143,5 +143,14 @@
       "Quando a busca por Bluetooth termina sem achar uma lâmpada para parear, o app diz quantos aparelhos Tuya viu e quantos já estavam ativados, e atualiza a lista de lâmpadas."
     ],
     "tipo": "correcao"
+  },
+  {
+    "id": 16,
+    "data": "2026-12-08",
+    "titulo": "Mensagem correta quando a lâmpada não confirma",
+    "itens": [
+      "Se a lâmpada recebe a rede por Bluetooth mas não confirma a conexão, o app agora diz isso, com o tempo esperado e o que conferir, em vez de dizer que não achou a lâmpada. O tempo de espera da confirmação passou a contar a partir do envio da rede."
+    ],
+    "tipo": "correcao"
   }
 ]

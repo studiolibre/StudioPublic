@@ -233,24 +233,41 @@ final class Tuya: NSObject, ObservableObject, ThingSmartActivatorDelegate, Thing
         pareando = false
     }
 
+    private func reiniciarVigiaDoBluetooth(_ segundos: TimeInterval) {
+        vigia?.invalidate()
+        vigia = Timer.scheduledTimer(withTimeInterval: segundos, repeats: false) { [weak self] _ in
+            DispatchQueue.main.async { self?.fimDoTempoDoBluetooth() }
+        }
+    }
+
+    private func fimDoTempoDoBluetooth() {
+        guard pareando else { return }
+        do {
+            let enviando = self.bluetoothEmPareamento
+            let seg = Int(Date().timeIntervalSince(self.inicioDoBluetooth))
+            let etapa = self.etapaDoBluetooth
+            let lampada = self.descricaoDaLampadaBLE
+            self.encerrarPareamento()
+            self.home?.syncHomeDeviceList(success: { self.atualizarLista() }, failure: { _ in })
+            if enviando {
+                self.statusPareamento = "A lâmpada foi encontrada e a rede foi enviada, mas ela não confirmou a conexão em \(seg) segundos (\(etapa.isEmpty ? "sem etapa informada" : etapa); \(lampada)). Se a lâmpada parou de piscar, ela pode ter entrado na rede: confira a aba Lâmpadas. Se continua piscando, ela não conseguiu entrar no Wi-Fi: confira o nome e a senha da rede de 2,4 GHz e se o roteador aceita aparelhos novos (sem filtro de endereço e com WPA2)."
+                UIAccessibility.post(notification: .announcement, argument: self.statusPareamento)
+                return
+            }
+            let ativas = self.vistasPorBluetooth.values.filter { $0 }.count
+            let vistas = self.vistasPorBluetooth.count
+            let visto = vistas == 0 ? "Nenhum aparelho Tuya foi visto por Bluetooth." : "Foram vistos \(vistas) aparelhos Tuya por Bluetooth, \(ativas) já ativados (se a lâmpada já foi ativada, ela aparece na aba Lâmpadas ou precisa ser reiniciada: ligue e desligue três vezes até piscar)."
+            self.statusPareamento = "A busca por Bluetooth terminou sem encontrar uma lâmpada para parear. \(visto) Confirme que o Bluetooth do iPhone está ligado e que o Jackbridge tem permissão, que a lâmpada pisca e que não está ligada a outro app; depois tente de novo."
+            UIAccessibility.post(notification: .announcement, argument: self.statusPareamento)
+        }
+    }
+
     /// Pareamento por Bluetooth: o iPhone encontra a lâmpada que ainda não foi configurada e entrega a ela a rede Wi-Fi da casa.
     func parearPorBluetooth(rede: String, senha: String) {
         guard let casaId = home?.homeId else { statusPareamento = "A casa da conta ainda não carregou."; return }
         redePendente = (rede, senha)
         pareando = true; statusPareamento = "Procurando a lâmpada por Bluetooth. Mantenha-a acesa, piscando, perto do iPhone."
-        vigia?.invalidate()
-        vigia = Timer.scheduledTimer(withTimeInterval: 120, repeats: false) { [weak self] _ in
-            DispatchQueue.main.async {
-                guard let self, self.pareando else { return }
-                self.encerrarPareamento()
-                self.home?.syncHomeDeviceList(success: { self.atualizarLista() }, failure: { _ in })
-                let ativas = self.vistasPorBluetooth.values.filter { $0 }.count
-                let vistas = self.vistasPorBluetooth.count
-                let visto = vistas == 0 ? "Nenhum aparelho Tuya foi visto por Bluetooth." : "Foram vistos \(vistas) aparelhos Tuya por Bluetooth, \(ativas) já ativados (se a lâmpada já foi ativada, ela aparece na aba Lâmpadas ou precisa ser reiniciada: ligue e desligue três vezes até piscar)."
-                self.statusPareamento = "A busca por Bluetooth terminou sem encontrar uma lâmpada para parear. \(visto) Confirme que o Bluetooth do iPhone está ligado e que o Jackbridge tem permissão, que a lâmpada pisca e que não está ligada a outro app; depois tente de novo."
-                UIAccessibility.post(notification: .announcement, argument: self.statusPareamento)
-            }
-        }
+        reiniciarVigiaDoBluetooth(120)
         casaDoBluetooth = casaId
         vistasPorBluetooth = [:]
         bluetoothAtivo = true
@@ -290,6 +307,7 @@ final class Tuya: NSObject, ObservableObject, ThingSmartActivatorDelegate, Thing
             self.statusPareamento = "Lâmpada encontrada por Bluetooth. Entregando a rede Wi-Fi a ela."
             UIAccessibility.post(notification: .announcement, argument: self.statusPareamento)
             ThingSmartBLEManager.sharedInstance().stopListening(true)
+            self.reiniciarVigiaDoBluetooth(110)
             self.configurarPorBluetooth(uuid: uuid, productId: pid, rede: r, plugPlay: false)
         }
     }
