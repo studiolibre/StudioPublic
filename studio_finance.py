@@ -66,7 +66,7 @@ import studio_finance_planilhas as hfp  # noqa: E402  (páginas de planilhas, in
 import studio_perguntar as perguntar  # noqa: E402
 import studio_avisos as avisos_mod  # noqa: E402  (avisos e análises ficam aqui, na subaba Alertas; nunca no app Notas)
 import financas_nucleo as fn  # noqa: E402
-import studiolibre_design as design  # noqa: E402  (padrão de interface: link lê, botão age)
+import studiolibre_design_system as design  # noqa: E402  (padrão de interface: link lê, botão age)
 import studio_paginacao as paginacao  # noqa: E402  (paginação em botões, igual no News e no Notas)
 import studio_continuidade  # noqa: E402
 import studio_lab as nuvem  # noqa: E402  (login, senha, código de 6 dígitos e sessões: o mesmo do painel Lab)
@@ -120,7 +120,7 @@ button{margin:.3rem .3rem .3rem 0;padding:.5rem 1rem;font-size:1em}
 form.linha{display:inline}.sub{color:inherit;opacity:.85}
 td form.lim{display:flex;flex-wrap:wrap;gap:.4rem;align-items:center}td form.lim input{width:8rem;margin:0}td form.lim button{margin:0}
 """
-CSS += design.tom("finance")  # tom do aplicativo dentro da família de cores (studiolibre_design.ACENTOS_APP)
+CSS += design.tom("finance")  # tom do aplicativo dentro da família de cores (studiolibre_design_system.ACENTOS_APP)
 
 # Abas e subabas. Cada grupo é (chave, nome da aba, [(rota, nome da subaba)]); a aba aponta para a primeira subaba. Um grupo com uma subaba só não mostra subabas.
 # Extratos ganha Contas e Patrimônio nasce quando há dados (ver `estrutura`). Rotas que não aparecem aqui ficam ligadas a uma subaba por `ALIASES`.
@@ -185,7 +185,7 @@ def pagina(titulo: str, corpo: str, sess: dict = None) -> bytes:
             perguntar_html = ""
         grupos = estrutura(banco())
         grupo, sub = localizar(grupos, sess.get("atual", "/"))
-        em_ajustes = bool(grupo) and grupo[0] == "ajustes"   # Ajustes é botão no topo, à direita, e não aba (padrão do Studio Design)
+        em_ajustes = bool(grupo) and grupo[0] == "ajustes"   # Ajustes é botão no topo, à direita, e não aba (padrão do Design System)
         itens_nav = [(g[2][0][0], g[1]) for g in grupos if g[0] != "ajustes"]
         atual = "" if em_ajustes else (grupo[2][0][0] if grupo else "")
         ajustes_html = design.botao("/regras", "Ajustes", atual=em_ajustes)

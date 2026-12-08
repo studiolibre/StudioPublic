@@ -187,7 +187,7 @@ def executar(c) -> dict:
 
 
 def formulario(csrf: str) -> str:
-    from studiolibre_design import forms
+    from studiolibre_design_system import forms
     c = cid.cfg(CHAVE)
     cofre = ("A credencial está guardada no cofre deste computador. Deixe a senha em branco para mantê-la." if cid.tem_segredo("mni_senha")
              else "Informe o CPF ou CNPJ e a senha do seu cadastro no sistema do tribunal.")

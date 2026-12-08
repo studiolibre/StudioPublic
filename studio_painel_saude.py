@@ -59,7 +59,7 @@ def carregar_env() -> None:
 carregar_env()
 
 import studio_banco as banco  # noqa: E402
-import studiolibre_design as design  # noqa: E402  (padrão de interface: link lê, botão age)
+import studiolibre_design_system as design  # noqa: E402  (padrão de interface: link lê, botão age)
 import studio_lab as nuvem  # noqa: E402  (login, senha, código de 6 dígitos e sessões: o mesmo do painel Lab)
 import studio_saude as saude  # noqa: E402  (as análises)
 import studio_perguntar as perguntar  # noqa: E402  (campo Perguntar, só com o modelo local)
@@ -96,7 +96,7 @@ main h1{line-height:1.25;margin-top:1rem}h2{line-height:1.3;margin:1.6rem 0 .3re
 .atras{color:var(--erro);font-weight:700}
 .botao{display:inline-block;padding:.7rem 1.2rem;border:2px solid currentColor;border-radius:.5rem;font-weight:700;text-decoration:none}
 """
-CSS += design.tom("health")  # tom do aplicativo dentro da família de cores (studiolibre_design.ACENTOS_APP)
+CSS += design.tom("health")  # tom do aplicativo dentro da família de cores (studiolibre_design_system.ACENTOS_APP)
 
 # Portal de saúde: cada aba responde a uma pergunta do usuário e agrupa o que é do mesmo assunto; a subaba nunca repete o nome da aba.
 #   Resumo          como estou, por período (hoje, dia a dia, semana, tendências); a página Hoje abre com o que pede atenção
@@ -802,7 +802,7 @@ def pagina(titulo: str, corpo: str, sess: dict = None, atual: str = "", recarreg
     ajustes_html = ""
     if sess:
         grupo, sub = localizar(atual)
-        em_ajustes = bool(grupo) and grupo[0] == "ajustes"   # Ajustes é botão no topo, à direita, e não aba (padrão do Studio Design)
+        em_ajustes = bool(grupo) and grupo[0] == "ajustes"   # Ajustes é botão no topo, à direita, e não aba (padrão do Design System)
         a = "" if (em_ajustes or not grupo) else grupo[2][0][0]
         ajustes_html = design.botao("/perfil", "Ajustes", atual=em_ajustes)
         nav = "" if em_ajustes else design.nav_abas(SECOES, a, "Seções do Studio Health")

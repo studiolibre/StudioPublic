@@ -60,7 +60,7 @@ import studio_lab as nuvem  # noqa: E402  (login, senha, código de 6 dígitos e
 import studio_cfmonitor as cfmonitor  # noqa: E402
 import studio_config as config  # noqa: E402
 import studio_config_ajuda as ajuda  # noqa: E402
-import studiolibre_design as design  # noqa: E402
+import studiolibre_design_system as design  # noqa: E402
 import studio_kuma as kuma  # noqa: E402
 import studio_nuvempainel as nuvempainel  # noqa: E402
 import studio_servicos as servicos  # noqa: E402
@@ -179,8 +179,8 @@ def completar(pasta: str, linha: str) -> dict:
     return {"inicio": inicio, "palavra_nova": d_tipado + novo, "opcoes": [n + ("/" if e_ else "") for n, e_ in itens]}
 
 
-SECOES = [("/", "Resumo"), ("/terminal", "Terminal"), ("/servicos", "Serviços"), ("/usuarios", "Usuários"), ("/nuvem", "Nuvem")]   # no máximo 5 abas (Studio Design)
-# Abas com subabas: a rota de cada subaba aponta para a aba de cima a que pertence (lista de abas enxuta do Studio Design).
+SECOES = [("/", "Resumo"), ("/terminal", "Terminal"), ("/servicos", "Serviços"), ("/usuarios", "Usuários"), ("/nuvem", "Nuvem")]   # no máximo 5 abas (Design System)
+# Abas com subabas: a rota de cada subaba aponta para a aba de cima a que pertence (lista de abas enxuta do Design System).
 SUBABAS = {"/nuvem": [("/nuvem", "Continuidade"), ("/monitor", "Consumo de IA")],
            "/servicos": [("/servicos", "Ligar e desligar"), ("/manutencao", "Manutenção")]}
 ABA_DE = {r: aba for aba, itens in SUBABAS.items() for r, _ in itens}
@@ -1047,7 +1047,7 @@ def pagina(titulo: str, corpo: str, sess: dict = None, atual: str = "", nonce: s
     nav = sair = ajustes_html = ""
     if sess:
         sair = (f'<form class="linha" method="post" action="/sair"><input type="hidden" name="csrf" value="{e(sess["csrf"])}"><button type="submit">Sair</button></form>')
-        em_ajustes = atual in dict(AJUSTES)   # Ajustes é botão no topo, à direita, e não aba (padrão do Studio Design)
+        em_ajustes = atual in dict(AJUSTES)   # Ajustes é botão no topo, à direita, e não aba (padrão do Design System)
         ajustes_html = design.botao("/ajustes", "Ajustes", atual=em_ajustes)
         if em_ajustes:
             nav = " "

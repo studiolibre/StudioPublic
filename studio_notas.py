@@ -50,7 +50,7 @@ for _k in [k for k in os.environ if k.startswith("STUDIO_BIBLIOTECA_")]:  # idem
     os.environ.setdefault("STUDIO_NOTAS_" + _k[len("STUDIO_BIBLIOTECA_"):], os.environ[_k])
 
 import studio_lab as nuvem  # noqa: E402  (login, senha, código de 6 dígitos e sessões: o mesmo do painel Lab)
-import studiolibre_design as design  # noqa: E402  (padrão de interface: link lê, botão age)
+import studiolibre_design_system as design  # noqa: E402  (padrão de interface: link lê, botão age)
 import studio_paginacao as paginacao  # noqa: E402  (paginação em botões, igual no News e no Notas)
 
 VAULT = Path(os.environ.get("STUDIO_VAULT_DIR", str(studio_pastas.brain(PROJECT_DIR)))).expanduser()

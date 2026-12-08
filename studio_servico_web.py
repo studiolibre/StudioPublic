@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Base web dos serviços novos do StudioLibre (Trading, Board): login, sessão, CSRF, páginas no Studio Design, Ajustes, Perguntar e multipart.
+"""Base web dos serviços novos do StudioLibre (Trading, Board): login, sessão, CSRF, páginas no Design System, Ajustes, Perguntar e multipart.
 
 Cada serviço descreve a si mesmo com `Config` (abas e subabas, Ajustes, rotas GET e POST, rotas antigas com 301, texto do Perguntar) e chama `servir(cfg)`.
 Segurança: só 127.0.0.1 (HEIMDALL_<X>_HOST), só nomes de site permitidos, login por senha e código de 6 dígitos ou Cloudflare Access, CSRF em todo POST,
@@ -23,7 +23,7 @@ import contextlib
 
 import studio_ajuda as ajuda
 import studio_banco as banco
-import studiolibre_design as design
+import studiolibre_design_system as design
 import studio_lab as nuvem
 import studio_perguntar as perguntar
 import studio_pessoas as pessoas
@@ -107,7 +107,7 @@ class Config:
         self.inicio = inicio   # func(ctx) -> rota: para onde a raiz leva (padrão: a primeira aba); a ordem das abas não muda
         self.aviso_rodape = aviso_rodape   # texto único no rodapé de toda página com sessão (ex.: aviso de que o serviço não dá parecer)
         self.pertence = pertence or {}   # {rota que não é aba: rota da aba a destacar}, como /documento dentro de Documentos
-        assert len(abas) <= design.MAX_ABAS, "mais abas do que o Studio Design permite"
+        assert len(abas) <= design.MAX_ABAS, "mais abas do que o Design System permite"
         self.prefixo = f"STUDIO_{PREFIXO_DO_SERVICO.get(chave, chave.upper())}_"
 
     def rotas_abas(self) -> list:
@@ -150,7 +150,7 @@ def _grupo_da_rota(cfg: Config, rota: str):
 
 
 def pagina(cfg: Config, titulo: str, corpo: str, sess: dict = None, rota: str = "", nonce: str = "", script_publico: str = "") -> bytes:
-    """Página no Studio Design: abas de cima (grupos), subabas do grupo, botão Ajustes (tela sem abas de cima) e rodapé."""
+    """Página no Design System: abas de cima (grupos), subabas do grupo, botão Ajustes (tela sem abas de cima) e rodapé."""
     nav = sair = abas_js = ajustes_html = busca_html = nota_html = ""
     conteudo = f"<h1>{e(titulo)}</h1>{corpo}"
     if sess:

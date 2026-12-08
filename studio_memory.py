@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Studio Board: acervo de documentos pesquisáveis (envio, leitura de texto com OCR, etiquetas e busca).
 
-Telas no Studio Design, sobre `studio_servico_web.py`; os dados ficam em `studio_memory_dados.py`.
+Telas no Design System, sobre `studio_servico_web.py`; os dados ficam em `studio_memory_dados.py`.
 Abas: Documentos (Pesquisar, Recentes, A revisar, Enviar), Organização (Etiquetas, Tipos), Conexões (E-mail, Nuvem, Apps) e Notas. Ajustes: Estado, Lixeira, Ajuda.
 A pasta de entrada não tem aba: o grupo com o botão Importar agora aparece em Enviar só quando há arquivos esperando (a rota antiga /entrada redireciona para /enviar).
 
@@ -18,7 +18,7 @@ import studio_servico_web as web
 
 web.carregar_env("STUDIO_BOARD_")
 
-import studiolibre_design as design  # noqa: E402
+import studiolibre_design_system as design  # noqa: E402
 import studio_board_notas as board_notas  # noqa: E402
 import studio_memory_dados as dados  # noqa: E402
 import studio_paginacao as pag  # noqa: E402

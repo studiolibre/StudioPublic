@@ -54,7 +54,7 @@ from urllib.parse import parse_qs, quote, urlencode, urlparse
 
 PROJECT_DIR = Path(__file__).resolve().parent
 sys.path.insert(0, str(PROJECT_DIR))
-import studiolibre_design as design  # noqa: E402  (padrão de interface: link lê, botão age)
+import studiolibre_design_system as design  # noqa: E402  (padrão de interface: link lê, botão age)
 import studio_perguntar as perguntar  # noqa: E402  (campo Perguntar; importa só studio_nuvem e studio_pessoas)
 
 
@@ -395,7 +395,7 @@ def como_json(obj) -> str:
 # ----------------------------------------------------------------------------------------
 e = html.escape
 
-CSS = design.CSS  # tudo de aparência mora no studiolibre_design.py
+CSS = design.CSS  # tudo de aparência mora no studiolibre_design_system.py
 
 # ----------------------------------------------------------------------------------------
 # Marca (a mesma do site studiolibre.io: ponte de seis faixas com um olho dourado). Todos os sites com login usam estas peças.
@@ -452,7 +452,7 @@ def pagina(titulo: str, corpo: str, sess: dict = None, logado: bool = True) -> b
             f'<main id="principal">{design.agrupar_formularios(conteudo)}</main>{design.rodape(servico="lab")}{scripts}</body></html>').encode("utf-8")
 
 
-# No máximo 5 abas (Studio Design): Lambda e Glue ficam juntas, como subabas de Processamento.
+# No máximo 5 abas (Design System): Lambda e Glue ficam juntas, como subabas de Processamento.
 NAV_CLOUD = [("/", "Início"), ("/s3", "S3"), ("/lambda", "Processamento"), ("/athena", "Athena"), ("/console", "Console")]
 SUBABAS_PROCESSAMENTO = [("/lambda", "Lambda"), ("/glue", "Glue")]
 

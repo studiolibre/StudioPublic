@@ -473,7 +473,7 @@ def executar(c) -> dict:
 
 
 def formulario(csrf: str) -> str:
-    from studiolibre_design import forms, lists
+    from studiolibre_design_system import forms, lists
     c = cid.cfg(CHAVE)
     action = f"/ajustes/fontes/{ROTA}"
     est = cid.estado(sys.modules[__name__])

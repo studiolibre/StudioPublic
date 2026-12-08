@@ -57,7 +57,7 @@ def carregar_env() -> None:
 
 carregar_env()
 
-import studiolibre_design as design  # noqa: E402  (padrão de interface: link lê, botão age)
+import studiolibre_design_system as design  # noqa: E402  (padrão de interface: link lê, botão age)
 import studio_lab as nuvem  # noqa: E402  (login, senha, código de 6 dígitos e sessões: o mesmo do painel Lab)
 
 HOST = os.environ.get("STUDIO_JOGOS_HOST", "127.0.0.1")
@@ -180,7 +180,7 @@ CATALOGO += [
 # Categorias: (id, título, descrição, jogos). A página inicial lista as categorias e cada uma tem a sua página com os jogos.
 CATEGORIAS = [
     # Nomes de uma palavra, em ordem alfabética. Cinco categorias ocupam as 5 posições de abas; com os jogos extras de terceiros passam de 5 itens e o menu Mais
-    # (quinta posição) guarda as duas últimas (Studio Design: nunca mais de 5 posições).
+    # (quinta posição) guarda as duas últimas (Design System: nunca mais de 5 posições).
     ("acao", "Ação", "Jogos de reflexo e movimento. O som ajuda a jogar: melhor com fones de ouvido.", ["arqueiro", "labirinto", "vilarejo"]),
     ("aventuras", "Aventuras", "Histórias em que você digita comandos e explora.", ["aventura", "relogios", "templo", "orion", "caverna", "escolhas"]),
     ("cassino", "Cassino", "Jogos de azar e de cartas, só com créditos virtuais.", ["poker", "blackjack", "bacara", "caribenho", "cacaniqueis", "roleta"]),
@@ -235,7 +235,7 @@ main h1{line-height:1.25;margin-top:1rem}h2{line-height:1.3;margin:1.6rem 0 .3re
 #jogo button{margin:.3rem .3rem .3rem 0;padding:.6rem 1rem;font-size:1em}
 #historico{padding-left:1.4rem}#quadro{list-style:none;padding:0}
 """
-CSS += design.tom("games")  # tom do aplicativo dentro da família de cores (studiolibre_design.ACENTOS_APP)
+CSS += design.tom("games")  # tom do aplicativo dentro da família de cores (studiolibre_design_system.ACENTOS_APP)
 
 
 def nav_jogos() -> list:

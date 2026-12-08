@@ -56,7 +56,7 @@ def carregar_env() -> None:
 carregar_env()
 
 import studio_lab as nuvem  # noqa: E402  (login e sessões: o mesmo do painel Lab)
-import studiolibre_design as design  # noqa: E402
+import studiolibre_design_system as design  # noqa: E402
 import studio_learn_dados as dados  # noqa: E402
 import studio_learn_estudo as estudo  # noqa: E402
 import studio_learn_cards as cards  # noqa: E402
@@ -86,7 +86,7 @@ body{font-size:19px;line-height:1.7;max-width:50rem}main{overflow-wrap:anywhere}
 .meta{color:var(--suave);font-size:.9em}.lista{list-style:none;padding:0}.lista li{border-bottom:1px solid var(--linha);padding:.6rem 0}
 form.campos label{display:block;margin-top:.9rem;font-weight:700}form.campos input[type=text],form.campos select,form.campos input[type=file]{display:block;width:100%;max-width:30rem}
 """
-CSS += design.tom("learn")  # tom do aplicativo dentro da família de cores (studiolibre_design.ACENTOS_APP)
+CSS += design.tom("learn")  # tom do aplicativo dentro da família de cores (studiolibre_design_system.ACENTOS_APP)
 
 
 def plural(n: int, um: str, varios: str) -> str:
@@ -167,7 +167,7 @@ ROTAS_PERGUNTAR = re.compile(r"^/(temas|(estudos|licoes|exercicios|cards|progres
 
 
 def com_perguntar(sess: dict, corpo: str, tema: str = "") -> str:
-    """Campo Perguntar no fim do painel (Studio Design): o modelo responde só com os dados de estudo do tema, ou de todos na lista de temas."""
+    """Campo Perguntar no fim do painel (Design System): o modelo responde só com os dados de estudo do tema, ou de todos na lista de temas."""
     volta = sess.get("atual", "/") or "/"
     if not ROTAS_PERGUNTAR.match(volta):
         volta = href_aba(tema, "progresso") if tema else "/"
@@ -177,7 +177,7 @@ def com_perguntar(sess: dict, corpo: str, tema: str = "") -> str:
 
 
 def _grupo(form_html: str, legenda: str) -> str:
-    """Envolve os campos de um formulário num fieldset com legenda e dá ao formulário um id, para o leitor de tela anunciar o grupo e o foco voltar a ele (Studio Design)."""
+    """Envolve os campos de um formulário num fieldset com legenda e dá ao formulário um id, para o leitor de tela anunciar o grupo e o foco voltar a ele (Design System)."""
     ident = "f-" + re.sub(r"[^a-z0-9]+", "-", unicodedata.normalize("NFKD", legenda).encode("ascii", "ignore").decode().lower()).strip("-")
     abre = form_html.index(">") + 1
     cabeca = form_html[:abre].replace("<form ", '<form id="' + ident + '" ', 1)

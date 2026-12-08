@@ -87,7 +87,7 @@ carregar_env()
 import studio_banco as banco  # noqa: E402  (o banco pessoal)
 import studio_continuidade  # noqa: E402
 import studio_lab as nuvem  # noqa: E402  (login, senha, código de 6 dígitos e sessões: o mesmo do painel Lab)
-import studiolibre_design as design  # noqa: E402  (padrão de interface: link lê, botão age)
+import studiolibre_design_system as design  # noqa: E402  (padrão de interface: link lê, botão age)
 import studio_paginacao as paginacao  # noqa: E402  (paginação em botões, igual no News e no Notas)
 import studio_perguntar as perguntar  # noqa: E402  (campo Perguntar, só com o modelo local)
 
@@ -867,7 +867,7 @@ main h1{line-height:1.25;margin-top:1rem}h2{line-height:1.3;margin:0 0 .3rem;fon
 .so-leitor{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
 .falha{color:var(--erro);font-weight:700}
 """
-CSS += design.tom("news")  # tom do aplicativo dentro da família de cores (studiolibre_design.ACENTOS_APP)
+CSS += design.tom("news")  # tom do aplicativo dentro da família de cores (studiolibre_design_system.ACENTOS_APP)
 
 
 # ----------------------------------------------------------------------------------------
@@ -955,7 +955,7 @@ def pg_fontes(csrf: str) -> str:
 
 
 
-# Uma só seção de leitura (Notícias). O estado das fontes é estado técnico: fica em Ajustes, botão no topo (Studio Design).
+# Uma só seção de leitura (Notícias). O estado das fontes é estado técnico: fica em Ajustes, botão no topo (Design System).
 AJUSTES = "/estado"
 AJUSTES_ITENS = [("/estado", "Estado das fontes"), ("/fontes", "Fontes"), ("/ajuda", "Ajuda")]
 

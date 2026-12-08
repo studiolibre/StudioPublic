@@ -8,7 +8,7 @@ from urllib.parse import quote
 
 import studio_catalogo as catalogo
 from studio_memory_dados import ErroMemory
-import studiolibre_design as design
+import studiolibre_design_system as design
 import studio_notas as n
 import studio_paginacao as pag
 import studio_perguntar as perguntar

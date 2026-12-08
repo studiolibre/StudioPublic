@@ -9,7 +9,7 @@ from pathlib import Path
 import financas_nucleo as fn
 import financas_planilhas as fp
 import financas_pluggy_dados as pd
-import studiolibre_design as design
+import studiolibre_design_system as design
 
 e = lambda t: html.escape(str(t), quote=True)  # noqa: E731
 MAX_VISIVEIS = 500

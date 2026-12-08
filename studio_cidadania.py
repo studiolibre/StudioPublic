@@ -105,7 +105,7 @@ def editar(campos: dict, base: dict, compor: dict = None, simples: tuple = ()) -
 
 def ui_lista(chave: str, csrf: str, nome: str, linhas: list, vazio: str, formatar=None, destino: str = "") -> str:
     """Lista com um botão Remover (com confirmação) por item. `formatar(linha)` devolve (nome, detalhe); sem ela, o nome é a própria linha."""
-    from studiolibre_design import lists
+    from studiolibre_design_system import lists
     itens = []
     for linha in linhas:
         n, d = (formatar(linha) if formatar else (linha, ""))

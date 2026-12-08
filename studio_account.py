@@ -8,7 +8,7 @@ Segurança:
   2. No endereço público só atende quem trouxe o documento assinado do Access, conferido aqui (studio_cfaccess); sem ele, 403. Pela porta local (localhost)
      atende o dono do Mac: a página só tem nomes e links de serviços, nada guardado.
   3. /quem.json só devolve CORS (com cookies) para os sites listados em STUDIO_ACCOUNT_ORIGENS; para os outros, nada.
-  4. Só atende os nomes de site permitidos (STUDIO_ACCOUNT_HOSTS) e manda cabeçalhos de segurança; o único script é o do Studio Design (abas, confirmação, espera), liberado só pelo nonce da página.
+  4. Só atende os nomes de site permitidos (STUDIO_ACCOUNT_HOSTS) e manda cabeçalhos de segurança; o único script é o do Design System (abas, confirmação, espera), liberado só pelo nonce da página.
 
 Variáveis opcionais no .env: STUDIO_ACCOUNT_PORT (8018), STUDIO_ACCOUNT_HOST (127.0.0.1),
 STUDIO_ACCOUNT_HOSTS (account.studiolibre.io,localhost,127.0.0.1), STUDIO_ACCOUNT_ORIGENS (https://studiolibre.io,https://www.studiolibre.io).
@@ -52,7 +52,7 @@ carregar_env()
 import studio_lab as nuvem  # noqa: E402  (marca, cabeçalho com o menu Conta e a base dos servidores)
 import studio_conta as conta  # noqa: E402
 import studio_conta_info as info  # noqa: E402
-import studiolibre_design as design  # noqa: E402
+import studiolibre_design_system as design  # noqa: E402
 import studio_integracoes as integ  # noqa: E402
 import studio_ajuda as ajuda  # noqa: E402  (perguntas frequentes, suporte e políticas)
 import studio_apk as apk  # noqa: E402  (APK de teste do Android)

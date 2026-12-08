@@ -17,7 +17,7 @@ import studio_servico_web as web
 
 web.carregar_env("STUDIO_MINER_")
 
-import studiolibre_design as design  # noqa: E402
+import studiolibre_design_system as design  # noqa: E402
 import studio_links as links  # noqa: E402
 import studio_djen as djen  # noqa: E402
 import studio_miner_dados as dados  # noqa: E402
@@ -167,7 +167,7 @@ def post_inicio(ctx, campos, arquivos):
 
 
 def aj_cidadania(ctx) -> tuple:
-    from studiolibre_design import forms
+    from studiolibre_design_system import forms
     c = djen.configuracao()
     acao = "/ajustes/cidadania"
     procs = [djen.mascara_cnj(p) + (" @ " + c["proc_municipios"][p] if p in c["proc_municipios"] else "") for p in c["processos"]]

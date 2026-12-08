@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Ajuda e suporte do StudioLibre, em um lugar só (hospedado no Account): perguntas frequentes de todos os serviços, formulário de suporte
-e as páginas de Termos de Uso e de Privacidade, que o rodapé de todos os serviços liga (studiolibre_design.rodape).
+e as páginas de Termos de Uso e de Privacidade, que o rodapé de todos os serviços liga (studiolibre_design_system.rodape).
 
 Suporte: a mensagem recebe um protocolo, é gravada em db/suporte/mensagens.jsonl (permissão 600) e, se o envio de e-mail estiver configurado, segue para
 o endereço de suporte pelo Cloudflare Email Sending (POST /email/sending/send). Sem a configuração, a mensagem fica só gravada e a página diz isso.
@@ -19,7 +19,7 @@ import urllib.request
 from datetime import datetime
 from pathlib import Path
 
-import studiolibre_design as design
+import studiolibre_design_system as design
 
 AQUI = Path(__file__).resolve().parent
 e = html.escape
@@ -471,7 +471,7 @@ def _comandos_html() -> str:
 
 
 def _aviso(erro: str = "", aviso: str = "") -> str:
-    """Aviso de resultado no padrão do Studio Design (id aviso-pagina, classe erro ou ok)."""
+    """Aviso de resultado no padrão do Design System (id aviso-pagina, classe erro ou ok)."""
     return design.aviso_flash("erro", e(erro)) if erro else (design.aviso_flash("ok", e(aviso)) if aviso else "")
 
 

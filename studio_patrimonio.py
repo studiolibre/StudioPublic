@@ -158,7 +158,7 @@ def executar(c) -> dict:
 
 
 def formulario(csrf: str) -> str:
-    from studiolibre_design import forms
+    from studiolibre_design_system import forms
     c = cid.cfg(CHAVE)
     est = cid.estado(sys.modules[__name__])
     acao = f"/ajustes/fontes/{CHAVE}"

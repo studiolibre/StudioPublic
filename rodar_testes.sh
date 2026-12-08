@@ -17,7 +17,7 @@ cd "$(dirname "$0")" || exit 1
 # O módulo de interface fica no repositório privado (StudioPrivate, ao lado deste); os testes rodam numa cópia, então o caminho vai por variável.
 if [ -z "${STUDIO_PRIVADO:-}" ]; then
   for d in ../StudioPrivate ../studioprivate; do
-    [ -f "$d/pacote/studiolibre_design.py" ] && STUDIO_PRIVADO="$(cd "$d" && pwd)" && break
+    [ -f "$d/pacote/studiolibre_design_system.py" ] && STUDIO_PRIVADO="$(cd "$d" && pwd)" && break
   done
 fi
 export STUDIO_PRIVADO
