@@ -282,6 +282,16 @@ final class Tuya: NSObject, ObservableObject, ThingSmartActivatorDelegate, Thing
         comandarVarios(l, dps)
     }
 
+    func renomear(_ l: LampadaTuya, _ nome: String) {
+        let novo = nome.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !novo.isEmpty else { aviso = "Digite um nome para a lâmpada."; return }
+        ThingSmartDevice(deviceId: l.id)?.updateName(novo, success: { [weak self] in
+            self?.home?.syncHomeDeviceList(success: { self?.atualizarLista() }, failure: { _ in self?.atualizarLista() })
+        }, failure: { [weak self] e in
+            DispatchQueue.main.async { self?.aviso = self?.erro(e) ?? "" }
+        })
+    }
+
     func ligarTodas(_ ligada: Bool) {
         for l in lampadas where l.online && l.ligada != nil && l.ligada != ligada { ligar(l, ligada) }
     }

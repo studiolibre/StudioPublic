@@ -171,5 +171,14 @@
       "A janela de novidades passou a abrir sempre com o conteúdo, e, quando uma versão não traz nada digno de nota, mostra Correção de bugs e melhorias."
     ],
     "tipo": "recurso"
+  },
+  {
+    "id": 19,
+    "data": "2026-12-08",
+    "titulo": "Nome para cada lâmpada",
+    "itens": [
+      "Cada lâmpada pode receber um nome na própria tela (por exemplo, Sala ou Quarto). O nome aparece na lista, no estado falado e nos avisos."
+    ],
+    "tipo": "recurso"
   }
 ]

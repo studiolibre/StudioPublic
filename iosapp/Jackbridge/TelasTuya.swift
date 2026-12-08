@@ -271,6 +271,7 @@ struct DetalheDaLampadaTuya: View {
     @State private var matiz: Double = 0
     @State private var temperatura: Double = 50
     @State private var removendo = false
+    @State private var novoNome = ""
     @State private var envioBrilho: Task<Void, Never>?
     @State private var envioMatiz: Task<Void, Never>?
     @State private var envioTemperatura: Task<Void, Never>?
@@ -280,6 +281,14 @@ struct DetalheDaLampadaTuya: View {
     var body: some View {
         List {
             if let l = lampada {
+                Section("Nome") {
+                    TextField("Nome da lâmpada (por exemplo, Sala, teto)", text: $novoNome)
+                        .textInputAutocapitalization(.sentences)
+                        .submitLabel(.done)
+                    Button("Salvar nome") { tuya.renomear(l, novoNome) }
+                        .botaoStudio(.secundario)
+                        .disabled(novoNome.trimmingCharacters(in: .whitespaces).isEmpty || novoNome == l.nome)
+                }.grupoStudio()
                 Section("Estado") {
                     if l.ligada != nil {
                         Toggle(isOn: Binding(get: { l.ligada ?? false }, set: { tuya.ligar(l, $0) })) {
@@ -357,6 +366,7 @@ struct DetalheDaLampadaTuya: View {
 
     private func carregar() {
         guard let l = lampada else { return }
+        novoNome = l.nome
         if let b = l.brilho { brilho = Double(max(b, 5)) }
         if let m = l.matiz { matiz = Double(m) }
         if let t = l.temperatura { temperatura = Double(t) }
