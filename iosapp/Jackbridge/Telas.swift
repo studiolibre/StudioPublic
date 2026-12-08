@@ -116,6 +116,9 @@ private struct PaginaDaCasa: View {
     var body: some View {
         List {
             EstadoDaCasa()
+            if tipo == .outro {
+                Section { NavigationLink("Procurar aparelhos da casa") { ProcurarAparelhosView() } }.grupoStudio()
+            }
             AparelhosDaCasa(tipo: tipo, vazio: vazio)
         }
         .temaStudio()
