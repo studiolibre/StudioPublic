@@ -20,6 +20,8 @@ final class DetectorDeLuz: NSObject, ObservableObject {
     @Published private(set) var rodando = false
     @Published private(set) var semPermissao = false
     @Published var tomLigado = true
+    /// Quando falso, a câmera mede mas não fala (os testes de modos falam por conta própria).
+    var anunciar = true
 
     let sessao = AVCaptureSession()
     private let saida = AVCaptureVideoDataOutput()
@@ -59,7 +61,7 @@ final class DetectorDeLuz: NSObject, ObservableObject {
         DispatchQueue.global().async { s.startRunning() }
         rodando = true
         if tomLigado { tom = TomDeBrilho(); tom?.iniciar() }
-        UIAccessibility.post(notification: .announcement, argument: SituacaoDaLuz.procurando.rawValue)
+        if anunciar { UIAccessibility.post(notification: .announcement, argument: SituacaoDaLuz.procurando.rawValue) }
     }
 
     func parar() {
@@ -177,11 +179,11 @@ final class DetectorDeLuz: NSObject, ObservableObject {
         if nova != situacao && t - desde >= 0.35 {
             situacao = nova
             ultimoAviso = t
-            UIAccessibility.post(notification: .announcement, argument: nova.rawValue)
+            if anunciar { UIAccessibility.post(notification: .announcement, argument: nova.rawValue) }
         } else if situacao != .procurando && t - ultimoAviso >= 3 {
             // Repete a situação a cada 3 segundos, para quem não vê a luz acompanhar sem esperar uma mudança.
             ultimoAviso = t
-            UIAccessibility.post(notification: .announcement, argument: situacao.rawValue)
+            if anunciar { UIAccessibility.post(notification: .announcement, argument: situacao.rawValue) }
         }
     }
 }

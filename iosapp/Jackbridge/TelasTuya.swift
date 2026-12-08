@@ -282,7 +282,7 @@ struct DetalheDaLampadaTuya: View {
     var body: some View {
         List {
             if let l = lampada {
-                Section("Estado") {
+                Section {
                     if l.ligada != nil {
                         Toggle(isOn: Binding(get: { l.ligada ?? false }, set: { tuya.ligar(l, $0) })) {
                             VStack(alignment: .leading, spacing: 2) {
@@ -297,7 +297,7 @@ struct DetalheDaLampadaTuya: View {
                     }
                 }.grupoStudio()
                 if l.online, l.brilho != nil {
-                    Section("Brilho") {
+                    Section {
                         Slider(value: $brilho, in: 5...100, step: 5)
                             .accessibilityLabel("Brilho")
                             .accessibilityValue("\(Int(brilho)) por cento")
@@ -316,8 +316,8 @@ struct DetalheDaLampadaTuya: View {
                     }.grupoStudio()
                 }
                 if l.online, l.aceitaCor || l.aceitaTemperatura {
-                    Section("Cor") {
-                        Picker("Escolha uma cor", selection: Binding(
+                    Section {
+                        Picker("Cor", selection: Binding(
                             get: { CoresDaLampada.escolhaAtual(modo: l.modo, matiz: l.matiz, saturacao: l.saturacao, temperatura: l.temperatura) ?? "" },
                             set: { nome in aplicar(nome, em: l) }
                         )) {
@@ -347,7 +347,7 @@ struct DetalheDaLampadaTuya: View {
                     }.grupoStudio()
                 }
                 if l.online, l.aceitaMusica {
-                    Section("Música") {
+                    Section {
                         Toggle(isOn: Binding(get: { musica.ligada(l.id) }, set: { musica.alternar(l, tuya: tuya, ligar: $0) })) {
                             Text("Luz que acompanha a música").foregroundColor(Cor.texto)
                         }
@@ -359,8 +359,8 @@ struct DetalheDaLampadaTuya: View {
                         if !musica.aviso.isEmpty { Text(musica.aviso).foregroundColor(Cor.suave).accessibilityAddTraits(.updatesFrequently) }
                     }.grupoStudio()
                 }
-                Section("Nome") {
-                    TextField("Nome da lâmpada (por exemplo, Sala, teto)", text: $novoNome)
+                Section {
+                    TextField("Nome da lâmpada, por exemplo Sala ou teto", text: $novoNome)
                         .textInputAutocapitalization(.sentences)
                         .submitLabel(.done)
                     Button("Salvar nome") { tuya.renomear(l, novoNome) }
@@ -369,7 +369,7 @@ struct DetalheDaLampadaTuya: View {
                 }.grupoStudio()
                 if l.online, tuya.aceitaTemporizador(l.id) || tuya.aceitaMemoria(l.id) || tuya.aceitaTransicao(l.id) || tuya.aceitaRotina(l.id, .dormir) || tuya.aceitaRotina(l.id, .acordar) || tuya.aceitaRitmo(l.id) || tuya.aceitaCiclo(l.id) {
                     Section {
-                        if tuya.aceitaCenas(l.id) { NavigationLink("Cenas") { CenasDaLampadaView(id: l.id) } }
+                        if tuya.aceitaCenas(l.id) { NavigationLink("Efeitos de cor") { CenasDaLampadaView(id: l.id) } }
                         NavigationLink("Ajustes da lâmpada") { AjustesDaLampadaView(id: l.id) }
                     }.grupoStudio()
                 }
@@ -455,7 +455,7 @@ struct AjustesDaLampadaView: View {
     @EnvironmentObject var tuya: Tuya
     let id: String
 
-    private let tempos: [(String, Int)] = [("Sem temporizador", 0), ("15 minutos", 900), ("30 minutos", 1800), ("1 hora", 3600), ("2 horas", 7200)]
+    private let tempos: [(String, Int)] = [("Nunca", 0), ("15 minutos", 900), ("30 minutos", 1800), ("1 hora", 3600), ("2 horas", 7200)]
     private let transicoes: [(String, Int)] = [("De uma vez", 0), ("Curta, 0,8 segundo", 800), ("Média, 2 segundos", 2000), ("Longa, 5 segundos", 5000)]
 
     private func temporizadorAtual() -> Int {
@@ -479,25 +479,23 @@ struct AjustesDaLampadaView: View {
                     if tuya.aceitaCiclo(id) { NavigationLink("Ciclo") { CicloDaLampadaView(id: id) } }
                 }.grupoStudio()
             }
-            if tuya.aceitaTemporizador(id) {
-                Section("Temporizador") {
-                    Picker("Desligar depois de", selection: Binding(get: { temporizadorAtual() }, set: { tuya.definirTemporizador(id, segundos: $0) })) {
-                        ForEach(tempos, id: \.1) { Text($0.0).tag($0.1) }
+            if tuya.aceitaTemporizador(id) || tuya.aceitaMemoria(id) || tuya.aceitaTransicao(id) {
+                Section {
+                    if tuya.aceitaTemporizador(id) {
+                        Picker("Desligar sozinha depois de", selection: Binding(get: { temporizadorAtual() }, set: { tuya.definirTemporizador(id, segundos: $0) })) {
+                            ForEach(tempos, id: \.1) { Text($0.0).tag($0.1) }
+                        }
                     }
-                }.grupoStudio()
-            }
-            if tuya.aceitaMemoria(id) {
-                Section("Quando a energia volta") {
-                    Picker("A lâmpada volta", selection: Binding(get: { min(tuya.memoriaAoReligar(id) ?? 0, 1) }, set: { tuya.definirMemoria(id, modo: $0) })) {
-                        Text("Como estava").tag(1)
-                        Text("No padrão de fábrica").tag(0)
+                    if tuya.aceitaMemoria(id) {
+                        Picker("Quando a energia volta", selection: Binding(get: { min(tuya.memoriaAoReligar(id) ?? 0, 1) }, set: { tuya.definirMemoria(id, modo: $0) })) {
+                            Text("Fica como estava").tag(1)
+                            Text("Volta ao padrão de fábrica").tag(0)
+                        }
                     }
-                }.grupoStudio()
-            }
-            if tuya.aceitaTransicao(id) {
-                Section("Acender e apagar") {
-                    Picker("Transição", selection: Binding(get: { transicaoAtual() }, set: { tuya.definirTransicao(id, ms: $0) })) {
-                        ForEach(transicoes, id: \.1) { Text($0.0).tag($0.1) }
+                    if tuya.aceitaTransicao(id) {
+                        Picker("Ao acender e apagar", selection: Binding(get: { transicaoAtual() }, set: { tuya.definirTransicao(id, ms: $0) })) {
+                            ForEach(transicoes, id: \.1) { Text($0.0).tag($0.1) }
+                        }
                     }
                 }.grupoStudio()
             }
@@ -517,24 +515,35 @@ struct CenasDaLampadaView: View {
 
     var body: some View {
         List {
-            Section("Escolha uma cena") {
+            Section {
                 ForEach(Tuya.cenas) { c in
                     Button {
                         ativa = c.id
                         tuya.aplicarCena(id, c)
                     } label: {
                         HStack {
-                            Text(c.nome)
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(c.nome).foregroundColor(Cor.texto)
+                                Text(c.descricao).font(.footnote).foregroundColor(Cor.suave)
+                            }
                             Spacer()
                             if ativa == c.id { Image(systemName: "checkmark").accessibilityHidden(true) }
                         }
                     }
-                    .accessibilityAddTraits(ativa == c.id ? .isSelected : [])
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel("\(c.nome), \(c.descricao)")
+                    .accessibilityAddTraits(ativa == c.id ? [.isButton, .isSelected] : .isButton)
                 }
             }.grupoStudio()
+            Section {
+                Button("Parar o efeito e voltar à luz branca") {
+                    ativa = nil
+                    tuya.pararEfeito(id)
+                }.botaoStudio(.secundario)
+            }.listRowBackground(Color.clear)
         }
         .temaStudio()
-        .navigationTitle("Cenas")
+        .navigationTitle("Efeitos de cor")
         .navigationBarTitleDisplayMode(.inline)
     }
 }

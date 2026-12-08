@@ -288,5 +288,14 @@
    "Em Ajustes da lâmpada, Ritmo do dia muda sozinho o brilho e a temperatura da luz branca em até 8 horários, nos dias que você escolher. Ciclo faz a lâmpada acender e apagar em voltas dentro de uma janela de horário, com o tempo acesa e apagada, o brilho e a temperatura à sua escolha. As duas programações rodam na própria lâmpada, com o app fechado."
   ],
   "tipo": "recurso"
+ },
+ {
+  "id": 32,
+  "data": "2026-12-08",
+  "titulo": "Telas da lâmpada mais claras",
+  "itens": [
+   "As telas da lâmpada deixam de repetir o título antes de cada opção. Cenas passa a se chamar Efeitos de cor, com uma descrição de cada efeito e a opção de parar o efeito e voltar à luz branca. Nos testes de modos, a câmera deixa de falar o estado da luz a cada 3 segundos."
+  ],
+  "tipo": "correcao"
  }
 ]

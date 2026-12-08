@@ -189,6 +189,7 @@ struct TestesDeModosView: View {
                 Text(registro.texto.isEmpty ? "O registro está vazio." : registro.texto).foregroundColor(Cor.texto)
             }.grupoStudio()
         }
+        .onAppear { detector.anunciar = false }
         .temaStudio()
         .navigationTitle("Testes de modos")
         .navigationBarTitleDisplayMode(.inline)

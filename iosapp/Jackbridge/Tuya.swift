@@ -445,14 +445,15 @@ final class Tuya: NSObject, ObservableObject, ThingSmartActivatorDelegate, Thing
         /// 0 estático, 1 salto, 2 gradual.
         var modo: Int
         var unidades: [UnidadeDeCena]
+        var descricao = ""
     }
 
     static let cenas: [CenaDaLampada] = [
-        CenaDaLampada(id: 1, nome: "Pôr do sol", modo: 2, unidades: [UnidadeDeCena(h: 20, s: 1000, v: 800), UnidadeDeCena(h: 340, s: 800, v: 600), UnidadeDeCena(h: 280, s: 700, v: 400)]),
-        CenaDaLampada(id: 2, nome: "Oceano", modo: 2, unidades: [UnidadeDeCena(h: 200, s: 1000, v: 700), UnidadeDeCena(h: 180, s: 900, v: 500), UnidadeDeCena(h: 230, s: 1000, v: 600)]),
-        CenaDaLampada(id: 3, nome: "Respiração", modo: 2, unidades: [UnidadeDeCena(h: 0, s: 0, v: 0, b: 900, t: 100), UnidadeDeCena(h: 0, s: 0, v: 0, b: 150, t: 100)]),
-        CenaDaLampada(id: 4, nome: "Aurora", modo: 2, unidades: [UnidadeDeCena(h: 140, s: 900, v: 700), UnidadeDeCena(h: 180, s: 800, v: 700), UnidadeDeCena(h: 270, s: 800, v: 600)]),
-        CenaDaLampada(id: 5, nome: "Festa", modo: 1, unidades: [UnidadeDeCena(h: 0, s: 1000, v: 1000), UnidadeDeCena(h: 120, s: 1000, v: 1000), UnidadeDeCena(h: 240, s: 1000, v: 1000), UnidadeDeCena(h: 300, s: 1000, v: 1000)])
+        CenaDaLampada(id: 1, nome: "Pôr do sol", modo: 2, unidades: [UnidadeDeCena(h: 20, s: 1000, v: 800), UnidadeDeCena(h: 340, s: 800, v: 600), UnidadeDeCena(h: 280, s: 700, v: 400)], descricao: "do laranja ao rosa e ao roxo, devagar"),
+        CenaDaLampada(id: 2, nome: "Oceano", modo: 2, unidades: [UnidadeDeCena(h: 200, s: 1000, v: 700), UnidadeDeCena(h: 180, s: 900, v: 500), UnidadeDeCena(h: 230, s: 1000, v: 600)], descricao: "azuis e verdes-água que se misturam"),
+        CenaDaLampada(id: 3, nome: "Respiração", modo: 2, unidades: [UnidadeDeCena(h: 0, s: 0, v: 0, b: 900, t: 100), UnidadeDeCena(h: 0, s: 0, v: 0, b: 150, t: 100)], descricao: "o branco sobe e desce, como quem respira"),
+        CenaDaLampada(id: 4, nome: "Aurora", modo: 2, unidades: [UnidadeDeCena(h: 140, s: 900, v: 700), UnidadeDeCena(h: 180, s: 800, v: 700), UnidadeDeCena(h: 270, s: 800, v: 600)], descricao: "verdes, azuis e roxos suaves"),
+        CenaDaLampada(id: 5, nome: "Festa", modo: 1, unidades: [UnidadeDeCena(h: 0, s: 1000, v: 1000), UnidadeDeCena(h: 120, s: 1000, v: 1000), UnidadeDeCena(h: 240, s: 1000, v: 1000), UnidadeDeCena(h: 300, s: 1000, v: 1000)], descricao: "vermelho, verde, azul e rosa trocando rápido")
     ]
 
     func aceitaCenas(_ id: String) -> Bool { dpsDe(id).map { dpId($0.m, "scene_data") != nil } ?? false }
@@ -464,6 +465,12 @@ final class Tuya: NSObject, ObservableObject, ThingSmartActivatorDelegate, Thing
             t += String(format: "%02x%02x%02x%04x%04x%04x%04x%04x", 10, 10, c.modo, u.h, u.s, u.v, u.b, u.t)
         }
         return t
+    }
+
+    /// Sai do efeito e volta à luz branca normal.
+    func pararEfeito(_ id: String) {
+        guard let (m, _) = dpsDe(id), let dm = dpId(m, "work_mode") else { return }
+        publicar(id, [dm: "white"])
     }
 
     func aplicarCena(_ id: String, _ c: CenaDaLampada) {
