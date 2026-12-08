@@ -152,5 +152,14 @@
       "Se a lâmpada recebe a rede por Bluetooth mas não confirma a conexão, o app agora diz isso, com o tempo esperado e o que conferir, em vez de dizer que não achou a lâmpada. O tempo de espera da confirmação passou a contar a partir do envio da rede."
     ],
     "tipo": "correcao"
+  },
+  {
+    "id": 17,
+    "data": "2026-12-08",
+    "titulo": "Pareamento por Bluetooth mais confiável",
+    "itens": [
+      "O app deixa de interromper a escuta de Bluetooth no momento em que acha a lâmpada, o que impedia a lâmpada de receber e confirmar a rede."
+    ],
+    "tipo": "correcao"
   }
 ]
