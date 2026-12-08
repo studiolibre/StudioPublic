@@ -35,6 +35,7 @@ confere("Controls e Jackbridge compartilham o módulo de Novidades", projeto.cou
 confere("o app lembra a última novidade vista e só mostra o que é novo", "novidades_ultima_vista" in nov and "$0.id > ultima" in nov and "marcarVistas" in nov)
 confere("o histórico mostra versão e compilação do app", "CFBundleShortVersionString" in nov and "CFBundleVersion" in nov)
 confere("botão Novidades no menu Conta dos três apps", all("NovidadesView()" in (IOS / a).read_text(encoding="utf-8") for a in ("StudioLibre/Telas.swift", "Controls/Telas.swift", "Jackbridge/Telas.swift")))
+confere("a janela usa sheet(item:) e há o texto padrão Correção de bugs e melhorias quando a versão muda sem entrada nova", ".sheet(item:" in nov and "Correção de bugs e melhorias" in nov and "novidades_versao_vista" in nov)
 confere("a janela de novidades marca como vista ao aparecer, não ao fechar (aparece uma só vez)", "Novidades.marcarVistas()" in nov and "onDismiss" not in nov.split("private struct NovidadesAoAbrir")[1])
 confere("as novidades aparecem depois de cada atualização (Health só depois dos primeiros passos)", "novidadesAoAbrir(ativo: estado.primeirosPassosConcluidos)" in (IOS / "StudioLibre/Telas.swift").read_text(encoding="utf-8")
         and "novidadesAoAbrir()" in (IOS / "Controls/ControlsApp.swift").read_text(encoding="utf-8") and "novidadesAoAbrir()" in (IOS / "Jackbridge/JackbridgeApp.swift").read_text(encoding="utf-8"))

@@ -208,10 +208,9 @@ struct AdicionarLampadaTuyaView: View {
     }
 }
 
-/// Lâmpadas pareadas pela conta do Jackbridge. A conta em si fica só no menu Conta.
+/// Lâmpadas pareadas pela conta do Jackbridge: lista compacta (uma linha por lâmpada) e, ao abrir uma, a tela dela. A conta em si fica só no menu Conta.
 struct SecaoDeLampadasTuya: View {
     @EnvironmentObject var tuya: Tuya
-    @State private var removendo: LampadaTuya?
 
     var body: some View {
         if !tuya.logado || tuya.lampadas.isEmpty {
@@ -220,59 +219,152 @@ struct SecaoDeLampadasTuya: View {
                     .foregroundColor(Cor.suave)
             }.grupoStudio()
         }
-        if !tuya.lampadas.isEmpty {
-            Section {
-                ForEach(tuya.lampadas) { l in
-                    LinhaLampadaTuya(lampada: l, remover: { removendo = l })
-                }
-            }
-            .grupoStudio()
-            .confirmationDialog("Remover \(removendo?.nome ?? "lâmpada")?", isPresented: Binding(get: { removendo != nil }, set: { if !$0 { removendo = nil } }), titleVisibility: .visible) {
-                Button("Remover lâmpada", role: .destructive) { if let l = removendo { tuya.remover(l) }; removendo = nil }
-                Button("Cancelar", role: .cancel) { removendo = nil }
-            } message: { Text("A lâmpada sai da conta e precisa ser pareada de novo para voltar.") }
+        if tuya.lampadas.count > 1 {
+            Section("Todas as lâmpadas") {
+                Button("Ligar todas") { tuya.ligarTodas(true) }.botaoStudio(.secundario)
+                Button("Desligar todas") { tuya.ligarTodas(false) }.botaoStudio(.secundario)
+            }.grupoStudio()
         }
+        if !tuya.lampadas.isEmpty {
+            Section("Lâmpadas Wi-Fi") {
+                ForEach(tuya.lampadas) { l in
+                    NavigationLink {
+                        DetalheDaLampadaTuya(id: l.id)
+                    } label: {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(l.nome).foregroundColor(Cor.texto)
+                            Text(resumoCurto(l)).font(.footnote).foregroundColor(Cor.suave)
+                        }
+                        .accessibilityElement(children: .ignore)
+                        .accessibilityLabel(l.resumo)
+                    }
+                    .swipeActions(edge: .leading) {
+                        if l.online, let ligada = l.ligada {
+                            Button(ligada ? "Desligar" : "Ligar") { tuya.ligar(l, !ligada) }.tint(Cor.acento)
+                        }
+                    }
+                    .accessibilityAction(named: l.ligada == true ? "Desligar" : "Ligar") {
+                        if l.online, let ligada = l.ligada { tuya.ligar(l, !ligada) }
+                    }
+                }
+            }.grupoStudio()
+        }
+    }
+
+    private func resumoCurto(_ l: LampadaTuya) -> String {
+        if !l.online { return "Sem conexão" }
+        guard let ligada = l.ligada else { return "Estado desconhecido" }
+        if !ligada { return "Desligada" }
+        var partes = ["Ligada"]
+        if let b = l.brilho { partes.append("\(b)%") }
+        if let c = l.corTexto { partes.append(c) }
+        return partes.joined(separator: ", ")
     }
 }
 
-private struct LinhaLampadaTuya: View {
+/// Tela de uma lâmpada: ligar e desligar, brilho, cor por nome e remoção.
+struct DetalheDaLampadaTuya: View {
     @EnvironmentObject var tuya: Tuya
-    let lampada: LampadaTuya
-    let remover: () -> Void
+    @Environment(\.dismiss) private var dismiss
+    let id: String
     @State private var brilho: Double = 0
+    @State private var matiz: Double = 0
+    @State private var temperatura: Double = 50
+    @State private var removendo = false
+    @State private var envioBrilho: Task<Void, Never>?
+    @State private var envioMatiz: Task<Void, Never>?
+    @State private var envioTemperatura: Task<Void, Never>?
 
-    private var estado: String {
-        if !lampada.online { return "sem conexão" }
-        guard let l = lampada.ligada else { return "estado desconhecido" }
-        return l ? "ligada" : "desligada"
-    }
+    private var lampada: LampadaTuya? { tuya.lampadas.first { $0.id == id } }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            if lampada.ligada != nil {
-                Toggle(isOn: Binding(get: { lampada.ligada ?? false }, set: { tuya.ligar(lampada, $0) })) {
-                    VStack(alignment: .leading) {
-                        Text(lampada.nome).foregroundColor(Cor.texto)
-                        Text("Lâmpada, \(estado)").font(.footnote).foregroundColor(Cor.suave)
+        List {
+            if let l = lampada {
+                Section("Estado") {
+                    if l.ligada != nil {
+                        Toggle(isOn: Binding(get: { l.ligada ?? false }, set: { tuya.ligar(l, $0) })) {
+                            Text("Ligada").foregroundColor(Cor.texto)
+                        }.disabled(!l.online)
                     }
-                }.disabled(!lampada.online)
+                    Text(l.online ? l.resumo : "Sem conexão. Confira se a lâmpada está energizada e na rede Wi-Fi.")
+                        .font(.footnote).foregroundColor(Cor.suave)
+                }.grupoStudio()
+                if l.online, l.brilho != nil {
+                    Section("Brilho") {
+                        Slider(value: $brilho, in: 5...100, step: 5)
+                            .accessibilityLabel("Brilho")
+                            .accessibilityValue("\(Int(brilho)) por cento")
+                            .onChange(of: brilho) { _, novo in
+                                envioBrilho?.cancel()
+                                envioBrilho = Task { try? await Task.sleep(nanoseconds: 600_000_000); if !Task.isCancelled { tuya.definirBrilho(l, Int(novo)) } }
+                            }
+                        HStack {
+                            ForEach([25, 50, 100], id: \.self) { v in
+                                Button("\(v)%") { brilho = Double(v) }.botaoStudio(.secundario)
+                            }
+                        }
+                    }.grupoStudio()
+                }
+                if l.online, l.aceitaCor || l.aceitaTemperatura {
+                    Section("Cor") {
+                        if let c = l.corTexto { Text("Cor atual: \(c)").foregroundColor(Cor.texto) }
+                        Picker("Escolha uma cor", selection: Binding(
+                            get: { CoresDaLampada.escolhaAtual(modo: l.modo, matiz: l.matiz, saturacao: l.saturacao, temperatura: l.temperatura) ?? "" },
+                            set: { nome in aplicar(nome, em: l) }
+                        )) {
+                            Text("Sem escolha").tag("")
+                            ForEach(opcoes(l)) { Text($0.nome).tag($0.nome) }
+                        }
+                        if l.aceitaCor, l.modo == "colour" {
+                            Slider(value: $matiz, in: 0...350, step: 10)
+                                .accessibilityLabel("Ajuste fino da cor")
+                                .accessibilityValue(CoresDaLampada.nomeDoMatiz(Int(matiz)))
+                                .onChange(of: matiz) { _, novo in
+                                    envioMatiz?.cancel()
+                                    envioMatiz = Task { try? await Task.sleep(nanoseconds: 600_000_000); if !Task.isCancelled { tuya.definirCor(l, matiz: Int(novo), saturacao: max(l.saturacao ?? 100, 50)) } }
+                                }
+                        }
+                        if l.aceitaTemperatura, l.modo != "colour" {
+                            Slider(value: $temperatura, in: 0...100, step: 10)
+                                .accessibilityLabel("Temperatura do branco")
+                                .accessibilityValue(CoresDaLampada.nomeDoBranco(Int(temperatura)))
+                                .onChange(of: temperatura) { _, novo in
+                                    envioTemperatura?.cancel()
+                                    envioTemperatura = Task { try? await Task.sleep(nanoseconds: 600_000_000); if !Task.isCancelled { tuya.definirTemperatura(l, Int(novo)) } }
+                                }
+                        }
+                    }.grupoStudio()
+                }
+                Section {
+                    Button("Remover \(l.nome)") { removendo = true }.botaoStudio(.secundario)
+                }.grupoStudio()
             } else {
-                VStack(alignment: .leading) {
-                    Text(lampada.nome).foregroundColor(Cor.texto)
-                    Text("Lâmpada, \(estado)").font(.footnote).foregroundColor(Cor.suave)
-                }.accessibilityElement(children: .combine)
+                Section { Text("Esta lâmpada não está mais na conta.").foregroundColor(Cor.suave) }.grupoStudio()
             }
-            if let atual = lampada.brilho, lampada.online {
-                HStack {
-                    Text("Brilho").foregroundColor(Cor.suave)
-                    Slider(value: $brilho, in: 0...100, step: 5) { editando in
-                        if !editando { tuya.definirBrilho(lampada, Int(brilho)) }
-                    }
-                    .accessibilityLabel("Brilho de \(lampada.nome)")
-                    .accessibilityValue("\(Int(brilho)) por cento")
-                }.onAppear { brilho = Double(atual) }
-            }
-            Button("Remover \(lampada.nome)", action: remover).botaoStudio(.secundario)
         }
+        .temaStudio()
+        .navigationTitle(lampada?.nome ?? "Lâmpada")
+        .onAppear { carregar() }
+        .confirmationDialog("Remover \(lampada?.nome ?? "lâmpada")?", isPresented: $removendo, titleVisibility: .visible) {
+            Button("Remover lâmpada", role: .destructive) { if let l = lampada { tuya.remover(l) }; dismiss() }
+            Button("Cancelar", role: .cancel) {}
+        } message: { Text("A lâmpada sai da conta e precisa ser pareada de novo para voltar.") }
+    }
+
+    private func opcoes(_ l: LampadaTuya) -> [CorNomeada] {
+        (l.aceitaTemperatura ? CoresDaLampada.brancos : []) + (l.aceitaCor ? CoresDaLampada.coloridas : [])
+    }
+
+    private func carregar() {
+        guard let l = lampada else { return }
+        if let b = l.brilho { brilho = Double(max(b, 5)) }
+        if let m = l.matiz { matiz = Double(m) }
+        if let t = l.temperatura { temperatura = Double(t) }
+    }
+
+    private func aplicar(_ nome: String, em l: LampadaTuya) {
+        guard let c = CoresDaLampada.todas.first(where: { $0.nome == nome }) else { return }
+        if let b = c.branco { temperatura = Double(b); tuya.definirTemperatura(l, b) }
+        else { matiz = Double(c.matiz); tuya.definirCor(l, matiz: c.matiz, saturacao: c.saturacao) }
     }
 }

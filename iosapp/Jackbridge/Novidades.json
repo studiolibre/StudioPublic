@@ -161,5 +161,15 @@
       "O app deixa de interromper a escuta de Bluetooth no momento em que acha a lâmpada, o que impedia a lâmpada de receber e confirmar a rede."
     ],
     "tipo": "correcao"
+  },
+  {
+    "id": 18,
+    "data": "2026-12-08",
+    "titulo": "Lâmpadas mais fáceis de controlar",
+    "itens": [
+      "A aba Lâmpadas agora é uma lista compacta: cada lâmpada abre a própria tela, com ligar e desligar, brilho em porcentagem e cor escolhida por nome (branco quente, neutro e frio, vermelho, laranja, amarelo, verde, azul, roxo e rosa), com ajuste fino. A cor atual é dita em palavras. Com mais de uma lâmpada, aparecem os botões Ligar todas e Desligar todas, e cada linha tem a ação rápida de ligar ou desligar.",
+      "A janela de novidades passou a abrir sempre com o conteúdo, e, quando uma versão não traz nada digno de nota, mostra Correção de bugs e melhorias."
+    ],
+    "tipo": "recurso"
   }
 ]

@@ -13,6 +13,32 @@ struct LampadaTuya: Identifiable, Equatable {
     var online: Bool
     var ligada: Bool?
     var brilho: Int?
+    /// "white" ou "colour"; nil quando a lâmpada não troca de modo.
+    var modo: String?
+    /// Matiz 0 a 360 e saturação 0 a 100 (só lâmpadas coloridas).
+    var matiz: Int?
+    var saturacao: Int?
+    /// Temperatura do branco, de 0 (quente) a 100 (fria).
+    var temperatura: Int?
+    var aceitaCor: Bool { matiz != nil }
+    var aceitaTemperatura: Bool { temperatura != nil }
+
+    /// Cor atual em palavras ("Azul", "Branco quente"); nil quando a lâmpada só liga e desliga.
+    var corTexto: String? {
+        CoresDaLampada.descricao(modo: modo, matiz: matiz, saturacao: saturacao, temperatura: temperatura)
+    }
+
+    /// Frase falada pelo leitor de tela: nome, estado, brilho e cor.
+    var resumo: String {
+        var partes = [nome]
+        if !online { partes.append("sem conexão"); return partes.joined(separator: ", ") }
+        if let l = ligada { partes.append(l ? "ligada" : "desligada") }
+        if ligada == true {
+            if let b = brilho { partes.append("brilho \(b) por cento") }
+            if let c = corTexto { partes.append(c.lowercased()) }
+        }
+        return partes.joined(separator: ", ")
+    }
 }
 
 /// Conta, pareamento e controle de aparelhos Tuya direto no iPhone, sem Mac e sem app de terceiros.
@@ -171,6 +197,21 @@ final class Tuya: NSObject, ObservableObject, ThingSmartActivatorDelegate, Thing
                     let max = (self.faixa(m, d)?.max ?? 1000)
                     l.brilho = Int((Double(v) / max * 100).rounded())
                 }
+                if let d = self.dpId(m, "work_mode"), let modo = dps[d] as? String { l.modo = modo }
+                if let d = self.dpId(m, "colour_data_v2") ?? self.dpId(m, "colour_data") {
+                    let bruto = dps[d]
+                    let json: [String: Any]? = (bruto as? String).flatMap { $0.data(using: .utf8) }.flatMap { try? JSONSerialization.jsonObject(with: $0) as? [String: Any] } ?? (bruto as? [String: Any])
+                    if let h = (json?["h"] as? NSNumber)?.doubleValue { l.matiz = Int(h.rounded()) }
+                    let fs = self.faixaDaCor(m, d)
+                    if let sv = (json?["s"] as? NSNumber)?.doubleValue { l.saturacao = Int((sv / fs * 100).rounded()) }
+                    if l.matiz == nil { l.matiz = 0; l.saturacao = 100 }
+                }
+                if let d = self.dpId(m, "temp_value_v2") ?? self.dpId(m, "temp_value"), let v = dps[d] as? Int {
+                    let max = (self.faixa(m, d)?.max ?? 1000)
+                    l.temperatura = Int((Double(v) / max * 100).rounded())
+                } else if self.dpId(m, "temp_value_v2") ?? self.dpId(m, "temp_value") != nil {
+                    l.temperatura = 50
+                }
                 return l
             }
             AvisosCasa.conferir(fonte: "tuya", self.lampadas.map { Dispositivo(chave: "tuya-" + $0.id, nome: $0.nome, local: "Lâmpada Tuya", alcancavel: $0.online) })
@@ -184,6 +225,19 @@ final class Tuya: NSObject, ObservableObject, ThingSmartActivatorDelegate, Thing
     private func faixa(_ m: ThingSmartDeviceModel, _ dp: String) -> (min: Double, max: Double)? {
         guard let s = m.schemaArray?.first(where: { $0.dpId == dp }), let p = s.property else { return nil }
         return (p.min, p.max)
+    }
+
+    /// Escala da saturação e do valor na cor (1000 nos modelos v2, 255 nos antigos).
+    private func faixaDaCor(_ m: ThingSmartDeviceModel, _ dp: String) -> Double {
+        m.schemaArray?.first(where: { $0.dpId == dp })?.code == "colour_data" ? 255 : 1000
+    }
+
+    private func comandarVarios(_ l: LampadaTuya, _ dps: [String: Any]) {
+        ThingSmartDevice(deviceId: l.id)?.publishDps(dps, success: { [weak self] in
+            self?.atualizarLista()
+        }, failure: { [weak self] e in
+            DispatchQueue.main.async { self?.aviso = self?.erro(e) ?? "" }
+        })
     }
 
     private func comandar(_ l: LampadaTuya, _ codigos: [String], _ valor: Any) {
@@ -203,6 +257,33 @@ final class Tuya: NSObject, ObservableObject, ThingSmartActivatorDelegate, Thing
               let d = dpId(m, "bright_value_v2") ?? dpId(m, "bright_value"), let f = faixa(m, d) else { return }
         let valor = Int(max(f.min, (f.max * Double(percentual) / 100).rounded()))
         comandar(l, ["bright_value_v2", "bright_value"], valor)
+    }
+
+    /// Troca para o modo colorido com o matiz e a saturação pedidos, mantendo o brilho atual.
+    func definirCor(_ l: LampadaTuya, matiz: Int, saturacao: Int) {
+        guard let m = home?.deviceList.first(where: { $0.devId == l.id }),
+              let dc = dpId(m, "colour_data_v2") ?? dpId(m, "colour_data") else { aviso = "Este aparelho não aceita cor."; return }
+        let escala = faixaDaCor(m, dc)
+        let s = Int((Double(saturacao) / 100 * escala).rounded())
+        let v = Int((Double(max(l.brilho ?? 100, 10)) / 100 * escala).rounded())
+        let json = "{\"h\":\(((matiz % 360) + 360) % 360),\"s\":\(s),\"v\":\(v)}"
+        var dps: [String: Any] = [dc: json]
+        if let dm = dpId(m, "work_mode") { dps[dm] = "colour" }
+        comandarVarios(l, dps)
+    }
+
+    /// Troca para o branco, com a temperatura de 0 (quente) a 100 (fria).
+    func definirTemperatura(_ l: LampadaTuya, _ percentual: Int) {
+        guard let m = home?.deviceList.first(where: { $0.devId == l.id }),
+              let dt = dpId(m, "temp_value_v2") ?? dpId(m, "temp_value"), let f = faixa(m, dt) else { aviso = "Este aparelho não aceita temperatura de branco."; return }
+        let valor = Int((f.min + (f.max - f.min) * Double(percentual) / 100).rounded())
+        var dps: [String: Any] = [dt: valor]
+        if let dm = dpId(m, "work_mode") { dps[dm] = "white" }
+        comandarVarios(l, dps)
+    }
+
+    func ligarTodas(_ ligada: Bool) {
+        for l in lampadas where l.online && l.ligada != nil && l.ligada != ligada { ligar(l, ligada) }
     }
 
     func remover(_ l: LampadaTuya) {

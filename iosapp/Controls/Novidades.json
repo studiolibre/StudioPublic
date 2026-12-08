@@ -39,5 +39,14 @@
       "As novidades passam a aparecer uma só vez, na primeira abertura depois de cada atualização, e não mais a cada vez que o app é aberto."
     ],
     "tipo": "correcao"
+  },
+  {
+    "id": 5,
+    "data": "2026-12-08",
+    "titulo": "Correção de bugs e melhorias",
+    "itens": [
+      "Correção de bugs e melhorias."
+    ],
+    "tipo": "correcao"
   }
 ]

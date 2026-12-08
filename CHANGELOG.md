@@ -4,6 +4,8 @@ Registro dos recursos do StudioLibre, do mais recente ao mais antigo. Cada recur
 
 ## 2026-12-08
 
+- Studio Jackbridge (iPhone): a aba Lâmpadas passa a ter lista compacta e uma tela por lâmpada, com ligar e desligar, brilho em porcentagem, cor por nome com ajuste fino (a cor atual é dita em palavras), ações rápidas por linha e Ligar todas e Desligar todas.
+- Studio Health, Studio Controls e Studio Jackbridge (iPhone): a janela de novidades passa a abrir sempre com o conteúdo e, quando a versão não traz nada digno de nota, mostra Correção de bugs e melhorias.
 - Studio Jackbridge (iPhone): a escuta de Bluetooth passa a continuar durante o envio da rede à lâmpada, em vez de ser interrompida ao achá-la.
 - Studio Jackbridge (iPhone): quando a lâmpada recebe a rede por Bluetooth e não confirma a conexão, a mensagem diz isso e o que conferir; o tempo de espera passa a contar a partir do envio da rede.
 - Studio Jackbridge (iPhone): a busca de lâmpadas por Bluetooth, quando não acha uma para parear, informa quantos aparelhos Tuya viu e quantos já estavam ativados.

@@ -12,6 +12,14 @@ struct EntradaNovidade: Decodable, Identifiable, Equatable {
 /// Histórico de mudanças do app, lido de Novidades.json (um por aplicativo, dentro do pacote do app).
 enum Novidades {
     private static let chaveVista = "novidades_ultima_vista"
+    private static let chaveVersaoVista = "novidades_versao_vista"
+    private static var versaoAtual: String { (Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String) ?? "" }
+
+    /// Texto padrão de mercado para a versão que não traz nada digno de nota.
+    static let textoPadrao = "Correção de bugs e melhorias"
+    static var entradaPadrao: EntradaNovidade {
+        EntradaNovidade(id: 0, data: "", titulo: textoPadrao, tipo: "correcao", itens: ["\(textoPadrao)."])
+    }
 
     /// Mais recentes primeiro.
     static func todas() -> [EntradaNovidade] {
@@ -48,8 +56,17 @@ enum Novidades {
         return lista.filter { $0.id > ultima }
     }
 
+    /// O que mostrar depois de uma atualização: as entradas novas ou, quando a versão mudou sem nada digno de nota, "Correção de bugs e melhorias". Vazio se a pessoa já viu esta versão.
+    static func aMostrar() -> [EntradaNovidade] {
+        let novas = pendentes()
+        if !novas.isEmpty { return novas }
+        let vista = UserDefaults.standard.string(forKey: chaveVersaoVista)
+        return (vista != nil && vista != versaoAtual && !versaoAtual.isEmpty) ? [entradaPadrao] : []
+    }
+
     static func marcarVistas() {
         if let maior = todas().first?.id { UserDefaults.standard.set(maior, forKey: chaveVista) }
+        UserDefaults.standard.set(versaoAtual, forKey: chaveVersaoVista)
     }
 }
 
@@ -67,7 +84,7 @@ struct NovidadesView: View {
                 Text(Novidades.versaoTexto).foregroundColor(Cor.suave)
             }.grupoStudio()
             if lista.isEmpty {
-                Section { Text("Ainda não há novidades registradas.").foregroundColor(Cor.suave) }.grupoStudio()
+                Section { Text("\(Novidades.textoPadrao).").foregroundColor(Cor.suave) }.grupoStudio()
             }
             ForEach(lista) { e in
                 Section("Versão \(versoes[e.id] ?? "?"), \(e.titulo), \(e.data)") {
@@ -80,26 +97,30 @@ struct NovidadesView: View {
     }
 }
 
+/// Conteúdo da janela de depois da atualização; identificável para a janela abrir sempre com a lista certa.
+private struct JanelaNovidades: Identifiable {
+    let id = UUID()
+    let entradas: [EntradaNovidade]
+}
+
 private struct NovidadesAoAbrir: ViewModifier {
     let ativo: Bool
-    @State private var mostrar = false
-    @State private var lista: [EntradaNovidade] = []
+    @State private var janela: JanelaNovidades?
 
     func body(content: Content) -> some View {
         content
             .task(id: ativo) {
-                guard ativo, !mostrar else { return }
-                let novas = Novidades.pendentes()
-                if novas.isEmpty { return }
-                // Marca como visto ao mostrar, não ao fechar: assim a janela aparece uma só vez por atualização, mesmo que o app seja encerrado com ela aberta.
-                lista = novas
+                guard ativo, janela == nil else { return }
+                let novas = Novidades.aMostrar()
+                // Marca como visto ao mostrar, não ao fechar: a janela aparece uma só vez por atualização, mesmo que o app seja encerrado com ela aberta.
                 Novidades.marcarVistas()
-                mostrar = true
+                if novas.isEmpty { return }
+                janela = JanelaNovidades(entradas: novas)
             }
-            .sheet(isPresented: $mostrar) {
+            .sheet(item: $janela) { j in
                 NavigationStack {
-                    NovidadesView(entradas: lista)
-                        .toolbar { ToolbarItem(placement: .navigationBarTrailing) { Button("Fechar") { mostrar = false } } }
+                    NovidadesView(entradas: j.entradas)
+                        .toolbar { ToolbarItem(placement: .navigationBarTrailing) { Button("Fechar") { janela = nil } } }
                 }.tint(Cor.acento)
             }
     }
