@@ -4,6 +4,7 @@ Registro dos recursos do StudioLibre, do mais recente ao mais antigo. Cada recur
 
 ## 2026-12-08
 
+- Studio Jackbridge (iPhone): lâmpadas que recusam de imediato a entrega da rede por Bluetooth passam a ser tentadas também pelo modo plug and play.
 - Studio Health (iPhone): o widget Painel de Saúde mostra o dado mais recente quando ainda não chegou o de hoje, indicando de quando é.
 - Studio Jackbridge (iPhone): a falha do pareamento por Bluetooth informa também o tempo até falhar e o tipo da lâmpada anunciado por ela.
 - Studio Jackbridge (iPhone): a busca de aparelhos só afirma que controla a televisão quando ela está pareada e lista os aparelhos Bluetooth sem nome com fabricante e tipo, quando o anúncio revela.

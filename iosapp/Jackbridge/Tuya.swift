@@ -281,18 +281,49 @@ final class Tuya: NSObject, ObservableObject, ThingSmartActivatorDelegate, Thing
             self.statusPareamento = "Lâmpada encontrada por Bluetooth. Entregando a rede Wi-Fi a ela."
             UIAccessibility.post(notification: .announcement, argument: self.statusPareamento)
             ThingSmartBLEManager.sharedInstance().stopListening(true)
-            let a = ThingSmartBLEWifiActivator.sharedInstance()
-            a.bleWifiDelegate = self
-            a.startConfigBLEWifiDevice(withUUID: uuid, homeId: self.casaDoBluetooth, productId: pid, ssid: r.0, password: r.1, timeout: 100, success: {}, failure: {
-                DispatchQueue.main.async {
-                    guard self.pareando else { return }
-                    self.encerrarPareamento()
-                    let seg = Int(Date().timeIntervalSince(self.inicioDoBluetooth))
-                    let motivo = (self.etapaDoBluetooth.isEmpty ? "A lâmpada não respondeu" : "Parou na \(self.etapaDoBluetooth)") + " após \(seg) segundos (\(self.descricaoDaLampadaBLE))."
-                    self.statusPareamento = "Não foi possível entregar a rede à lâmpada por Bluetooth. \(motivo) Aproxime o iPhone da lâmpada, confirme a rede de 2,4 GHz e tente de novo."
-                    UIAccessibility.post(notification: .announcement, argument: self.statusPareamento)
+            self.configurarPorBluetooth(uuid: uuid, productId: pid, rede: r, plugPlay: false)
+        }
+    }
+
+    /// Entrega a rede à lâmpada. Lâmpadas do tipo "Wi-Fi com plug and play" podem recusar a chamada comum de imediato:
+    /// nesse caso o app tenta uma vez a chamada de plug and play, antes de desistir.
+    private func configurarPorBluetooth(uuid: String, productId: String, rede r: (String, String), plugPlay: Bool) {
+        let a = ThingSmartBLEWifiActivator.sharedInstance()
+        a.bleWifiDelegate = self
+        let falhou: () -> Void = {
+            DispatchQueue.main.async {
+                guard self.pareando else { return }
+                let seg = Int(Date().timeIntervalSince(self.inicioDoBluetooth))
+                if !plugPlay && seg < 3 {
+                    self.etapaDoBluetooth = ""
+                    self.configurarPorBluetooth(uuid: uuid, productId: productId, rede: r, plugPlay: true)
+                    return
                 }
-            })
+                self.encerrarPareamento()
+                let motivo = (self.etapaDoBluetooth.isEmpty ? "A lâmpada não respondeu" : "Parou na \(self.etapaDoBluetooth)") + " após \(seg) segundos (\(self.descricaoDaLampadaBLE), modo \(plugPlay ? "plug and play" : "comum"))."
+                self.statusPareamento = "Não foi possível entregar a rede à lâmpada por Bluetooth. \(motivo) Aproxime o iPhone da lâmpada, confirme a rede de 2,4 GHz e tente de novo."
+                UIAccessibility.post(notification: .announcement, argument: self.statusPareamento)
+            }
+        }
+        if plugPlay {
+            a.startConfigBLEWifiDevice(withUUID: uuid, homeId: casaDoBluetooth, productId: productId, ssid: r.0, password: r.1, bleActive: true, timeout: 100, success: {}, failure: falhou)
+        } else {
+            a.startConfigBLEWifiDevice(withUUID: uuid, homeId: casaDoBluetooth, productId: productId, ssid: r.0, password: r.1, timeout: 100, success: {}, failure: falhou)
+        }
+    }
+
+    func getBleWifiActivatorToken(_ success: @escaping ThingSuccessString, failure: @escaping ThingFailureError) {
+        ThingSmartActivator.sharedInstance()?.getTokenWithHomeId(casaDoBluetooth, success: success, failure: failure)
+    }
+
+    func bleWifiActivator(_ activator: ThingSmartBLEWifiActivator, didReceiveBLEWifiPlugPlayDevice deviceModel: ThingSmartDeviceModel?, error: Error?) {
+        DispatchQueue.main.async {
+            if let m = deviceModel {
+                self.etapaDoBluetooth = "plug and play ativado em \(m.name ?? "a lâmpada")"
+                self.home?.syncHomeDeviceList(success: { self.atualizarLista() }, failure: { _ in })
+            } else if let e = error {
+                self.etapaDoBluetooth = "plug and play recusado (código \((e as NSError).code))"
+            }
         }
     }
 

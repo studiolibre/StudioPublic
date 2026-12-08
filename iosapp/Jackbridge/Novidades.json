@@ -116,5 +116,14 @@
       "A mensagem de falha do pareamento por Bluetooth passa a informar o tempo até a falha e o tipo da lâmpada anunciado por ela, para achar a causa."
     ],
     "tipo": "correcao"
+  },
+  {
+    "id": 13,
+    "data": "2026-12-08",
+    "titulo": "Pareamento por Bluetooth de lâmpadas plug and play",
+    "itens": [
+      "Lâmpadas que recusavam na hora a entrega da rede por Bluetooth passam a ser tentadas também pelo modo plug and play, e a mensagem de falha diz qual modo foi usado."
+    ],
+    "tipo": "correcao"
   }
 ]
