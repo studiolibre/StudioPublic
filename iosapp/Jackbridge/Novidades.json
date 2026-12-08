@@ -339,7 +339,7 @@
   "data": "2026-12-08",
   "titulo": "Ligar e desligar na tela inicial",
   "itens": [
-   "Na lista de lâmpadas, cada lâmpada tem agora o botão Opções, que abre a tela dela, e logo abaixo o botão de ligar e desligar, que diz o estado, o brilho e a cor. Assim dá para acender e apagar a luz sem entrar na lâmpada."
+   "Na lista de lâmpadas, cada lâmpada ganha um botão de ligar e desligar visível ao lado do nome, sem entrar na tela dela. Com o VoiceOver, a mesma ação continua no rotor de ações da lâmpada (Ligar ou Desligar), sem parada extra na leitura."
   ],
   "tipo": "recurso"
  }

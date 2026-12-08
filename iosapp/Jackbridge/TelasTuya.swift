@@ -231,24 +231,28 @@ struct SecaoDeLampadasTuya: View {
                     NavigationLink {
                         DetalheDaLampadaTuya(id: l.id)
                     } label: {
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(l.nome).foregroundColor(Cor.texto)
-                            Text("Opções").font(.footnote).foregroundColor(Cor.suave)
+                        HStack {
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(l.nome).foregroundColor(Cor.texto)
+                                Text(resumoCurto(l)).font(.footnote).foregroundColor(Cor.suave)
+                            }
+                            Spacer()
+                            if l.online, let ligada = l.ligada {
+                                Button { tuya.ligar(l, !ligada) } label: {
+                                    Image(systemName: "power").foregroundColor(ligada ? Cor.acento : Cor.suave)
+                                }.buttonStyle(.borderless)
+                            }
                         }
                         .accessibilityElement(children: .ignore)
-                        .accessibilityLabel("\(l.nome), opções")
+                        .accessibilityLabel(l.resumo)
+                    }
+                    .swipeActions(edge: .leading) {
+                        if l.online, let ligada = l.ligada {
+                            Button(ligada ? "Desligar" : "Ligar") { tuya.ligar(l, !ligada) }.tint(Cor.acento)
+                        }
                     }
                     .accessibilityAction(named: l.ligada == true ? "Desligar" : "Ligar") {
                         if l.online, let ligada = l.ligada { tuya.ligar(l, !ligada) }
-                    }
-                    if l.ligada != nil {
-                        Toggle(isOn: Binding(get: { l.ligada ?? false }, set: { tuya.ligar(l, $0) })) {
-                            Text(resumoCurto(l)).foregroundColor(Cor.texto)
-                        }
-                        .disabled(!l.online)
-                        .accessibilityLabel(tuya.lampadas.count > 1 ? "\(l.nome), \(resumoCurto(l))" : resumoCurto(l))
-                    } else {
-                        Text(resumoCurto(l)).foregroundColor(Cor.suave)
                     }
                 }
             }.grupoStudio()

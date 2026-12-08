@@ -4,7 +4,7 @@ Registro dos recursos do StudioLibre, do mais recente ao mais antigo. Cada recur
 
 ## 2026-12-08
 
-- Studio Jackbridge (iPhone): botão de ligar e desligar de cada lâmpada na lista, separado do botão Opções.
+- Studio Jackbridge (iPhone): botão de ligar e desligar visível em cada lâmpada da lista, com a mesma ação no rotor do VoiceOver.
 - Studio Jackbridge (iPhone): nome da lâmpada no topo da tela, com o botão Alterar nome que abre o campo de digitação; Concluir do teclado salva.
 - Studio Jackbridge (iPhone): controles de cor, temperatura (ou intensidade da cor) e brilho da lâmpada ajustáveis por deslize, com a luz branca como primeira posição da cor.
 - Studio Jackbridge (iPhone): cor e temperatura do branco da lâmpada como dois controles de ajuste por deslize, com o valor falado a cada passo.
