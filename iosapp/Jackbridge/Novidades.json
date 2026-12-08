@@ -252,5 +252,14 @@
    "Em Ajustes da lâmpada, as rotinas Dormir e Acordar programam a própria lâmpada: no horário escolhido, em dias da semana à sua escolha, a luz diminui até apagar ou acende aos poucos, no tempo de 15 minutos a 2 horas. A rotina roda na lâmpada, com o app fechado."
   ],
   "tipo": "recurso"
+ },
+ {
+  "id": 28,
+  "data": "2026-12-08",
+  "titulo": "Cenas na lâmpada",
+  "itens": [
+   "Na tela da lâmpada, Cenas oferece efeitos prontos em que as cores mudam sozinhas: Pôr do sol, Oceano, Respiração, Aurora e Festa. O efeito roda na própria lâmpada."
+  ],
+  "tipo": "recurso"
  }
 ]

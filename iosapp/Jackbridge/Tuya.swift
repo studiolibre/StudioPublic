@@ -432,6 +432,47 @@ final class Tuya: NSObject, ObservableObject, ThingSmartActivatorDelegate, Thing
         publicar(id, [d: bytes.map { String(format: "%02x", $0) }.joined()])
     }
 
+    // MARK: Cenas (scene_data)
+
+    /// Uma cor de cena: matiz 0 a 360, saturação, brilho, brilho do branco e temperatura (0 a 1000).
+    struct UnidadeDeCena {
+        var h: Int, s: Int, v: Int, b: Int = 0, t: Int = 0
+    }
+
+    struct CenaDaLampada: Identifiable {
+        var id: Int
+        var nome: String
+        /// 0 estático, 1 salto, 2 gradual.
+        var modo: Int
+        var unidades: [UnidadeDeCena]
+    }
+
+    static let cenas: [CenaDaLampada] = [
+        CenaDaLampada(id: 1, nome: "Pôr do sol", modo: 2, unidades: [UnidadeDeCena(h: 20, s: 1000, v: 800), UnidadeDeCena(h: 340, s: 800, v: 600), UnidadeDeCena(h: 280, s: 700, v: 400)]),
+        CenaDaLampada(id: 2, nome: "Oceano", modo: 2, unidades: [UnidadeDeCena(h: 200, s: 1000, v: 700), UnidadeDeCena(h: 180, s: 900, v: 500), UnidadeDeCena(h: 230, s: 1000, v: 600)]),
+        CenaDaLampada(id: 3, nome: "Respiração", modo: 2, unidades: [UnidadeDeCena(h: 0, s: 0, v: 0, b: 900, t: 100), UnidadeDeCena(h: 0, s: 0, v: 0, b: 150, t: 100)]),
+        CenaDaLampada(id: 4, nome: "Aurora", modo: 2, unidades: [UnidadeDeCena(h: 140, s: 900, v: 700), UnidadeDeCena(h: 180, s: 800, v: 700), UnidadeDeCena(h: 270, s: 800, v: 600)]),
+        CenaDaLampada(id: 5, nome: "Festa", modo: 1, unidades: [UnidadeDeCena(h: 0, s: 1000, v: 1000), UnidadeDeCena(h: 120, s: 1000, v: 1000), UnidadeDeCena(h: 240, s: 1000, v: 1000), UnidadeDeCena(h: 300, s: 1000, v: 1000)])
+    ]
+
+    func aceitaCenas(_ id: String) -> Bool { dpsDe(id).map { dpId($0.m, "scene_data") != nil } ?? false }
+
+    /// Texto do DP: número da cena e, para cada cor, intervalo, duração, modo e matiz, saturação, brilho, branco e temperatura.
+    static func textoDaCena(_ c: CenaDaLampada) -> String {
+        var t = String(format: "%02x", c.id)
+        for u in c.unidades {
+            t += String(format: "%02x%02x%02x%04x%04x%04x%04x%04x", 10, 10, c.modo, u.h, u.s, u.v, u.b, u.t)
+        }
+        return t
+    }
+
+    func aplicarCena(_ id: String, _ c: CenaDaLampada) {
+        guard let (m, _) = dpsDe(id), let ds = dpId(m, "scene_data") else { aviso = "Este aparelho não aceita cenas."; return }
+        var dps: [String: Any] = [ds: Tuya.textoDaCena(c)]
+        if let dm = dpId(m, "work_mode") { dps[dm] = "scene" }
+        publicar(id, dps)
+    }
+
     func renomear(_ l: LampadaTuya, _ nome: String) {
         let novo = nome.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !novo.isEmpty else { aviso = "Digite um nome para a lâmpada."; return }

@@ -369,6 +369,7 @@ struct DetalheDaLampadaTuya: View {
                 }.grupoStudio()
                 if l.online, tuya.aceitaTemporizador(l.id) || tuya.aceitaMemoria(l.id) || tuya.aceitaTransicao(l.id) || tuya.aceitaRotina(l.id, .dormir) || tuya.aceitaRotina(l.id, .acordar) {
                     Section {
+                        if tuya.aceitaCenas(l.id) { NavigationLink("Cenas") { CenasDaLampadaView(id: l.id) } }
                         NavigationLink("Ajustes da lâmpada") { AjustesDaLampadaView(id: l.id) }
                     }.grupoStudio()
                 }
@@ -502,6 +503,36 @@ struct AjustesDaLampadaView: View {
     }
 }
 
+
+/// Efeitos prontos feitos pela própria lâmpada: as cores mudam sozinhas.
+struct CenasDaLampadaView: View {
+    @EnvironmentObject var tuya: Tuya
+    let id: String
+    @State private var ativa: Int?
+
+    var body: some View {
+        List {
+            Section("Escolha uma cena") {
+                ForEach(Tuya.cenas) { c in
+                    Button {
+                        ativa = c.id
+                        tuya.aplicarCena(id, c)
+                    } label: {
+                        HStack {
+                            Text(c.nome)
+                            Spacer()
+                            if ativa == c.id { Image(systemName: "checkmark").accessibilityHidden(true) }
+                        }
+                    }
+                    .accessibilityAddTraits(ativa == c.id ? .isSelected : [])
+                }
+            }.grupoStudio()
+        }
+        .temaStudio()
+        .navigationTitle("Cenas")
+        .navigationBarTitleDisplayMode(.inline)
+    }
+}
 
 /// Dormir (a luz diminui e apaga) ou acordar (a luz acende aos poucos), feitos pela própria lâmpada, mesmo com o app fechado.
 struct RotinaDaLampadaView: View {
