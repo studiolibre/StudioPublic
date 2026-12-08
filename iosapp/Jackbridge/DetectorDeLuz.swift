@@ -71,40 +71,65 @@ final class DetectorDeLuz: NSObject, ObservableObject {
 
     func marcarInicio() { gravacao = []; gravando = true }
 
-    /// Resume as últimas medidas: brilho, oscilação (piscar ou tremeluzir) e cor média.
-    func resumo(ultimosSegundos s: TimeInterval) -> String {
-        guard let fim = gravacao.last?.t else { return "câmera sem imagens" }
+    struct Medidas {
+        var media = 0.0, menor = 0.0, maior = 0.0
+        var viradas = 0
+        var meioCiclo: Double?
+        var r = 0.0, g = 0.0, b = 0.0
+        var matiz = 0.0, saturacao = 0.0
+        var oscila: Bool { meioCiclo != nil }
+    }
+
+    /// Medidas das últimas imagens: brilho, oscilação (piscar ou tremeluzir) e cor média da parte mais clara.
+    func medidas(ultimosSegundos s: TimeInterval) -> Medidas? {
+        guard let fim = gravacao.last?.t else { return nil }
         let a = gravacao.filter { fim - $0.t <= s }
-        guard a.count >= 3 else { return "câmera com poucas imagens" }
+        guard a.count >= 3 else { return nil }
+        var m = Medidas()
         let n = Double(a.count)
         let vs = a.map(\.v)
-        let maior = vs.max() ?? 0, menor = vs.min() ?? 0, media = vs.reduce(0, +) / n
-        let meio = (maior + menor) / 2
+        m.maior = vs.max() ?? 0; m.menor = vs.min() ?? 0; m.media = vs.reduce(0, +) / n
+        let meio = (m.maior + m.menor) / 2
         var viradas: [TimeInterval] = []
         var acima = vs[0] > meio
         for (i, x) in vs.enumerated().dropFirst() {
             let novo = x > meio + 0.04 ? true : (x < meio - 0.04 ? false : acima)
             if novo != acima { viradas.append(a[i].t); acima = novo }
         }
-        var texto = String(format: "câmera: brilho médio %.2f, de %.2f a %.2f", media, menor, maior)
-        if maior - menor > 0.1, viradas.count >= 2 {
+        m.viradas = viradas.count
+        if m.maior - m.menor > 0.1, viradas.count >= 2 {
             let iv = zip(viradas.dropFirst(), viradas).map { $0 - $1 }.sorted()
-            texto += String(format: ", oscila com %d viradas e meio ciclo mediano de %.2f s", viradas.count, iv[iv.count / 2])
-        } else {
-            texto += ", sem oscilação"
+            m.meioCiclo = iv[iv.count / 2]
         }
-        let r = a.map(\.r).reduce(0, +) / n, g = a.map(\.g).reduce(0, +) / n, b = a.map(\.b).reduce(0, +) / n
-        let mx = max(r, g, b), mn = min(r, g, b)
-        var h = 0.0
+        m.r = a.map(\.r).reduce(0, +) / n; m.g = a.map(\.g).reduce(0, +) / n; m.b = a.map(\.b).reduce(0, +) / n
+        let mx = max(m.r, m.g, m.b), mn = min(m.r, m.g, m.b)
         if mx - mn > 0.0001 {
-            if mx == r { h = 60 * (((g - b) / (mx - mn)).truncatingRemainder(dividingBy: 6)) }
-            else if mx == g { h = 60 * ((b - r) / (mx - mn) + 2) }
-            else { h = 60 * ((r - g) / (mx - mn) + 4) }
-            if h < 0 { h += 360 }
+            var h = 0.0
+            if mx == m.r { h = 60 * (((m.g - m.b) / (mx - mn)).truncatingRemainder(dividingBy: 6)) }
+            else if mx == m.g { h = 60 * ((m.b - m.r) / (mx - mn) + 2) }
+            else { h = 60 * ((m.r - m.g) / (mx - mn) + 4) }
+            m.matiz = h < 0 ? h + 360 : h
         }
-        let sat = mx > 0 ? (mx - mn) / mx : 0
-        texto += String(format: "; cor média R %.0f G %.0f B %.0f, matiz %.0f, saturação %.0f por cento", r * 255, g * 255, b * 255, h, sat * 100)
+        m.saturacao = mx > 0 ? (mx - mn) / mx : 0
+        return m
+    }
+
+    /// Resumo para o registro.
+    func resumo(ultimosSegundos s: TimeInterval) -> String {
+        guard let m = medidas(ultimosSegundos: s) else { return "câmera sem imagens suficientes" }
+        var texto = String(format: "câmera: brilho médio %.2f, de %.2f a %.2f", m.media, m.menor, m.maior)
+        if let c = m.meioCiclo { texto += String(format: ", oscila com %d viradas e meio ciclo mediano de %.2f s", m.viradas, c) } else { texto += ", sem oscilação" }
+        texto += String(format: "; cor média R %.0f G %.0f B %.0f, matiz %.0f, saturação %.0f por cento", m.r * 255, m.g * 255, m.b * 255, m.matiz, m.saturacao * 100)
         return texto
+    }
+
+    /// Resumo curto para ser falado.
+    func resumoFalado(ultimosSegundos s: TimeInterval) -> String {
+        guard let m = medidas(ultimosSegundos: s) else { return "A câmera não recebeu imagens suficientes." }
+        var t = m.oscila ? String(format: "A luz oscila, meio ciclo de %d milissegundos. ", Int((m.meioCiclo ?? 0) * 1000)) : "A luz está estável. "
+        t += "Brilho médio \(Int(m.media * 100)) por cento"
+        if m.saturacao > 0.15 { t += ", matiz \(Int(m.matiz)) graus, saturação \(Int(m.saturacao * 100)) por cento" } else { t += ", cor próxima do branco" }
+        return t + "."
     }
 
     func alternarTom() {

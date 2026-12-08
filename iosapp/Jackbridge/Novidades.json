@@ -276,7 +276,7 @@
   "data": "2026-12-08",
   "titulo": "Câmera nos testes de modos",
   "itens": [
-   "Nos Testes de modos do diagnóstico, a câmera pode medir a lâmpada (brilho, oscilação e cor) e o acompanhamento de 6 minutos grava a cada 10 segundos o que a lâmpada informa, para analisar sem precisar ver a luz. A vela ganha tentativas com os 10 bytes completos."
+   "Nos Testes de modos do diagnóstico, a câmera pode medir a lâmpada (brilho, oscilação e cor) e o acompanhamento de 6 minutos grava a cada 10 segundos o que a lâmpada informa, para analisar sem precisar ver a luz. A vela ganha tentativas com os 10 bytes completos. O teste completo executa todas as tentativas em sequência e fala o andamento e o resultado de cada uma."
   ],
   "tipo": "correcao"
  }

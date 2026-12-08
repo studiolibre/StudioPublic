@@ -1,4 +1,5 @@
 import SwiftUI
+import AVFoundation
 
 /// Um envio de teste para um modo cujo formato não está confirmado.
 struct TesteDeModo: Identifiable {
@@ -7,6 +8,22 @@ struct TesteDeModo: Identifiable {
     let nome: String
     let codigo: String
     let valor: String
+    /// Segundos de observação depois do envio na sequência completa.
+    let espera: Int
+}
+
+/// Fala em português, para acompanhar a sequência de testes sem olhar a tela.
+final class Fala {
+    static let compartilhada = Fala()
+    private let sintetizador = AVSpeechSynthesizer()
+
+    func dizer(_ texto: String) {
+        try? AVAudioSession.sharedInstance().setCategory(.playback, mode: .spokenAudio, options: [.mixWithOthers])
+        try? AVAudioSession.sharedInstance().setActive(true)
+        let u = AVSpeechUtterance(string: texto)
+        u.voice = AVSpeechSynthesisVoice(language: "pt-BR")
+        sintetizador.speak(u)
+    }
 }
 
 enum TestesDeModos {
@@ -23,12 +40,12 @@ enum TestesDeModos {
     /// Matiz em duas partes: centenas e depois dezenas e unidades.
     private static func matiz(_ h: Int) -> [Int] { [h / 100, h % 100] }
 
-    static func lista() -> [TesteDeModo] {
+    static func lista(inicio: Int = 2, fim: Int = 6) -> [TesteDeModo] {
         var t: [TesteDeModo] = []
-        func add(_ grupo: String, _ nome: String, _ codigo: String, _ valor: String) {
-            t.append(TesteDeModo(id: t.count + 1, grupo: grupo, nome: nome, codigo: codigo, valor: valor))
+        func add(_ grupo: String, _ nome: String, _ codigo: String, _ valor: String, espera: Int = 6) {
+            t.append(TesteDeModo(id: t.count + 1, grupo: grupo, nome: nome, codigo: codigo, valor: valor, espera: espera))
         }
-        let p = agora(2), f = agora(6)
+        let p = agora(inicio), f = agora(fim)
 
         add("Vela", "Vela, um byte ligado", "candle_mode_data", hex([1]))
         add("Vela", "Vela, um byte desligado", "candle_mode_data", hex([0]))
@@ -45,24 +62,24 @@ enum TestesDeModos {
 
         let corRitmo = [1, p.hora, p.minuto] + matiz(120) + [100, 60, 0, 0]
         let brancoRitmo = [1, p.hora, p.minuto] + matiz(0) + [0, 0, 60, 50]
-        add("Ritmo", "Ritmo, um nó de cor", "rhythm_mode", hex([0, 1, 0, 0x7f, 1] + corRitmo))
-        add("Ritmo", "Ritmo, um nó de branco", "rhythm_mode", hex([0, 1, 0, 0x7f, 1] + brancoRitmo))
-        add("Ritmo", "Ritmo, versão 1 com cor, brilho e temperatura", "rhythm_mode", hex([1, 1, 0, 0x7f, 3, 1] + corRitmo))
+        add("Ritmo", "Ritmo, um nó de cor", "rhythm_mode", hex([0, 1, 0, 0x7f, 1] + corRitmo), espera: 150)
+        add("Ritmo", "Ritmo, um nó de branco", "rhythm_mode", hex([0, 1, 0, 0x7f, 1] + brancoRitmo), espera: 150)
+        add("Ritmo", "Ritmo, versão 1 com cor, brilho e temperatura", "rhythm_mode", hex([1, 1, 0, 0x7f, 3, 1] + corRitmo), espera: 150)
         add("Ritmo", "Ritmo, desativar", "rhythm_mode", hex([0, 0, 0, 0x7f, 1, 0, p.hora, p.minuto, 0, 0, 0, 0, 0, 0]))
 
         let brancoCiclo = matiz(0) + [0, 0, 60, 50]
         func ciclo(_ chave: Int) -> String {
             hex([0, 16, chave, 0] + doisBytes(p.minutos) + doisBytes(f.minutos) + doisBytes(1) + doisBytes(1) + brancoCiclo)
         }
-        add("Ciclo", "Ciclo, chave 1 (liga 1 minuto, desliga 1 minuto)", "cycle_timing", ciclo(1))
-        add("Ciclo", "Ciclo, chave 3", "cycle_timing", ciclo(3))
+        add("Ciclo", "Ciclo, chave 1 (liga 1 minuto, desliga 1 minuto)", "cycle_timing", ciclo(1), espera: 240)
+        add("Ciclo", "Ciclo, chave 3", "cycle_timing", ciclo(3), espera: 240)
         add("Ciclo", "Ciclo, limpar", "cycle_timing", hex([0, 0, 0]))
 
         func aleatorio(_ chave: Int) -> String {
             hex([0, 12, chave, 0] + doisBytes(p.minutos) + doisBytes(f.minutos) + brancoCiclo)
         }
-        add("Aleatório", "Aleatório, chave 1", "random_timing", aleatorio(1))
-        add("Aleatório", "Aleatório, chave 3", "random_timing", aleatorio(3))
+        add("Aleatório", "Aleatório, chave 1", "random_timing", aleatorio(1), espera: 240)
+        add("Aleatório", "Aleatório, chave 3", "random_timing", aleatorio(3), espera: 240)
         add("Aleatório", "Aleatório, limpar", "random_timing", hex([0, 0, 0]))
         return t
     }
@@ -102,6 +119,7 @@ struct TestesDeModosView: View {
     @State private var enviando = false
     @StateObject private var detector = DetectorDeLuz()
     @State private var acompanhando = false
+    @State private var sequencia = false
     @State private var tarefa: Task<Void, Never>?
 
     private let testes = TestesDeModos.lista()
@@ -110,6 +128,13 @@ struct TestesDeModosView: View {
         List {
             Section("Último resultado") {
                 Text(resultado.isEmpty ? "Nenhum teste enviado ainda." : resultado).foregroundColor(Cor.texto)
+            }.grupoStudio()
+            Section("Teste completo") {
+                Button(sequencia ? "Parar o teste completo" : "Iniciar o teste completo") {
+                    if sequencia { tarefa?.cancel() } else { executarTodos() }
+                }.botaoStudio(.principal)
+                Text("Executa todos os testes em sequência, em cerca de 30 minutos, e fala cada teste e o resultado. Deixe o iPhone parado, com a câmera de trás voltada para a lâmpada, e a tela pode ficar para baixo. No fim, volte aqui e copie o registro.")
+                    .foregroundColor(Cor.suave)
             }.grupoStudio()
             Section("Observar a lâmpada") {
                 Button(detector.rodando ? "Desligar a câmera" : "Ligar a câmera para observar") {
@@ -140,7 +165,7 @@ struct TestesDeModosView: View {
                         Text("Comando: " + tuya.descricaoDoComando(lampada.id, primeiro.codigo)).foregroundColor(Cor.suave)
                         ForEach(itens) { t in
                             Button(t.nome) { enviar(t) }
-                                .disabled(enviando || !tuya.aceitaComando(lampada.id, t.codigo))
+                                .disabled(enviando || sequencia || !tuya.aceitaComando(lampada.id, t.codigo))
                         }
                     }.grupoStudio()
                 }
@@ -184,6 +209,75 @@ struct TestesDeModosView: View {
             acompanhando = false
             resultado = "Acompanhamento terminado. O registro tem uma linha a cada 10 segundos."
             UIAccessibility.post(notification: .announcement, argument: resultado)
+        }
+    }
+
+    private func enviarEsperando(_ t: TesteDeModo) async -> String {
+        await withCheckedContinuation { c in
+            tuya.enviarTeste(lampada.id, codigo: t.codigo, valor: t.valor) { c.resume(returning: $0) }
+        }
+    }
+
+    private func tempoFalado(_ segundos: Int) -> String {
+        let m = segundos / 60, s = segundos % 60
+        if m == 0 { return "\(s) segundos" }
+        return s == 0 ? "\(m) minuto" + (m > 1 ? "s" : "") : "\(m) minuto" + (m > 1 ? "s" : "") + " e \(s) segundos"
+    }
+
+    /// Executa todos os testes um depois do outro, falando o andamento e gravando tudo no registro.
+    private func executarTodos() {
+        sequencia = true
+        copiado = false
+        UIApplication.shared.isIdleTimerDisabled = true
+        let fala = Fala.compartilhada
+        let ident = ISO8601DateFormatter()
+        tarefa = Task { @MainActor in
+            if !detector.rodando {
+                detector.tomLigado = false
+                await detector.iniciar()
+            }
+            detector.marcarInicio()
+            tuya.ligar(lampada, true)
+            let total = TestesDeModos.lista().count
+            let previsto = TestesDeModos.lista().reduce(0) { $0 + max($1.espera, 6) + 4 }
+            registro.anotarLinha("=== Teste completo começou às \(ident.string(from: Date())), \(total) testes, câmera " + (detector.semPermissao ? "sem permissão" : "ligada"))
+            fala.dizer("Teste completo começando. São \(total) testes e leva cerca de \(previsto / 60) minutos. Deixe o iPhone parado, com a câmera voltada para a lâmpada.")
+            try? await Task.sleep(nanoseconds: 8_000_000_000)
+            for indice in 0..<total {
+                if Task.isCancelled { break }
+                let t = TestesDeModos.lista(inicio: 1, fim: 3)[indice]
+                resultado = "Teste \(indice + 1) de \(total): \(t.nome)."
+                fala.dizer("Teste \(indice + 1) de \(total). \(t.nome).")
+                try? await Task.sleep(nanoseconds: 3_000_000_000)
+                detector.marcarInicio()
+                let original = await enviarEsperando(t)
+                registro.anotarLinha("--- \(ident.string(from: Date())) | teste \(t.id) de \(total) | \(t.nome)")
+                registro.anotarLinha("Lâmpada: " + tuya.identificacao(lampada.id) + " | comando \(t.codigo) (" + tuya.descricaoDoComando(lampada.id, t.codigo) + ")")
+                registro.anotarLinha("Enviado: \(t.valor)")
+                registro.anotarLinha("Resultado: \(original)")
+                var decorrido = 3
+                while decorrido < t.espera && !Task.isCancelled {
+                    let passo = min(10, t.espera - decorrido)
+                    try? await Task.sleep(nanoseconds: UInt64(passo) * 1_000_000_000)
+                    decorrido += passo
+                    registro.anotarLinha("+\(decorrido) s | " + tuya.estadoResumido(lampada.id) + (detector.rodando ? " | " + detector.resumo(ultimosSegundos: 10) : ""))
+                    if decorrido % 60 == 0 && t.espera - decorrido >= 30 {
+                        fala.dizer("Faltam \(tempoFalado(t.espera - decorrido)) neste teste.")
+                    }
+                }
+                if Task.isCancelled { break }
+                registro.anotarLinha("Resumo da câmera na janela inteira: " + detector.resumo(ultimosSegundos: Double(t.espera)))
+                registro.anotarLinha("")
+                let aceito = original.hasPrefix("Aceito")
+                fala.dizer((aceito ? "Aceito pela lâmpada. " : "Recusado pela lâmpada. ") + (detector.rodando ? detector.resumoFalado(ultimosSegundos: Double(min(t.espera, 30))) : ""))
+                try? await Task.sleep(nanoseconds: 6_000_000_000)
+            }
+            let cancelado = Task.isCancelled
+            registro.anotarLinha("=== Teste completo " + (cancelado ? "interrompido" : "terminou") + " às \(ident.string(from: Date()))\n")
+            UIApplication.shared.isIdleTimerDisabled = false
+            sequencia = false
+            resultado = cancelado ? "Teste completo interrompido. O registro guarda o que já foi feito." : "Teste completo terminado. Copie o registro."
+            fala.dizer(cancelado ? "Teste completo interrompido." : "Todos os testes terminaram. Volte ao app e copie o registro.")
         }
     }
 
