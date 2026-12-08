@@ -270,6 +270,7 @@ struct DetalheDaLampadaTuya: View {
     @State private var brilho: Double = 0
     @State private var matiz: Double = 0
     @State private var temperatura: Double = 50
+    @EnvironmentObject var musica: MusicaDaLampada
     @State private var removendo = false
     @State private var novoNome = ""
     @State private var envioBrilho: Task<Void, Never>?
@@ -342,6 +343,16 @@ struct DetalheDaLampadaTuya: View {
                                     envioTemperatura = Task { try? await Task.sleep(nanoseconds: 600_000_000); if !Task.isCancelled { tuya.definirTemperatura(l, Int(novo)) } }
                                 }
                         }
+                    }.grupoStudio()
+                }
+                if l.online, l.aceitaMusica {
+                    Section("Música") {
+                        Toggle(isOn: Binding(get: { musica.ligada(l.id) }, set: { musica.alternar(l, tuya: tuya, ligar: $0) })) {
+                            Text("Luz que acompanha a música").foregroundColor(Cor.texto)
+                        }
+                        Text("O iPhone escuta o som do ambiente enquanto o app está aberto e a lâmpada muda de cor e de intensidade no ritmo. Nada é gravado. Desligado por padrão.")
+                            .font(.footnote).foregroundColor(Cor.suave)
+                        if !musica.aviso.isEmpty { Text(musica.aviso).foregroundColor(Cor.suave).accessibilityAddTraits(.updatesFrequently) }
                     }.grupoStudio()
                 }
                 Section {

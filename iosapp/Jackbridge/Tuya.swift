@@ -20,6 +20,8 @@ struct LampadaTuya: Identifiable, Equatable {
     var saturacao: Int?
     /// Temperatura do branco, de 0 (quente) a 100 (fria).
     var temperatura: Int?
+    /// A lâmpada tem o modo música da Tuya (a luz acompanha o som que o iPhone escuta).
+    var aceitaMusica = false
     var aceitaCor: Bool { matiz != nil }
     var aceitaTemperatura: Bool { temperatura != nil }
 
@@ -197,6 +199,7 @@ final class Tuya: NSObject, ObservableObject, ThingSmartActivatorDelegate, Thing
                     let max = (self.faixa(m, d)?.max ?? 1000)
                     l.brilho = Int((Double(v) / max * 100).rounded())
                 }
+                l.aceitaMusica = self.dpId(m, "music_data") != nil
                 if let d = self.dpId(m, "work_mode"), let modo = dps[d] as? String { l.modo = modo }
                 if let d = self.dpId(m, "colour_data_v2") ?? self.dpId(m, "colour_data") {
                     let bruto = dps[d]
@@ -290,6 +293,19 @@ final class Tuya: NSObject, ObservableObject, ThingSmartActivatorDelegate, Thing
         }, failure: { [weak self] e in
             DispatchQueue.main.async { self?.aviso = self?.erro(e) ?? "" }
         })
+    }
+
+    /// Envia um quadro do modo música: cor (matiz 0 a 360) e intensidade (0 a 100).
+    func enviarMusica(_ id: String, matiz: Int, intensidade: Int) {
+        guard let m = home?.deviceList.first(where: { $0.devId == id }), let dm = dpId(m, "music_data") else { return }
+        let v = max(20, min(1000, intensidade * 10))
+        let texto = String(format: "0%04x%04x%04x%04x%04x", matiz % 360, 1000, v, 0, 0)
+        ThingSmartDevice(deviceId: id)?.publishDps([dm: texto], success: nil, failure: nil)
+    }
+
+    func modoMusica(_ l: LampadaTuya, _ ativo: Bool) {
+        guard let m = home?.deviceList.first(where: { $0.devId == l.id }), let dw = dpId(m, "work_mode") else { return }
+        comandarVarios(l, [dw: ativo ? "music" : ((l.modo == "colour" && l.aceitaCor) ? "colour" : "white")])
     }
 
     func ligarTodas(_ ligada: Bool) {

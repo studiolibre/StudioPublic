@@ -4,6 +4,7 @@ Registro dos recursos do StudioLibre, do mais recente ao mais antigo. Cada recur
 
 ## 2026-12-08
 
+- Studio Jackbridge (iPhone): opção, por lâmpada e desligada por padrão, de a luz acompanhar a música, usando o microfone só enquanto o modo está ligado e só com o app aberto.
 - Studio Jackbridge (iPhone): cada lâmpada Wi-Fi pode ser renomeada na própria tela.
 - Studio Jackbridge (iPhone): a aba Lâmpadas passa a ter lista compacta e uma tela por lâmpada, com ligar e desligar, brilho em porcentagem, cor por nome com ajuste fino (a cor atual é dita em palavras), ações rápidas por linha e Ligar todas e Desligar todas.
 - Studio Health, Studio Controls e Studio Jackbridge (iPhone): a janela de novidades passa a abrir sempre com o conteúdo e, quando a versão não traz nada digno de nota, mostra Correção de bugs e melhorias.

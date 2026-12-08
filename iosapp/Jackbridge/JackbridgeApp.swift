@@ -9,17 +9,18 @@ struct JackbridgeApp: App {
     @StateObject private var tuya = Tuya()
     @StateObject private var xiaomi = Xiaomi()
     @StateObject private var google = GoogleCasa()
+    @StateObject private var musica = MusicaDaLampada()
     @StateObject private var sessao = SessaoStudio()
 
     var body: some Scene {
         WindowGroup {
             RaizStudioView().environmentObject(sessao).environmentObject(casa).environmentObject(tv)
-                .environmentObject(tuya).environmentObject(xiaomi).environmentObject(google).tint(Cor.acento)
+                .environmentObject(tuya).environmentObject(xiaomi).environmentObject(google).environmentObject(musica).tint(Cor.acento)
                 .novidadesAoAbrir()
                 .task { await google.iniciar() }
                 .task { await AvisosCasa.pedirPermissao() }
                 .onChange(of: fase) { nova in
-                    if nova == .background { AvisosCasa.agendar() }
+                    if nova == .background { AvisosCasa.agendar(); musica.pararTudo(tuya: tuya) }
                     if nova == .active { Task { await xiaomi.verificarPresenca(); await tv.atualizarEstado() } }
                 }
         }
