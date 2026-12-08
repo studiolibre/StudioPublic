@@ -297,5 +297,14 @@
    "As telas da lâmpada deixam de repetir o título antes de cada opção. Cenas passa a se chamar Efeitos de cor, com uma descrição de cada efeito e a opção de parar o efeito e voltar à luz branca. Nos testes de modos, a câmera deixa de falar o estado da luz a cada 3 segundos."
   ],
   "tipo": "correcao"
+ },
+ {
+  "id": 33,
+  "data": "2026-12-08",
+  "titulo": "Animação e brancos mais simples",
+  "itens": [
+   "Efeitos de cor passa a se chamar Animação. Na cor da lâmpada, o branco agora tem cinco opções em uma só lista (quente, morno, neutro, fresco e frio) e o controle de temperatura separado foi retirado, porque repetia a mesma informação."
+  ],
+  "tipo": "correcao"
  }
 ]

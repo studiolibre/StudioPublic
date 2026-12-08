@@ -334,16 +334,6 @@ struct DetalheDaLampadaTuya: View {
                                     envioMatiz = Task { try? await Task.sleep(nanoseconds: 600_000_000); if !Task.isCancelled { tuya.definirCor(l, matiz: Int(novo), saturacao: max(l.saturacao ?? 100, 50)) } }
                                 }
                         }
-                        if l.aceitaTemperatura, l.modo != "colour" {
-                            Text("Temperatura do branco, de quente a fria").font(.footnote).foregroundColor(Cor.suave).accessibilityHidden(true)
-                            Slider(value: $temperatura, in: 0...100, step: 10)
-                                .accessibilityLabel("Temperatura do branco")
-                                .accessibilityValue(CoresDaLampada.nomeDoBranco(Int(temperatura)))
-                                .onChange(of: temperatura) { novo in
-                                    envioTemperatura?.cancel()
-                                    envioTemperatura = Task { try? await Task.sleep(nanoseconds: 600_000_000); if !Task.isCancelled { tuya.definirTemperatura(l, Int(novo)) } }
-                                }
-                        }
                     }.grupoStudio()
                 }
                 if l.online, l.aceitaMusica {
@@ -369,7 +359,7 @@ struct DetalheDaLampadaTuya: View {
                 }.grupoStudio()
                 if l.online, tuya.aceitaTemporizador(l.id) || tuya.aceitaMemoria(l.id) || tuya.aceitaTransicao(l.id) || tuya.aceitaRotina(l.id, .dormir) || tuya.aceitaRotina(l.id, .acordar) || tuya.aceitaRitmo(l.id) || tuya.aceitaCiclo(l.id) {
                     Section {
-                        if tuya.aceitaCenas(l.id) { NavigationLink("Efeitos de cor") { CenasDaLampadaView(id: l.id) } }
+                        if tuya.aceitaCenas(l.id) { NavigationLink("Animação") { CenasDaLampadaView(id: l.id) } }
                         NavigationLink("Ajustes da lâmpada") { AjustesDaLampadaView(id: l.id) }
                     }.grupoStudio()
                 }
@@ -536,14 +526,14 @@ struct CenasDaLampadaView: View {
                 }
             }.grupoStudio()
             Section {
-                Button("Parar o efeito e voltar à luz branca") {
+                Button("Parar a animação e voltar à luz branca") {
                     ativa = nil
                     tuya.pararEfeito(id)
                 }.botaoStudio(.secundario)
             }.listRowBackground(Color.clear)
         }
         .temaStudio()
-        .navigationTitle("Efeitos de cor")
+        .navigationTitle("Animação")
         .navigationBarTitleDisplayMode(.inline)
     }
 }

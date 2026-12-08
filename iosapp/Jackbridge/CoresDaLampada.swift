@@ -13,7 +13,9 @@ struct CorNomeada: Identifiable, Equatable {
 enum CoresDaLampada {
     static let brancos: [CorNomeada] = [
         CorNomeada(nome: "Branco quente", matiz: 0, saturacao: 0, branco: 0),
+        CorNomeada(nome: "Branco morno", matiz: 0, saturacao: 0, branco: 25),
         CorNomeada(nome: "Branco neutro", matiz: 0, saturacao: 0, branco: 50),
+        CorNomeada(nome: "Branco fresco", matiz: 0, saturacao: 0, branco: 75),
         CorNomeada(nome: "Branco frio", matiz: 0, saturacao: 0, branco: 100),
     ]
 
@@ -48,7 +50,13 @@ enum CoresDaLampada {
     }
 
     static func nomeDoBranco(_ temperatura: Int) -> String {
-        temperatura < 34 ? "Branco quente" : (temperatura < 67 ? "Branco neutro" : "Branco frio")
+        switch temperatura {
+        case ..<13: return "Branco quente"
+        case 13..<38: return "Branco morno"
+        case 38..<63: return "Branco neutro"
+        case 63..<88: return "Branco fresco"
+        default: return "Branco frio"
+        }
     }
 
     /// Cor atual dita em palavras: branco por temperatura ou o nome do matiz, com "claro" quando a saturação é baixa.
