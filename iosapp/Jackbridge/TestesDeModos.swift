@@ -269,7 +269,7 @@ struct TestesDeModosView: View {
                 try? await Task.sleep(nanoseconds: 3_000_000_000)
                 detector.marcarInicio()
                 let original = await enviarEsperando(t)
-                registro.anotarLinha("--- \(ident.string(from: Date())) | teste \(t.id) de \(total) | \(t.nome)")
+                registro.anotarLinha("--- \(ident.string(from: Date())) | teste \(indice + 1) de \(total) (número \(t.id)) | \(t.nome)")
                 registro.anotarLinha("Lâmpada: " + tuya.identificacao(lampada.id) + " | comando \(t.codigo) (" + tuya.descricaoDoComando(lampada.id, t.codigo) + ")")
                 registro.anotarLinha("Enviado: \(t.valor)")
                 registro.anotarLinha("Resultado: \(original)")
