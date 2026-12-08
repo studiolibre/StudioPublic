@@ -333,5 +333,14 @@
    "Na tela da lâmpada, o nome aparece no topo, com o botão Alterar nome. O campo para digitar só aparece depois de tocar nesse botão, e o botão Concluir do teclado salva o nome, como o botão Salvar nome."
   ],
   "tipo": "correcao"
+ },
+ {
+  "id": 37,
+  "data": "2026-12-08",
+  "titulo": "Ligar e desligar na tela inicial",
+  "itens": [
+   "Na lista de lâmpadas, cada lâmpada tem agora o botão Opções, que abre a tela dela, e logo abaixo o botão de ligar e desligar, que diz o estado, o brilho e a cor. Assim dá para acender e apagar a luz sem entrar na lâmpada."
+  ],
+  "tipo": "recurso"
  }
 ]

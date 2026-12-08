@@ -233,18 +233,22 @@ struct SecaoDeLampadasTuya: View {
                     } label: {
                         VStack(alignment: .leading, spacing: 2) {
                             Text(l.nome).foregroundColor(Cor.texto)
-                            Text(resumoCurto(l)).font(.footnote).foregroundColor(Cor.suave)
+                            Text("Opções").font(.footnote).foregroundColor(Cor.suave)
                         }
                         .accessibilityElement(children: .ignore)
-                        .accessibilityLabel(l.resumo)
-                    }
-                    .swipeActions(edge: .leading) {
-                        if l.online, let ligada = l.ligada {
-                            Button(ligada ? "Desligar" : "Ligar") { tuya.ligar(l, !ligada) }.tint(Cor.acento)
-                        }
+                        .accessibilityLabel("\(l.nome), opções")
                     }
                     .accessibilityAction(named: l.ligada == true ? "Desligar" : "Ligar") {
                         if l.online, let ligada = l.ligada { tuya.ligar(l, !ligada) }
+                    }
+                    if l.ligada != nil {
+                        Toggle(isOn: Binding(get: { l.ligada ?? false }, set: { tuya.ligar(l, $0) })) {
+                            Text(resumoCurto(l)).foregroundColor(Cor.texto)
+                        }
+                        .disabled(!l.online)
+                        .accessibilityLabel(tuya.lampadas.count > 1 ? "\(l.nome), \(resumoCurto(l))" : resumoCurto(l))
+                    } else {
+                        Text(resumoCurto(l)).foregroundColor(Cor.suave)
                     }
                 }
             }.grupoStudio()
@@ -256,7 +260,7 @@ struct SecaoDeLampadasTuya: View {
         guard let ligada = l.ligada else { return "Estado desconhecido" }
         if !ligada { return "Desligada" }
         var partes = ["Ligada"]
-        if let b = l.brilho { partes.append("\(b)%") }
+        if let b = l.brilho { partes.append("brilho \(b) por cento") }
         if let c = l.corTexto { partes.append(c) }
         return partes.joined(separator: ", ")
     }
