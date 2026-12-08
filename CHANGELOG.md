@@ -2,6 +2,10 @@
 
 Registro dos recursos do StudioLibre, do mais recente ao mais antigo. Cada recurso novo ganha um bloco "## AAAA-MM-DD - título" com itens iniciados por hífen, acima dos anteriores. As páginas do site são geradas deste arquivo.
 
+## 2026-12-08
+
+- Studio Jackbridge (iPhone): o pareamento de lâmpadas ganha a opção Mostrar a senha, para conferir a senha da rede Wi-Fi digitada ou guardada; a busca de aparelhos reconhece as televisões Samsung.
+
 ## 2026-12-07
 
 - Studio Jackbridge (iPhone): a aba Outros ganha o botão Procurar aparelhos da casa, que lista por cerca de 15 segundos o que os aparelhos próximos anunciam pela rede Wi-Fi e por Bluetooth e informa, para cada um, se o Jackbridge já o controla.

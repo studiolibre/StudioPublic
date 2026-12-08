@@ -117,6 +117,9 @@ final class Descoberta: NSObject, ObservableObject, CBCentralManagerDelegate {
         if baixo.hasPrefix("tuya") || baixo.contains("smartlife") {
             tipo = "Aparelho Tuya (lâmpada, tomada ou sensor)"
             situacao = "Lâmpadas Tuya novas podem ser pareadas por Bluetooth, na aba Lâmpadas, em Adicionar."
+        } else if baixo.contains("samsung") || baixo.hasPrefix("[tv]") {
+            tipo = "Televisão Samsung"
+            situacao = "O Jackbridge a controla pela rede Wi-Fi, na aba Televisão."
         } else if baixo.contains("yeelight") || baixo.contains("xiaomi") || baixo.hasPrefix("mi ") || baixo.hasPrefix("lywsd") {
             tipo = "Aparelho Xiaomi"
             situacao = "O Jackbridge ainda não o controla por Bluetooth."

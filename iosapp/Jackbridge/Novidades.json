@@ -77,5 +77,15 @@
       "Na aba Outros, o botão Procurar aparelhos da casa ouve por cerca de 15 segundos o que os aparelhos próximos anunciam pela rede Wi-Fi e por Bluetooth e diz, para cada um, se o Jackbridge já o controla."
     ],
     "tipo": "recurso"
+  },
+  {
+    "id": 9,
+    "data": "2026-12-08",
+    "titulo": "Mostrar a senha da rede",
+    "itens": [
+      "Ao definir a rede Wi-Fi do pareamento e na tela de pareamento de lâmpadas, a opção Mostrar a senha deixa conferir a senha digitada ou guardada.",
+      "Na busca de aparelhos, as televisões Samsung anunciadas por Bluetooth passam a indicar que são controladas na aba Televisão."
+    ],
+    "tipo": "recurso"
   }
 ]

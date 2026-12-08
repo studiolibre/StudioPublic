@@ -85,6 +85,7 @@ struct RedeDoPareamentoView: View {
     @State private var outra = false
     @State private var nomeDigitado = ""
     @State private var senha = ""
+    @State private var mostrarSenha = false
 
     private var nome: String { outra ? nomeDigitado : wifi.nome }
     private var podeGuardar: Bool { !nome.trimmingCharacters(in: .whitespaces).isEmpty && !senha.isEmpty }
@@ -105,7 +106,9 @@ struct RedeDoPareamentoView: View {
                 }
             }.grupoStudio()
             Section("Senha") {
-                SecureField("Senha da rede", text: $senha).textContentType(.password)
+                if mostrarSenha { TextField("Senha da rede", text: $senha).textContentType(.password).textInputAutocapitalization(.never).autocorrectionDisabled() }
+                else { SecureField("Senha da rede", text: $senha).textContentType(.password) }
+                Toggle("Mostrar a senha", isOn: $mostrarSenha)
                 Text("A rede precisa ser de 2,4 GHz. A senha fica guardada só neste iPhone. O iPhone não confirma a senha daqui; se ela estiver errada, o pareamento avisa.")
                     .font(.footnote).foregroundColor(Cor.suave)
                 Button("Guardar rede") { guardar() }.botaoStudio(.principal).disabled(!podeGuardar)
@@ -134,6 +137,7 @@ struct AdicionarLampadaTuyaView: View {
     @EnvironmentObject var tuya: Tuya
     @State private var rede = Cofre.ler("wifi.rede") ?? ""
     @State private var senha = Cofre.ler("wifi.senha") ?? ""
+    @State private var mostrarSenha = false
     @StateObject private var detector = DetectorDeLuz()
 
     var body: some View {
@@ -174,6 +178,8 @@ struct AdicionarLampadaTuyaView: View {
                             NavigationLink("Definir rede") { RedeDoPareamentoView() }
                         } else {
                             Text("Rede: \(rede)").foregroundColor(Cor.texto)
+                            Toggle("Mostrar a senha guardada", isOn: $mostrarSenha)
+                            if mostrarSenha { Text("Senha: \(senha)").foregroundColor(Cor.texto).textSelection(.enabled) }
                             NavigationLink("Alterar rede") { RedeDoPareamentoView() }
                         }
                     }.grupoStudio()
