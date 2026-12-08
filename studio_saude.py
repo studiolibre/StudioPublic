@@ -1320,9 +1320,19 @@ def resumo_widget() -> dict:
         saida = []
         for m, rotulo, un, casas, acumula in medidas:
             serie = _serie(m, de) if m != "sono_profundo" and m != "sono_rem" else _serie_bruta(m, de)
+            dia_usado = hoje
             v = serie.get(hoje)
-            tipico = [x for d, x in serie.items() if d < hoje]
+            if v is None:
+                # Ainda não chegou dado de hoje (madrugada, sono em processamento): mostra o dia mais recente que tenha, dizendo de quando é.
+                anteriores = sorted(d for d, x in serie.items() if d < hoje and x is not None)
+                if anteriores:
+                    dia_usado = anteriores[-1]
+                    v = serie[dia_usado]
+            tipico = [x for d, x in serie.items() if d < dia_usado]
             item = {"chave": m, "rotulo": rotulo, "unidade": un, "valor": None if v is None else texto(m, v, un, casas), "tipico": None, "acumula": acumula}
+            if v is not None and dia_usado != hoje:
+                ontem = (datetime.now() - timedelta(days=1)).strftime("%Y-%m-%d")
+                item["quando"] = "ontem" if dia_usado == ontem else _br(dia_usado)[:5]
             if v is not None and len(tipico) >= 7:
                 med = statistics.median(tipico)
                 item["tipico"] = texto(m, med, un, casas)

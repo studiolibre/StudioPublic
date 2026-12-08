@@ -12,6 +12,7 @@ struct ItemWidget: Decodable, Identifiable {
     let tipico: String?
     let acumula: Bool
     let situacao: String?
+    let quando: String?
     var id: String { chave }
 
     /// Valor com a unidade, como aparece na tela.
@@ -19,6 +20,7 @@ struct ItemWidget: Decodable, Identifiable {
     /// Frase lida pelo leitor de tela: o rótulo, o valor e, quando há histórico, o dia típico.
     var fala: String {
         var f = rotulo + ": " + texto
+        if let q = quando { f += ", de " + q }
         if let t = tipico { f += ", típico " + (unidade.isEmpty ? t : t + " " + unidade) }
         if let s = situacao, s != "igual" { f += ", " + s + " do típico" }
         return f
@@ -137,7 +139,7 @@ struct LinhaMedida: View {
     var body: some View {
         HStack(alignment: .firstTextBaseline) {
             VStack(alignment: .leading, spacing: 0) {
-                Text(item.rotulo).font(.caption).foregroundColor(Cor.suave).lineLimit(1).minimumScaleFactor(0.7)
+                Text(item.quando.map { item.rotulo + " (" + $0 + ")" } ?? item.rotulo).font(.caption).foregroundColor(Cor.suave).lineLimit(1).minimumScaleFactor(0.7)
                 if comTipico, let t = item.tipico {
                     Text("típico " + t).font(.caption2).foregroundColor(Cor.suave).lineLimit(1).minimumScaleFactor(0.7)
                 }
@@ -155,7 +157,7 @@ struct Destaque: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text(item.rotulo).font(.caption).foregroundColor(Cor.suave)
+            Text(item.quando.map { item.rotulo + " (" + $0 + ")" } ?? item.rotulo).font(.caption).foregroundColor(Cor.suave)
             Text(item.texto).font(.title.bold()).foregroundColor(Cor.texto).lineLimit(1).minimumScaleFactor(0.5)
             if let t = item.tipico { Text("típico " + t).font(.caption2).foregroundColor(Cor.suave).lineLimit(1) }
         }

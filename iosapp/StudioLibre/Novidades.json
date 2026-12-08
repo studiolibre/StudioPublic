@@ -65,5 +65,14 @@
       "No Perfil, o sexo passa a se chamar Sexo biológico e há a Identidade de gênero, que muda o tratamento nas análises e no Perguntar."
     ],
     "tipo": "recurso"
+  },
+  {
+    "id": 7,
+    "data": "2026-12-08",
+    "titulo": "Widget com o dado mais recente",
+    "itens": [
+      "O widget Painel de Saúde mostra o dado mais recente quando ainda não chegou o de hoje, como de madrugada, indicando de quando é (por exemplo, de ontem)."
+    ],
+    "tipo": "correcao"
   }
 ]

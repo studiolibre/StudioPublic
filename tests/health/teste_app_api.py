@@ -101,7 +101,14 @@ st, j = pedir("/api/app/v1/widget", tok)
 noite = {x["chave"]: x for x in j.get("noite", [])}
 dia_w = {x["chave"]: x for x in j.get("dia_atual", [])}
 confere("widget: noite com sono em horas e minutos e o dia típico", st == 200 and noite["sono_total"]["valor"] == "9h08min" and (noite["sono_total"]["tipico"] or "").endswith("min") and noite["sono_total"]["situacao"] == "acima", (st, str(j)[:400]))
-confere("widget: dia com passos acumulados e medida sem dado vem vazia", dia_w["passos"]["valor"] == "4.210" and dia_w["passos"]["acumula"] and dia_w["energia"]["valor"] is None and noite["hrv"]["valor"] is None, (st, str(j)[:400]))
+confere("widget: dia com passos acumulados e medida sem dado vem vazia", dia_w["passos"]["valor"] == "4.210" and dia_w["passos"]["acumula"] and dia_w["energia"]["valor"] is None and "valor" in noite["hrv"], (st, str(j)[:400]))
+con = sqlite3.connect(banco.DB_PATH)
+ontem_txt = (datetime.now() - timedelta(days=1)).strftime("%Y-%m-%d")
+con.execute("INSERT OR REPLACE INTO saude_diaria (dia, metrica, valor, unidade, atualizado) VALUES (?,?,?,?,?)", (ontem_txt, "hrv", 47, "", agora))
+con.commit(); con.close()
+st, j = pedir("/api/app/v1/widget", tok)
+noite = {x["chave"]: x for x in j.get("noite", [])}
+confere("widget: sem dado de hoje mostra o dia mais recente e diz de quando", noite["hrv"]["valor"] == "47" and noite["hrv"].get("quando") == "ontem", (st, str(noite.get("hrv"))))
 st, j = pedir("/api/app/v1/inexistente", tok)
 confere("relatório desconhecido: 404", st == 404, (st, j))
 st, j = pedir("/api/app/v1/sono", tok, "POST")
