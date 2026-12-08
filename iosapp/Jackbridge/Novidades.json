@@ -360,5 +360,14 @@
    "Na tela da lâmpada, Cor passa a dizer só o nome (Branco, Vermelho, Azul...). Temperatura diz o tom e o valor, por exemplo Quente, 30 por cento. Com luz colorida, o segundo controle passa a se chamar Intensidade e diz a cor e o valor, por exemplo Vermelho, 100 por cento."
   ],
   "tipo": "correcao"
+ },
+ {
+  "id": 40,
+  "data": "2026-12-08",
+  "titulo": "Controles de luz com o mesmo padrão",
+  "itens": [
+   "Na tela da lâmpada, Temperatura e Intensidade falam do mesmo jeito: o nome do que está valendo e o valor, por exemplo Branco quente, 0 por cento ou Vermelho, 100 por cento. O botão de ligar e desligar diz só se a lâmpada está ligada ou desligada, sem repetir o brilho e a cor que os controles abaixo já informam."
+  ],
+  "tipo": "correcao"
  }
 ]

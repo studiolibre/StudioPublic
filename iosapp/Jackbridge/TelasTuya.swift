@@ -316,10 +316,7 @@ struct DetalheDaLampadaTuya: View {
                 Section {
                     if l.ligada != nil {
                         Toggle(isOn: Binding(get: { l.ligada ?? false }, set: { tuya.ligar(l, $0) })) {
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text("Ligada").foregroundColor(Cor.texto)
-                                if l.online, let d = detalhe(l) { Text(d).font(.footnote).foregroundColor(Cor.suave) }
-                            }
+                            Text(l.ligada == true ? "Ligada" : "Desligada").foregroundColor(Cor.texto)
                         }.disabled(!l.online)
                     }
                     if !l.online {
@@ -345,7 +342,7 @@ struct DetalheDaLampadaTuya: View {
                                 enviarCor(l, CoresDaLampada.coloridas[posicao(l) - 1].matiz, nova)
                             }
                         } else if l.aceitaTemperatura {
-                            AjusteDeslizante(titulo: "Temperatura", valor: "\(CoresDaLampada.tomDoBranco(tempAtual(l))), \(tempAtual(l)) por cento") { passo in
+                            AjusteDeslizante(titulo: "Temperatura", valor: "\(CoresDaLampada.nomeDoBranco(tempAtual(l))), \(tempAtual(l)) por cento") { passo in
                                 let nova = min(max(tempAtual(l) + passo * 10, 0), 100)
                                 tempLocal = nova
                                 enviarTemperatura(l, nova)

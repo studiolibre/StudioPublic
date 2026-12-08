@@ -49,11 +49,6 @@ enum CoresDaLampada {
         }
     }
 
-    /// Só o tom, sem a palavra branco, para quando o controle já diz que é a temperatura.
-    static func tomDoBranco(_ temperatura: Int) -> String {
-        nomeDoBranco(temperatura).replacingOccurrences(of: "Branco ", with: "").capitalized
-    }
-
     static func nomeDoBranco(_ temperatura: Int) -> String {
         switch temperatura {
         case ..<13: return "Branco quente"
