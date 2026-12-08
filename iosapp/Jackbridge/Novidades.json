@@ -315,5 +315,14 @@
    "Na tela da lâmpada, Cor e Temperatura do branco passam a ser dois controles que se ajustam deslizando o dedo para cima e para baixo com o VoiceOver (ou pelos botões de mais e menos). Cor percorre vermelho, laranja, amarelo, verde, verde-água, azul-claro, azul, roxo e rosa; Temperatura vai de quente a fria em passos de 10 por cento e diz o valor a cada passo."
   ],
   "tipo": "correcao"
+ },
+ {
+  "id": 35,
+  "data": "2026-12-08",
+  "titulo": "Três controles de luz na lâmpada",
+  "itens": [
+   "Na tela da lâmpada, Cor, Temperatura e Brilho são três controles ajustáveis por deslize. Cor começa em Luz branca e passa por vermelho, laranja, amarelo, verde, verde-água, azul-claro, azul, roxo e rosa. O segundo controle é a Temperatura do branco quando a luz é branca e passa a ser a Intensidade da cor, de suave a forte, quando a luz é colorida. Cada passo fala o valor."
+  ],
+  "tipo": "correcao"
  }
 ]

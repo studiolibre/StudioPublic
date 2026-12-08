@@ -276,8 +276,9 @@ struct DetalheDaLampadaTuya: View {
     @State private var envioBrilho: Task<Void, Never>?
     @State private var envioMatiz: Task<Void, Never>?
     @State private var envioTemperatura: Task<Void, Never>?
-    @State private var corLocal: Int?
+    @State private var posLocal: Int?
     @State private var tempLocal: Int?
+    @State private var satLocal: Int?
 
     private var lampada: LampadaTuya? { tuya.lampadas.first { $0.id == id } }
 
@@ -298,42 +299,36 @@ struct DetalheDaLampadaTuya: View {
                             .font(.footnote).foregroundColor(Cor.suave)
                     }
                 }.grupoStudio()
-                if l.online, l.brilho != nil {
+                if l.online, l.brilho != nil || l.aceitaCor || l.aceitaTemperatura {
                     Section {
-                        Slider(value: $brilho, in: 5...100, step: 5)
-                            .accessibilityLabel("Brilho")
-                            .accessibilityValue("\(Int(brilho)) por cento")
-                            .accessibilityAction(named: "25 por cento") { brilho = 25 }
-                            .accessibilityAction(named: "50 por cento") { brilho = 50 }
-                            .accessibilityAction(named: "100 por cento") { brilho = 100 }
-                            .onChange(of: brilho) { novo in
-                                envioBrilho?.cancel()
-                                envioBrilho = Task { try? await Task.sleep(nanoseconds: 600_000_000); if !Task.isCancelled { tuya.definirBrilho(l, Int(novo)) } }
-                            }
-                        HStack {
-                            ForEach([25, 50, 100], id: \.self) { v in
-                                Button("\(v)%") { brilho = Double(v) }.botaoStudio(.secundario)
-                            }
-                        }.accessibilityHidden(true)
-                    }.grupoStudio()
-                }
-                if l.online, l.aceitaCor || l.aceitaTemperatura {
-                    Section {
-                        if l.aceitaCor {
-                            AjusteDeslizante(titulo: "Cor", valor: corAtual(l).map { CoresDaLampada.coloridas[$0].nome } ?? "Nenhuma, luz branca") { passo in
-                                let n = CoresDaLampada.coloridas.count
-                                let base = corAtual(l) ?? (passo > 0 ? -1 : n)
-                                let novo = min(max(base + passo, 0), n - 1)
-                                corLocal = novo; tempLocal = nil
-                                enviarCor(l, CoresDaLampada.coloridas[novo])
+                        if l.aceitaCor || l.aceitaTemperatura {
+                            AjusteDeslizante(titulo: "Cor", valor: nomeDaPosicao(posicao(l))) { passo in
+                                let maximo = l.aceitaCor ? CoresDaLampada.coloridas.count : 0
+                                let nova = min(max(posicao(l) + passo, 0), maximo)
+                                posLocal = nova
+                                if nova == 0 { enviarTemperatura(l, tempAtual(l)) }
+                                else { enviarCor(l, CoresDaLampada.coloridas[nova - 1].matiz, intensidadeAtual(l)) }
                             }
                         }
-                        if l.aceitaTemperatura {
-                            AjusteDeslizante(titulo: "Temperatura do branco", valor: tempAtual(l).map { "\(CoresDaLampada.nomeDoBranco($0)), \($0) por cento" } ?? "Nenhuma, luz colorida") { passo in
-                                let base = tempAtual(l) ?? (passo > 0 ? -10 : 110)
-                                let novo = min(max(base + passo * 10, 0), 100)
-                                tempLocal = novo; corLocal = nil
-                                enviarTemperatura(l, novo)
+                        if posicao(l) > 0, l.aceitaCor {
+                            AjusteDeslizante(titulo: "Intensidade da cor", valor: "\(intensidadeAtual(l)) por cento") { passo in
+                                let nova = min(max(intensidadeAtual(l) + passo * 10, 10), 100)
+                                satLocal = nova
+                                enviarCor(l, CoresDaLampada.coloridas[posicao(l) - 1].matiz, nova)
+                            }
+                        } else if l.aceitaTemperatura {
+                            AjusteDeslizante(titulo: "Temperatura do branco", valor: "\(CoresDaLampada.nomeDoBranco(tempAtual(l))), \(tempAtual(l)) por cento") { passo in
+                                let nova = min(max(tempAtual(l) + passo * 10, 0), 100)
+                                tempLocal = nova
+                                enviarTemperatura(l, nova)
+                            }
+                        }
+                        if l.brilho != nil {
+                            AjusteDeslizante(titulo: "Brilho", valor: "\(Int(brilho)) por cento") { passo in
+                                brilho = Double(min(max(Int(brilho) + passo * 10, 10), 100))
+                                envioBrilho?.cancel()
+                                let alvo = Int(brilho)
+                                envioBrilho = Task { try? await Task.sleep(nanoseconds: 400_000_000); if !Task.isCancelled { tuya.definirBrilho(l, alvo) } }
                             }
                         }
                     }.grupoStudio()
@@ -394,21 +389,29 @@ struct DetalheDaLampadaTuya: View {
         return String(texto.prefix(1)).uppercased() + String(texto.dropFirst())
     }
 
-    private func corAtual(_ l: LampadaTuya) -> Int? {
-        if let c = corLocal { return c }
-        guard l.modo == "colour", let m = l.matiz else { return nil }
-        return CoresDaLampada.coloridas.firstIndex { $0.nome == CoresDaLampada.nomeDoMatiz(m) }
+    /// 0 é a luz branca; de 1 em diante, as cores da lista na ordem.
+    private func posicao(_ l: LampadaTuya) -> Int {
+        if let p = posLocal { return p }
+        guard l.modo == "colour", let m = l.matiz,
+              let i = CoresDaLampada.coloridas.firstIndex(where: { $0.nome == CoresDaLampada.nomeDoMatiz(m) }) else { return 0 }
+        return i + 1
     }
 
-    private func tempAtual(_ l: LampadaTuya) -> Int? {
+    private func nomeDaPosicao(_ p: Int) -> String { p == 0 ? "Luz branca" : CoresDaLampada.coloridas[p - 1].nome }
+
+    private func tempAtual(_ l: LampadaTuya) -> Int {
         if let t = tempLocal { return t }
-        guard l.modo != "colour", let t = l.temperatura else { return nil }
-        return min(max((t / 10) * 10, 0), 100)
+        return min(max(((l.temperatura ?? 50) / 10) * 10, 0), 100)
     }
 
-    private func enviarCor(_ l: LampadaTuya, _ c: CorNomeada) {
+    private func intensidadeAtual(_ l: LampadaTuya) -> Int {
+        if let s = satLocal { return s }
+        return min(max(((l.saturacao ?? 100) / 10) * 10, 10), 100)
+    }
+
+    private func enviarCor(_ l: LampadaTuya, _ matiz: Int, _ saturacao: Int) {
         envioMatiz?.cancel()
-        envioMatiz = Task { try? await Task.sleep(nanoseconds: 400_000_000); if !Task.isCancelled { tuya.definirCor(l, matiz: c.matiz, saturacao: c.saturacao) } }
+        envioMatiz = Task { try? await Task.sleep(nanoseconds: 400_000_000); if !Task.isCancelled { tuya.definirCor(l, matiz: matiz, saturacao: saturacao) } }
     }
 
     private func enviarTemperatura(_ l: LampadaTuya, _ t: Int) {
