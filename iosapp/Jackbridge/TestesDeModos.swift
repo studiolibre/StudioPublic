@@ -36,6 +36,13 @@ enum TestesDeModos {
         add("Vela", "Vela, versão, ligado e intensidade 50", "candle_mode_data", hex([0, 1, 50]))
         add("Vela", "Vela, ligado, intensidade 50 e velocidade 50", "candle_mode_data", hex([1, 50, 50]))
 
+        add("Vela", "Vela, 10 bytes, só ligada", "candle_mode_data", hex([1, 0, 0, 0, 0, 0, 0, 0, 0, 0]))
+        for posicao in 1...9 {
+            var bytes = [1, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+            bytes[posicao] = 100
+            add("Vela", "Vela, 10 bytes, byte \(posicao + 1) em 100", "candle_mode_data", hex(bytes))
+        }
+
         let corRitmo = [1, p.hora, p.minuto] + matiz(120) + [100, 60, 0, 0]
         let brancoRitmo = [1, p.hora, p.minuto] + matiz(0) + [0, 0, 60, 50]
         add("Ritmo", "Ritmo, um nó de cor", "rhythm_mode", hex([0, 1, 0, 0x7f, 1] + corRitmo))
@@ -73,6 +80,11 @@ final class RegistroDeTestes: ObservableObject {
         try? texto.write(to: url, atomically: true, encoding: .utf8)
     }
 
+    func anotarLinha(_ linha: String) {
+        texto += linha + "\n"
+        try? texto.write(to: url, atomically: true, encoding: .utf8)
+    }
+
     func apagar() {
         texto = ""
         try? FileManager.default.removeItem(at: url)
@@ -88,6 +100,9 @@ struct TestesDeModosView: View {
     @State private var copiado = false
     @State private var apagando = false
     @State private var enviando = false
+    @StateObject private var detector = DetectorDeLuz()
+    @State private var acompanhando = false
+    @State private var tarefa: Task<Void, Never>?
 
     private let testes = TestesDeModos.lista()
 
@@ -95,6 +110,28 @@ struct TestesDeModosView: View {
         List {
             Section("Último resultado") {
                 Text(resultado.isEmpty ? "Nenhum teste enviado ainda." : resultado).foregroundColor(Cor.texto)
+            }.grupoStudio()
+            Section("Observar a lâmpada") {
+                Button(detector.rodando ? "Desligar a câmera" : "Ligar a câmera para observar") {
+                    if detector.rodando { detector.parar() } else {
+                        detector.tomLigado = false
+                        Task { await detector.iniciar(); detector.marcarInicio() }
+                    }
+                }.botaoStudio(.secundario)
+                if detector.rodando {
+                    Text("Aponte a câmera de trás para a lâmpada, a uns 50 centímetros, e deixe o iPhone parado. Cada resultado traz o que a câmera mediu: brilho, oscilação e cor.")
+                        .foregroundColor(Cor.suave)
+                }
+                if detector.semPermissao {
+                    Text("Sem permissão da câmera. Permita o acesso em Ajustes do iPhone, Privacidade e Segurança, Câmera.").foregroundColor(Cor.suave)
+                }
+                Button(acompanhando ? "Parar o acompanhamento" : "Acompanhar por 6 minutos") {
+                    if acompanhando { tarefa?.cancel() } else { acompanhar(minutos: 6) }
+                }.botaoStudio(.secundario)
+                if acompanhando {
+                    Text("Acompanhando. A cada 10 segundos o app grava o estado informado pela lâmpada e, com a câmera ligada, o que ela mediu. Mantenha o app aberto e o iPhone parado.")
+                        .foregroundColor(Cor.suave)
+                }
             }.grupoStudio()
             ForEach(["Vela", "Ritmo", "Ciclo", "Aleatório"], id: \.self) { grupo in
                 let itens = testes.filter { $0.grupo == grupo }
@@ -126,11 +163,37 @@ struct TestesDeModosView: View {
         } message: { Text("O registro guardado no app é apagado e não volta.") }
     }
 
+    /// Grava, a cada 10 segundos, o estado informado pela lâmpada e o resumo da câmera, para ver depois o que ela fez sozinha.
+    private func acompanhar(minutos: Int) {
+        acompanhando = true
+        copiado = false
+        let inicio = Date()
+        registro.anotarLinha("Acompanhamento de \(minutos) minutos começou às \(ISO8601DateFormatter().string(from: inicio)); câmera " + (detector.rodando ? "ligada" : "desligada"))
+        UIApplication.shared.isIdleTimerDisabled = true
+        if detector.rodando { detector.marcarInicio() }
+        tarefa = Task { @MainActor in
+            for i in 1...(minutos * 6) {
+                try? await Task.sleep(nanoseconds: 10_000_000_000)
+                if Task.isCancelled { break }
+                var linha = "+\(i * 10) s | " + tuya.estadoResumido(lampada.id)
+                if detector.rodando { linha += " | " + detector.resumo(ultimosSegundos: 10) }
+                registro.anotarLinha(linha)
+            }
+            registro.anotarLinha("Acompanhamento terminou às \(ISO8601DateFormatter().string(from: Date())).\n")
+            UIApplication.shared.isIdleTimerDisabled = false
+            acompanhando = false
+            resultado = "Acompanhamento terminado. O registro tem uma linha a cada 10 segundos."
+            UIAccessibility.post(notification: .announcement, argument: resultado)
+        }
+    }
+
     private func enviar(_ t: TesteDeModo) {
         enviando = true
         copiado = false
         resultado = "Enviando \(t.nome)."
-        tuya.enviarTeste(lampada.id, codigo: t.codigo, valor: t.valor) { texto in
+        if detector.rodando { detector.marcarInicio() }
+        tuya.enviarTeste(lampada.id, codigo: t.codigo, valor: t.valor) { original in
+            let texto = detector.rodando ? original + " " + detector.resumo(ultimosSegundos: 4) + "." : original
             enviando = false
             resultado = t.nome + ": " + texto
             let data = ISO8601DateFormatter().string(from: Date())

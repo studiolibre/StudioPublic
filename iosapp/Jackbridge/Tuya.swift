@@ -515,6 +515,13 @@ final class Tuya: NSObject, ObservableObject, ThingSmartActivatorDelegate, Thing
         })
     }
 
+    /// Estado atual da lâmpada nos comandos principais, em uma linha.
+    func estadoResumido(_ id: String) -> String {
+        guard let (m, _) = dpsDe(id) else { return "sem leitura" }
+        let f = fotografia(m)
+        return ["switch_led", "work_mode", "bright_value", "temp_value", "colour_data", "countdown"].compactMap { c in f[c].map { "\(c)=\($0)" } }.joined(separator: " ")
+    }
+
     func identificacao(_ id: String) -> String {
         guard let (m, _) = dpsDe(id) else { return "lâmpada não encontrada" }
         return "\(m.name ?? "sem nome"), produto \(m.productId ?? "desconhecido")"

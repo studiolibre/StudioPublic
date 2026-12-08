@@ -30,6 +30,9 @@ final class DetectorDeLuz: NSObject, ObservableObject {
     private var tom: TomDeBrilho?
     private var candidata: SituacaoDaLuz = .procurando
     private var desde: TimeInterval = 0
+    /// Medidas guardadas para análise (brilho e cor média da parte mais clara), usadas pelos testes de modos.
+    private var gravacao: [(t: TimeInterval, v: Double, r: Double, g: Double, b: Double)] = []
+    private(set) var gravando = false
 
     func iniciar() async {
         let ok: Bool
@@ -66,6 +69,44 @@ final class DetectorDeLuz: NSObject, ObservableObject {
         tom?.parar(); tom = nil
     }
 
+    func marcarInicio() { gravacao = []; gravando = true }
+
+    /// Resume as últimas medidas: brilho, oscilação (piscar ou tremeluzir) e cor média.
+    func resumo(ultimosSegundos s: TimeInterval) -> String {
+        guard let fim = gravacao.last?.t else { return "câmera sem imagens" }
+        let a = gravacao.filter { fim - $0.t <= s }
+        guard a.count >= 3 else { return "câmera com poucas imagens" }
+        let n = Double(a.count)
+        let vs = a.map(\.v)
+        let maior = vs.max() ?? 0, menor = vs.min() ?? 0, media = vs.reduce(0, +) / n
+        let meio = (maior + menor) / 2
+        var viradas: [TimeInterval] = []
+        var acima = vs[0] > meio
+        for (i, x) in vs.enumerated().dropFirst() {
+            let novo = x > meio + 0.04 ? true : (x < meio - 0.04 ? false : acima)
+            if novo != acima { viradas.append(a[i].t); acima = novo }
+        }
+        var texto = String(format: "câmera: brilho médio %.2f, de %.2f a %.2f", media, menor, maior)
+        if maior - menor > 0.1, viradas.count >= 2 {
+            let iv = zip(viradas.dropFirst(), viradas).map { $0 - $1 }.sorted()
+            texto += String(format: ", oscila com %d viradas e meio ciclo mediano de %.2f s", viradas.count, iv[iv.count / 2])
+        } else {
+            texto += ", sem oscilação"
+        }
+        let r = a.map(\.r).reduce(0, +) / n, g = a.map(\.g).reduce(0, +) / n, b = a.map(\.b).reduce(0, +) / n
+        let mx = max(r, g, b), mn = min(r, g, b)
+        var h = 0.0
+        if mx - mn > 0.0001 {
+            if mx == r { h = 60 * (((g - b) / (mx - mn)).truncatingRemainder(dividingBy: 6)) }
+            else if mx == g { h = 60 * ((b - r) / (mx - mn) + 2) }
+            else { h = 60 * ((r - g) / (mx - mn) + 4) }
+            if h < 0 { h += 360 }
+        }
+        let sat = mx > 0 ? (mx - mn) / mx : 0
+        texto += String(format: "; cor média R %.0f G %.0f B %.0f, matiz %.0f, saturação %.0f por cento", r * 255, g * 255, b * 255, h, sat * 100)
+        return texto
+    }
+
     func alternarTom() {
         tomLigado.toggle()
         if !tomLigado { tom?.parar(); tom = nil } else if rodando { tom = TomDeBrilho(); tom?.iniciar() }
@@ -74,8 +115,12 @@ final class DetectorDeLuz: NSObject, ObservableObject {
     private var ultimoAviso: TimeInterval = 0
 
     /// Recebe o brilho (0 a 1) da parte mais clara da imagem e decide a situação.
-    fileprivate func medir(_ v: Double, em t: TimeInterval) {
+    fileprivate func medir(_ v: Double, cor: (r: Double, g: Double, b: Double), em t: TimeInterval) {
         tom?.definir(brilho: v)
+        if gravando {
+            gravacao.append((t, v, cor.r, cor.g, cor.b))
+            gravacao.removeAll { t - $0.t > 700 }
+        }
         amostras.append((t, v))
         amostras.removeAll { t - $0.t > 5 }
         guard amostras.count >= 8, t - (amostras.first?.t ?? t) >= 1 else { return }
@@ -129,6 +174,7 @@ extension DetectorDeLuz: AVCaptureVideoDataOutputSampleBufferDelegate {
         let bytes = base.assumingMemoryBound(to: UInt8.self)
         // Média dos 2% pixels mais claros: a lâmpada ocupa pouco da imagem e o resto do quarto não deve diluir a medida.
         var histograma = [Int](repeating: 0, count: 256)
+        var somaR = [Int](repeating: 0, count: 256), somaG = [Int](repeating: 0, count: 256), somaB = [Int](repeating: 0, count: 256)
         let passo = 4
         var total = 0
         for y in stride(from: 0, to: altura, by: passo) {
@@ -136,21 +182,30 @@ extension DetectorDeLuz: AVCaptureVideoDataOutputSampleBufferDelegate {
                 let l: UInt8
                 if formato == kCVPixelFormatType_32BGRA {
                     let p = y * linha + x * 4
-                    l = UInt8((Int(bytes[p]) + Int(bytes[p + 1]) * 2 + Int(bytes[p + 2])) / 4)
+                    let azul = Int(bytes[p]), verde = Int(bytes[p + 1]), vermelho = Int(bytes[p + 2])
+                    l = UInt8((azul + verde * 2 + vermelho) / 4)
+                    somaR[Int(l)] += vermelho; somaG[Int(l)] += verde; somaB[Int(l)] += azul
                 } else { l = bytes[y * linha + x] }
                 histograma[Int(l)] += 1; total += 1
             }
         }
         guard total > 0 else { return }
         var restante = max(1, total / 50), soma = 0
+        var cr = 0.0, cg = 0.0, cb = 0.0
         for nivel in stride(from: 255, through: 0, by: -1) where restante > 0 {
             let n = min(restante, histograma[nivel]); soma += n * nivel; restante -= n
+            if n > 0 {
+                let h = Double(histograma[nivel])
+                cr += Double(n) * Double(somaR[nivel]) / h; cg += Double(n) * Double(somaG[nivel]) / h; cb += Double(n) * Double(somaB[nivel]) / h
+            }
         }
-        let v = Double(soma) / Double(max(1, total / 50)) / 255
+        let denominador = Double(max(1, total / 50))
+        let v = Double(soma) / denominador / 255
+        let cor = (r: cr / denominador / 255, g: cg / denominador / 255, b: cb / denominador / 255)
         Task { @MainActor [weak self] in
             guard let self, agora - self.ultimaMedida >= 1.0 / 15 else { return }
             self.ultimaMedida = agora
-            self.medir(v, em: agora)
+            self.medir(v, cor: cor, em: agora)
         }
     }
 }

@@ -270,5 +270,14 @@
    "No Diagnóstico da lâmpada, a tela Testes de modos envia tentativas para modos ainda sem formato confirmado (vela, ritmo e agendamentos) e guarda o resultado de cada uma em um registro que pode ser copiado."
   ],
   "tipo": "correcao"
+ },
+ {
+  "id": 30,
+  "data": "2026-12-08",
+  "titulo": "Câmera nos testes de modos",
+  "itens": [
+   "Nos Testes de modos do diagnóstico, a câmera pode medir a lâmpada (brilho, oscilação e cor) e o acompanhamento de 6 minutos grava a cada 10 segundos o que a lâmpada informa, para analisar sem precisar ver a luz. A vela ganha tentativas com os 10 bytes completos."
+  ],
+  "tipo": "correcao"
  }
 ]

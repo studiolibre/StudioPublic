@@ -4,6 +4,7 @@ Registro dos recursos do StudioLibre, do mais recente ao mais antigo. Cada recur
 
 ## 2026-12-08
 
+- Studio Jackbridge (iPhone): nos Testes de modos, a câmera mede brilho, oscilação e cor da lâmpada, e um acompanhamento de 6 minutos grava a cada 10 segundos o estado informado pela lâmpada e a medida da câmera.
 - Studio Jackbridge (iPhone): a tela Testes de modos, no diagnóstico da lâmpada, envia tentativas de formato para vela, ritmo e agendamentos e grava o resultado de cada uma em um registro copiável.
 - Studio Jackbridge (iPhone): cenas prontas na lâmpada Wi-Fi (Pôr do sol, Oceano, Respiração, Aurora e Festa), com as cores mudando na própria lâmpada.
 - Studio Jackbridge (iPhone): rotinas Dormir e Acordar programadas na própria lâmpada Wi-Fi, com horário, dias da semana e duração da mudança gradual.
