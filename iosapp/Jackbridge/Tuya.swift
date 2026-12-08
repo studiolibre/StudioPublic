@@ -277,7 +277,7 @@ final class Tuya: NSObject, ObservableObject, ThingSmartActivatorDelegate, Thing
             self.bluetoothEmPareamento = true
             self.etapaDoBluetooth = ""
             self.inicioDoBluetooth = Date()
-            self.descricaoDaLampadaBLE = "tipo \(deviceInfo.bleType.rawValue), produto \(pid), 5 GHz \(deviceInfo.isSupport5G ? "sim" : "não"), sinal \(deviceInfo.rssi)"
+            self.descricaoDaLampadaBLE = "tipo \(deviceInfo.bleType.rawValue), produto \(pid), 5 GHz \(deviceInfo.isSupport5G ? "sim" : "não")"
             self.statusPareamento = "Lâmpada encontrada por Bluetooth. Entregando a rede Wi-Fi a ela."
             UIAccessibility.post(notification: .announcement, argument: self.statusPareamento)
             ThingSmartBLEManager.sharedInstance().stopListening(true)
