@@ -4,6 +4,7 @@ Registro dos recursos do StudioLibre, do mais recente ao mais antigo. Cada recur
 
 ## 2026-12-08
 
+- Studio Jackbridge (iPhone): a busca de lâmpadas por Bluetooth, quando não acha uma para parear, informa quantos aparelhos Tuya viu e quantos já estavam ativados.
 - Studio Health, Studio Controls e Studio Jackbridge (iPhone): a janela de novidades aparece uma só vez, na primeira abertura depois de cada atualização, e não mais a cada abertura do app.
 - Studio Jackbridge (iPhone): lâmpadas que recusam de imediato a entrega da rede por Bluetooth passam a ser tentadas também pelo modo plug and play.
 - Studio Health (iPhone): o widget Painel de Saúde mostra o dado mais recente quando ainda não chegou o de hoje, indicando de quando é.

@@ -134,5 +134,14 @@
       "As novidades passam a aparecer uma só vez, na primeira abertura depois de cada atualização, e não mais a cada vez que o app é aberto."
     ],
     "tipo": "correcao"
+  },
+  {
+    "id": 15,
+    "data": "2026-12-08",
+    "titulo": "Busca por Bluetooth explica o que viu",
+    "itens": [
+      "Quando a busca por Bluetooth termina sem achar uma lâmpada para parear, o app diz quantos aparelhos Tuya viu e quantos já estavam ativados, e atualiza a lista de lâmpadas."
+    ],
+    "tipo": "correcao"
   }
 ]

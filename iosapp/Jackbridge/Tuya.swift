@@ -243,11 +243,16 @@ final class Tuya: NSObject, ObservableObject, ThingSmartActivatorDelegate, Thing
             DispatchQueue.main.async {
                 guard let self, self.pareando else { return }
                 self.encerrarPareamento()
-                self.statusPareamento = "A busca por Bluetooth terminou sem encontrar a lâmpada. Confirme que o Bluetooth do iPhone está ligado e que o Jackbridge tem permissão, que a lâmpada pisca e que não está ligada a outro app; depois tente de novo."
+                self.home?.syncHomeDeviceList(success: { self.atualizarLista() }, failure: { _ in })
+                let ativas = self.vistasPorBluetooth.values.filter { $0 }.count
+                let vistas = self.vistasPorBluetooth.count
+                let visto = vistas == 0 ? "Nenhum aparelho Tuya foi visto por Bluetooth." : "Foram vistos \(vistas) aparelhos Tuya por Bluetooth, \(ativas) já ativados (se a lâmpada já foi ativada, ela aparece na aba Lâmpadas ou precisa ser reiniciada: ligue e desligue três vezes até piscar)."
+                self.statusPareamento = "A busca por Bluetooth terminou sem encontrar uma lâmpada para parear. \(visto) Confirme que o Bluetooth do iPhone está ligado e que o Jackbridge tem permissão, que a lâmpada pisca e que não está ligada a outro app; depois tente de novo."
                 UIAccessibility.post(notification: .announcement, argument: self.statusPareamento)
             }
         }
         casaDoBluetooth = casaId
+        vistasPorBluetooth = [:]
         bluetoothAtivo = true
         let g = ThingSmartBLEManager.sharedInstance()
         g.delegate = self
@@ -270,8 +275,12 @@ final class Tuya: NSObject, ObservableObject, ThingSmartActivatorDelegate, Thing
         }
     }
 
+    /// Lâmpadas vistas por Bluetooth na busca (uuid -> já ativada?), para explicar o resultado quando nenhuma serve.
+    private var vistasPorBluetooth: [String: Bool] = [:]
+
     func didDiscoveryDevice(withDeviceInfo deviceInfo: ThingBLEAdvModel) {
         DispatchQueue.main.async {
+            if self.pareando, self.bluetoothAtivo, let u = deviceInfo.uuid { self.vistasPorBluetooth[u] = deviceInfo.isActive }
             guard self.pareando, self.bluetoothAtivo, !self.bluetoothEmPareamento, !deviceInfo.isActive,
                   let r = self.redePendente, let uuid = deviceInfo.uuid, let pid = deviceInfo.productId else { return }
             self.bluetoothEmPareamento = true
