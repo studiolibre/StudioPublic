@@ -328,6 +328,66 @@ final class Tuya: NSObject, ObservableObject, ThingSmartActivatorDelegate, Thing
         comandarVarios(l, dps)
     }
 
+    // MARK: Ajustes da lâmpada (temporizador, memória ao religar e transição)
+
+    private func dpsDe(_ id: String) -> (m: ThingSmartDeviceModel, dps: [AnyHashable: Any])? {
+        guard let m = home?.deviceList.first(where: { $0.devId == id }) else { return nil }
+        return (m, m.dps ?? [:])
+    }
+
+    private func dpDoTemporizador(_ m: ThingSmartDeviceModel) -> String? { dpId(m, "countdown") ?? dpId(m, "countdown_1") }
+
+    func aceitaTemporizador(_ id: String) -> Bool { dpsDe(id).map { dpDoTemporizador($0.m) != nil } ?? false }
+    func aceitaMemoria(_ id: String) -> Bool { dpsDe(id).map { dpId($0.m, "power_memory") != nil } ?? false }
+    func aceitaTransicao(_ id: String) -> Bool { dpsDe(id).map { dpId($0.m, "switch_gradient") != nil } ?? false }
+
+    /// Segundos que faltam para a lâmpada desligar sozinha (0 quando não há temporizador).
+    func temporizador(_ id: String) -> Int {
+        guard let (m, dps) = dpsDe(id), let d = dpDoTemporizador(m) else { return 0 }
+        return (dps[d] as? Int) ?? 0
+    }
+
+    func definirTemporizador(_ id: String, segundos: Int) {
+        guard let (m, _) = dpsDe(id), let d = dpDoTemporizador(m) else { aviso = "Este aparelho não aceita temporizador."; return }
+        let f = faixa(m, d)
+        let v = Int(min(max(Double(segundos), f?.min ?? 0), f?.max ?? 86400))
+        publicar(id, [d: v])
+    }
+
+    /// Como a lâmpada volta quando a energia retorna: 0 padrão de fábrica, 1 último estado, 2 personalizado.
+    func memoriaAoReligar(_ id: String) -> Int? {
+        guard let (m, dps) = dpsDe(id), let d = dpId(m, "power_memory"), let t = dps[d] as? String, t.count >= 4 else { return nil }
+        return Int(t.dropFirst(2).prefix(2), radix: 16)
+    }
+
+    func definirMemoria(_ id: String, modo: Int) {
+        guard let (m, dps) = dpsDe(id), let d = dpId(m, "power_memory") else { aviso = "Este aparelho não aceita essa opção."; return }
+        let atual = (dps[d] as? String) ?? ""
+        // Mantém a versão e os valores atuais; troca só o modo (segundo byte).
+        let resto = atual.count >= 24 ? String(atual.dropFirst(4)) : "000003e803e803e803e8"
+        publicar(id, [d: String(format: "00%02x", modo) + resto])
+    }
+
+    /// Tempo, em milissegundos, de acender e apagar aos poucos (0 quando é de uma vez).
+    func transicaoMs(_ id: String) -> Int? {
+        guard let (m, dps) = dpsDe(id), let d = dpId(m, "switch_gradient"), let t = dps[d] as? String, t.count >= 14 else { return nil }
+        return Int(t.dropFirst(2).prefix(6), radix: 16)
+    }
+
+    func definirTransicao(_ id: String, ms: Int) {
+        guard let (m, _) = dpsDe(id), let d = dpId(m, "switch_gradient") else { aviso = "Este aparelho não aceita essa opção."; return }
+        let v = max(0, min(60000, ms))
+        publicar(id, [d: String(format: "00%06x%06x", v, v)])
+    }
+
+    private func publicar(_ id: String, _ dps: [String: Any]) {
+        ThingSmartDevice(deviceId: id)?.publishDps(dps, success: { [weak self] in
+            self?.atualizarLista()
+        }, failure: { [weak self] e in
+            DispatchQueue.main.async { self?.aviso = self?.erro(e) ?? "" }
+        })
+    }
+
     func renomear(_ l: LampadaTuya, _ nome: String) {
         let novo = nome.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !novo.isEmpty else { aviso = "Digite um nome para a lâmpada."; return }

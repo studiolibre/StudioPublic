@@ -367,6 +367,11 @@ struct DetalheDaLampadaTuya: View {
                         .botaoStudio(.secundario)
                         .disabled(novoNome.trimmingCharacters(in: .whitespaces).isEmpty || novoNome == l.nome)
                 }.grupoStudio()
+                if l.online, tuya.aceitaTemporizador(l.id) || tuya.aceitaMemoria(l.id) || tuya.aceitaTransicao(l.id) {
+                    Section {
+                        NavigationLink("Ajustes da lâmpada") { AjustesDaLampadaView(id: l.id) }
+                    }.grupoStudio()
+                }
                 Section {
                     NavigationLink("Diagnóstico da lâmpada") { DiagnosticoDaLampadaView(lampada: l) }
                 }.grupoStudio()
@@ -436,6 +441,57 @@ struct DiagnosticoDaLampadaView: View {
         }
         .temaStudio()
         .navigationTitle("Diagnóstico")
+        .navigationBarTitleDisplayMode(.inline)
+    }
+}
+
+
+/// Temporizador, comportamento ao religar na tomada e tempo de acender e apagar.
+struct AjustesDaLampadaView: View {
+    @EnvironmentObject var tuya: Tuya
+    let id: String
+
+    private let tempos: [(String, Int)] = [("Sem temporizador", 0), ("15 minutos", 900), ("30 minutos", 1800), ("1 hora", 3600), ("2 horas", 7200)]
+    private let transicoes: [(String, Int)] = [("De uma vez", 0), ("Curta, 0,8 segundo", 800), ("Média, 2 segundos", 2000), ("Longa, 5 segundos", 5000)]
+
+    private func temporizadorAtual() -> Int {
+        let s = tuya.temporizador(id)
+        guard s > 0 else { return 0 }
+        return tempos.dropFirst().min { abs($0.1 - s) < abs($1.1 - s) }?.1 ?? 0
+    }
+
+    private func transicaoAtual() -> Int {
+        let ms = tuya.transicaoMs(id) ?? 0
+        return transicoes.min { abs($0.1 - ms) < abs($1.1 - ms) }?.1 ?? 0
+    }
+
+    var body: some View {
+        List {
+            if tuya.aceitaTemporizador(id) {
+                Section("Temporizador") {
+                    Picker("Desligar depois de", selection: Binding(get: { temporizadorAtual() }, set: { tuya.definirTemporizador(id, segundos: $0) })) {
+                        ForEach(tempos, id: \.1) { Text($0.0).tag($0.1) }
+                    }
+                }.grupoStudio()
+            }
+            if tuya.aceitaMemoria(id) {
+                Section("Quando a energia volta") {
+                    Picker("A lâmpada volta", selection: Binding(get: { min(tuya.memoriaAoReligar(id) ?? 0, 1) }, set: { tuya.definirMemoria(id, modo: $0) })) {
+                        Text("Como estava").tag(1)
+                        Text("No padrão de fábrica").tag(0)
+                    }
+                }.grupoStudio()
+            }
+            if tuya.aceitaTransicao(id) {
+                Section("Acender e apagar") {
+                    Picker("Transição", selection: Binding(get: { transicaoAtual() }, set: { tuya.definirTransicao(id, ms: $0) })) {
+                        ForEach(transicoes, id: \.1) { Text($0.0).tag($0.1) }
+                    }
+                }.grupoStudio()
+            }
+        }
+        .temaStudio()
+        .navigationTitle("Ajustes da lâmpada")
         .navigationBarTitleDisplayMode(.inline)
     }
 }

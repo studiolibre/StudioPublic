@@ -234,5 +234,14 @@
    "A tela da lâmpada deixou de repetir informações: o estado, o brilho e a cor aparecem uma só vez. Com o VoiceOver, os brilhos de 25, 50 e 100 por cento ficam nas ações do rotor, em vez de botões extras."
   ],
   "tipo": "correcao"
+ },
+ {
+  "id": 26,
+  "data": "2026-12-08",
+  "titulo": "Ajustes da lâmpada",
+  "itens": [
+   "Na tela da lâmpada, Ajustes da lâmpada reúne o temporizador para desligar depois de 15 minutos a 2 horas, como a lâmpada volta quando a energia retorna (como estava ou no padrão de fábrica) e se ela acende e apaga de uma vez ou aos poucos. Aparecem só as opções que a lâmpada oferece."
+  ],
+  "tipo": "recurso"
  }
 ]
