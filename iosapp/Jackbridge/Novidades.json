@@ -243,5 +243,14 @@
    "Na tela da lâmpada, Ajustes da lâmpada reúne o temporizador para desligar depois de 15 minutos a 2 horas, como a lâmpada volta quando a energia retorna (como estava ou no padrão de fábrica) e se ela acende e apaga de uma vez ou aos poucos. Aparecem só as opções que a lâmpada oferece."
   ],
   "tipo": "recurso"
+ },
+ {
+  "id": 27,
+  "data": "2026-12-08",
+  "titulo": "Dormir e acordar na lâmpada",
+  "itens": [
+   "Em Ajustes da lâmpada, as rotinas Dormir e Acordar programam a própria lâmpada: no horário escolhido, em dias da semana à sua escolha, a luz diminui até apagar ou acende aos poucos, no tempo de 15 minutos a 2 horas. A rotina roda na lâmpada, com o app fechado."
+  ],
+  "tipo": "recurso"
  }
 ]

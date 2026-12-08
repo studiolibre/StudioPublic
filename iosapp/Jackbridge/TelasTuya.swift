@@ -367,7 +367,7 @@ struct DetalheDaLampadaTuya: View {
                         .botaoStudio(.secundario)
                         .disabled(novoNome.trimmingCharacters(in: .whitespaces).isEmpty || novoNome == l.nome)
                 }.grupoStudio()
-                if l.online, tuya.aceitaTemporizador(l.id) || tuya.aceitaMemoria(l.id) || tuya.aceitaTransicao(l.id) {
+                if l.online, tuya.aceitaTemporizador(l.id) || tuya.aceitaMemoria(l.id) || tuya.aceitaTransicao(l.id) || tuya.aceitaRotina(l.id, .dormir) || tuya.aceitaRotina(l.id, .acordar) {
                     Section {
                         NavigationLink("Ajustes da lâmpada") { AjustesDaLampadaView(id: l.id) }
                     }.grupoStudio()
@@ -467,6 +467,12 @@ struct AjustesDaLampadaView: View {
 
     var body: some View {
         List {
+            if tuya.aceitaRotina(id, .dormir) || tuya.aceitaRotina(id, .acordar) {
+                Section("Rotinas") {
+                    if tuya.aceitaRotina(id, .dormir) { NavigationLink("Dormir") { RotinaDaLampadaView(id: id, tipo: .dormir) } }
+                    if tuya.aceitaRotina(id, .acordar) { NavigationLink("Acordar") { RotinaDaLampadaView(id: id, tipo: .acordar) } }
+                }.grupoStudio()
+            }
             if tuya.aceitaTemporizador(id) {
                 Section("Temporizador") {
                     Picker("Desligar depois de", selection: Binding(get: { temporizadorAtual() }, set: { tuya.definirTemporizador(id, segundos: $0) })) {
@@ -493,5 +499,63 @@ struct AjustesDaLampadaView: View {
         .temaStudio()
         .navigationTitle("Ajustes da lâmpada")
         .navigationBarTitleDisplayMode(.inline)
+    }
+}
+
+
+/// Dormir (a luz diminui e apaga) ou acordar (a luz acende aos poucos), feitos pela própria lâmpada, mesmo com o app fechado.
+struct RotinaDaLampadaView: View {
+    @EnvironmentObject var tuya: Tuya
+    let id: String
+    let tipo: Tuya.TipoDeRotina
+    @State private var rotina = Tuya.RotinaDaLampada()
+    @State private var horario = Date()
+    @State private var carregada = false
+    @State private var salvo = false
+
+    private let duracoes = [15, 30, 60, 90, 120]
+    private let dias: [(String, Int)] = [("Todos os dias", 0x7f), ("De segunda a sexta", 0x3e), ("Sábado e domingo", 0x41), ("Uma vez só", 0)]
+    private var titulo: String { tipo == .dormir ? "Dormir" : "Acordar" }
+
+    var body: some View {
+        List {
+            Section {
+                Toggle(isOn: $rotina.ativa) { Text("Ativar").foregroundColor(Cor.texto) }
+                DatePicker(tipo == .dormir ? "Começar a diminuir às" : "Estar acesa às", selection: $horario, displayedComponents: .hourAndMinute)
+                Picker("Dias", selection: $rotina.dias) {
+                    ForEach(dias, id: \.1) { Text($0.0).tag($0.1) }
+                    if !dias.contains(where: { $0.1 == rotina.dias }) { Text("Dias personalizados").tag(rotina.dias) }
+                }
+                Picker(tipo == .dormir ? "Diminuir durante" : "Acender durante", selection: $rotina.passos) {
+                    ForEach(duracoes, id: \.self) { Text(rotulo($0)).tag($0 / 5) }
+                }
+                Text(tipo == .dormir ? "A luz diminui aos poucos no tempo escolhido e apaga ao final." : "A luz começa a acender antes do horário e chega ao brilho no horário escolhido.")
+                    .font(.footnote).foregroundColor(Cor.suave)
+            }.grupoStudio()
+            Section {
+                Button(salvo ? "Salvo" : "Salvar") { salvar() }.botaoStudio(.principal)
+            }.listRowBackground(Color.clear)
+        }
+        .temaStudio()
+        .navigationTitle(titulo)
+        .navigationBarTitleDisplayMode(.inline)
+        .onChange(of: rotina) { _ in salvo = false }
+        .onChange(of: horario) { _ in salvo = false }
+        .onAppear {
+            guard !carregada else { return }
+            carregada = true
+            rotina = tuya.rotina(id, tipo)
+            horario = Calendar.current.date(bySettingHour: rotina.hora, minute: rotina.minuto, second: 0, of: Date()) ?? Date()
+        }
+    }
+
+    private func rotulo(_ minutos: Int) -> String { minutos >= 60 ? (minutos % 60 == 0 ? "\(minutos / 60) h" : "1h30min") : "\(minutos)min" }
+
+    private func salvar() {
+        let c = Calendar.current.dateComponents([.hour, .minute], from: horario)
+        rotina.hora = c.hour ?? 0
+        rotina.minuto = c.minute ?? 0
+        tuya.definirRotina(id, tipo, rotina)
+        salvo = true
     }
 }

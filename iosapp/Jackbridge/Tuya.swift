@@ -388,6 +388,50 @@ final class Tuya: NSObject, ObservableObject, ThingSmartActivatorDelegate, Thing
         })
     }
 
+    // MARK: Dormir e acordar (rotinas da própria lâmpada)
+
+    enum TipoDeRotina: String {
+        case dormir = "sleep_mode", acordar = "wakeup_mode"
+    }
+
+    struct RotinaDaLampada: Equatable {
+        var ativa = false
+        /// Bits dos dias da semana: domingo é o bit 0 e sábado o bit 6; zero é uma vez só.
+        var dias = 0x7f
+        var hora = 23
+        var minuto = 0
+        /// Duração da mudança gradual, em passos de 5 minutos (1 a 24).
+        var passos = 6
+    }
+
+    func aceitaRotina(_ id: String, _ tipo: TipoDeRotina) -> Bool { dpsDe(id).map { dpId($0.m, tipo.rawValue) != nil } ?? false }
+
+    func rotina(_ id: String, _ tipo: TipoDeRotina) -> RotinaDaLampada {
+        var r = RotinaDaLampada()
+        if tipo == .acordar { r.hora = 7 }
+        guard let (m, dps) = dpsDe(id), let d = dpId(m, tipo.rawValue), let t = dps[d] as? String, t.count >= 28 else { return r }
+        let b = stride(from: 0, to: t.count - 1, by: 2).compactMap { i -> Int? in
+            let a = t.index(t.startIndex, offsetBy: i)
+            return Int(t[a..<t.index(a, offsetBy: 2)], radix: 16)
+        }
+        guard b.count >= 8, b[1] >= 1 else { return r }
+        r.ativa = b[2] == 1
+        r.dias = b[3]
+        r.passos = min(max(b[4], 1), 24)
+        r.hora = min(b[5], 23)
+        r.minuto = min(b[6], 59)
+        return r
+    }
+
+    /// Grava uma rotina: versão, um nó de tarefa, ativação, dias, passos, hora, minuto, cor e tempo final.
+    func definirRotina(_ id: String, _ tipo: TipoDeRotina, _ r: RotinaDaLampada) {
+        guard let (m, _) = dpsDe(id), let d = dpId(m, tipo.rawValue) else { aviso = "Este aparelho não aceita essa rotina."; return }
+        let brilho = tipo == .dormir ? 20 : 100
+        let temperatura = tipo == .dormir ? 0 : 50
+        let bytes: [Int] = [0, 1, r.ativa ? 1 : 0, r.dias, r.passos, r.hora, r.minuto, 0, 0, 0, 0, brilho, temperatura, 0]
+        publicar(id, [d: bytes.map { String(format: "%02x", $0) }.joined()])
+    }
+
     func renomear(_ l: LampadaTuya, _ nome: String) {
         let novo = nome.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !novo.isEmpty else { aviso = "Digite um nome para a lâmpada."; return }

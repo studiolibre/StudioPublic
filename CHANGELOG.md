@@ -4,6 +4,7 @@ Registro dos recursos do StudioLibre, do mais recente ao mais antigo. Cada recur
 
 ## 2026-12-08
 
+- Studio Jackbridge (iPhone): rotinas Dormir e Acordar programadas na própria lâmpada Wi-Fi, com horário, dias da semana e duração da mudança gradual.
 - Studio Jackbridge (iPhone): ajustes da lâmpada Wi-Fi: temporizador para desligar, comportamento ao religar na tomada e tempo de acender e apagar, mostrando só o que cada lâmpada oferece.
 - Studio Jackbridge (iPhone): a cor e a leitura da cor atual funcionam em lâmpadas de modelo antigo (formato de cor em texto hexadecimal); a tela da lâmpada deixa de repetir informações e, com o VoiceOver, os brilhos de 25, 50 e 100 por cento ficam nas ações do rotor.
 - Studio Jackbridge (iPhone): tela de diagnóstico da lâmpada Tuya (modelo, comandos, faixas, valores e recursos de som) e modo música usando a própria lâmpada quando ela o oferece, com o iPhone escutando apenas quando ela não tem.
