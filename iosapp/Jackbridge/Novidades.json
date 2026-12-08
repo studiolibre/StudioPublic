@@ -369,5 +369,15 @@
    "Na tela da lâmpada, Temperatura e Intensidade falam do mesmo jeito: o nome do que está valendo e o valor, por exemplo Branco quente, 0 por cento ou Vermelho, 100 por cento. O botão de ligar e desligar diz só se a lâmpada está ligada ou desligada, sem repetir o brilho e a cor que os controles abaixo já informam."
   ],
   "tipo": "correcao"
+ },
+ {
+  "id": 41,
+  "data": "2026-12-08",
+  "titulo": "Cores com força e avisos mais simples",
+  "itens": [
+   "Nas luzes coloridas, a Intensidade agora ganha um nome além da porcentagem, de suave a intensa, como o branco já tinha de quente a frio. Por exemplo: Vermelho intenso, 100 por cento.",
+   "As listas vazias dizem só o que falta, sem citar empresas: Nenhuma lâmpada conectada, Nenhum aspirador conectado, Nenhuma televisão conectada."
+  ],
+  "tipo": "recurso"
  }
 ]

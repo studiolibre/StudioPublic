@@ -7,10 +7,7 @@ struct SecaoDeLampadasGoogle: View {
 
     var body: some View {
         if GoogleCasa.disponivel && google.conectada {
-            Section("Google Home") {
-                if google.lampadas.isEmpty {
-                    Text("Nenhuma lâmpada encontrada no Google Home.").foregroundColor(Cor.suave)
-                }
+            Section {
                 ForEach(google.lampadas) { l in
                     HStack {
                         VStack(alignment: .leading) {

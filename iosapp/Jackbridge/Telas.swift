@@ -10,7 +10,7 @@ struct CasaView: View {
             NavigationStack { PaginaTelevisao() }.tabItem { Label("Televisão", systemImage: "tv") }.tag(1)
             NavigationStack { PaginaAspiradores() }
                 .tabItem { Label("Aspiradores", systemImage: "fan") }.tag(2)
-            NavigationStack { PaginaDaCasa(tipo: .outro, titulo: "Outros", vazio: "Nenhum outro aparelho na Apple Casa. Toque em Adicionar para parear um aparelho compatível com Matter ou HomeKit.") }
+            NavigationStack { PaginaDaCasa(tipo: .outro, titulo: "Outros", vazio: "Nenhum outro aparelho conectado.") }
                 .tabItem { Label("Outros", systemImage: "house") }.tag(3)
         }
     }
@@ -142,7 +142,7 @@ private struct PaginaAspiradores: View {
             SecaoDeAspiradoresXiaomi()
             AparelhosDaCasa(tipo: .aspirador)
             if xiaomi.aspiradores.isEmpty && !casa.aparelhos.contains(where: { $0.tipo == .aspirador }) && casa.situacao == .pronta {
-                Section { Text("Nenhum aspirador adicionado. Toque em Adicionar para escolher como.").foregroundColor(Cor.suave) }.grupoStudio()
+                Section { Text("Nenhum aspirador conectado.").foregroundColor(Cor.suave) }.grupoStudio()
             }
         }
         .temaStudio()
@@ -231,7 +231,7 @@ private struct PaginaTelevisao: View {
                         NavigationLink("Concluir a conexão com a TV") { AdicionarTVView() }
                     }
                 } else {
-                    Text("Nenhuma televisão adicionada. Toque em Adicionar para procurar uma na rede.").foregroundColor(Cor.suave)
+                    Text("Nenhuma televisão conectada.").foregroundColor(Cor.suave)
                 }
             }.grupoStudio()
             AparelhosDaCasa(tipo: .televisao)

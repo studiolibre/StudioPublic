@@ -211,13 +211,16 @@ struct AdicionarLampadaTuyaView: View {
 /// Lâmpadas pareadas pela conta do Jackbridge: lista compacta (uma linha por lâmpada) e, ao abrir uma, a tela dela. A conta em si fica só no menu Conta.
 struct SecaoDeLampadasTuya: View {
     @EnvironmentObject var tuya: Tuya
+    @EnvironmentObject var google: GoogleCasa
+    @EnvironmentObject var casa: Casa
 
     var body: some View {
-        if !tuya.logado || tuya.lampadas.isEmpty {
+        if !tuya.logado {
             Section {
-                Text(tuya.logado ? "Nenhuma lâmpada Wi-Fi. Toque em Adicionar, Lâmpada Wi-Fi." : "Para usar lâmpadas Wi-Fi, entre na conta dos aparelhos no menu Conta.")
-                    .foregroundColor(Cor.suave)
+                Text("Para usar lâmpadas Wi-Fi, entre na conta dos aparelhos no menu Conta.").foregroundColor(Cor.suave)
             }.grupoStudio()
+        } else if tuya.lampadas.isEmpty && google.lampadas.isEmpty && !casa.aparelhos.contains(where: { $0.tipo == .luz }) {
+            Section { Text("Nenhuma lâmpada conectada.").foregroundColor(Cor.suave) }.grupoStudio()
         }
         if tuya.lampadas.count > 1 {
             Section("Todas as lâmpadas") {
@@ -336,7 +339,7 @@ struct DetalheDaLampadaTuya: View {
                             }
                         }
                         if posicao(l) > 0, l.aceitaCor {
-                            AjusteDeslizante(titulo: "Intensidade", valor: "\(nomeDaPosicao(posicao(l))), \(intensidadeAtual(l)) por cento") { passo in
+                            AjusteDeslizante(titulo: "Intensidade", valor: "\(nomeDaPosicao(posicao(l))) \(CoresDaLampada.nomeDaIntensidade(intensidadeAtual(l))), \(intensidadeAtual(l)) por cento") { passo in
                                 let nova = min(max(intensidadeAtual(l) + passo * 10, 10), 100)
                                 satLocal = nova
                                 enviarCor(l, CoresDaLampada.coloridas[posicao(l) - 1].matiz, nova)

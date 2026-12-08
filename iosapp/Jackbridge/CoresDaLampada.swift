@@ -59,13 +59,23 @@ enum CoresDaLampada {
         }
     }
 
+    /// Força da cor (saturação de 0 a 100) em cinco palavras, como o branco tem a temperatura.
+    static func nomeDaIntensidade(_ saturacao: Int) -> String {
+        switch saturacao {
+        case ..<13: return "suave"
+        case 13..<38: return "leve"
+        case 38..<63: return "média"
+        case 63..<88: return "forte"
+        default: return "intensa"
+        }
+    }
+
     /// Cor atual dita em palavras: branco por temperatura ou o nome do matiz, com "claro" quando a saturação é baixa.
     static func descricao(modo: String?, matiz: Int?, saturacao: Int?, temperatura: Int?) -> String? {
         if modo == "colour", let m = matiz {
             let s = saturacao ?? 100
-            if s < 12 { return "Branco" }
-            let nome = nomeDoMatiz(m)
-            return s < 55 ? "\(nome), suave" : nome
+            if s < 8 { return "Branco" }
+            return "\(nomeDoMatiz(m)) \(nomeDaIntensidade(s))"
         }
         if let t = temperatura { return nomeDoBranco(t) }
         if let m = matiz { return nomeDoMatiz(m) }
@@ -74,7 +84,7 @@ enum CoresDaLampada {
 
     /// Nome da opção da lista que corresponde à cor atual, para marcar a escolha.
     static func escolhaAtual(modo: String?, matiz: Int?, saturacao: Int?, temperatura: Int?) -> String? {
-        if modo == "colour", let m = matiz, (saturacao ?? 100) >= 12 { return nomeDoMatiz(m) }
+        if modo == "colour", let m = matiz, (saturacao ?? 100) >= 8 { return nomeDoMatiz(m) }
         if let t = temperatura { return nomeDoBranco(t) }
         return nil
     }
