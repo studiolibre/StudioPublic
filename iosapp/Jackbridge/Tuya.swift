@@ -208,10 +208,21 @@ final class Tuya: NSObject, ObservableObject, ThingSmartActivatorDelegate, Thing
                 if let d = self.dpId(m, "work_mode"), let modo = dps[d] as? String { l.modo = modo }
                 if let d = self.dpId(m, "colour_data_v2") ?? self.dpId(m, "colour_data") {
                     let bruto = dps[d]
-                    let json: [String: Any]? = (bruto as? String).flatMap { $0.data(using: .utf8) }.flatMap { try? JSONSerialization.jsonObject(with: $0) as? [String: Any] } ?? (bruto as? [String: Any])
-                    if let h = (json?["h"] as? NSNumber)?.doubleValue { l.matiz = Int(h.rounded()) }
-                    let fs = self.faixaDaCor(m, d)
-                    if let sv = (json?["s"] as? NSNumber)?.doubleValue { l.saturacao = Int((sv / fs * 100).rounded()) }
+                    if let hex = bruto as? String, hex.count == 12, !hex.hasPrefix("{") {
+                        // Formato antigo (colour_data): matiz, saturação e valor em 4 dígitos hexadecimais cada.
+                        let partes = stride(from: 0, to: 12, by: 4).map { i -> Int? in
+                            let a = hex.index(hex.startIndex, offsetBy: i)
+                            return Int(hex[a..<hex.index(a, offsetBy: 4)], radix: 16)
+                        }
+                        if let h = partes[0], let sv = partes[1] {
+                            l.matiz = h
+                            l.saturacao = Int((Double(sv) / 1000 * 100).rounded())
+                        }
+                    } else {
+                        let json: [String: Any]? = (bruto as? String).flatMap { $0.data(using: .utf8) }.flatMap { try? JSONSerialization.jsonObject(with: $0) as? [String: Any] } ?? (bruto as? [String: Any])
+                        if let h = (json?["h"] as? NSNumber)?.doubleValue { l.matiz = Int(h.rounded()) }
+                        if let sv = (json?["s"] as? NSNumber)?.doubleValue { l.saturacao = Int((sv / 1000 * 100).rounded()) }
+                    }
                     if l.matiz == nil { l.matiz = 0; l.saturacao = 100 }
                 }
                 if let d = self.dpId(m, "temp_value_v2") ?? self.dpId(m, "temp_value"), let v = dps[d] as? Int {
@@ -262,9 +273,9 @@ final class Tuya: NSObject, ObservableObject, ThingSmartActivatorDelegate, Thing
         return (p.min, p.max)
     }
 
-    /// Escala da saturação e do valor na cor (1000 nos modelos v2, 255 nos antigos).
-    private func faixaDaCor(_ m: ThingSmartDeviceModel, _ dp: String) -> Double {
-        m.schemaArray?.first(where: { $0.dpId == dp })?.code == "colour_data" ? 255 : 1000
+    /// O comando antigo de cor (colour_data) é um texto hexadecimal; o novo (colour_data_v2) é um JSON. Em ambos a escala é 0 a 1000.
+    private func corEmTextoHexa(_ m: ThingSmartDeviceModel, _ dp: String) -> Bool {
+        m.schemaArray?.first(where: { $0.dpId == dp })?.code == "colour_data"
     }
 
     private func comandarVarios(_ l: LampadaTuya, _ dps: [String: Any]) {
@@ -298,11 +309,11 @@ final class Tuya: NSObject, ObservableObject, ThingSmartActivatorDelegate, Thing
     func definirCor(_ l: LampadaTuya, matiz: Int, saturacao: Int) {
         guard let m = home?.deviceList.first(where: { $0.devId == l.id }),
               let dc = dpId(m, "colour_data_v2") ?? dpId(m, "colour_data") else { aviso = "Este aparelho não aceita cor."; return }
-        let escala = faixaDaCor(m, dc)
-        let s = Int((Double(saturacao) / 100 * escala).rounded())
-        let v = Int((Double(max(l.brilho ?? 100, 10)) / 100 * escala).rounded())
-        let json = "{\"h\":\(((matiz % 360) + 360) % 360),\"s\":\(s),\"v\":\(v)}"
-        var dps: [String: Any] = [dc: json]
+        let h = ((matiz % 360) + 360) % 360
+        let s = Int((Double(saturacao) / 100 * 1000).rounded())
+        let v = Int((Double(max(l.brilho ?? 100, 10)) / 100 * 1000).rounded())
+        let texto = corEmTextoHexa(m, dc) ? String(format: "%04x%04x%04x", h, s, v) : "{\"h\":\(h),\"s\":\(s),\"v\":\(v)}"
+        var dps: [String: Any] = [dc: texto]
         if let dm = dpId(m, "work_mode") { dps[dm] = "colour" }
         comandarVarios(l, dps)
     }

@@ -282,28 +282,28 @@ struct DetalheDaLampadaTuya: View {
     var body: some View {
         List {
             if let l = lampada {
-                Section("Nome") {
-                    TextField("Nome da lâmpada (por exemplo, Sala, teto)", text: $novoNome)
-                        .textInputAutocapitalization(.sentences)
-                        .submitLabel(.done)
-                    Button("Salvar nome") { tuya.renomear(l, novoNome) }
-                        .botaoStudio(.secundario)
-                        .disabled(novoNome.trimmingCharacters(in: .whitespaces).isEmpty || novoNome == l.nome)
-                }.grupoStudio()
                 Section("Estado") {
                     if l.ligada != nil {
                         Toggle(isOn: Binding(get: { l.ligada ?? false }, set: { tuya.ligar(l, $0) })) {
-                            Text("Ligada").foregroundColor(Cor.texto)
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text("Ligada").foregroundColor(Cor.texto)
+                                if l.online, let d = detalhe(l) { Text(d).font(.footnote).foregroundColor(Cor.suave) }
+                            }
                         }.disabled(!l.online)
                     }
-                    Text(l.online ? l.resumo : "Sem conexão. Confira se a lâmpada está energizada e na rede Wi-Fi.")
-                        .font(.footnote).foregroundColor(Cor.suave)
+                    if !l.online {
+                        Text("Sem conexão. Confira se a lâmpada está energizada e na rede Wi-Fi.")
+                            .font(.footnote).foregroundColor(Cor.suave)
+                    }
                 }.grupoStudio()
                 if l.online, l.brilho != nil {
                     Section("Brilho") {
                         Slider(value: $brilho, in: 5...100, step: 5)
                             .accessibilityLabel("Brilho")
                             .accessibilityValue("\(Int(brilho)) por cento")
+                            .accessibilityAction(named: "25 por cento") { brilho = 25 }
+                            .accessibilityAction(named: "50 por cento") { brilho = 50 }
+                            .accessibilityAction(named: "100 por cento") { brilho = 100 }
                             .onChange(of: brilho) { novo in
                                 envioBrilho?.cancel()
                                 envioBrilho = Task { try? await Task.sleep(nanoseconds: 600_000_000); if !Task.isCancelled { tuya.definirBrilho(l, Int(novo)) } }
@@ -312,12 +312,11 @@ struct DetalheDaLampadaTuya: View {
                             ForEach([25, 50, 100], id: \.self) { v in
                                 Button("\(v)%") { brilho = Double(v) }.botaoStudio(.secundario)
                             }
-                        }
+                        }.accessibilityHidden(true)
                     }.grupoStudio()
                 }
                 if l.online, l.aceitaCor || l.aceitaTemperatura {
                     Section("Cor") {
-                        if let c = l.corTexto { Text("Cor atual: \(c)").foregroundColor(Cor.texto) }
                         Picker("Escolha uma cor", selection: Binding(
                             get: { CoresDaLampada.escolhaAtual(modo: l.modo, matiz: l.matiz, saturacao: l.saturacao, temperatura: l.temperatura) ?? "" },
                             set: { nome in aplicar(nome, em: l) }
@@ -326,6 +325,7 @@ struct DetalheDaLampadaTuya: View {
                             ForEach(opcoes(l)) { Text($0.nome).tag($0.nome) }
                         }
                         if l.aceitaCor, l.modo == "colour" {
+                            Text("Ajuste fino da cor").font(.footnote).foregroundColor(Cor.suave).accessibilityHidden(true)
                             Slider(value: $matiz, in: 0...350, step: 10)
                                 .accessibilityLabel("Ajuste fino da cor")
                                 .accessibilityValue(CoresDaLampada.nomeDoMatiz(Int(matiz)))
@@ -335,6 +335,7 @@ struct DetalheDaLampadaTuya: View {
                                 }
                         }
                         if l.aceitaTemperatura, l.modo != "colour" {
+                            Text("Temperatura do branco, de quente a fria").font(.footnote).foregroundColor(Cor.suave).accessibilityHidden(true)
                             Slider(value: $temperatura, in: 0...100, step: 10)
                                 .accessibilityLabel("Temperatura do branco")
                                 .accessibilityValue(CoresDaLampada.nomeDoBranco(Int(temperatura)))
@@ -350,13 +351,22 @@ struct DetalheDaLampadaTuya: View {
                         Toggle(isOn: Binding(get: { musica.ligada(l.id) }, set: { musica.alternar(l, tuya: tuya, ligar: $0) })) {
                             Text("Luz que acompanha a música").foregroundColor(Cor.texto)
                         }
+                        .accessibilityHint(l.musicaNativa ? "A lâmpada escuta o som sozinha." : "O iPhone escuta o som enquanto o app está aberto. Nada é gravado.")
                         Text(l.musicaNativa
                              ? "Esta lâmpada escuta o som sozinha e reage à música, mesmo com o app fechado. Desligado por padrão."
                              : "O iPhone escuta o som do ambiente enquanto o app está aberto e a lâmpada muda de cor e de intensidade no ritmo. Nada é gravado. Desligado por padrão.")
-                            .font(.footnote).foregroundColor(Cor.suave)
+                            .font(.footnote).foregroundColor(Cor.suave).accessibilityHidden(true)
                         if !musica.aviso.isEmpty { Text(musica.aviso).foregroundColor(Cor.suave).accessibilityAddTraits(.updatesFrequently) }
                     }.grupoStudio()
                 }
+                Section("Nome") {
+                    TextField("Nome da lâmpada (por exemplo, Sala, teto)", text: $novoNome)
+                        .textInputAutocapitalization(.sentences)
+                        .submitLabel(.done)
+                    Button("Salvar nome") { tuya.renomear(l, novoNome) }
+                        .botaoStudio(.secundario)
+                        .disabled(novoNome.trimmingCharacters(in: .whitespaces).isEmpty || novoNome == l.nome)
+                }.grupoStudio()
                 Section {
                     NavigationLink("Diagnóstico da lâmpada") { DiagnosticoDaLampadaView(lampada: l) }
                 }.grupoStudio()
@@ -374,6 +384,16 @@ struct DetalheDaLampadaTuya: View {
             Button("Remover lâmpada", role: .destructive) { if let l = lampada { tuya.remover(l) }; dismiss() }
             Button("Cancelar", role: .cancel) {}
         } message: { Text("A lâmpada sai da conta e precisa ser pareada de novo para voltar.") }
+    }
+
+    /// Brilho e cor em uma linha, sem repetir o nome nem o estado.
+    private func detalhe(_ l: LampadaTuya) -> String? {
+        var partes: [String] = []
+        if let b = l.brilho { partes.append("brilho \(b) por cento") }
+        if let c = l.corTexto { partes.append(c.lowercased()) }
+        guard !partes.isEmpty else { return nil }
+        let texto = partes.joined(separator: ", ")
+        return String(texto.prefix(1)).uppercased() + String(texto.dropFirst())
     }
 
     private func opcoes(_ l: LampadaTuya) -> [CorNomeada] {

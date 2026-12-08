@@ -1,221 +1,238 @@
 [
-  {
-    "id": 1,
-    "data": "2026-12-07",
-    "titulo": "Avisos dos dispositivos",
-    "itens": [
-      "Notificações quando um dispositivo fica fora do ar por mais de 3 minutos, volta a responder ou é detectado como novo.",
-      "Valem para Apple Casa, lâmpadas Tuya, Google Home, aspiradores Xiaomi e televisão (a televisão só avisa depois de 4 horas sem responder).",
-      "A conferência em segundo plano roda nos horários que o iOS permitir; Tuya e Google só são conferidos com o app aberto."
-    ],
-    "tipo": "recurso"
-  },
-  {
-    "id": 2,
-    "data": "2026-12-07",
-    "titulo": "Novidades",
-    "itens": [
-      "Depois de cada atualização o app mostra o que mudou.",
-      "O botão Novidades, em Conta, guarda o histórico de mudanças."
-    ],
-    "tipo": "recurso"
-  },
-  {
-    "id": 3,
-    "data": "2026-12-07",
-    "titulo": "Entrada com a conta Microsoft e menu Conta padronizado",
-    "itens": [
-      "O app passa a pedir a entrada com a mesma conta Microsoft dos outros apps do StudioLibre; a confirmação é feita no autenticador.",
-      "O menu Conta mostra nome, e-mail e papel, e traz Notificações, Perfil, Novidades, Ajustes e Ajuda.",
-      "Notificações guarda os avisos da casa e abre de novo a aba do aparelho.",
-      "Perfil com o nome pelo qual prefere ser chamado, sexo biológico, identidade de gênero e data de nascimento.",
-      "Adicionar fica à direita no topo; as ligações com as casas e as contas dos aparelhos ficam em Ajustes."
-    ],
-    "tipo": "grande"
-  },
-  {
-    "id": 4,
-    "data": "2026-12-07",
-    "titulo": "Entrada na conta Xiaomi",
-    "itens": [
-      "Depois da verificação de segurança da Xiaomi, a entrada continua na própria janela, com o botão Concluí a verificação."
-    ],
-    "tipo": "correcao"
-  },
-  {
-    "id": 5,
-    "data": "2026-12-07",
-    "titulo": "Pareamento de lâmpadas",
-    "itens": [
-      "O pareamento de lâmpadas Wi-Fi passa a usar a rede própria da lâmpada (ela pisca devagar), o que funciona no iPhone sem depender de autorização extra. O iPhone pede permissão para entrar na rede SmartLife durante o pareamento."
-    ],
-    "tipo": "correcao"
-  },
-  {
-    "id": 6,
-    "data": "2026-12-07",
-    "titulo": "Verificação da luz no pareamento",
-    "itens": [
-      "Na tela de pareamento de lâmpadas, um botão liga e desliga a câmera que diz se a luz está apagada, piscando rápido, piscando devagar ou acesa, repetindo a situação a cada poucos segundos."
-    ],
-    "tipo": "recurso"
-  },
-  {
-    "id": 7,
-    "data": "2026-12-07",
-    "titulo": "Pareamento de lâmpadas por Bluetooth",
-    "itens": [
-      "Na tela de pareamento, o botão Procurar lâmpada por Bluetooth encontra a lâmpada ao lado do iPhone e entrega a ela a rede Wi-Fi da casa, sem precisar da rede própria da lâmpada. O modo da rede da lâmpada continua disponível."
-    ],
-    "tipo": "recurso"
-  },
-  {
-    "id": 8,
-    "data": "2026-12-07",
-    "titulo": "Procurar aparelhos da casa",
-    "itens": [
-      "Na aba Outros, o botão Procurar aparelhos da casa ouve por cerca de 15 segundos o que os aparelhos próximos anunciam pela rede Wi-Fi e por Bluetooth e diz, para cada um, se o Jackbridge já o controla."
-    ],
-    "tipo": "recurso"
-  },
-  {
-    "id": 9,
-    "data": "2026-12-08",
-    "titulo": "Mostrar a senha da rede",
-    "itens": [
-      "Ao definir a rede Wi-Fi do pareamento e na tela de pareamento de lâmpadas, a opção Mostrar a senha deixa conferir a senha digitada ou guardada.",
-      "Na busca de aparelhos, as televisões Samsung anunciadas por Bluetooth passam a indicar que são controladas na aba Televisão.",
-      "Ao conectar a televisão, o app avisa em voz alta para apertar o botão central (OK) do controle remoto da TV, que aceita o pedido de permissão sem precisar ver a tela."
-    ],
-    "tipo": "recurso"
-  },
-  {
-    "id": 10,
-    "data": "2026-12-08",
-    "titulo": "Motivo da falha no pareamento por Bluetooth",
-    "itens": [
-      "Quando a lâmpada não aceita a rede por Bluetooth, a mensagem agora diz em que etapa o pareamento parou e o código informado, para facilitar achar a causa."
-    ],
-    "tipo": "correcao"
-  },
-  {
-    "id": 11,
-    "data": "2026-12-08",
-    "titulo": "Busca de aparelhos mais precisa",
-    "itens": [
-      "A busca só diz que o Jackbridge controla a televisão quando ela já está pareada; caso contrário, explica como parear.",
-      "Os aparelhos Bluetooth sem nome passam a aparecer numa seção própria, com o fabricante e o tipo quando o anúncio revela, e a distância."
-    ],
-    "tipo": "correcao"
-  },
-  {
-    "id": 12,
-    "data": "2026-12-08",
-    "titulo": "Mais detalhes na falha do Bluetooth",
-    "itens": [
-      "A mensagem de falha do pareamento por Bluetooth passa a informar o tempo até a falha e o tipo da lâmpada anunciado por ela, para achar a causa."
-    ],
-    "tipo": "correcao"
-  },
-  {
-    "id": 13,
-    "data": "2026-12-08",
-    "titulo": "Pareamento por Bluetooth de lâmpadas plug and play",
-    "itens": [
-      "Lâmpadas que recusavam na hora a entrega da rede por Bluetooth passam a ser tentadas também pelo modo plug and play, e a mensagem de falha diz qual modo foi usado."
-    ],
-    "tipo": "correcao"
-  },
-  {
-    "id": 14,
-    "data": "2026-12-08",
-    "titulo": "Novidades aparecem só uma vez",
-    "itens": [
-      "As novidades passam a aparecer uma só vez, na primeira abertura depois de cada atualização, e não mais a cada vez que o app é aberto."
-    ],
-    "tipo": "correcao"
-  },
-  {
-    "id": 15,
-    "data": "2026-12-08",
-    "titulo": "Busca por Bluetooth explica o que viu",
-    "itens": [
-      "Quando a busca por Bluetooth termina sem achar uma lâmpada para parear, o app diz quantos aparelhos Tuya viu e quantos já estavam ativados, e atualiza a lista de lâmpadas."
-    ],
-    "tipo": "correcao"
-  },
-  {
-    "id": 16,
-    "data": "2026-12-08",
-    "titulo": "Mensagem correta quando a lâmpada não confirma",
-    "itens": [
-      "Se a lâmpada recebe a rede por Bluetooth mas não confirma a conexão, o app agora diz isso, com o tempo esperado e o que conferir, em vez de dizer que não achou a lâmpada. O tempo de espera da confirmação passou a contar a partir do envio da rede."
-    ],
-    "tipo": "correcao"
-  },
-  {
-    "id": 17,
-    "data": "2026-12-08",
-    "titulo": "Pareamento por Bluetooth mais confiável",
-    "itens": [
-      "O app deixa de interromper a escuta de Bluetooth no momento em que acha a lâmpada, o que impedia a lâmpada de receber e confirmar a rede."
-    ],
-    "tipo": "correcao"
-  },
-  {
-    "id": 18,
-    "data": "2026-12-08",
-    "titulo": "Lâmpadas mais fáceis de controlar",
-    "itens": [
-      "A aba Lâmpadas agora é uma lista compacta: cada lâmpada abre a própria tela, com ligar e desligar, brilho em porcentagem e cor escolhida por nome (branco quente, neutro e frio, vermelho, laranja, amarelo, verde, azul, roxo e rosa), com ajuste fino. A cor atual é dita em palavras. Com mais de uma lâmpada, aparecem os botões Ligar todas e Desligar todas, e cada linha tem a ação rápida de ligar ou desligar.",
-      "A janela de novidades passou a abrir sempre com o conteúdo, e, quando uma versão não traz nada digno de nota, mostra Correção de bugs e melhorias."
-    ],
-    "tipo": "recurso"
-  },
-  {
-    "id": 19,
-    "data": "2026-12-08",
-    "titulo": "Nome para cada lâmpada",
-    "itens": [
-      "Cada lâmpada pode receber um nome na própria tela (por exemplo, Sala ou Quarto). O nome aparece na lista, no estado falado e nos avisos."
-    ],
-    "tipo": "recurso"
-  },
-  {
-    "id": 20,
-    "data": "2026-12-08",
-    "titulo": "Luz que acompanha a música",
-    "itens": [
-      "Nas lâmpadas que têm esse recurso, a tela da lâmpada ganhou a opção Luz que acompanha a música, desligada por padrão. Ligada, o iPhone escuta o som do ambiente enquanto o app está aberto e a lâmpada muda de cor e de intensidade no ritmo. O som não é gravado nem enviado, e o modo desliga ao sair do app."
-    ],
-    "tipo": "recurso"
-  },
-  {
-    "id": 21,
-    "data": "2026-12-08",
-    "titulo": "Nome personalizado para qualquer aparelho",
-    "itens": [
-      "Lâmpadas da Apple Casa e do Google Home, televisão e aspiradores agora podem ganhar um nome personalizado: deslize a linha e toque em Renomear, ou use a ação Renomear do VoiceOver. Na TV e no aspirador, há também o botão Renomear na tela do aparelho. Deixar em branco volta ao nome original."
-    ],
-    "tipo": "recurso"
-  },
-  {
-    "id": 22,
-    "data": "2026-12-08",
-    "titulo": "Avisos com o nome que você deu",
-    "itens": [
-      "Os avisos de aparelho fora do ar, que voltou e novo passam a usar o nome personalizado do aparelho."
-    ],
-    "tipo": "correcao"
-  },
-  {
-    "id": 23,
-    "data": "2026-12-08",
-    "titulo": "Diagnóstico da lâmpada e música na própria lâmpada",
-    "itens": [
-      "A tela de cada lâmpada ganhou Diagnóstico da lâmpada, que lista o que ela informa ao app: modelo, comandos, faixas, valores atuais e se tem recurso de som. Há o botão Copiar diagnóstico.",
-      "Se a lâmpada tem modo música próprio, a opção Luz que acompanha a música usa esse modo e continua funcionando com o app fechado; sem ele, o iPhone escuta o som enquanto o app está aberto."
-    ],
-    "tipo": "recurso"
-  }
+ {
+  "id": 1,
+  "data": "2026-12-07",
+  "titulo": "Avisos dos dispositivos",
+  "itens": [
+   "Notificações quando um dispositivo fica fora do ar por mais de 3 minutos, volta a responder ou é detectado como novo.",
+   "Valem para Apple Casa, lâmpadas Tuya, Google Home, aspiradores Xiaomi e televisão (a televisão só avisa depois de 4 horas sem responder).",
+   "A conferência em segundo plano roda nos horários que o iOS permitir; Tuya e Google só são conferidos com o app aberto."
+  ],
+  "tipo": "recurso"
+ },
+ {
+  "id": 2,
+  "data": "2026-12-07",
+  "titulo": "Novidades",
+  "itens": [
+   "Depois de cada atualização o app mostra o que mudou.",
+   "O botão Novidades, em Conta, guarda o histórico de mudanças."
+  ],
+  "tipo": "recurso"
+ },
+ {
+  "id": 3,
+  "data": "2026-12-07",
+  "titulo": "Entrada com a conta Microsoft e menu Conta padronizado",
+  "itens": [
+   "O app passa a pedir a entrada com a mesma conta Microsoft dos outros apps do StudioLibre; a confirmação é feita no autenticador.",
+   "O menu Conta mostra nome, e-mail e papel, e traz Notificações, Perfil, Novidades, Ajustes e Ajuda.",
+   "Notificações guarda os avisos da casa e abre de novo a aba do aparelho.",
+   "Perfil com o nome pelo qual prefere ser chamado, sexo biológico, identidade de gênero e data de nascimento.",
+   "Adicionar fica à direita no topo; as ligações com as casas e as contas dos aparelhos ficam em Ajustes."
+  ],
+  "tipo": "grande"
+ },
+ {
+  "id": 4,
+  "data": "2026-12-07",
+  "titulo": "Entrada na conta Xiaomi",
+  "itens": [
+   "Depois da verificação de segurança da Xiaomi, a entrada continua na própria janela, com o botão Concluí a verificação."
+  ],
+  "tipo": "correcao"
+ },
+ {
+  "id": 5,
+  "data": "2026-12-07",
+  "titulo": "Pareamento de lâmpadas",
+  "itens": [
+   "O pareamento de lâmpadas Wi-Fi passa a usar a rede própria da lâmpada (ela pisca devagar), o que funciona no iPhone sem depender de autorização extra. O iPhone pede permissão para entrar na rede SmartLife durante o pareamento."
+  ],
+  "tipo": "correcao"
+ },
+ {
+  "id": 6,
+  "data": "2026-12-07",
+  "titulo": "Verificação da luz no pareamento",
+  "itens": [
+   "Na tela de pareamento de lâmpadas, um botão liga e desliga a câmera que diz se a luz está apagada, piscando rápido, piscando devagar ou acesa, repetindo a situação a cada poucos segundos."
+  ],
+  "tipo": "recurso"
+ },
+ {
+  "id": 7,
+  "data": "2026-12-07",
+  "titulo": "Pareamento de lâmpadas por Bluetooth",
+  "itens": [
+   "Na tela de pareamento, o botão Procurar lâmpada por Bluetooth encontra a lâmpada ao lado do iPhone e entrega a ela a rede Wi-Fi da casa, sem precisar da rede própria da lâmpada. O modo da rede da lâmpada continua disponível."
+  ],
+  "tipo": "recurso"
+ },
+ {
+  "id": 8,
+  "data": "2026-12-07",
+  "titulo": "Procurar aparelhos da casa",
+  "itens": [
+   "Na aba Outros, o botão Procurar aparelhos da casa ouve por cerca de 15 segundos o que os aparelhos próximos anunciam pela rede Wi-Fi e por Bluetooth e diz, para cada um, se o Jackbridge já o controla."
+  ],
+  "tipo": "recurso"
+ },
+ {
+  "id": 9,
+  "data": "2026-12-08",
+  "titulo": "Mostrar a senha da rede",
+  "itens": [
+   "Ao definir a rede Wi-Fi do pareamento e na tela de pareamento de lâmpadas, a opção Mostrar a senha deixa conferir a senha digitada ou guardada.",
+   "Na busca de aparelhos, as televisões Samsung anunciadas por Bluetooth passam a indicar que são controladas na aba Televisão.",
+   "Ao conectar a televisão, o app avisa em voz alta para apertar o botão central (OK) do controle remoto da TV, que aceita o pedido de permissão sem precisar ver a tela."
+  ],
+  "tipo": "recurso"
+ },
+ {
+  "id": 10,
+  "data": "2026-12-08",
+  "titulo": "Motivo da falha no pareamento por Bluetooth",
+  "itens": [
+   "Quando a lâmpada não aceita a rede por Bluetooth, a mensagem agora diz em que etapa o pareamento parou e o código informado, para facilitar achar a causa."
+  ],
+  "tipo": "correcao"
+ },
+ {
+  "id": 11,
+  "data": "2026-12-08",
+  "titulo": "Busca de aparelhos mais precisa",
+  "itens": [
+   "A busca só diz que o Jackbridge controla a televisão quando ela já está pareada; caso contrário, explica como parear.",
+   "Os aparelhos Bluetooth sem nome passam a aparecer numa seção própria, com o fabricante e o tipo quando o anúncio revela, e a distância."
+  ],
+  "tipo": "correcao"
+ },
+ {
+  "id": 12,
+  "data": "2026-12-08",
+  "titulo": "Mais detalhes na falha do Bluetooth",
+  "itens": [
+   "A mensagem de falha do pareamento por Bluetooth passa a informar o tempo até a falha e o tipo da lâmpada anunciado por ela, para achar a causa."
+  ],
+  "tipo": "correcao"
+ },
+ {
+  "id": 13,
+  "data": "2026-12-08",
+  "titulo": "Pareamento por Bluetooth de lâmpadas plug and play",
+  "itens": [
+   "Lâmpadas que recusavam na hora a entrega da rede por Bluetooth passam a ser tentadas também pelo modo plug and play, e a mensagem de falha diz qual modo foi usado."
+  ],
+  "tipo": "correcao"
+ },
+ {
+  "id": 14,
+  "data": "2026-12-08",
+  "titulo": "Novidades aparecem só uma vez",
+  "itens": [
+   "As novidades passam a aparecer uma só vez, na primeira abertura depois de cada atualização, e não mais a cada vez que o app é aberto."
+  ],
+  "tipo": "correcao"
+ },
+ {
+  "id": 15,
+  "data": "2026-12-08",
+  "titulo": "Busca por Bluetooth explica o que viu",
+  "itens": [
+   "Quando a busca por Bluetooth termina sem achar uma lâmpada para parear, o app diz quantos aparelhos Tuya viu e quantos já estavam ativados, e atualiza a lista de lâmpadas."
+  ],
+  "tipo": "correcao"
+ },
+ {
+  "id": 16,
+  "data": "2026-12-08",
+  "titulo": "Mensagem correta quando a lâmpada não confirma",
+  "itens": [
+   "Se a lâmpada recebe a rede por Bluetooth mas não confirma a conexão, o app agora diz isso, com o tempo esperado e o que conferir, em vez de dizer que não achou a lâmpada. O tempo de espera da confirmação passou a contar a partir do envio da rede."
+  ],
+  "tipo": "correcao"
+ },
+ {
+  "id": 17,
+  "data": "2026-12-08",
+  "titulo": "Pareamento por Bluetooth mais confiável",
+  "itens": [
+   "O app deixa de interromper a escuta de Bluetooth no momento em que acha a lâmpada, o que impedia a lâmpada de receber e confirmar a rede."
+  ],
+  "tipo": "correcao"
+ },
+ {
+  "id": 18,
+  "data": "2026-12-08",
+  "titulo": "Lâmpadas mais fáceis de controlar",
+  "itens": [
+   "A aba Lâmpadas agora é uma lista compacta: cada lâmpada abre a própria tela, com ligar e desligar, brilho em porcentagem e cor escolhida por nome (branco quente, neutro e frio, vermelho, laranja, amarelo, verde, azul, roxo e rosa), com ajuste fino. A cor atual é dita em palavras. Com mais de uma lâmpada, aparecem os botões Ligar todas e Desligar todas, e cada linha tem a ação rápida de ligar ou desligar.",
+   "A janela de novidades passou a abrir sempre com o conteúdo, e, quando uma versão não traz nada digno de nota, mostra Correção de bugs e melhorias."
+  ],
+  "tipo": "recurso"
+ },
+ {
+  "id": 19,
+  "data": "2026-12-08",
+  "titulo": "Nome para cada lâmpada",
+  "itens": [
+   "Cada lâmpada pode receber um nome na própria tela (por exemplo, Sala ou Quarto). O nome aparece na lista, no estado falado e nos avisos."
+  ],
+  "tipo": "recurso"
+ },
+ {
+  "id": 20,
+  "data": "2026-12-08",
+  "titulo": "Luz que acompanha a música",
+  "itens": [
+   "Nas lâmpadas que têm esse recurso, a tela da lâmpada ganhou a opção Luz que acompanha a música, desligada por padrão. Ligada, o iPhone escuta o som do ambiente enquanto o app está aberto e a lâmpada muda de cor e de intensidade no ritmo. O som não é gravado nem enviado, e o modo desliga ao sair do app."
+  ],
+  "tipo": "recurso"
+ },
+ {
+  "id": 21,
+  "data": "2026-12-08",
+  "titulo": "Nome personalizado para qualquer aparelho",
+  "itens": [
+   "Lâmpadas da Apple Casa e do Google Home, televisão e aspiradores agora podem ganhar um nome personalizado: deslize a linha e toque em Renomear, ou use a ação Renomear do VoiceOver. Na TV e no aspirador, há também o botão Renomear na tela do aparelho. Deixar em branco volta ao nome original."
+  ],
+  "tipo": "recurso"
+ },
+ {
+  "id": 22,
+  "data": "2026-12-08",
+  "titulo": "Avisos com o nome que você deu",
+  "itens": [
+   "Os avisos de aparelho fora do ar, que voltou e novo passam a usar o nome personalizado do aparelho."
+  ],
+  "tipo": "correcao"
+ },
+ {
+  "id": 23,
+  "data": "2026-12-08",
+  "titulo": "Música na própria lâmpada",
+  "itens": [
+   "Se a lâmpada tem modo música próprio, a opção Luz que acompanha a música usa esse modo e continua funcionando com o app fechado; sem ele, o iPhone escuta o som enquanto o app está aberto."
+  ],
+  "tipo": "correcao"
+ },
+ {
+  "id": 24,
+  "data": "2026-12-08",
+  "titulo": "Cor e brilho em lâmpadas de modelo antigo",
+  "itens": [
+   "A escolha de cor e a leitura da cor atual passaram a funcionar em lâmpadas de modelo antigo, que usam outro formato de cor."
+  ],
+  "tipo": "correcao"
+ },
+ {
+  "id": 25,
+  "data": "2026-12-08",
+  "titulo": "Tela da lâmpada mais enxuta e acessível",
+  "itens": [
+   "A tela da lâmpada deixou de repetir informações: o estado, o brilho e a cor aparecem uma só vez. Com o VoiceOver, os brilhos de 25, 50 e 100 por cento ficam nas ações do rotor, em vez de botões extras."
+  ],
+  "tipo": "correcao"
+ }
 ]
