@@ -102,7 +102,11 @@ enum AvisosCasa {
     }
 
     /// Confere a lista de uma fonte ("apple", "tuya", "google", "tv", "xiaomi") e notifica o que mudou.
-    static func conferir(fonte: String, _ dispositivos: [Dispositivo]) {
+    static func conferir(fonte: String, _ lidos: [Dispositivo]) {
+        // Os avisos usam o nome personalizado que a pessoa deu ao aparelho, quando houver.
+        let dispositivos = lidos.map { d in
+            Dispositivo(chave: d.chave, nome: Apelidos.shared.mapa[d.chave] ?? Apelidos.shared.mapa["apple-" + d.chave] ?? d.nome, local: d.local, alcancavel: d.alcancavel)
+        }
         var v = carregar(fonte)
         let avisos = v.conferir(dispositivos, agora: Date(), foraMinimo: fonte == "tv" ? LIMITE_TV : VigiaCasa.FORA_MINIMO)
         gravar(v, fonte)

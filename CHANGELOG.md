@@ -4,6 +4,7 @@ Registro dos recursos do StudioLibre, do mais recente ao mais antigo. Cada recur
 
 ## 2026-12-08
 
+- Studio Jackbridge (iPhone): os avisos de aparelho fora do ar, de volta e novo usam o nome personalizado do aparelho.
 - Studio Jackbridge (iPhone): nome personalizado para aparelhos da Apple Casa, do Google Home, televisão e aspiradores, guardado no iPhone, sem alterar o nome original do aparelho.
 - Studio Jackbridge (iPhone): opção, por lâmpada e desligada por padrão, de a luz acompanhar a música, usando o microfone só enquanto o modo está ligado e só com o app aberto.
 - Studio Jackbridge (iPhone): cada lâmpada Wi-Fi pode ser renomeada na própria tela.
