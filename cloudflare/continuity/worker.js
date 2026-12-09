@@ -298,9 +298,11 @@ export class Continuidade extends DurableObject {
         this.ctx.waitUntil(c.monitor().catch(() => {}).finally(() => { this.pronto = null; }));
       }
       c.setInactivityTimeout(Number(this.env.DORMIR_APOS_MS || 600000));   // dorme depois de 10 min sem uso
+      let ultimo = "";
       for (let i = 0; i < 200; i++) {   // até cerca de 60 s
         try {
           const r = await c.getTcpPort(PORTA_SAUDE).fetch("http://container/health", { signal: AbortSignal.timeout(1000) });
+          if (!r.ok) ultimo = (await r.text()).slice(0, 200);
           if (r.ok) {
             this.copia = (r.headers.get("X-Studio-Copia") || "");
             if (this.copia) await this.ctx.storage.put("copia", this.copia);
@@ -309,7 +311,7 @@ export class Continuidade extends DurableObject {
         } catch (e) { /* ainda subindo */ }
         await new Promise((ok) => setTimeout(ok, 300));
       }
-      throw new Error("O contêiner não respondeu a tempo.");
+      throw new Error("O contêiner não respondeu a tempo." + (ultimo ? " Último estado: " + ultimo : ""));
     })();
     this.pronto.catch(() => { this.pronto = null; });
     return this.pronto;

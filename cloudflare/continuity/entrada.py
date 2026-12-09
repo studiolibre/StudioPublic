@@ -53,6 +53,26 @@ def subir(modulo: str, var: str, porta: int) -> subprocess.Popen:
     return subprocess.Popen([sys.executable, str(RAIZ / modulo)], cwd=str(RAIZ), env=env)
 
 
+def _esperar_portas(limite: float = 90.0) -> None:
+    """Só declara pronto quando os sites já aceitam conexões (ou o prazo acaba), para o Worker não bater numa porta ainda fechada."""
+    import socket
+    fim = time.time() + limite
+    pendentes = {p for m, _v, p in SERVICOS if m in FILHOS}
+    while pendentes and time.time() < fim:
+        for p in list(pendentes):
+            try:
+                socket.create_connection(("127.0.0.1", p), timeout=0.5).close()
+                pendentes.discard(p)
+            except OSError:
+                pass
+        for m, f in FILHOS.items():
+            if f.poll() is not None:
+                estado["erro"] = f"{m} saiu com código {f.returncode}"
+        time.sleep(0.5)
+    if pendentes:
+        sys.stderr.write(f"Portas sem resposta após {limite:.0f} s: {sorted(pendentes)}\n")
+
+
 def main() -> int:
     os.environ["STUDIO_CONTINUIDADE_MODO"] = "1"
     threading.Thread(target=_servir_saude, daemon=True).start()
@@ -68,6 +88,7 @@ def main() -> int:
     sys.stderr.write(f"Cópia de {r['quando']} restaurada ({len(r['arquivos'])} arquivos).\n")
     filhos = FILHOS
     filhos.update({m: subir(m, v, p) for m, v, p in SERVICOS if (RAIZ / m).exists()})
+    _esperar_portas()
     estado["pronto"] = True
     reinicios = {m: 0 for m in filhos}
     while True:   # supervisor simples: reinicia um site que cair, no máximo 5 vezes cada
