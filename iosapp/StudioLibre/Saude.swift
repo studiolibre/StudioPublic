@@ -455,7 +455,7 @@ final class Saude {
 
     @available(iOS 26.0, *)
     private func nomesDeMedicamentos() async throws -> [HKHealthConceptIdentifier: String] {
-        try await withCheckedThrowingContinuation { cont in
+        try await withCheckedThrowingContinuation { (cont: CheckedContinuation<[HKHealthConceptIdentifier: String], Error>) in
             let achados = Acumulador2()
             let q = HKUserAnnotatedMedicationQuery(predicate: nil, limit: HKObjectQueryNoLimit) { _, resultado, concluido, erro in
                 if let erro = erro { if Saude.semAutorizacao(erro) { cont.resume(returning: [:]) } else { cont.resume(throwing: erro) }; return }
