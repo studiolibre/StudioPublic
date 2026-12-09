@@ -41,6 +41,7 @@ apple_health_export/
 /finance/
 dados_financas/  # nome antigo da pasta do Finance (migrada para finance/ na primeira subida)
 .studio_desligados.json
+.studio_avisos_servicos.json
 
 # Extratos e faturas de amostra (nunca vão para o git)
 amostras_bancos/

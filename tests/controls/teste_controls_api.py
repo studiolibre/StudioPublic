@@ -87,6 +87,21 @@ s, _ = req("POST", "/api/app/v1/servicos/alternar", {"id": "x", "ligado": False}
 confere("leitor não liga nem desliga", s == 403 and not chamadas)
 s, d = req("POST", "/api/app/v1/servicos/alternar", {"id": "x", "ligado": False}, token=t_dono)
 confere("dono desliga", s == 200 and chamadas == [{"id": "x", "estado": "off"}], (s, d))
+# aviso de queda por serviço: grupo e escolha
+import studio_avisos_servicos as avs  # noqa: E402
+avs.ARQUIVO = TMP / "avisos_servicos.json"
+d1 = capi.descricao_do_servico({"id": "finance", "nome": "Finance"}, True, False)
+d2 = capi.descricao_do_servico({"id": "docling", "nome": "Docling"}, True, False)
+d3 = capi.descricao_do_servico({"id": "n8n", "nome": "n8n"}, True, False)
+confere("a API separa produto de serviço e diz o padrão de aviso", (d1["grupo"], d1["avisar"], d2["grupo"], d2["avisar"], d3["grupo"], d3["avisar"]) == ("produto", True, "servico", False, "servico", True), (d1, d2, d3))
+s, _ = req("POST", "/api/app/v1/servicos/avisar", {"id": "docling", "avisar": True}, token=t_leitor)
+confere("leitor não muda aviso", s == 403 and not avs.avisar("docling"))
+s, d = req("POST", "/api/app/v1/servicos/avisar", {"id": "docling", "avisar": True}, token=t_dono)
+confere("dono liga o aviso de um serviço", s == 200 and d["avisar"] is True and avs.avisar("docling") and "Docling" in d["mensagem"], (s, d))
+s, d = req("POST", "/api/app/v1/servicos/avisar", {"id": "docling", "avisar": False}, token=t_dono)
+confere("dono desliga o aviso de novo", s == 200 and d["avisar"] is False and not avs.avisar("docling"), (s, d))
+s, d = req("POST", "/api/app/v1/servicos/avisar", {"id": "nao-existe", "avisar": True}, token=t_dono)
+confere("serviço desconhecido é recusado", s == 400 and d["ok"] is False, (s, d))
 # terminal: só o dono
 import studio_shell as hshell  # noqa: E402
 hcx._shell = hshell.Shell(pasta=str(RAIZ), comando_shell="/bin/bash", carregar_rc=False)

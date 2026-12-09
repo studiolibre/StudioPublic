@@ -207,8 +207,11 @@ hku.pausar_ou_retomar = lambda mid, pausar: ""
 estado_falso = {"lab": True, "news": False}
 hsv.no_ar = lambda sv: estado_falso.get(sv["id"], True)
 s, corpo, _ = req("GET", "/servicos", cookie=token)
-confere("serviços: uma chave (role=switch) por serviço, com estado e sem botão Aplicar", s == 200 and corpo.count('role="switch"') == len(hsv.catalogo())
+confere("serviços: duas chaves (role=switch) por serviço, ligar e avisar, com estado e sem botão Aplicar", s == 200 and corpo.count('role="switch"') == 2 * len(hsv.catalogo()) and corpo.count("data-aviso=") == len(hsv.catalogo())
         and 'aria-checked="true"' in corpo and 'aria-checked="false"' in corpo and "Kuma: no ar" in corpo and "Aplicar" not in corpo and corpo.count("<h1") == 1 and 'role="status"' in corpo)
+confere("serviços: lista em grupos Produtos e Serviços, com a chave Avisar se sair do ar e nome acessível",
+        "<legend>Produtos</legend>" in corpo and "<legend>Serviços</legend>" in corpo and corpo.index("<legend>Produtos</legend>") < corpo.index('data-servico="finance"') < corpo.index("<legend>Serviços</legend>") < corpo.index('data-servico="docling"')
+        and 'aria-label="Avisar se sair do ar: Docling"' in corpo and 'id="av-docling" data-aviso="docling" aria-checked="false"' in corpo and 'id="av-finance" data-aviso="finance" aria-checked="true"' in corpo)
 confere("serviços: o próprio Controls não é desligável", "Controls" not in "".join(x["nome"] for x in hsv.catalogo()))
 confere("abas: tablist, tab com aria-selected, painel e atalho",
         'role="tablist"' in corpo and corpo.split('data-nivel="2"')[0].count('role="tab"') == 5 and 'aria-selected="true"' in corpo and 'aria-label="Seções de Serviços"' in corpo and ">Manutenção</a>" in corpo and 'role="tabpanel"' in corpo and "Alt+Shift" not in corpo)

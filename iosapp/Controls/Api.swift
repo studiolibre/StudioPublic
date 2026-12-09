@@ -39,6 +39,8 @@ struct ServicoControls: Decodable, Identifiable {
     let desligado: Bool
     let situacao: String
     let monitor: String
+    let grupo: String?
+    let avisar: Bool?
 }
 
 struct ResumoControls: Decodable {
@@ -181,6 +183,12 @@ final class Sessao: ObservableObject {
         let d = try await pedir("GET", rota)
         guard let r = try? JSONDecoder().decode(T.self, from: d) else { throw ErroControls.formato }
         return r
+    }
+
+    func avisar(_ id: String, avisar: Bool) async throws -> (ok: Bool, mensagem: String) {
+        let d = try await pedir("POST", "servicos/avisar", corpo: ["id": id, "avisar": avisar])
+        let o = (try? JSONSerialization.jsonObject(with: d)) as? [String: Any]
+        return ((o?["ok"] as? Bool) ?? false, (o?["mensagem"] as? String) ?? "")
     }
 
     func alternar(_ id: String, ligado: Bool) async throws -> (ok: Bool, mensagem: String) {

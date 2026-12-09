@@ -151,15 +151,22 @@ struct ServicosView: View {
                 if itens.isEmpty {
                     Text("Nenhum serviço encontrado. Puxe a lista para baixo para atualizar.").foregroundColor(Cor.suave).grupoStudio()
                 }
-                ForEach(itens) { s in
-                    Section(s.nome) {
-                        Text(s.situacao).foregroundColor(s.no_ar ? Cor.ok : Cor.erro)
-                        if !s.monitor.isEmpty { Text("Monitor: \(s.monitor)").font(.footnote).foregroundColor(Cor.suave) }
-                        if podeAlternar {
-                            Button(s.no_ar ? "Desligar" : "Ligar") { pendente = s }
-                                .botaoStudio(s.no_ar ? .destrutivo : .principal)
+                ForEach([("produto", "Produtos"), ("servico", "Serviços")], id: \.0) { chave, titulo in
+                    let grupo = itens.filter { ($0.grupo ?? "servico") == chave }
+                    if !grupo.isEmpty {
+                        Section { Text(titulo).font(.headline).foregroundColor(Cor.texto).accessibilityAddTraits(.isHeader) }.grupoStudio()
+                        ForEach(grupo) { s in
+                            Section(s.nome) {
+                                Text(s.situacao).foregroundColor(s.no_ar ? Cor.ok : Cor.erro)
+                                if !s.monitor.isEmpty { Text("Monitor: \(s.monitor)").font(.footnote).foregroundColor(Cor.suave) }
+                                if podeAlternar {
+                                    Toggle("Avisar se sair do ar", isOn: Binding(get: { s.avisar ?? false }, set: { v in Task { await avisar(s, v) } }))
+                                    Button(s.no_ar ? "Desligar" : "Ligar") { pendente = s }
+                                        .botaoStudio(s.no_ar ? .destrutivo : .principal)
+                                }
+                            }.grupoStudio()
                         }
-                    }.grupoStudio()
+                    }
                 }
             }
         }
@@ -180,6 +187,14 @@ struct ServicosView: View {
         do {
             let r = try await sessao.alternar(s.id, ligado: !s.no_ar)
             resultado = (r.ok ? "" : "Não deu. ") + (r.mensagem.isEmpty ? (r.ok ? "Feito." : "Tente de novo.") : r.mensagem)
+        } catch { resultado = (error as? LocalizedError)?.errorDescription ?? "Não foi possível concluir." }
+        await recarregar()
+    }
+
+    private func avisar(_ s: ServicoControls, _ valor: Bool) async {
+        do {
+            let r = try await sessao.avisar(s.id, avisar: valor)
+            resultado = r.ok ? "" : (r.mensagem.isEmpty ? "Não foi possível alterar o aviso." : r.mensagem)
         } catch { resultado = (error as? LocalizedError)?.errorDescription ?? "Não foi possível concluir." }
         await recarregar()
     }

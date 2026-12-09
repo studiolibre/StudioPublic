@@ -48,5 +48,15 @@
       "Correção de bugs e melhorias."
     ],
     "tipo": "correcao"
+  },
+  {
+    "id": 6,
+    "data": "2026-12-09",
+    "titulo": "Escolha de quais serviços avisam",
+    "itens": [
+      "A lista de serviços separa Produtos e Serviços.",
+      "Cada item tem a chave Avisar se sair do ar, para escolher de quais você recebe aviso."
+    ],
+    "tipo": "recurso"
   }
 ]

@@ -64,6 +64,7 @@ import studiolibre_design_system as design  # noqa: E402
 import studio_kuma as kuma  # noqa: E402
 import studio_nuvempainel as nuvempainel  # noqa: E402
 import studio_servicos as servicos  # noqa: E402
+import studio_avisos_servicos as avisos_servicos  # noqa: E402
 import studio_app_api as app_api  # noqa: E402
 import studio_controls_api as capi  # noqa: E402
 import studio_shell as hshell  # noqa: E402
@@ -410,25 +411,30 @@ def _situacao_servico(sv: dict, ar: bool, off: bool, mon) -> str:
 
 
 def pg_servicos(q: dict, sess: dict) -> tuple:
-    """Uma chave (botão de alternância, role=switch) por serviço: apertar liga ou desliga na hora."""
+    """Produtos e serviços em grupos. Cada um tem duas chaves (role=switch): ligar ou desligar na hora e Avisar se sair do ar."""
     mons, erro_kuma = kuma.monitores()
     off = servicos.desligados()
-    itens = []
+    grupos = {"produto": [], "servico": []}
     for sv in servicos.catalogo():
         ar = servicos.no_ar(sv)
         mon = kuma.achar(mons, sv["nome"], *sv.get("apelidos", [])) if sv.get("kuma", True) else None
         sid = sv["id"]
-        itens.append(f'<li><button type="button" role="switch" id="sw-{sid}" data-servico="{sid}" aria-checked="{"true" if ar else "false"}" aria-describedby="est-{sid}">{e(sv["nome"])}</button>'
-                     f'<span id="est-{sid}">{"Ligado" if ar else "Desligado"}: {e(_situacao_servico(sv, ar, sid in off, mon))}</span></li>')
+        av = avisos_servicos.avisar(sid)
+        grupos[avisos_servicos.grupo(sid)].append(
+            f'<li><button type="button" role="switch" id="sw-{sid}" data-servico="{sid}" aria-checked="{"true" if ar else "false"}" aria-describedby="est-{sid}">{e(sv["nome"])}</button>'
+            f'<span id="est-{sid}">{"Ligado" if ar else "Desligado"}: {e(_situacao_servico(sv, ar, sid in off, mon))}</span>'
+            f' <button type="button" role="switch" id="av-{sid}" data-aviso="{sid}" aria-checked="{"true" if av else "false"}" aria-label="Avisar se sair do ar: {e(sv["nome"])}">Avisar se sair do ar</button></li>')
     if erro_kuma:
         aviso_kuma = f'<p class="nota">Kuma: {e(erro_kuma)}. A situação vem da porta de cada serviço.</p>'
     elif os.environ.get("STUDIO_KUMA_USUARIO"):
         aviso_kuma = '<p class="nota">Kuma consultado. Ao desligar ou ligar, o monitor do serviço no Kuma é pausado ou retomado.</p>'
     else:
         aviso_kuma = '<p class="nota">Kuma consultado só para leitura. Para pausar e retomar monitores por aqui, ponha STUDIO_KUMA_USUARIO e STUDIO_KUMA_SENHA no .env ou desligue o login do Kuma (Settings, Security, Disable Auth); com o login desligado não precisa de senha.</p>'
-    corpo = ("<p>Cada serviço é uma chave: Espaço ou Enter liga ou desliga na hora. O que você desliga continua desligado depois de atualizar e reiniciar.</p>"
+    corpo = ("<p>Cada serviço tem duas chaves: Espaço ou Enter liga ou desliga na hora (o que você desliga continua desligado depois de atualizar e reiniciar) e a chave Avisar se sair do ar escolhe se a queda gera notificação.</p>"
              + aviso_kuma + '<p id="resultado-servicos" role="status"></p>'
-             + f'<ul class="chaves" id="servicos" data-csrf="{e(sess["csrf"])}">' + "".join(itens) + "</ul>")
+             + f'<div id="servicos" data-csrf="{e(sess["csrf"])}">'
+             + '<fieldset><legend>Produtos</legend><ul class="chaves">' + "".join(grupos["produto"]) + "</ul></fieldset>"
+             + '<fieldset><legend>Serviços</legend><ul class="chaves">' + "".join(grupos["servico"]) + "</ul></fieldset></div>")
     return "Serviços", corpo
 
 
@@ -974,6 +980,19 @@ SCRIPT_SERVICOS = r"""
 var ocupado = false;
 function dizer(t){ var r = document.getElementById('resultado-servicos'); if (r) { r.textContent = ''; setTimeout(function(){ r.textContent = t; }, 50); } }
 document.addEventListener('click', function(ev){
+  var a = ev.target.closest ? ev.target.closest('button[role=switch][data-aviso]') : null;
+  if (a) {
+    ev.preventDefault();
+    if (ocupado || a.getAttribute('aria-disabled') === 'true') { return; }
+    var l2 = document.getElementById('servicos'), quer2 = a.getAttribute('aria-checked') === 'true' ? 'off' : 'on';
+    ocupado = true; a.setAttribute('aria-disabled', 'true');
+    fetch('/servicos/avisar', {method: 'POST', credentials: 'same-origin', headers: {'X-Studio-Ajax': '1', 'Content-Type': 'application/x-www-form-urlencoded'}, body: new URLSearchParams({csrf: l2.getAttribute('data-csrf'), id: a.getAttribute('data-aviso'), avisar: quer2})})
+      .then(function(r){ return r.json(); })
+      .then(function(d){ if (d.erro) { dizer(d.erro); return; } a.setAttribute('aria-checked', d.avisar ? 'true' : 'false'); dizer(d.mensagem); })
+      .catch(function(){ dizer('Não consegui falar com o painel. Recarregue a página.'); })
+      .then(function(){ ocupado = false; a.removeAttribute('aria-disabled'); });
+    return;
+  }
   var b = ev.target.closest ? ev.target.closest('button[role=switch][data-servico]') : null; if (!b) { return; }
   ev.preventDefault();
   if (ocupado || b.getAttribute('aria-disabled') === 'true') { return; }
@@ -1387,6 +1406,9 @@ class Painel(nuvem.ManipuladorBase):
             elif rota == "/servicos/alternar":
                 self._json(200, self._alternar_servico(campos, ip))
                 return
+            elif rota == "/servicos/avisar":
+                self._json(200, self._avisar_servico({"id": campos.get("id", ""), "avisar": campos.get("avisar") == "on"}, ip))
+                return
             elif rota == "/manutencao/acao" and campos.get("acao") == "stop":
                 auditar(ip, "manutenção: stop")
                 res = servicos.parar_tudo()
@@ -1446,6 +1468,16 @@ class Painel(nuvem.ManipuladorBase):
         mon = kuma.achar(mons, sv["nome"], *sv.get("apelidos", [])) if sv.get("kuma", True) else None
         sit = ("Ligado" if ar else "Desligado") + ": " + _situacao_servico(sv, ar, sv["id"] in servicos.desligados(), mon)
         return {"ok": ok, "ligado": ar, "mensagem": ("" if ok else "Não deu. ") + msg + extra, "situacao": sit}
+
+    def _avisar_servico(self, campos: dict, ip: str) -> dict:
+        """Liga ou desliga o aviso de queda de um serviço (a chave Avisar se sair do ar do painel e do app)."""
+        sv = servicos.por_id(campos.get("id", ""))
+        if not sv:
+            return {"ok": False, "mensagem": "Serviço desconhecido."}
+        avisos_servicos.definir(sv["id"], bool(campos.get("avisar")))
+        auditar(ip, "serviços: aviso " + ("ligado" if campos.get("avisar") else "desligado"), sv["id"])
+        return {"ok": True, "avisar": avisos_servicos.avisar(sv["id"]),
+                "mensagem": f"{sv['nome']}: " + ("você será avisado se sair do ar." if campos.get("avisar") else "sem aviso se sair do ar.")}
 
     # ---------------------------------------------------------------- leitura do terminal
     def _estado(self, q: dict) -> None:
@@ -1622,6 +1654,11 @@ class Painel(nuvem.ManipuladorBase):
                 c = self._api_corpo()
                 r = self._alternar_servico({"id": str(c.get("id", ""))[:40], "estado": "on" if c.get("ligado") else "off"}, ip)
                 self._json(200, {"ok": r["ok"], "ligado": r["ligado"], "mensagem": r["mensagem"]})
+        elif sub == "servicos/avisar" and metodo == "POST":
+            if exige("servicos.alternar"):
+                c = self._api_corpo()
+                r = self._avisar_servico({"id": str(c.get("id", ""))[:40], "avisar": bool(c.get("avisar"))}, ip)
+                self._json(200 if r["ok"] else 400, r)
         elif sub == "usuarios" and metodo == "GET":
             if exige("usuarios.ler"):
                 nomes = {sv["id"]: sv["nome"] for sv in servicos.catalogo()}

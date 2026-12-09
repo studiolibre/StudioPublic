@@ -12,7 +12,10 @@ from pathlib import Path
 TMP = Path(tempfile.mkdtemp())
 os.environ["STUDIO_DB_DIR"] = str(TMP / "banco")
 
-import studio_avisos_dono as ad  # noqa: E402
+import studio_avisos_dono as ad
+import tempfile
+from pathlib import Path
+ad.escolha_avisos.ARQUIVO = Path(tempfile.mkdtemp(prefix="avisos-")) / "escolha.json"  # noqa: E402
 import studio_notificar as nt  # noqa: E402
 import studio_pessoas as pes  # noqa: E402
 
@@ -56,7 +59,8 @@ confere("queda vai ao dono pelo app Controls, com destino", len(enviados) == 1 a
         and enviados[0][0]["destino"] == "servicos" and "News" in enviados[0][0]["body"])
 enviados.clear()
 # Infraestrutura e serviços do dono não geram notificação de queda; produto e Account geram.
-infra = [{"id": i, "nome": n} for i, n in (("docling", "Docling"), ("aws", "AWS Emulator"), ("lab", "Lab"), ("litellm", "LiteLLM"), ("n8n", "n8n"), ("terminal", "Open Terminal"))]
+infra = [{"id": i, "nome": n} for i, n in (("docling", "Docling"), ("aws", "AWS Emulator"), ("lab", "Lab"), ("terminal", "Open Terminal"))]
+base = [{"id": i, "nome": n} for i, n in (("litellm", "LiteLLM"), ("n8n", "n8n"))]   # o que os produtos usam por baixo: avisa por padrão
 for _ in range(3):
     ad.vigiar_servicos(infra, set(), lambda s: False)
 confere("Docling, AWS Emulator e demais serviços do dono não avisam", enviados == [])
@@ -64,11 +68,21 @@ for _ in range(2):
     ad.vigiar_servicos([{"id": "account", "nome": "Account"}], set(), lambda s: False)
 confere("o Account avisa", len(enviados) == 1 and "Account" in enviados[0][0]["body"])
 enviados.clear()
-os.environ["STUDIO_AVISOS_SERVICOS"] = "aws, docling"
+ad.escolha_avisos.definir("aws", True)
+ad.escolha_avisos.definir("docling", True)
 for _ in range(2):
     ad.vigiar_servicos(infra, set(), lambda s: False)
-confere("a variável acrescenta serviços à lista de avisos", sorted(e[0]["body"] for e in enviados) == ["AWS Emulator deixou de responder.", "Docling deixou de responder."])
-os.environ.pop("STUDIO_AVISOS_SERVICOS")
+confere("a escolha do dono acrescenta serviços aos avisos", sorted(e[0]["body"] for e in enviados if "AWS" in e[0]["body"] or "Docling" in e[0]["body"]) == ["AWS Emulator deixou de responder.", "Docling deixou de responder."])
+enviados.clear()
+for _ in range(2):
+    ad.vigiar_servicos(base, set(), lambda s: False)
+confere("o que os produtos usam por baixo (modelos, n8n) avisa por padrão", sorted(e[0]["body"] for e in enviados) == ["LiteLLM deixou de responder.", "n8n deixou de responder."])
+enviados.clear()
+for sid in ("litellm", "n8n"):
+    ad.escolha_avisos.definir(sid, False)
+for _ in range(3):
+    ad.vigiar_servicos(base, set(), lambda s: False)
+confere("a escolha do dono também tira avisos do padrão", enviados == [])
 ad.vigiar_servicos([], set(), lambda s: True)
 enviados.clear()
 ad.suporte_novo("Dúvida de uso", "Health")

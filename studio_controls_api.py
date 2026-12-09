@@ -13,6 +13,7 @@ import os
 from pathlib import Path
 
 import studio_app_api as app_api
+import studio_avisos_servicos as avisos_servicos
 
 SERVICO_TOKEN = "controls"
 
@@ -78,14 +79,15 @@ def conta(reg: dict) -> dict:
 
 
 def descricao_do_servico(sv: dict, no_ar: bool, desligado: bool, kuma_status: str = "") -> dict:
-    """Um serviço como o app mostra: nome, se está no ar e se foi desligado de propósito, sem porta nem caminho."""
+    """Um serviço como o app mostra: nome, grupo (produto ou serviço), se está no ar, se foi desligado de propósito e se a queda gera aviso, sem porta nem caminho."""
     if no_ar:
         situacao = "No ar"
     elif desligado:
         situacao = "Desligado de propósito"
     else:
         situacao = "Fora do ar"
-    return {"id": sv["id"], "nome": sv["nome"], "no_ar": bool(no_ar), "desligado": bool(desligado), "situacao": situacao, "monitor": kuma_status}
+    return {"id": sv["id"], "nome": sv["nome"], "no_ar": bool(no_ar), "desligado": bool(desligado), "situacao": situacao, "monitor": kuma_status,
+            "grupo": avisos_servicos.grupo(sv["id"]), "avisar": avisos_servicos.avisar(sv["id"])}
 
 
 def resumo_de(servicos_lista: list) -> dict:
