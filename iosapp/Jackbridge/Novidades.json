@@ -387,7 +387,7 @@
   "itens": [
    "Na tela Conta Xiaomi há um diagnóstico da entrada: ele registra cada etapa da verificação, sem senha, código nem chave, e permite copiar o registro para enviar. Serve para achar por que a verificação volta ao início."
   ],
-  "tipo": "recurso"
+  "tipo": "correcao"
  },
  {
   "id": 43,
@@ -396,6 +396,6 @@
   "itens": [
    "No diagnóstico da lâmpada há uma segunda rodada de testes do efeito de vela, com 22 envios e o registro da câmera, para mapear cor e velocidade."
   ],
-  "tipo": "recurso"
+  "tipo": "correcao"
  }
 ]
