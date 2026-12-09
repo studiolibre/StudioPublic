@@ -5,6 +5,7 @@ Registro dos recursos do StudioLibre, do mais recente ao mais antigo. Cada recur
 ## 2026-12-09
 
 - Avisos de serviço fora do ar: a conferência passou a ser feita de fora de casa, de 2 em 2 minutos, só em endereços que chegam ao servidor de verdade. Quando algo cai ou volta, o aviso chega pelo app Studio Controls (notificação urgente) e por e-mail, mesmo com o Mac desligado ou sem rede.
+- Avisos de serviço fora do ar só para os produtos e para o Account; serviços de apoio do dono (como o leitor de documentos e o emulador de AWS) continuam vigiados e religados, mas não geram notificação.
 
 ## 2026-12-08
 

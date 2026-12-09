@@ -50,10 +50,26 @@ confere("reinício rápido não avisa", ad.transicoes(est, {"a": ("Finance", Fal
 # --- envio ---
 enviados = []
 nt.enviar = lambda payload, pessoa=None, app="health": enviados.append((payload, pessoa, app)) or True
-ad.vigiar_servicos([{"id": "x", "nome": "News"}], set(), lambda s: False)
-ad.vigiar_servicos([{"id": "x", "nome": "News"}], set(), lambda s: False)
+ad.vigiar_servicos([{"id": "news", "nome": "News"}], set(), lambda s: False)
+ad.vigiar_servicos([{"id": "news", "nome": "News"}], set(), lambda s: False)
 confere("queda vai ao dono pelo app Controls, com destino", len(enviados) == 1 and enviados[0][1] == pes.DONO and enviados[0][2] == "controls"
         and enviados[0][0]["destino"] == "servicos" and "News" in enviados[0][0]["body"])
+enviados.clear()
+# Infraestrutura e serviços do dono não geram notificação de queda; produto e Account geram.
+infra = [{"id": i, "nome": n} for i, n in (("docling", "Docling"), ("aws", "AWS Emulator"), ("lab", "Lab"), ("litellm", "LiteLLM"), ("n8n", "n8n"), ("terminal", "Open Terminal"))]
+for _ in range(3):
+    ad.vigiar_servicos(infra, set(), lambda s: False)
+confere("Docling, AWS Emulator e demais serviços do dono não avisam", enviados == [])
+for _ in range(2):
+    ad.vigiar_servicos([{"id": "account", "nome": "Account"}], set(), lambda s: False)
+confere("o Account avisa", len(enviados) == 1 and "Account" in enviados[0][0]["body"])
+enviados.clear()
+os.environ["STUDIO_AVISOS_SERVICOS"] = "aws, docling"
+for _ in range(2):
+    ad.vigiar_servicos(infra, set(), lambda s: False)
+confere("a variável acrescenta serviços à lista de avisos", sorted(e[0]["body"] for e in enviados) == ["AWS Emulator deixou de responder.", "Docling deixou de responder."])
+os.environ.pop("STUDIO_AVISOS_SERVICOS")
+ad.vigiar_servicos([], set(), lambda s: True)
 enviados.clear()
 ad.suporte_novo("Dúvida de uso", "Health")
 confere("suporte novo", enviados and enviados[0][0]["destino"] == "suporte")

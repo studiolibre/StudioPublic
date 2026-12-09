@@ -4,6 +4,8 @@
 O aviso vai ao aparelho do dono registrado no app Controls (APNs); sem aparelho, a conta principal recebe pelo Bark.
 Cada aviso leva `destino` (tela do app que o toque abre). Nunca levanta erro: aviso é um extra e não pode derrubar quem o chamou.
 Interruptor: STUDIO_AVISOS_DONO=0 desliga todos.
+Aviso de queda só para produto e para o Account (que os apps usam); infraestrutura e serviços do dono (Docling, AWS Emulator, Lab, Chat, modelos, MCP, n8n)
+continuam vigiados e religados, mas não geram notificação. STUDIO_AVISOS_SERVICOS acrescenta ids à lista (separados por vírgula).
 """
 import os
 import sys
@@ -13,8 +15,14 @@ import studio_notificar as notificar
 import studio_pessoas as pessoas
 
 FALHAS_PARA_AVISAR = 2   # verificações seguidas fora do ar (a cada 30 s) antes de avisar, para não acusar uma reinicialização rápida
+AVISAR = {"finance", "jogos", "saude", "memory", "learn", "miner", "news", "trading", "account"}   # ids do catálogo (studio_servicos.catalogo)
 _estado = {}             # id do serviço -> {"falhas": n, "avisado": bool}
 _trava = threading.Lock()
+
+
+def deve_avisar(sid: str) -> bool:
+    extras = {x.strip() for x in os.environ.get("STUDIO_AVISOS_SERVICOS", "").split(",") if x.strip()}
+    return sid in AVISAR or sid in extras
 
 
 def ativo() -> bool:
@@ -57,7 +65,7 @@ def transicoes(estado: dict, atuais: dict, desligados: set) -> list:
 
 def vigiar_servicos(catalogo: list, desligados: set, no_ar) -> list:
     """Uma rodada do vigia: confere cada serviço, avisa quedas e voltas. Devolve as transições (para teste)."""
-    atuais = {s["id"]: (s["nome"], bool(no_ar(s))) for s in catalogo}
+    atuais = {s["id"]: (s["nome"], bool(no_ar(s))) for s in catalogo if deve_avisar(s["id"])}
     with _trava:
         mudancas = transicoes(_estado, atuais, set(desligados))
     for tipo, nome in mudancas:
