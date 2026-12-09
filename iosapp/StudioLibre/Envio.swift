@@ -17,6 +17,13 @@ enum Envio {
     }
     private static func terminar() { trava.lock(); emAndamento = false; trava.unlock() }
 
+    /// Quantos dias ler do app Saúde: 3 no mínimo; depois de um período sem envio, os dias desde o último mais 2, até 30.
+    static func diasParaEnviar(ultimoEnvio: Date?, agora: Date = Date()) -> Int {
+        guard let ultimo = ultimoEnvio else { return 14 }
+        let desde = Calendar.current.dateComponents([.day], from: ultimo, to: agora).day ?? 0
+        return min(30, max(3, desde + 2))
+    }
+
     static func sincronizar(origem: Origem) async {
         guard tentarIniciar() else { return }
         defer { terminar() }
@@ -25,10 +32,12 @@ enum Envio {
         do {
             guard let token = await estado.tokenPainel else { throw ErroStudio.semToken }
             guard let url = URL(string: Estado.enderecoPainelPadrao + "/api/app/v1/coletar") else { throw ErroStudio.enderecoInvalido }
-            // Os 3 últimos dias: a coleta repete o que já foi lido e o servidor não duplica.
-            let metricas = try await Saude.compartilhado.metricas(dias: 3)
+            // No mínimo os 3 últimos dias; depois de um período sem envio (servidor fora do ar, por exemplo), volta até o último envio, no máximo 30 dias.
+            // A coleta repete o que já foi lido e o servidor não duplica.
+            let dias = Envio.diasParaEnviar(ultimoEnvio: await estado.ultimoEnvio)
+            let metricas = try await Saude.compartilhado.metricas(dias: dias)
             guard !metricas.isEmpty else { throw ErroStudio.semDados }
-            let treinos = (try? await Saude.compartilhado.treinos(dias: 3)) ?? []
+            let treinos = (try? await Saude.compartilhado.treinos(dias: dias)) ?? []
             let corpo = try JSONSerialization.data(withJSONObject: ["data": ["metrics": metricas, "workouts": treinos]])
             var pedido = URLRequest(url: url, timeoutInterval: 30)
             pedido.httpMethod = "POST"

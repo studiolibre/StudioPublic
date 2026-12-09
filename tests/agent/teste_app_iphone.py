@@ -98,6 +98,7 @@ confere("sem sessão, o app mostra a entrada", "temTokenPainel { abas }" in font
 confere("domínio associado para preencher senha e código", "webcredentials:health.studiolibre.io" in yml)
 confere("entrada pela aprovação no autenticador (Access)", "ASWebAuthenticationSession" in todo and "/app/entrar" in todo and "/api/app/v1/trocar" in todo and "studiolibre" in todo)
 confere("subabas sem rótulo improvisado de posição (só nome e traço de selecionado)", not re.search(r"aba \\\(", todo) and "UISegmentedControl" in fontes["Telas.swift"])
+confere("coleta volta até o último envio (3 a 30 dias) depois de um período sem envio", "diasParaEnviar" in fontes["Envio.swift"] and "min(30, max(3, desde + 2))" in fontes["Envio.swift"] and "dias: 3" not in fontes["Envio.swift"])
 confere("envio automático não fala nem avisa na tela (só o manual)", "origem == .manual" in fontes["Envio.swift"] and fontes["Envio.swift"].count("origem == .manual") >= 2)
 confere("relatório: uma linha por item, sem título repetido, e seletor sem texto cortado", 'separatedBy: "\\n")' in fontes["Relatorios.swift"] and "Section(titulo)" not in fontes["Relatorios.swift"] and "apportionsSegmentWidthsByContent" in fontes["Telas.swift"])
 confere("Ajuda mostra a versão e a compilação", "CFBundleVersion" in fontes["MenuConta.swift"])

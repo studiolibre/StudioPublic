@@ -62,6 +62,15 @@ banco(raiz_p / "db" / "people" / "convidada-1" / "copies" / "studiolibre-2026-11
 confere("o banco de cada pessoa entra na cópia; as cópias locais dela, não",
         hc.arquivos(raiz_p) == ["db/people/convidada-1/studiolibre.db", "db/studiolibre.db"], hc.arquivos(raiz_p))
 
+(raiz_p / "health" / "archive").mkdir(parents=True)
+(raiz_p / "health" / "archive" / "exame.pdf").write_bytes(b"pdf")
+(raiz_p / "health" / "inbox").mkdir()
+(raiz_p / "health" / "inbox" / "novo.pdf").write_bytes(b"pdf")
+(raiz_p / "health" / "people" / "convidada-1" / "review").mkdir(parents=True)
+(raiz_p / "health" / "people" / "convidada-1" / "review" / "receita.pdf").write_bytes(b"pdf")
+confere("documentos já lidos ou em revisão entram na cópia; a entrada, não",
+        "health/archive/exame.pdf" in hc.arquivos(raiz_p) and "health/people/convidada-1/review/receita.pdf" in hc.arquivos(raiz_p)
+        and not any("inbox" in a for a in hc.arquivos(raiz_p)), hc.arquivos(raiz_p))
 r = hc.enviar(raiz, dict(ENV, STUDIO_CONTINUIDADE="0"), S3Falso())
 confere("interruptor desligado não envia nada", r.get("desligado") is True)
 s3 = S3Falso()
@@ -83,8 +92,8 @@ ra = hc.uma_rodada(raiz, ENV, s3a)
 confere("envio automático manda o que mudou", ra["ok"] and sorted(ra["enviados"]) == ["db/studiolibre.db", "finance/financas.db"], ra)
 confere("envio automático seguinte não reenvia o que não mudou", hc.uma_rodada(raiz, ENV, s3a)["enviados"] == [])
 confere("falha no envio automático vira resultado, não exceção", hc.uma_rodada(raiz, dict(ENV, STUDIO_CONTINUIDADE_SENHA=""), s3a)["ok"] is False)
-confere("intervalo: padrão 60 min, mínimo 5, máximo 1440, valor ruim volta ao padrão", hc.intervalo_s({}) == 3600 and hc.intervalo_s({"STUDIO_CONTINUIDADE_INTERVALO_MIN": "1"}) == 300
-        and hc.intervalo_s({"STUDIO_CONTINUIDADE_INTERVALO_MIN": "99999"}) == 86400 and hc.intervalo_s({"STUDIO_CONTINUIDADE_INTERVALO_MIN": "x"}) == 3600)
+confere("intervalo: padrão 15 min, mínimo 5, máximo 1440, valor ruim volta ao padrão", hc.intervalo_s({}) == 900 and hc.intervalo_s({"STUDIO_CONTINUIDADE_INTERVALO_MIN": "1"}) == 300
+        and hc.intervalo_s({"STUDIO_CONTINUIDADE_INTERVALO_MIN": "99999"}) == 86400 and hc.intervalo_s({"STUDIO_CONTINUIDADE_INTERVALO_MIN": "x"}) == 900)
 _dormiu = []
 _real = hc.uma_rodada
 hc.uma_rodada = lambda *a, **k: None   # o laço do teste nunca envia nada de verdade

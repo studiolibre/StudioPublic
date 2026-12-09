@@ -92,5 +92,14 @@
       "Correção de bugs e melhorias."
     ],
     "tipo": "correcao"
+  },
+  {
+    "id": 10,
+    "data": "2026-12-09",
+    "titulo": "Coleta recupera períodos sem envio",
+    "itens": [
+      "Depois de um período sem conexão com o servidor, a próxima coleta traz de volta os dias que ficaram sem envio, até 30 dias."
+    ],
+    "tipo": "correcao"
   }
 ]

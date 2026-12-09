@@ -28,7 +28,10 @@ from pathlib import Path
 import studio_backup as backup
 
 PROJECT_DIR = Path(__file__).resolve().parent
-PADROES = ("db/*.db", "db/people/*/*.db", "finance/*.db", "db/avisos_config_*.json", "finance/avisos_config_*.json")
+PADROES = ("db/*.db", "db/people/*/*.db", "finance/*.db", "db/avisos_config_*.json", "finance/avisos_config_*.json",
+           # documentos de saúde já lidos ou em revisão (do dono e de cada pessoa); a caixa de entrada não entra: ainda será processada no Mac
+           "health/archive/*", "health/review/*", "health/people/*/archive/*", "health/people/*/review/*")
+LIMITE_ARQUIVO = 25 * 1024 * 1024   # arquivo maior que isto fica só no Mac
 PREFIXO = "continuidade/"
 MANIFESTO = PREFIXO + "manifesto.hdcn"
 
@@ -49,7 +52,7 @@ def arquivos(raiz: Path = PROJECT_DIR) -> list:
     achados = set()
     for padrao in PADROES:
         for p in Path(raiz).glob(padrao):
-            if p.is_file():
+            if p.is_file() and p.stat().st_size <= LIMITE_ARQUIVO:
                 achados.add(p.relative_to(raiz).as_posix())
     return sorted(achados)
 
@@ -175,7 +178,7 @@ def status(env=None, cliente=None) -> dict:
     return {"ok": bool(m), "quando": m.get("quando", ""), "arquivos": sorted(m.get("arquivos", {}))}
 
 
-INTERVALO_PADRAO_MIN = 60
+INTERVALO_PADRAO_MIN = 15
 
 
 def _env_atual() -> dict:
@@ -190,7 +193,7 @@ def _env_atual() -> dict:
 
 
 def intervalo_s(env=None) -> int:
-    """Segundos entre dois envios automáticos: STUDIO_CONTINUIDADE_INTERVALO_MIN (padrão 60; mínimo 5; máximo 1440)."""
+    """Segundos entre dois envios automáticos: STUDIO_CONTINUIDADE_INTERVALO_MIN (padrão 15; mínimo 5; máximo 1440)."""
     e = _env_atual() if env is None else env
     try:
         m = int(str(e.get("STUDIO_CONTINUIDADE_INTERVALO_MIN", INTERVALO_PADRAO_MIN)).strip())
