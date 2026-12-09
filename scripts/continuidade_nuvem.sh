@@ -15,6 +15,13 @@ PY=venv/bin/python; [ -x "$PY" ] || PY=python3   # o mesmo Python do StudioLibre
 wr() { if [ "$STUDIO_WRANGLER_USAR_TOKEN" = "1" ]; then ( cd cloudflare/continuity && npx --yes wrangler "$@" ); else ( cd cloudflare/continuity && env -u CLOUDFLARE_API_TOKEN -u CLOUDFLARE_API_KEY npx --yes wrangler "$@" ); fi; }
 logado() { wr whoami 2>&1 | grep -qiE "not authenticated|not logged in" && { echo "O Wrangler não está logado. Rode: (cd ~ && env -u CLOUDFLARE_API_TOKEN npx wrangler login) (abre o navegador para você autorizar) e tente de novo."; return 1; }; return 0; }
 
+privado() {
+  # A imagem do contêiner precisa do módulo de interface (repositório privado), como no fluxo do GitHub: sem ele os sites não sobem.
+  local origem="${STUDIO_PRIVADO_DIR:-../StudioPrivate}"
+  [ -d "$origem/pacote" ] || { echo "Recusado: não achei o módulo de interface em $origem/pacote (repositório StudioPrivate ao lado, ou STUDIO_PRIVADO_DIR). Sem ele a imagem não sobe os sites."; return 1; }
+  rm -rf .privado/pacote && mkdir -p .privado && cp -r "$origem/pacote" .privado/pacote
+}
+
 segredos() {
   local n v enviados=0
   for n in $NOMES; do
@@ -43,8 +50,8 @@ trava() {
 
 case "$1" in
   segredos) logado || exit 1; segredos ;;
-  implantar) trava || exit 1; logado || exit 1; wr deploy --config "$CONFIG" && segredos ;;   # primeiro o Worker (os segredos só podem ser gravados em um Worker que já existe)
-  desligar) logado || exit 1; wr deploy --config "$CONFIG" --var CONTINUIDADE:0 ;;
-  ligar) trava || exit 1; logado || exit 1; wr deploy --config "$CONFIG" --var CONTINUIDADE:1 ;;
+  implantar) trava || exit 1; logado || exit 1; privado || exit 1; wr deploy --config "$CONFIG" && segredos ;;   # primeiro o Worker (os segredos só podem ser gravados em um Worker que já existe)
+  desligar) logado || exit 1; privado || exit 1; wr deploy --config "$CONFIG" --var CONTINUIDADE:0 ;;
+  ligar) trava || exit 1; logado || exit 1; privado || exit 1; wr deploy --config "$CONFIG" --var CONTINUIDADE:1 ;;
   *) sed -n 2,8p "$0"; exit 2 ;;
 esac
