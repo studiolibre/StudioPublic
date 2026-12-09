@@ -212,6 +212,29 @@ def publicar_tokens(raiz: Path = PROJECT_DIR, env=None, post=None, buscar=None) 
         return {"ok": False, "erro": str(ex)[:160]}
 
 
+def _linhas_hae() -> dict:
+    """Treinos, ECG (com as ondas em base64), eventos e frequência por hora da pessoa em uso, como linhas prontas para o D1."""
+    import base64
+    import studio_banco as banco
+    con = banco.conectar(somente_leitura=True)
+    con.row_factory = sqlite3.Row
+    try:
+        saida = {}
+        for t in ("treinos", "ecg", "saude_eventos", "fc_hora"):
+            try:
+                saida[t] = [dict(r) for r in con.execute(f"SELECT * FROM {t}")]
+            except sqlite3.Error:
+                saida[t] = []
+        try:
+            saida["ecg_ondas"] = [{"ecg_id": r["ecg_id"], "freq_hz": r["freq_hz"], "amostras": base64.b64encode(r["amostras"]).decode("ascii")}
+                                  for r in con.execute("SELECT ecg_id, freq_hz, amostras FROM ecg_ondas")]
+        except sqlite3.Error:
+            saida["ecg_ondas"] = []
+        return saida
+    finally:
+        con.close()
+
+
 def migrar_saude(env=None, post=None, lote: int = 2500) -> dict:
     """Leva para o D1 da nuvem o histórico de métricas diárias (e a memória das horas) do dono e de cada pessoa. Pode repetir: o D1 atualiza pela chave.
     Devolve {ok, pessoas: {nome: linhas}} ou {ok: False, erro}."""
@@ -244,10 +267,15 @@ def migrar_saude(env=None, post=None, lote: int = 2500) -> dict:
                     horas = json.loads((banco.pasta_em_uso() / "horas.json").read_text(encoding="utf-8"))
                 except (OSError, ValueError):
                     horas = {}
+                hae = _linhas_hae()
             pedidos = [{"diaria": linhas[i:i + lote]} for i in range(0, len(linhas), lote)] or [{}]
             itens = list(horas.items())
             for i in range(0, len(itens), lote):
                 pedidos.append({"horas": dict(itens[i:i + lote])})
+            for tabela, grupo in (("treinos", 100), ("ecg", 300), ("saude_eventos", 300), ("fc_hora", 400), ("ecg_ondas", 8)):
+                linhas_h = hae.get(tabela, [])
+                for i in range(0, len(linhas_h), grupo):
+                    pedidos.append({"hae": {tabela: linhas_h[i:i + grupo]}})
             for p_ in pedidos:
                 r = post(url, json.dumps({"pessoa": nome, **p_}).encode("utf-8"), senha)
                 if not (isinstance(r, dict) and r.get("ok")):

@@ -7,6 +7,7 @@ const fonte = fs.readFileSync(new URL("./continuity/worker.js", import.meta.url)
   .replace('import { DurableObject } from "cloudflare:workers";', "class DurableObject { constructor(ctx, env) { this.ctx = ctx; } }");
 fs.writeFileSync(path.join(dir, "worker.mjs"), fonte);
 fs.writeFileSync(path.join(dir, "saude_diaria.js"), fs.readFileSync(new URL("./continuity/saude_diaria.js", import.meta.url), "utf8"));
+fs.writeFileSync(path.join(dir, "saude_hae.js"), fs.readFileSync(new URL("./continuity/saude_hae.js", import.meta.url), "utf8"));
 fs.writeFileSync(path.join(dir, "package.json"), '{"type":"module"}');
 const W = await import(path.join(dir, "worker.mjs"));
 let falhas = 0;

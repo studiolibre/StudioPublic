@@ -178,9 +178,15 @@ importlib.reload(_bn)
 _bn.iniciar()
 _bn.gravar("saude_diaria", [{"dia": "2026-12-01", "metrica": "passos", "valor": 1000, "unidade": "count"}])
 (_md / "horas.json").write_text(json.dumps({"2026-12-01|passos": {"h": {"8": 500}, "dia": 500}}))
+import studio_saude as _sd
+_sd.processar_hae({"data": {"ecg": [{"start": "2026-12-09 15:53:07 -0300", "classification": "Sinus Rhythm", "samplingFrequency": 512,
+                                      "voltageMeasurements": [{"voltage": float(i % 50)} for i in range(600)]}],
+                            "symptoms": [{"name": "Cansaço", "start": "2026-12-09 09:00:00 -0300"}]}})
 _corpos = []
 _r = hc.migrar_saude({"STUDIO_CONTINUIDADE_SENHA": "s"}, post=lambda u, b, s_: (_corpos.append((u, json.loads(b), s_)), {"ok": True})[1])
 confere("migrar_saude envia métricas e horas do dono", _r["ok"] and _r["pessoas"] == {"dono": 1} and _corpos[0][1]["pessoa"] == "dono" and _corpos[0][1]["diaria"][0]["metrica"] == "passos" and "2026-12-01|passos" in _corpos[1][1]["horas"], _corpos)
+_hae = {t: v for c in _corpos for t, v in c[1].get("hae", {}).items()}
+confere("migrar_saude leva ECG, ondas e eventos ao D1", len(_hae.get("ecg", [])) == 1 and len(_hae.get("saude_eventos", [])) == 1 and isinstance(_hae["ecg_ondas"][0]["amostras"], str) and _hae["ecg"][0]["id"].startswith("ecg|"), list(_hae))
 confere("migrar_saude usa a rota e a senha da continuidade", _corpos[0][0].endswith("/api/app/v1/nuvem/saude") and _corpos[0][2] == "s")
 confere("sem senha, migrar_saude não envia", not hc.migrar_saude({})["ok"])
 confere("recusa da nuvem interrompe a migração", not hc.migrar_saude({"STUDIO_CONTINUIDADE_SENHA": "s"}, post=lambda u, b, s_: {"ok": False})["ok"])

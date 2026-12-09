@@ -10,6 +10,7 @@
 //   Segredos repassados ao contêiner (wrangler secret put, lidos do .env por scripts/continuidade_nuvem.sh): ver SEGREDOS.
 import { DurableObject } from "cloudflare:workers";
 import { ingerir as ingerirSaude, migrar as migrarSaude } from "./saude_diaria.js";
+import { ingerir as ingerirHae, migrar as migrarHae } from "./saude_hae.js";
 
 const FALHAS_DO_MAC = new Set([502, 503, 504, 520, 521, 522, 523, 524, 525, 526, 530]);   // o que a Cloudflare devolve com o túnel fora
 const ESPERA_MAC_MS = 4000;          // quanto esperar o Mac antes de considerar que caiu
@@ -296,7 +297,10 @@ export async function gravarSaudeNaNuvem(request, env, corpo) {
     if (!reg) return null;
     const dado = JSON.parse(corpo);
     if (!dado || typeof dado !== "object" || Array.isArray(dado)) return null;
-    return await ingerirSaude(env.SAUDE, String(reg.pessoa || "dono"), dado);
+    const pessoa = String(reg.pessoa || "dono");
+    const n = await ingerirSaude(env.SAUDE, pessoa, dado);
+    try { await ingerirHae(env.SAUDE, pessoa, dado); } catch (e) { console.log("saúde na nuvem (treinos, ECG e eventos): " + String(e.message || e).slice(0, 160)); }
+    return n;
   } catch (e) { console.log("saúde na nuvem: " + String(e.message || e).slice(0, 160)); return null; }
 }
 
@@ -367,7 +371,7 @@ export default {
       let c = {}; try { c = await request.json(); } catch (e) { return json({ ok: false, motivo: "pedido inválido" }, 400); }
       const pessoa = String(c.pessoa || "").trim();
       if (!/^[A-Za-z0-9_-]{1,40}$/.test(pessoa)) return json({ ok: false, motivo: "pessoa inválida" }, 400);
-      try { return json({ ok: true, ...(await migrarSaude(env.SAUDE, pessoa, c)) }); } catch (e) { return json({ ok: false, motivo: String(e.message || e).slice(0, 160) }, 500); }
+      try { return json({ ok: true, ...(await migrarSaude(env.SAUDE, pessoa, c)), ...(await migrarHae(env.SAUDE, pessoa, c)) }); } catch (e) { return json({ ok: false, motivo: String(e.message || e).slice(0, 160) }, 500); }
     }
     if (ePainel && request.method === "GET" && url.pathname === "/api/app/v1/nuvem/tokens") {   // o Mac baixa os hashes criados pela nuvem
       if (!seg(env, "CONTINUIDADE_SENHA") || !iguais(request.headers.get("X-Studio-Senha") || "", seg(env, "CONTINUIDADE_SENHA"))) return json({ ok: false, motivo: "recusado" }, 403);
