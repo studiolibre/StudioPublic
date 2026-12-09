@@ -199,5 +199,40 @@ confere("avisos: sem token explica o que falta", (await W.avisosCloudflare({}, r
   r = await W.default.fetch(post(), E, ctx);
   confere("fila cheia devolve indisponível, e o app guarda a janela", r.status === 503);
 }
+// App Controls com o Mac fora: a nuvem responde situação, continuidade e consumo; nunca 401; hashes publicados com a senha da continuidade.
+{
+  const mem = new Map();
+  const st = { async list({ prefix }) { return new Map([...mem].filter(([k]) => k.startsWith(prefix))); }, async put(k, v) { if (typeof k === "object") for (const [a, b] of Object.entries(k)) mem.set(a, b); else mem.set(k, v); },
+    async get(k) { return Array.isArray(k) ? new Map(k.filter((x) => mem.has(x)).map((x) => [x, mem.get(x)])) : mem.get(k); }, async delete() {} };
+  const co = new W.Continuidade({ storage: st, waitUntil() {}, container: {} }, {});
+  const E = { CONTINUIDADE: "1", ROTAS: "{}", PAINEL: "controls.x.tech", STUDIO_CONTINUIDADE_SENHA: "segredo-da-continuidade", CONTAINER: { idFromName: (n) => n, get: () => co },
+    BUSCAR: async () => new Response("{}", { status: 404 }) };
+  const token = "sa_" + "k".repeat(40);
+  const hash = [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(token)))].map((b) => b.toString(16).padStart(2, "0")).join("");
+  const app = (sub, init = {}, tk = token) => new Request("https://controls.x.tech/api/app/v1/" + sub, { ...init, headers: { Authorization: "Bearer " + tk, ...(init.headers || {}) } });
+  W.reiniciarMemoria(); macLanca = true;
+  let r = await W.default.fetch(app("conta"), E, ctx);
+  confere("Controls sem hashes publicados: 503 (nunca 401, para o app não apagar o login)", r.status === 503 && (await r.json()).ok === false);
+  r = await W.default.fetch(new Request("https://controls.x.tech/api/app/v1/nuvem/tokens", { method: "POST", headers: { "X-Studio-Senha": "errada" }, body: "{}" }), E, ctx);
+  confere("publicar hashes com senha errada é recusado", r.status === 403);
+  r = await W.default.fetch(new Request("https://controls.x.tech/api/app/v1/nuvem/tokens", { method: "POST", headers: { "X-Studio-Senha": "segredo-da-continuidade" }, body: JSON.stringify({ tokens: { [hash]: { pessoa: "dono", papel: "dono", quem: "Murilo", email: "a@b.c" } } }) }), E, ctx);
+  confere("publicar hashes com a senha certa grava", r.status === 200 && (await r.json()).tokens === 1);
+  r = await W.default.fetch(app("conta"), E, ctx);
+  let j = await r.json();
+  confere("conta: dono reconhecido e só as telas que a nuvem atende", r.status === 200 && j.papel === "dono" && j.nome === "Murilo" && j.telas.map((t) => t.chave).join() === "resumo,servicos" && r.headers.get("X-Studio-Modo") === "continuidade");
+  r = await W.default.fetch(app("resumo"), E, ctx); j = await r.json();
+  confere("resumo diz que o servidor principal está fora e que a nuvem atende em leitura", j.ok && j.no_ar === 0 && j.fora_do_ar.length === 1 && j.texto.includes("somente leitura"));
+  r = await W.default.fetch(app("servicos"), E, ctx); j = await r.json();
+  confere("serviços: Mac fora do ar e nuvem no ar", j.servicos.length === 2 && j.servicos[0].no_ar === false && j.servicos[1].no_ar === true);
+  r = await W.default.fetch(app("nuvem"), E, ctx); j = await r.json();
+  confere("nuvem: formato que o app espera, com o consumo explicado quando indisponível", j.ok && j.teto === 15 && Array.isArray(j.limites) && Array.isArray(j.consumo) && typeof j.consumo_erro === "string" && j.consumo_erro.length > 0 && j.ligado === true);
+  r = await W.default.fetch(app("usuarios"), E, ctx);
+  confere("o que depende do Mac responde 503 com motivo", r.status === 503 && (await r.json()).motivo.includes("fora do ar"));
+  r = await W.default.fetch(app("conta", {}, "sa_" + "z".repeat(40)), E, ctx);
+  confere("token desconhecido também recebe 503, não 401", r.status === 503);
+  macLanca = false; W.reiniciarMemoria();
+  r = await W.default.fetch(app("conta"), E, ctx);
+  confere("com o Mac no ar a conta vem do Mac", (await r.text()) === "do mac");
+}
 console.log(falhas ? `${falhas} falha(s)` : "Tudo certo.");
 process.exit(falhas ? 1 : 0);

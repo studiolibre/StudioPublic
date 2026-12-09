@@ -135,5 +135,15 @@ try:
 except RuntimeError:
     confere("sem senha o envio falha", True)
 
+# Hashes dos aparelhos do Controls seguem para a nuvem (só do Controls, sem datas, nunca o token).
+import json
+import tempfile as _tf
+_d = Path(_tf.mkdtemp()); (_d / "db").mkdir()
+(_d / "db" / "app_tokens.json").write_text(json.dumps({"h1": {"pessoa": "dono", "servico": "controls", "papel": "dono", "quem": "X", "email": "e", "criado": 1}, "h2": {"pessoa": "dono", "servico": "health"}}))
+_vistos = []
+_r = hc.publicar_tokens(_d, {"STUDIO_CONTINUIDADE_SENHA": "s"}, post=lambda u, b, s: _vistos.append((u, json.loads(b), s)))
+confere("publica só os hashes do Controls, sem data de criação, com a senha", _r["ok"] and list(_vistos[0][1]["tokens"]) == ["h1"] and "criado" not in _vistos[0][1]["tokens"]["h1"] and _vistos[0][2] == "s" and _vistos[0][0].endswith("/api/app/v1/nuvem/tokens"))
+confere("sem senha não publica", not hc.publicar_tokens(_d, {})["ok"])
+
 print("\nFALHAS:", falhas)
 sys.exit(1 if falhas else 0)

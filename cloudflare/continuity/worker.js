@@ -186,6 +186,50 @@ export function paginaPainel(estado, macNoAr, consumo, avisos) {
     + blocoConsumo(consumo) + blocoAvisos(avisos));
 }
 
+const sha256hex = async (t) => [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(t)))].map((b) => b.toString(16).padStart(2, "0")).join("");
+function iguais(a, b) {   // comparação sem atalho pelo primeiro byte diferente
+  a = String(a); b = String(b);
+  let d = a.length ^ b.length;
+  for (let i = 0; i < Math.max(a.length, b.length); i++) d |= (a.charCodeAt(i) || 0) ^ (b.charCodeAt(i) || 0);
+  return d === 0;
+}
+const json = (corpo, status = 200) => new Response(JSON.stringify(corpo), { status, headers: { "Content-Type": "application/json", "Cache-Control": "no-store", "X-Studio-Modo": "continuidade" } });
+
+// App Controls com o Mac fora do ar: a nuvem responde o que sabe (situação, continuidade, consumo, avisos). Nunca devolve 401: o app apaga o login nesse caso,
+// e um aparelho novo pode ainda não ter chegado à nuvem. O resto depende do Mac e responde 503 com o motivo.
+export async function controlsSemMac(request, env, estado, consumo, avisos) {
+  const sub = new URL(request.url).pathname.slice("/api/app/v1".length).replace(/^\/+|\/+$/g, "");
+  const m = (request.headers.get("Authorization") || "").match(/^Bearer\s+(sa_[A-Za-z0-9_-]{20,})$/);
+  const reg = m ? await dono(env).tokenControls(await sha256hex(m[1])) : null;
+  const SEM = "O servidor principal está fora do ar. Esta função volta quando ele voltar.";
+  if (!reg) return json({ ok: false, motivo: SEM }, 503);
+  if (request.method !== "GET") return json({ ok: false, motivo: SEM }, 503);
+  const papel = reg.papel || (reg.pessoa === "dono" ? "dono" : "");
+  const dono_ = papel === "dono";
+  if (sub === "conta") {
+    return json({ ok: true, nome: reg.quem || "Dono", email: reg.email || "", papel, papel_nome: dono_ ? "Dono" : papel,
+      telas: [{ chave: "resumo", titulo: "Resumo" }, { chave: "servicos", titulo: "Serviços" }], acoes: dono_ ? ["nuvem.alterar"] : [] });
+  }
+  if (sub === "resumo") {
+    return json({ ok: true, total: 1, no_ar: 0, fora_do_ar: ["Servidor principal"], desligados: [],
+      texto: "Servidor principal fora do ar. A nuvem atende os produtos em modo somente leitura." + (estado.fila ? ` ${estado.fila} envio(s) do app aguardam o servidor.` : "") });
+  }
+  if (sub === "servicos") {
+    return json({ ok: true, servicos: [
+      { id: "mac", nome: "Servidor principal", no_ar: false, desligado: false, situacao: "Fora do ar", monitor: "", grupo: "Serviços", avisar: true },
+      { id: "nuvem", nome: "Nuvem (modo de continuidade)", no_ar: true, desligado: false, situacao: "No ar, somente leitura", monitor: "", grupo: "Serviços", avisar: false }] });
+  }
+  if (sub === "nuvem" && dono_) {
+    const c = consumo && consumo.ok ? consumo : null, a = avisos && avisos.ok ? avisos : null;
+    return json({ ok: true, ligado: !estado.pausa,
+      copia: estado.copia ? `Última cópia lida pela nuvem: ${quandoTexto(estado.copia)}. Envios do app aguardando: ${Number(estado.fila) || 0}.` : `A nuvem ainda não leu nenhuma cópia nesta sessão. Envios do app aguardando: ${Number(estado.fila) || 0}.`,
+      teto: TETO_MENSAL, limites: [], limites_erro: "Os limites de gasto aparecem quando o servidor principal voltar.",
+      consumo_total: c ? c.total : null, consumo: c ? c.itens.map((i) => ({ servico: i.servico, custo: i.custo })) : [], consumo_erro: c ? "" : String((consumo && consumo.erro) || "Sem dados."),
+      avisos: a ? a.itens.map((i) => ({ quando: i.quando, nome: i.nome, texto: i.texto })) : [], avisos_erro: a ? "" : String((avisos && avisos.erro) || "Sem dados.") });
+  }
+  return json({ ok: false, motivo: SEM }, 503);
+}
+
 const dono = (env) => env.CONTAINER.get(env.CONTAINER.idFromName("principal"));
 async function estadoNuvem(env) {
   try { return await dono(env).estadoNuvem(); } catch (e) { return {}; }
@@ -268,6 +312,12 @@ export default {
       try { noAr = !FALHAS_DO_MAC.has((await fetch(new Request(url.origin + "/", { method: "HEAD" }), { signal: AbortSignal.timeout(ESPERA_MAC_MS) })).status); } catch (e) { /* fora */ }
       return painel(original, env, noAr);
     }
+    if (ePainel && request.method === "POST" && url.pathname === "/api/app/v1/nuvem/tokens") {   // o Mac publica os hashes dos aparelhos do Controls (senha da continuidade)
+      if (!seg(env, "CONTINUIDADE_SENHA") || !iguais(request.headers.get("X-Studio-Senha") || "", seg(env, "CONTINUIDADE_SENHA"))) return json({ ok: false, motivo: "recusado" }, 403);
+      let c; try { c = await request.json(); } catch (e) { return json({ ok: false, motivo: "corpo inválido" }, 400); }
+      await dono(env).guardarTokens(c.tokens);
+      return json({ ok: true, tokens: Object.keys(c.tokens || {}).length });
+    }
     if (ePainel && request.method === "POST") return fetch(request);   // o resto é do Controls do Mac
     if (eDados && request.method === "POST" && url.pathname === ROTA_COLETA && tokenDeApp(request) && !request.headers.get("X-Studio-Reenvio")) return coletaComFila(request, env, ctx, () => { foraAte = Date.now() + PAUSA_SONDA_MS; });
     if (!ePainel || request.method === "GET" || request.method === "HEAD") {
@@ -284,6 +334,10 @@ export default {
         } catch (e) { /* sem resposta: o Mac está fora */ }
         foraAte = Date.now() + PAUSA_SONDA_MS;
       }
+    }
+    if (ePainel && url.pathname.startsWith("/api/app/v1/")) {   // app Controls com o Mac fora
+      const buscar = env.BUSCAR || fetch;
+      return controlsSemMac(original, env, await estadoNuvem(env), await consumoMes(env, buscar), await avisosCloudflare(env, buscar));
     }
     if (ePainel) return painel(original, env, false);
     if (eFora) return paginaForaDoAr(fora[host], (await estadoNuvem(env)).contato, Object.keys(rotas));
@@ -306,6 +360,8 @@ export class Continuidade extends DurableObject {
 
   // Estado guardado no Durable Object (leve: não liga o contêiner): último contato com o Mac, pausa da continuidade e data da última cópia lida.
   async registrarContato(iso) { await this.ctx.storage.put("contato", iso); }
+  async guardarTokens(tokens) { await this.ctx.storage.put("tokens_controls", tokens && typeof tokens === "object" ? tokens : {}); }
+  async tokenControls(hash) { const t = (await this.ctx.storage.get("tokens_controls")) || {}; return t[hash] || null; }
   async definirPausa(valor) { await this.ctx.storage.put("pausa", !!valor); }
   async estadoNuvem() {
     const m = await this.ctx.storage.get(["contato", "pausa", "copia"]);

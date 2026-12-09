@@ -136,7 +136,37 @@ def enviar(raiz: Path = PROJECT_DIR, env=None, cliente=None, agora=None) -> dict
         c.put_object(Bucket=bucket, Key=MANIFESTO, Body=backup.cifrar(json.dumps(manifesto).encode("utf-8"), senha))
     else:
         quando = _ler_manifesto(c, bucket, senha).get("quando", quando)
-    return {"ok": True, "enviados": enviados, "iguais": iguais, "quando": quando}
+    resultado = {"ok": True, "enviados": enviados, "iguais": iguais, "quando": quando}
+    if cliente is None:   # produção: acompanha a cópia com os hashes dos aparelhos do Controls (falha aqui não invalida a cópia)
+        resultado["tokens"] = publicar_tokens(raiz, e)
+    return resultado
+
+
+def publicar_tokens(raiz: Path = PROJECT_DIR, env=None, post=None) -> dict:
+    """Envia ao Worker da nuvem os hashes (nunca o token) dos aparelhos do Controls, para o app seguir autenticando com o Mac fora do ar.
+    Vai com a senha da continuidade; o Worker só guarda o que recebe aqui. Devolve {ok} ou {ok: False, erro}."""
+    e = os.environ if env is None else env
+    senha = e.get("STUDIO_CONTINUIDADE_SENHA", "")
+    host = e.get("STUDIO_CONTINUIDADE_PAINEL", "controls.studiolibre.io")
+    if not senha:
+        return {"ok": False, "erro": "falta STUDIO_CONTINUIDADE_SENHA"}
+    try:
+        reg = json.loads((Path(raiz) / "db" / "app_tokens.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        reg = {}
+    tokens = {h: {k: r.get(k, "") for k in ("pessoa", "quem", "email", "papel", "nome")} for h, r in reg.items() if isinstance(r, dict) and r.get("servico") == "controls"}
+    corpo = json.dumps({"tokens": tokens}).encode("utf-8")
+    try:
+        if post is not None:
+            post(f"https://{host}/api/app/v1/nuvem/tokens", corpo, senha)
+        else:
+            import urllib.request
+            rq = urllib.request.Request(f"https://{host}/api/app/v1/nuvem/tokens", data=corpo, method="POST",
+                                        headers={"Content-Type": "application/json", "X-Studio-Senha": senha, "User-Agent": "StudioLibre"})
+            urllib.request.urlopen(rq, timeout=20).read()
+        return {"ok": True, "tokens": len(tokens)}
+    except Exception as ex:  # noqa: BLE001
+        return {"ok": False, "erro": str(ex)[:160]}
 
 
 def restaurar(destino: Path = PROJECT_DIR, env=None, cliente=None) -> dict:
