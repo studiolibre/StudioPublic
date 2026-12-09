@@ -9,7 +9,7 @@
 //   CONTAINER      Durable Object com o contêiner (classe Continuidade).
 //   Segredos repassados ao contêiner (wrangler secret put, lidos do .env por scripts/continuidade_nuvem.sh): ver SEGREDOS.
 import { DurableObject } from "cloudflare:workers";
-import { ingerir as ingerirSaude } from "./saude_diaria.js";
+import { ingerir as ingerirSaude, migrar as migrarSaude } from "./saude_diaria.js";
 
 const FALHAS_DO_MAC = new Set([502, 503, 504, 520, 521, 522, 523, 524, 525, 526, 530]);   // o que a Cloudflare devolve com o túnel fora
 const ESPERA_MAC_MS = 4000;          // quanto esperar o Mac antes de considerar que caiu
@@ -360,6 +360,14 @@ export default {
       let c; try { c = await request.json(); } catch (e) { return json({ ok: false, motivo: "corpo inválido" }, 400); }
       await dono(env).guardarTokens(c.tokens, env.TOKENS_NUVEM !== "1", c.revogar);
       return json({ ok: true, tokens: Object.keys(c.tokens || {}).length });
+    }
+    if (ePainel && request.method === "POST" && url.pathname === "/api/app/v1/nuvem/saude") {   // o Mac leva o histórico de saúde para o D1 (senha da continuidade)
+      if (!seg(env, "CONTINUIDADE_SENHA") || !iguais(request.headers.get("X-Studio-Senha") || "", seg(env, "CONTINUIDADE_SENHA"))) return json({ ok: false, motivo: "recusado" }, 403);
+      if (!env.SAUDE) return json({ ok: false, motivo: "sem banco de saúde" }, 503);
+      let c = {}; try { c = await request.json(); } catch (e) { return json({ ok: false, motivo: "pedido inválido" }, 400); }
+      const pessoa = String(c.pessoa || "").trim();
+      if (!/^[A-Za-z0-9_-]{1,40}$/.test(pessoa)) return json({ ok: false, motivo: "pessoa inválida" }, 400);
+      try { return json({ ok: true, ...(await migrarSaude(env.SAUDE, pessoa, c)) }); } catch (e) { return json({ ok: false, motivo: String(e.message || e).slice(0, 160) }, 500); }
     }
     if (ePainel && request.method === "GET" && url.pathname === "/api/app/v1/nuvem/tokens") {   // o Mac baixa os hashes criados pela nuvem
       if (!seg(env, "CONTINUIDADE_SENHA") || !iguais(request.headers.get("X-Studio-Senha") || "", seg(env, "CONTINUIDADE_SENHA"))) return json({ ok: false, motivo: "recusado" }, 403);

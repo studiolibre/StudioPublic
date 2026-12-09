@@ -169,5 +169,20 @@ _h2 = _aa._hash(_t)
 _r = hc.puxar_tokens({"STUDIO_CONTINUIDADE_SENHA": "s"}, buscar=lambda u, s_: {"ok": True, "tokens": {_h2: {"pessoa": "dono", "servico": "controls", "papel": "dono"}}, "revogados": []})
 confere("puxar_tokens aceita o aparelho novo da nuvem", _r["ok"] and _r["novos"] == 1 and _aa.registro(_t, "controls") is not None, _r)
 confere("sem senha, puxar_tokens não consulta", not hc.puxar_tokens({})["ok"])
+
+# Migração do histórico de saúde para o D1.
+_md = Path(tempfile.mkdtemp())
+os.environ["STUDIO_DB_DIR"] = str(_md)
+import importlib, studio_banco as _bn
+importlib.reload(_bn)
+_bn.iniciar()
+_bn.gravar("saude_diaria", [{"dia": "2026-12-01", "metrica": "passos", "valor": 1000, "unidade": "count"}])
+(_md / "horas.json").write_text(json.dumps({"2026-12-01|passos": {"h": {"8": 500}, "dia": 500}}))
+_corpos = []
+_r = hc.migrar_saude({"STUDIO_CONTINUIDADE_SENHA": "s"}, post=lambda u, b, s_: (_corpos.append((u, json.loads(b), s_)), {"ok": True})[1])
+confere("migrar_saude envia métricas e horas do dono", _r["ok"] and _r["pessoas"] == {"dono": 1} and _corpos[0][1]["pessoa"] == "dono" and _corpos[0][1]["diaria"][0]["metrica"] == "passos" and "2026-12-01|passos" in _corpos[1][1]["horas"], _corpos)
+confere("migrar_saude usa a rota e a senha da continuidade", _corpos[0][0].endswith("/api/app/v1/nuvem/saude") and _corpos[0][2] == "s")
+confere("sem senha, migrar_saude não envia", not hc.migrar_saude({})["ok"])
+confere("recusa da nuvem interrompe a migração", not hc.migrar_saude({"STUDIO_CONTINUIDADE_SENHA": "s"}, post=lambda u, b, s_: {"ok": False})["ok"])
 print("\nFALHAS:", falhas)
 sys.exit(1 if falhas else 0)

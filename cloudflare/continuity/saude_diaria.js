@@ -164,3 +164,15 @@ export async function ingerir(db, pessoa, payload, agora = new Date()) {
   }
   return regs.length;
 }
+
+// Migração do histórico do Mac: grava linhas de saude_diaria e a memória das horas de uma pessoa (até 3000 linhas por pedido).
+export async function migrar(db, pessoa, corpo, agora = new Date()) {
+  const carimbo = agora.toISOString().replace("T", " ").slice(0, 19);
+  const diaria = (Array.isArray(corpo.diaria) ? corpo.diaria : []).slice(0, 3000).filter((r) => r && DIA.test(String(r.dia)) && r.metrica && Number.isFinite(Number(r.valor)));
+  const horas = Object.entries(corpo.horas && typeof corpo.horas === "object" ? corpo.horas : {}).slice(0, 3000);
+  const cmds = [];
+  for (const r of diaria) cmds.push(db.prepare("INSERT INTO saude_diaria (pessoa, dia, metrica, valor, unidade, atualizado) VALUES (?, ?, ?, ?, ?, ?) ON CONFLICT (pessoa, dia, metrica) DO UPDATE SET valor = excluded.valor, unidade = excluded.unidade, atualizado = excluded.atualizado").bind(pessoa, String(r.dia), String(r.metrica).slice(0, 80), Number(r.valor), String(r.unidade || "").slice(0, 20), String(r.atualizado || carimbo)));
+  for (const [id, m] of horas) if (m && typeof m === "object") cmds.push(db.prepare("INSERT INTO saude_horas (pessoa, chave, horas, dia_total) VALUES (?, ?, ?, ?) ON CONFLICT (pessoa, chave) DO UPDATE SET horas = excluded.horas, dia_total = excluded.dia_total").bind(pessoa, String(id).slice(0, 120), JSON.stringify(m.h || {}), Number(m.dia) || 0));
+  for (let i = 0; i < cmds.length; i += 90) await db.batch(cmds.slice(i, i + 90));
+  return { diaria: diaria.length, horas: horas.length };
+}

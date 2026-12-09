@@ -212,6 +212,52 @@ def publicar_tokens(raiz: Path = PROJECT_DIR, env=None, post=None, buscar=None) 
         return {"ok": False, "erro": str(ex)[:160]}
 
 
+def migrar_saude(env=None, post=None, lote: int = 2500) -> dict:
+    """Leva para o D1 da nuvem o histórico de métricas diárias (e a memória das horas) do dono e de cada pessoa. Pode repetir: o D1 atualiza pela chave.
+    Devolve {ok, pessoas: {nome: linhas}} ou {ok: False, erro}."""
+    e = os.environ if env is None else env
+    senha = e.get("STUDIO_CONTINUIDADE_SENHA", "")
+    if not senha:
+        return {"ok": False, "erro": "falta STUDIO_CONTINUIDADE_SENHA"}
+    url = f"https://{e.get('STUDIO_CONTINUIDADE_PAINEL', 'controls.studiolibre.io')}/api/app/v1/nuvem/saude"
+    if post is None:
+        def post(u, corpo, s_):
+            import urllib.request
+            rq = urllib.request.Request(u, data=corpo, method="POST", headers={"Content-Type": "application/json", "X-Studio-Senha": s_, "User-Agent": "StudioLibre"})
+            return json.loads(urllib.request.urlopen(rq, timeout=60).read().decode("utf-8"))
+    import studio_banco as banco
+    import studio_pessoas as pessoas
+    saida = {}
+    try:
+        for nome in pessoas.existentes(banco.DB_DIR):
+            with banco.da_pessoa(nome):
+                arq = banco.caminho()
+                if not arq.exists():
+                    continue
+                con = banco.conectar(somente_leitura=True)
+                try:
+                    linhas = [{"dia": d, "metrica": m, "valor": v, "unidade": u, "atualizado": a_}
+                              for d, m, v, u, a_ in con.execute("SELECT dia, metrica, valor, unidade, atualizado FROM saude_diaria ORDER BY dia, metrica")]
+                finally:
+                    con.close()
+                try:
+                    horas = json.loads((banco.pasta_em_uso() / "horas.json").read_text(encoding="utf-8"))
+                except (OSError, ValueError):
+                    horas = {}
+            pedidos = [{"diaria": linhas[i:i + lote]} for i in range(0, len(linhas), lote)] or [{}]
+            itens = list(horas.items())
+            for i in range(0, len(itens), lote):
+                pedidos.append({"horas": dict(itens[i:i + lote])})
+            for p_ in pedidos:
+                r = post(url, json.dumps({"pessoa": nome, **p_}).encode("utf-8"), senha)
+                if not (isinstance(r, dict) and r.get("ok")):
+                    return {"ok": False, "erro": f"a nuvem recusou o lote de {nome}", "pessoas": saida}
+            saida[nome] = len(linhas)
+        return {"ok": True, "pessoas": saida}
+    except Exception as ex:  # noqa: BLE001
+        return {"ok": False, "erro": str(ex)[:160], "pessoas": saida}
+
+
 def restaurar(destino: Path = PROJECT_DIR, env=None, cliente=None) -> dict:
     """Baixa, decifra e confere a última cópia, e grava em `destino`. Só grava depois de conferir tudo. Devolve {ok, quando, arquivos}."""
     e = os.environ if env is None else env
@@ -322,6 +368,8 @@ def main(argv) -> int:
             r = enviar()
         elif cmd == "status":
             r = status()
+        elif cmd == "migrar-saude":
+            r = migrar_saude()
         elif cmd == "restaurar":
             r = restaurar(Path(argv[2]) if len(argv) > 2 else PROJECT_DIR)
         else:

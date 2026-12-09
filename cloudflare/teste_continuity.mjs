@@ -321,6 +321,20 @@ confere("avisos: sem token explica o que falta", (await W.avisosCloudflare({}, r
   macLanca = false; W.reiniciarMemoria();
   r = await W.default.fetch(coleta(tk), E, ctx);
   confere("com o Mac no ar a resposta é a dele e a nuvem também recebe", (await r.text()) === "do mac" && diaria.get("ana|2026-12-08|passos") === 900);
+  // Migração do histórico: protegida por senha, grava em lotes e valida a pessoa.
+  const horasD1 = new Map(), diaria2 = new Map();
+  const db2 = { prepare(sql) { return { sql, a: [], bind(...x) { this.a = x; return this; } }; },
+    async batch(cs) { for (const c of cs) { if (c.sql.startsWith("INSERT INTO saude_diaria")) diaria2.set(c.a.slice(0, 3).join("|"), c.a[3]); if (c.sql.startsWith("INSERT INTO saude_horas")) horasD1.set(c.a[0] + "|" + c.a[1], c.a[2]); } return []; } };
+  const E2 = { ...E, SAUDE: db2 };
+  const mig = (corpo2, senha = "segredo-da-continuidade") => new Request("https://controls.x.tech/api/app/v1/nuvem/saude", { method: "POST", headers: { "X-Studio-Senha": senha }, body: JSON.stringify(corpo2) });
+  r = await W.default.fetch(mig({ pessoa: "ana", diaria: [{ dia: "2026-12-01", metrica: "passos", valor: 1000, unidade: "count" }, { dia: "ruim", metrica: "x", valor: 1 }], horas: { "2026-12-01|passos": { h: { 8: 500 }, dia: 500 } } }), E2, ctx); j = await r.json();
+  confere("migração grava métricas válidas e horas", r.status === 200 && j.ok && j.diaria === 1 && j.horas === 1 && diaria2.get("ana|2026-12-01|passos") === 1000 && horasD1.get("ana|2026-12-01|passos") === '{"8":500}', JSON.stringify(j));
+  r = await W.default.fetch(mig({ pessoa: "ana", diaria: [] }, "errada"), E2, ctx);
+  confere("migração recusa senha errada", r.status === 403);
+  r = await W.default.fetch(mig({ pessoa: "../x" }), E2, ctx);
+  confere("migração recusa pessoa inválida", r.status === 400);
+  r = await W.default.fetch(mig({ pessoa: "ana" }), { ...E2, SAUDE: undefined }, ctx);
+  confere("migração sem banco responde 503", r.status === 503);
 }
 console.log(falhas ? `${falhas} falha(s)` : "Tudo certo.");
 process.exit(falhas ? 1 : 0);

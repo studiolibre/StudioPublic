@@ -4,6 +4,7 @@ Registro dos recursos do StudioLibre, do mais recente ao mais antigo. Cada recur
 
 ## 2026-12-09
 
+- Continuidade na nuvem: o histórico de métricas diárias de saúde de cada pessoa pode ser levado ao banco da nuvem, em lotes e sem duplicar dados.
 - Studio Controls: a entrada de um aparelho novo, a troca do código por acesso e a saída passam a ser feitas pela nuvem, sem depender do servidor principal. Aparelhos criados na nuvem são aceitos também pelo servidor principal.
 - Studio Health (iPhone): depois de um período sem conexão com o servidor, a coleta traz de volta os dias que ficaram sem envio, até 30 dias.
 - Coleta do Studio Health: se o servidor principal estiver fora do ar, o envio do app fica guardado na nuvem por até 7 dias e é entregue quando ele voltar.
