@@ -49,7 +49,8 @@ def _servir_saude() -> None:
 
 
 def subir(modulo: str, var: str, porta: int) -> subprocess.Popen:
-    env = dict(os.environ, **{var: str(porta), "STUDIO_CONTINUIDADE_MODO": "1"})
+    # No contêiner o Worker chega pelo endereço de rede da instância, não por 127.0.0.1: os sites escutam em todas as interfaces (a porta não é exposta fora da Cloudflare).
+    env = dict(os.environ, **{var: str(porta), var.replace("_PORT", "_HOST"): "0.0.0.0", "STUDIO_CONTINUIDADE_MODO": "1"})
     return subprocess.Popen([sys.executable, str(RAIZ / modulo)], cwd=str(RAIZ), env=env)
 
 
