@@ -292,7 +292,7 @@ export default {
   // Cron (5 em 5 minutos): reenvia ao Mac o que ficou na fila da coleta.
   async scheduled(event, env, ctx) {
     if (env.CONTINUIDADE !== "1") return;
-    ctx.waitUntil(dono(env).esvaziar().catch(() => {}));
+    ctx.waitUntil(dono(env).esvaziar().then((n) => { if (n) console.log(`fila da coleta: ${n} envio(s) entregue(s) ao Mac`); }).catch((e) => console.log("fila da coleta: falha ao esvaziar: " + String(e.message || e))));
   },
 };
 
