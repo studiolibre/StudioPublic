@@ -86,32 +86,35 @@ export function paginaForaDoAr(nome, contato, leitura) {
 function b64u(s) { s = s.replace(/-/g, "+").replace(/_/g, "/"); while (s.length % 4) s += "="; return Uint8Array.from(atob(s), (c) => c.charCodeAt(0)); }
 
 // Confere o token de identidade do Cloudflare Access (cabeçalho Cf-Access-Jwt-Assertion): assinatura RS256, validade e AUD. Sem configuração, recusa.
-export async function verificarAccess(request, env, buscar = fetch) {
+// Corpo (claims) do token do Access se a assinatura, a validade e o AUD conferem; senão null.
+export async function payloadAccess(request, env, buscar = fetch) {
   const jwt = request.headers.get("Cf-Access-Jwt-Assertion") || "";
   const auds = String(seg(env, "CFACCESS_AUD")).split(",").map((a) => a.trim()).filter(Boolean);
   let equipe = String(seg(env, "CFACCESS_EQUIPE")).trim().toLowerCase();   // o mesmo nome do resto do Heimdall: a parte antes de .cloudflareaccess.com
-  if (!jwt || !auds.length || !/^[a-z0-9][a-z0-9-]{0,62}(\.cloudflareaccess\.com)?$/.test(equipe)) return false;
+  if (!jwt || !auds.length || !/^[a-z0-9][a-z0-9-]{0,62}(\.cloudflareaccess\.com)?$/.test(equipe)) return null;
   if (!equipe.includes(".")) equipe += ".cloudflareaccess.com";
   const partes = jwt.split(".");
-  if (partes.length !== 3) return false;
+  if (partes.length !== 3) return null;
   try {
     const cab = JSON.parse(new TextDecoder().decode(b64u(partes[0])));
     const corpo = JSON.parse(new TextDecoder().decode(b64u(partes[1])));
-    if (cab.alg !== "RS256") return false;
+    if (cab.alg !== "RS256") return null;
     if (Date.now() - CERTS.quando > 3600000 || !CERTS.chaves) {
       const r = await buscar(`https://${equipe}/cdn-cgi/access/certs`);
       CERTS.chaves = (await r.json()).keys || [];
       CERTS.quando = Date.now();
     }
     const jwk = CERTS.chaves.find((k) => k.kid === cab.kid);
-    if (!jwk) return false;
+    if (!jwk) return null;
     const chave = await crypto.subtle.importKey("jwk", jwk, { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" }, false, ["verify"]);
     const ok = await crypto.subtle.verify("RSASSA-PKCS1-v1_5", chave, b64u(partes[2]), new TextEncoder().encode(partes[0] + "." + partes[1]));
-    if (!ok) return false;
+    if (!ok) return null;
     const aud = Array.isArray(corpo.aud) ? corpo.aud : [corpo.aud];
-    return aud.some((a) => auds.includes(a)) && typeof corpo.exp === "number" && corpo.exp * 1000 > Date.now();
-  } catch (e) { return false; }
+    return aud.some((a) => auds.includes(a)) && typeof corpo.exp === "number" && corpo.exp * 1000 > Date.now() ? corpo : null;
+  } catch (e) { return null; }
 }
+
+export async function verificarAccess(request, env, buscar = fetch) { return !!(await payloadAccess(request, env, buscar)); }
 
 // Consumo do mês corrente (API de uso faturável da Cloudflare, beta). Usa um token SÓ de leitura (Faturamento: leitura), guardado como segredo do Worker
 // e nunca repassado ao contêiner. Se a API não estiver liberada para a conta ou o token faltar, devolve o motivo em vez de inventar valor.
@@ -194,6 +197,31 @@ function iguais(a, b) {   // comparação sem atalho pelo primeiro byte diferent
   return d === 0;
 }
 const json = (corpo, status = 200) => new Response(JSON.stringify(corpo), { status, headers: { "Content-Type": "application/json", "Cache-Control": "no-store", "X-Studio-Modo": "continuidade" } });
+
+// Entrada do app Controls feita pela nuvem (TOKENS_NUVEM=1): o Access aprova, a nuvem gera o código e depois o token; o Mac consulta os hashes daqui.
+const donosDoAccess = (env) => String(seg(env, "CFACCESS_EMAILS")).split(",").map((e) => e.trim().toLowerCase()).filter(Boolean);
+
+export async function entradaApp(request, env) {
+  const p = await payloadAccess(request, env, env.BUSCAR || fetch);
+  const email = p && String(p.email || "").trim().toLowerCase();
+  if (!email || !donosDoAccess(env).includes(email)) return new Response("Este acesso não está liberado para o Controls.", { status: 403, headers: { "Content-Type": "text/plain; charset=utf-8" } });
+  const codigo = await dono(env).criarCodigo(email);
+  return new Response(null, { status: 302, headers: { Location: "studiolibre://entrada?codigo=" + codigo, "Cache-Control": "no-store" } });
+}
+
+export async function trocarApp(request, env) {
+  let c = {}; try { c = await request.json(); } catch (e) { /* corpo inválido */ }
+  const aparelho = String(c.aparelho || "iPhone").replace(/[^\w .-]/g, "").slice(0, 40) || "iPhone";
+  const token = await dono(env).trocarCodigo(String(c.codigo || "").slice(0, 100), aparelho);
+  if (!token) return json({ ok: false, motivo: "código inválido ou vencido" }, 401);
+  return json({ ok: true, token });
+}
+
+export async function sairApp(request, env) {
+  const m = (request.headers.get("Authorization") || "").match(/^Bearer\s+(sa_[A-Za-z0-9_-]{20,})$/);
+  if (m) await dono(env).revogarToken(await sha256hex(m[1]));
+  return json({ ok: true });
+}
 
 // App Controls com o Mac fora do ar: a nuvem responde o que sabe (situação, continuidade, consumo, avisos). Nunca devolve 401: o app apaga o login nesse caso,
 // e um aparelho novo pode ainda não ter chegado à nuvem. O resto depende do Mac e responde 503 com o motivo.
@@ -315,8 +343,17 @@ export default {
     if (ePainel && request.method === "POST" && url.pathname === "/api/app/v1/nuvem/tokens") {   // o Mac publica os hashes dos aparelhos do Controls (senha da continuidade)
       if (!seg(env, "CONTINUIDADE_SENHA") || !iguais(request.headers.get("X-Studio-Senha") || "", seg(env, "CONTINUIDADE_SENHA"))) return json({ ok: false, motivo: "recusado" }, 403);
       let c; try { c = await request.json(); } catch (e) { return json({ ok: false, motivo: "corpo inválido" }, 400); }
-      await dono(env).guardarTokens(c.tokens);
+      await dono(env).guardarTokens(c.tokens, env.TOKENS_NUVEM !== "1", c.revogar);
       return json({ ok: true, tokens: Object.keys(c.tokens || {}).length });
+    }
+    if (ePainel && request.method === "GET" && url.pathname === "/api/app/v1/nuvem/tokens") {   // o Mac baixa os hashes criados pela nuvem
+      if (!seg(env, "CONTINUIDADE_SENHA") || !iguais(request.headers.get("X-Studio-Senha") || "", seg(env, "CONTINUIDADE_SENHA"))) return json({ ok: false, motivo: "recusado" }, 403);
+      return json({ ok: true, ...(await dono(env).exportarTokens()) });
+    }
+    if (ePainel && env.TOKENS_NUVEM === "1") {   // entrada, troca e saída de aparelhos do Controls pela nuvem
+      if (request.method === "GET" && url.pathname === "/app/entrar") return entradaApp(request, env);
+      if (request.method === "POST" && url.pathname === "/api/app/v1/trocar") return trocarApp(request, env);
+      if (request.method === "POST" && url.pathname === "/api/app/v1/sair") return sairApp(request, env);
     }
     if (ePainel && request.method === "POST") return fetch(request);   // o resto é do Controls do Mac
     if (eDados && request.method === "POST" && url.pathname === ROTA_COLETA && tokenDeApp(request) && !request.headers.get("X-Studio-Reenvio")) return coletaComFila(request, env, ctx, () => { foraAte = Date.now() + PAUSA_SONDA_MS; });
@@ -324,6 +361,11 @@ export default {
       if (Date.now() >= foraAte) {
         try {
           const r = await fetch(request, { signal: AbortSignal.timeout(ESPERA_MAC_MS) });
+          if (r.status === 401 && ePainel && env.TOKENS_NUVEM === "1" && url.pathname.startsWith("/api/app/v1/")) {
+            // aparelho criado pela nuvem que o Mac ainda não conhece (a sincronização leva alguns minutos): nunca devolver 401, o app apagaria o login
+            const m = (request.headers.get("Authorization") || "").match(/^Bearer\s+(sa_[A-Za-z0-9_-]{20,})$/);
+            if (m && (await dono(env).tokenControls(await sha256hex(m[1])))) return json({ ok: false, motivo: "Aparelho novo ainda sincronizando com o servidor. Tente de novo em alguns minutos." }, 503);
+          }
           if (!FALHAS_DO_MAC.has(r.status)) {
             if (Date.now() - contatoGravadoEm > GRAVAR_CONTATO_A_CADA_MS) {   // registra o último contato com o Mac, sem esperar
               contatoGravadoEm = Date.now();
@@ -360,7 +402,46 @@ export class Continuidade extends DurableObject {
 
   // Estado guardado no Durable Object (leve: não liga o contêiner): último contato com o Mac, pausa da continuidade e data da última cópia lida.
   async registrarContato(iso) { await this.ctx.storage.put("contato", iso); }
-  async guardarTokens(tokens) { await this.ctx.storage.put("tokens_controls", tokens && typeof tokens === "object" ? tokens : {}); }
+  // Tokens do Controls. substituir=true (TOKENS_NUVEM=0): o Mac é a fonte e a cópia dele vale por inteiro. Senão a nuvem é a fonte: o que o Mac envia só entra se for novo e não revogado.
+  async guardarTokens(tokens, substituir = true, revogar = []) {
+    const novo = tokens && typeof tokens === "object" ? tokens : {};
+    if (substituir) { await this.ctx.storage.put("tokens_controls", novo); return; }
+    const atual = (await this.ctx.storage.get("tokens_controls")) || {};
+    const rev = new Set((await this.ctx.storage.get("tokens_revogados")) || []);
+    for (const h of Array.isArray(revogar) ? revogar : []) { delete atual[h]; rev.add(h); }
+    for (const h of Object.keys(atual)) if (!atual[h].nuvem && !(h in novo)) delete atual[h];   // o Mac revogou um aparelho que ele mesmo criou
+    for (const [h, r] of Object.entries(novo)) if (!(h in atual) && !rev.has(h)) atual[h] = r;
+    await this.ctx.storage.put({ tokens_controls: atual, tokens_revogados: [...rev].slice(-200) });
+  }
+  async exportarTokens() { return { tokens: (await this.ctx.storage.get("tokens_controls")) || {}, revogados: (await this.ctx.storage.get("tokens_revogados")) || [] }; }
+  async criarCodigo(email) {
+    const b = crypto.getRandomValues(new Uint8Array(24));
+    const codigo = btoa(String.fromCharCode(...b)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+    await this.ctx.storage.put("codigo:" + codigo, { email, exp: Date.now() + 120000 });
+    const velhos = await this.ctx.storage.list({ prefix: "codigo:" });
+    for (const [k, v] of velhos) if (v.exp < Date.now()) await this.ctx.storage.delete(k);
+    return codigo;
+  }
+  async trocarCodigo(codigo, aparelho) {
+    const k = "codigo:" + codigo, reg = codigo ? await this.ctx.storage.get(k) : null;
+    if (!reg) return null;
+    await this.ctx.storage.delete(k);   // uso único
+    if (reg.exp < Date.now()) return null;
+    const b = crypto.getRandomValues(new Uint8Array(32));
+    const token = "sa_" + btoa(String.fromCharCode(...b)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+    const hash = await sha256hex(token);
+    const tokens = (await this.ctx.storage.get("tokens_controls")) || {};
+    tokens[hash] = { pessoa: "dono", servico: "controls", papel: "dono", nome: aparelho, quem: "", email: reg.email, criado: Math.floor(Date.now() / 1000), nuvem: true };
+    await this.ctx.storage.put("tokens_controls", tokens);
+    return token;
+  }
+  async revogarToken(hash) {
+    const tokens = (await this.ctx.storage.get("tokens_controls")) || {};
+    delete tokens[hash];
+    const rev = new Set((await this.ctx.storage.get("tokens_revogados")) || []);
+    rev.add(hash);
+    await this.ctx.storage.put({ tokens_controls: tokens, tokens_revogados: [...rev].slice(-200) });
+  }
   async tokenControls(hash) { const t = (await this.ctx.storage.get("tokens_controls")) || {}; return t[hash] || null; }
   async definirPausa(valor) { await this.ctx.storage.put("pausa", !!valor); }
   async estadoNuvem() {

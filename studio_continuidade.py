@@ -142,29 +142,48 @@ def enviar(raiz: Path = PROJECT_DIR, env=None, cliente=None, agora=None) -> dict
     return resultado
 
 
-def publicar_tokens(raiz: Path = PROJECT_DIR, env=None, post=None) -> dict:
-    """Envia ao Worker da nuvem os hashes (nunca o token) dos aparelhos do Controls, para o app seguir autenticando com o Mac fora do ar.
-    Vai com a senha da continuidade; o Worker só guarda o que recebe aqui. Devolve {ok} ou {ok: False, erro}."""
+def publicar_tokens(raiz: Path = PROJECT_DIR, env=None, post=None, buscar=None) -> dict:
+    """Sincroniza com o Worker os aparelhos do Controls: traz os criados pela nuvem (só hashes; o Mac passa a aceitá-los) e envia os do Mac.
+    Vai com a senha da continuidade. Aparelho criado pela nuvem e revogado no Mac é avisado à nuvem. Devolve {ok} ou {ok: False, erro}."""
     e = os.environ if env is None else env
     senha = e.get("STUDIO_CONTINUIDADE_SENHA", "")
     host = e.get("STUDIO_CONTINUIDADE_PAINEL", "controls.studiolibre.io")
     if not senha:
         return {"ok": False, "erro": "falta STUDIO_CONTINUIDADE_SENHA"}
+    url = f"https://{host}/api/app/v1/nuvem/tokens"
+    arq = Path(raiz) / "db" / "app_tokens.json"
+    vistos_arq = Path(raiz) / "db" / "app_tokens_nuvem.json"
+
+    def ler(a):
+        try:
+            return json.loads(a.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            return {}
     try:
-        reg = json.loads((Path(raiz) / "db" / "app_tokens.json").read_text(encoding="utf-8"))
-    except (OSError, ValueError):
-        reg = {}
-    tokens = {h: {k: r.get(k, "") for k in ("pessoa", "quem", "email", "papel", "nome")} for h, r in reg.items() if isinstance(r, dict) and r.get("servico") == "controls"}
-    corpo = json.dumps({"tokens": tokens}).encode("utf-8")
-    try:
+        import urllib.request
+        if buscar is None:
+            def buscar(u, s):
+                rq = urllib.request.Request(u, headers={"X-Studio-Senha": s, "User-Agent": "StudioLibre"})
+                return json.loads(urllib.request.urlopen(rq, timeout=20).read().decode("utf-8"))
+        da_nuvem = buscar(url, senha) or {}
+        import studio_app_api as app_api
+        if da_nuvem.get("ok"):
+            app_api.sincronizar_da_nuvem(da_nuvem.get("tokens") or {}, da_nuvem.get("revogados") or [])
+        reg = ler(arq)
+        vistos = set(ler(vistos_arq).get("hashes", []))
+        agora_nuvem = {h for h, r in reg.items() if isinstance(r, dict) and r.get("nuvem")}
+        revogar = sorted(vistos - agora_nuvem)   # estavam aqui e sumiram: o Mac os revogou
+        tokens = {h: {k: r.get(k, "") for k in ("pessoa", "quem", "email", "papel", "nome")} for h, r in reg.items() if isinstance(r, dict) and r.get("servico") == "controls"}
+        corpo = json.dumps({"tokens": tokens, "revogar": revogar}).encode("utf-8")
         if post is not None:
-            post(f"https://{host}/api/app/v1/nuvem/tokens", corpo, senha)
+            post(url, corpo, senha)
         else:
-            import urllib.request
-            rq = urllib.request.Request(f"https://{host}/api/app/v1/nuvem/tokens", data=corpo, method="POST",
+            rq = urllib.request.Request(url, data=corpo, method="POST",
                                         headers={"Content-Type": "application/json", "X-Studio-Senha": senha, "User-Agent": "StudioLibre"})
             urllib.request.urlopen(rq, timeout=20).read()
-        return {"ok": True, "tokens": len(tokens)}
+        vistos_arq.parent.mkdir(parents=True, exist_ok=True)
+        vistos_arq.write_text(json.dumps({"hashes": sorted(agora_nuvem)}), encoding="utf-8")
+        return {"ok": True, "tokens": len(tokens), "revogados": len(revogar)}
     except Exception as ex:  # noqa: BLE001
         return {"ok": False, "erro": str(ex)[:160]}
 

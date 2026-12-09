@@ -12,6 +12,7 @@ Uso:  python3 studio_app_api.py --criar [pessoa [nome [e-mail]]]   cria um token
       python3 studio_app_api.py --revogar <início do hash>
 """
 import hashlib
+import re
 import json
 import os
 import secrets
@@ -171,6 +172,25 @@ def trocar_codigo(codigo: str, aparelho: str = "iPhone"):
     if reg[0] != "dono" and primeira:
         _avisar_dono("convite_aceito", reg[1])
     return token
+
+
+def sincronizar_da_nuvem(tokens: dict, revogados: list) -> dict:
+    """Aceita no Mac os aparelhos do Controls criados pela nuvem (só hashes) e apaga os revogados lá. Devolve {novos, removidos}."""
+    d = _ler()
+    novos = removidos = 0
+    for h in revogados or []:
+        if h in d and d[h].get("nuvem"):
+            del d[h]
+            removidos += 1
+    for h, r in (tokens or {}).items():
+        if h in d or not isinstance(r, dict) or r.get("servico") != "controls" or not re.fullmatch(r"[0-9a-f]{64}", str(h)):
+            continue
+        d[h] = {"pessoa": str(r.get("pessoa") or "dono")[:40], "nome": str(r.get("nome") or "iPhone")[:40], "quem": str(r.get("quem") or "")[:80], "email": str(r.get("email") or "")[:120],
+                "criado": int(r.get("criado") or time.time()), "servico": "controls", "papel": str(r.get("papel") or "dono")[:20], "nuvem": True}
+        novos += 1
+    if novos or removidos:
+        _gravar(d)
+    return {"novos": novos, "removidos": removidos}
 
 
 def revogar_token(token: str) -> bool:

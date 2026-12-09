@@ -234,5 +234,63 @@ confere("avisos: sem token explica o que falta", (await W.avisosCloudflare({}, r
   r = await W.default.fetch(app("conta"), E, ctx);
   confere("com o Mac no ar a conta vem do Mac", (await r.text()) === "do mac");
 }
+// Fase 2: entrada, troca e saída de aparelhos do Controls pela nuvem (TOKENS_NUVEM=1).
+{
+  const mem = new Map();
+  const st = { async list({ prefix }) { return new Map([...mem].filter(([k]) => k.startsWith(prefix))); }, async put(k, v) { if (typeof k === "object") for (const [a, b] of Object.entries(k)) mem.set(a, b); else mem.set(k, v); },
+    async get(k) { return mem.get(k); }, async delete(k) { mem.delete(k); } };
+  const co = new W.Continuidade({ storage: st, waitUntil() {}, container: {} }, {});
+  const E = { CONTINUIDADE: "1", ROTAS: "{}", PAINEL: "controls.x.tech", TOKENS_NUVEM: "1", STUDIO_CONTINUIDADE_SENHA: "segredo-da-continuidade",
+    STUDIO_CFACCESS_AUD: "aud1", STUDIO_CFACCESS_EQUIPE: "equipe", STUDIO_CFACCESS_EMAILS: "dono@x.tech", CONTAINER: { idFromName: (n) => n, get: () => co }, BUSCAR: buscaCerts };
+  const comAccess = async (email) => new Request("https://controls.x.tech/app/entrar", { headers: { "Cf-Access-Jwt-Assertion": await jwt({ aud: ["aud1"], exp: futuro, email }) } });
+  macLanca = false;
+  let r = await W.default.fetch(new Request("https://controls.x.tech/app/entrar"), E, ctx);
+  confere("entrada sem Access é recusada (403)", r.status === 403);
+  r = await W.default.fetch(await comAccess("outro@x.tech"), E, ctx);
+  confere("entrada de e-mail que não é dono é recusada", r.status === 403);
+  r = await W.default.fetch(await comAccess("DONO@x.tech"), E, ctx);
+  const loc = r.headers.get("Location") || "";
+  const codigo = loc.split("codigo=")[1];
+  confere("entrada do dono redireciona ao app com código de uso único", r.status === 302 && loc.startsWith("studiolibre://entrada?codigo=") && codigo.length > 20);
+  const trocar = (c, a = "iPhone") => W.default.fetch(new Request("https://controls.x.tech/api/app/v1/trocar", { method: "POST", body: JSON.stringify({ codigo: c, aparelho: a }) }), E, ctx);
+  r = await trocar("inventado");
+  confere("troca com código inválido é 401 só na troca (não apaga login existente)", r.status === 401);
+  r = await trocar(codigo, "iPhone do teste");
+  let j = await r.json();
+  confere("troca devolve token sa_ e grava só o hash", r.status === 200 && /^sa_[A-Za-z0-9_-]{20,}$/.test(j.token) && JSON.stringify([...mem.values()]).indexOf(j.token) < 0);
+  const token = j.token;
+  r = await trocar(codigo);
+  confere("o código só vale uma vez", r.status === 401);
+  const app = (sub, tk) => new Request("https://controls.x.tech/api/app/v1/" + sub, { headers: { Authorization: "Bearer " + tk } });
+  macLanca = true; W.reiniciarMemoria();
+  r = await W.default.fetch(app("conta", token), E, ctx); j = await r.json();
+  confere("com o Mac parado, o token criado pela nuvem abre a conta", r.status === 200 && j.papel === "dono");
+  r = await W.default.fetch(new Request("https://controls.x.tech/api/app/v1/nuvem/tokens", { headers: { "X-Studio-Senha": "segredo-da-continuidade" } }), E, ctx); j = await r.json();
+  confere("o Mac consegue baixar os hashes emitidos pela nuvem", r.status === 200 && Object.keys(j.tokens).length === 1 && j.revogados.length === 0);
+  r = await W.default.fetch(new Request("https://controls.x.tech/api/app/v1/nuvem/tokens", { headers: { "X-Studio-Senha": "errada" } }), E, ctx);
+  confere("baixar hashes com senha errada é recusado", r.status === 403);
+  r = await W.default.fetch(new Request("https://controls.x.tech/api/app/v1/nuvem/tokens", { method: "POST", headers: { "X-Studio-Senha": "segredo-da-continuidade" }, body: JSON.stringify({ tokens: { [Object.keys(j.tokens)[0]]: { pessoa: "dono" }, h2: { pessoa: "dono", servico: "controls", papel: "dono" } } }) }), E, ctx);
+  r = await W.default.fetch(new Request("https://controls.x.tech/api/app/v1/nuvem/tokens", { headers: { "X-Studio-Senha": "segredo-da-continuidade" } }), E, ctx); j = await r.json();
+  confere("o envio do Mac mescla: acrescenta o novo e não substitui o da nuvem", Object.keys(j.tokens).length === 2);
+  r = await W.default.fetch(new Request("https://controls.x.tech/api/app/v1/sair", { method: "POST", headers: { Authorization: "Bearer " + token } }), E, ctx);
+  confere("sair revoga o token", r.status === 200);
+  r = await W.default.fetch(app("conta", token), E, ctx);
+  confere("token revogado deixa de valer (503 sem Mac: nunca 401 por engano)", r.status === 503);
+  r = await W.default.fetch(new Request("https://controls.x.tech/api/app/v1/nuvem/tokens", { headers: { "X-Studio-Senha": "segredo-da-continuidade" } }), E, ctx); j = await r.json();
+  confere("o hash revogado fica na lista de revogados para o Mac apagar", j.revogados.length === 1 && Object.keys(j.tokens).length === 1);
+  // Mac no ar que ainda não conhece o aparelho da nuvem: 401 do Mac vira 503; token desconhecido continua 401
+  const tk2 = (await (await trocar((await (await W.default.fetch(await comAccess("dono@x.tech"), E, ctx)).headers.get("Location")).split("codigo=")[1])).json()).token;
+  macLanca = false; W.reiniciarMemoria();
+  const f1 = globalThis.fetch; globalThis.fetch = async () => new Response("{}", { status: 401 });
+  r = await W.default.fetch(app("conta", tk2), E, ctx);
+  confere("Mac no ar que ainda não sincronizou o aparelho novo: 503, nunca 401", r.status === 503);
+  r = await W.default.fetch(app("conta", "sa_" + "q".repeat(40)), E, ctx);
+  confere("token que ninguém conhece continua recebendo o 401 do Mac", r.status === 401);
+  globalThis.fetch = f1;
+  // interruptor desligado: o Mac volta a ser a fonte e as rotas vão ao Mac
+  macLanca = false; W.reiniciarMemoria();
+  r = await W.default.fetch(await comAccess("dono@x.tech"), { ...E, TOKENS_NUVEM: "0" }, ctx);
+  const tx0 = await r.text(); confere("TOKENS_NUVEM=0 devolve a entrada ao Mac", tx0 === "do mac", r.status + " " + tx0.slice(0, 80));
+}
 console.log(falhas ? `${falhas} falha(s)` : "Tudo certo.");
 process.exit(falhas ? 1 : 0);

@@ -5,6 +5,7 @@ from pathlib import Path as _Path
 RAIZ = next(p for p in _Path(__file__).resolve().parents if (p / "studio_config.py").exists())
 _sys.path.insert(0, str(RAIZ))
 import io
+import os
 import sqlite3
 import sys
 import tempfile
@@ -141,9 +142,25 @@ import tempfile as _tf
 _d = Path(_tf.mkdtemp()); (_d / "db").mkdir()
 (_d / "db" / "app_tokens.json").write_text(json.dumps({"h1": {"pessoa": "dono", "servico": "controls", "papel": "dono", "quem": "X", "email": "e", "criado": 1}, "h2": {"pessoa": "dono", "servico": "health"}}))
 _vistos = []
-_r = hc.publicar_tokens(_d, {"STUDIO_CONTINUIDADE_SENHA": "s"}, post=lambda u, b, s: _vistos.append((u, json.loads(b), s)))
+os.environ["STUDIO_DB_DIR"] = str(_d / "db")
+_r = hc.publicar_tokens(_d, {"STUDIO_CONTINUIDADE_SENHA": "s"}, post=lambda u, b, s: _vistos.append((u, json.loads(b), s)), buscar=lambda u, s: {"ok": True, "tokens": {}, "revogados": []})
 confere("publica só os hashes do Controls, sem data de criação, com a senha", _r["ok"] and list(_vistos[0][1]["tokens"]) == ["h1"] and "criado" not in _vistos[0][1]["tokens"]["h1"] and _vistos[0][2] == "s" and _vistos[0][0].endswith("/api/app/v1/nuvem/tokens"))
 confere("sem senha não publica", not hc.publicar_tokens(_d, {})["ok"])
+
+# Aparelhos criados pela nuvem: o Mac passa a aceitá-los (só o hash) e avisa a nuvem quando um é revogado aqui.
+_h = "a" * 64
+_r = hc.publicar_tokens(_d, {"STUDIO_CONTINUIDADE_SENHA": "s"}, post=lambda u, b, s: _vistos.append((u, json.loads(b), s)),
+                        buscar=lambda u, s: {"ok": True, "tokens": {_h: {"pessoa": "dono", "servico": "controls", "papel": "dono", "nome": "iPhone", "quem": "", "email": "e"}, "xx": {"servico": "controls"}, "b" * 64: {"servico": "health"}}, "revogados": []})
+_reg = json.loads((_d / "db" / "app_tokens.json").read_text())
+confere("o Mac aceita o hash da nuvem (só do Controls e com hash válido)", _h in _reg and _reg[_h]["nuvem"] is True and "xx" not in _reg and "b" * 64 not in _reg and _reg[_h]["servico"] == "controls", list(_reg))
+confere("o hash vindo da nuvem volta no envio sem ser revogado", _h in _vistos[-1][1]["tokens"] and _vistos[-1][1]["revogar"] == [])
+del _reg[_h]
+(_d / "db" / "app_tokens.json").write_text(json.dumps(_reg))
+_r = hc.publicar_tokens(_d, {"STUDIO_CONTINUIDADE_SENHA": "s"}, post=lambda u, b, s: _vistos.append((u, json.loads(b), s)), buscar=lambda u, s: {"ok": True, "tokens": {}, "revogados": []})
+confere("aparelho da nuvem apagado no Mac é avisado como revogado", _vistos[-1][1]["revogar"] == [_h] and _r["revogados"] == 1, _vistos[-1][1])
+_r = hc.publicar_tokens(_d, {"STUDIO_CONTINUIDADE_SENHA": "s"}, post=lambda u, b, s: _vistos.append((u, json.loads(b), s)), buscar=lambda u, s: {"ok": True, "tokens": {}, "revogados": []})
+confere("a revogação é avisada uma vez só", _vistos[-1][1]["revogar"] == [])
+confere("falha ao falar com a nuvem devolve erro sem quebrar", not hc.publicar_tokens(_d, {"STUDIO_CONTINUIDADE_SENHA": "s"}, buscar=lambda u, s: (_ for _ in ()).throw(OSError("sem rede")))["ok"])
 
 print("\nFALHAS:", falhas)
 sys.exit(1 if falhas else 0)
