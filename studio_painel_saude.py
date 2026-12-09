@@ -1249,6 +1249,14 @@ class Painel(nuvem.ManipuladorBase):
                 if not token:
                     self._json(503, {"ok": False, "motivo": "coleta indisponível"})
                     return
+                try:   # ECG, treinos, eventos e frequência por hora são gravados aqui mesmo (não dependem do agente do Mac); o fluxo cuida do resumo
+                    with __import__("studio_pessoas").definir(pessoa), banco.da_pessoa(pessoa):
+                        saude._garantir_banco()
+                        saude.processar_hae(dado)
+                except Exception as ex:  # noqa: BLE001
+                    sys.stderr.write(f"{time.strftime('%H:%M:%S')} erro ao gravar ECG e treinos da coleta: {type(ex).__name__}: {str(ex)[:200]}\n")
+                    self._json(502, {"ok": False, "motivo": "erro ao gravar"})
+                    return
                 pedido = urllib.request.Request(os.environ.get("STUDIO_N8N_URL", "http://localhost:5678").rstrip("/") + "/webhook/studio-saude", data=bruto,
                                                 headers={"Content-Type": "application/json", "X-Studio-Saude": token}, method="POST")
                 with urllib.request.urlopen(pedido, timeout=25) as r:  # noqa: S310 - endereço fixo local

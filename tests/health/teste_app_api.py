@@ -176,6 +176,15 @@ os.environ["STUDIO_COLETA_DIRETA"] = "1"
 st, j = pedir("/api/app/v1/coletar", tok, metodo="POST", corpo=corpo_hae)
 confere("dono com a coleta direta ligada: grava no próprio banco, sem o fluxo do n8n", st == 200 and j.get("ok") and j.get("registros", 0) >= 2, (st, j))
 os.environ.pop("STUDIO_COLETA_DIRETA", None)
+os.environ["STUDIO_SAUDE_TOKEN"] = "x"
+os.environ["STUDIO_N8N_URL"] = "http://127.0.0.1:9"   # fluxo fora do ar
+corpo_ecg = {"data": {"ecg": [{"start": "2026-12-09 15:53:07 -0300", "classification": "Sinus Rhythm", "samplingFrequency": 512,
+                               "voltageMeasurements": [{"voltage": float(i % 40)} for i in range(800)]}]}}
+st, j = pedir("/api/app/v1/coletar", tok, metodo="POST", corpo=corpo_ecg)
+r = hs._ler("SELECT classificacao FROM ecg WHERE id LIKE 'ecg|%'")
+confere("dono: o ECG é gravado na hora, mesmo com o fluxo e o agente fora do ar, e a coleta acusa o erro (502)", st == 502 and any(x["classificacao"] == "Ritmo sinusal" for x in r), (st, j, r))
+os.environ.pop("STUDIO_SAUDE_TOKEN", None)
+os.environ.pop("STUDIO_N8N_URL", None)
 import studio_pessoas as _pes  # noqa: E402
 PC = _pes.id_da("c@exemplo.test")
 tok4 = api.criar(PC, "outra", "Pessoa C", "c@exemplo.test")
