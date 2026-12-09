@@ -7,12 +7,14 @@
   "vars": {
     "CONTINUIDADE": "1",   // "0" desliga o failover e o Worker só repassa ao Mac
     "DORMIR_APOS_MS": "600000",
+    "COLETA_HOST": "health.studiolibre.io",   // destino do reenvio da fila da coleta do app Health
     "PAINEL": "controls.studiolibre.io",   // com o Mac fora, este site mostra a página de controle da nuvem (exige Access)
     "FORA": "{\"chat.studiolibre.io\":\"Chat\",\"lab.studiolibre.io\":\"Lab\",\"flows.studiolibre.io\":\"Painel de fluxos\"}",   // dependem do Mac: só mostram a página de fora do ar
     "ROTAS": "{\"finance.studiolibre.io\":8016,\"health.studiolibre.io\":8013,\"news.studiolibre.io\":8012,\"learn.studiolibre.io\":8019,\"games.studiolibre.io\":8014,\"account.studiolibre.io\":8018}"
   },
   // As rotas (finance, health, news, learn, games, account, chat, lab, flows e controls .studiolibre.io/*) ficam na Cloudflare, fora deste arquivo:
   // o token de implantação do GitHub não tem permissão de rotas na zona studiolibre.io. Rota nova: Cloudflare, zona studiolibre.io, Workers Routes.
+  "triggers": { "crons": ["*/5 * * * *"] },   // esvazia a fila da coleta quando o Mac volta
   "durable_objects": { "bindings": [{ "name": "CONTAINER", "class_name": "Continuidade" }] },
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Continuidade"] }],
   "containers": [

@@ -19,6 +19,10 @@ const SEGREDOS = ["CONTINUIDADE_SENHA", "R2_ENDPOINT", "R2_BUCKET", "R2_KEY_ID",
   "CFACCESS_AUD", "CFACCESS_EMAILS", "CFACCESS_EQUIPE", "CFACCESS_CONVIDADOS"];
 function seg(env, nome) { return env["STUDIO_" + nome] || ""; }
 const PORTA_SAUDE = 8080;
+// Fila da coleta do app Health: com o Mac fora, o envio fica guardado no Durable Object e é reenviado quando o Mac volta.
+const ROTA_COLETA = "/api/app/v1/coletar";
+const FILA = { itens: 50, bytes: 24 * 1024 * 1024, corpo: 8 * 1024 * 1024, ttlMs: 7 * 24 * 3600 * 1000, pedaco: 400000, espera: 20000 };
+export const tokenDeApp = (request) => /^Bearer\s+sa_[A-Za-z0-9_-]{20,}$/.test(request.headers.get("Authorization") || "");
 
 let foraAte = 0;   // por isolate: até quando pular a sonda ao Mac
 let contatoGravadoEm = 0;   // por isolate: última vez que o contato com o Mac foi gravado (limita as gravações)
@@ -174,6 +178,7 @@ export function paginaPainel(estado, macNoAr, consumo, avisos) {
     `<p role="status">Servidor principal (Mac): <strong>${macNoAr ? "no ar" : "fora do ar"}</strong>. `
     + (estado.contato ? `Último contato: ${esc(quandoTexto(estado.contato))}. ` : "Nenhum contato registrado ainda. ")
     + (estado.copia ? `Última cópia de dados lida pela nuvem: ${esc(quandoTexto(estado.copia))}.` : "A nuvem ainda não leu nenhuma cópia nesta sessão.") + `</p>`
+    + `<p role="status">Envios do app aguardando o servidor principal: <strong>${Number(estado.fila) || 0}</strong>.</p>`
     + `<h2>Continuidade</h2><p>Situação: <strong>${pausada ? "pausada" : "ativa"}</strong>. `
     + (pausada ? "Com a continuidade pausada, os sites só são repassados ao Mac e a nuvem não assume." : "Se o Mac cair, os sites de dados passam a ser atendidos pela nuvem, somente para leitura.") + `</p>`
     + `<form method="post" action="/continuidade/pausa"><input type="hidden" name="pausar" value="${pausada ? "0" : "1"}">`
@@ -207,6 +212,25 @@ async function painel(request, env, macNoAr) {
   }
   const buscar = env.BUSCAR || fetch;
   return paginaPainel(await estadoNuvem(env), macNoAr, await consumoMes(env, buscar), await avisosCloudflare(env, buscar));
+}
+
+// Coleta do app: repassa ao Mac; se ele não responde, guarda o envio e responde 202 (o app o considera entregue, o Mac valida o token ao receber).
+export async function coletaComFila(request, env, ctx, marcarFora) {
+  const corpo = await request.clone().text();
+  if (!corpo || corpo.length > FILA.corpo) return fetch(request);
+  const h = {};
+  for (const n of ["content-type", "authorization"]) if (request.headers.get(n)) h[n] = request.headers.get(n);
+  if (Date.now() >= foraAte) {
+    try {
+      const r = await fetch(new Request(request.url, { method: "POST", headers: h, body: corpo }), { signal: AbortSignal.timeout(FILA.espera) });
+      if (!FALHAS_DO_MAC.has(r.status)) return r;
+    } catch (e) { /* sem resposta: o Mac está fora */ }
+    marcarFora();
+  }
+  let guardado = false;
+  try { guardado = await dono(env).enfileirar(h, corpo); } catch (e) { /* sem fila */ }
+  if (!guardado) return paginaIndisponivel("A fila de envio está cheia ou indisponível.");
+  return new Response(JSON.stringify({ ok: true, enfileirado: true }), { status: 202, headers: { "Content-Type": "application/json", "Cache-Control": "no-store" } });
 }
 
 export async function viaContainer(original, env, ctx) {
@@ -245,6 +269,7 @@ export default {
       return painel(original, env, noAr);
     }
     if (ePainel && request.method === "POST") return fetch(request);   // o resto é do Controls do Mac
+    if (eDados && request.method === "POST" && url.pathname === ROTA_COLETA && tokenDeApp(request) && !request.headers.get("X-Studio-Reenvio")) return coletaComFila(request, env, ctx, () => { foraAte = Date.now() + PAUSA_SONDA_MS; });
     if (!ePainel || request.method === "GET" || request.method === "HEAD") {
       if (Date.now() >= foraAte) {
         try {
@@ -264,6 +289,11 @@ export default {
     if (eFora) return paginaForaDoAr(fora[host], (await estadoNuvem(env)).contato, Object.keys(rotas));
     return viaContainer(original, env, ctx);
   },
+  // Cron (5 em 5 minutos): reenvia ao Mac o que ficou na fila da coleta.
+  async scheduled(event, env, ctx) {
+    if (env.CONTINUIDADE !== "1") return;
+    ctx.waitUntil(dono(env).esvaziar().catch(() => {}));
+  },
 };
 
 export class Continuidade extends DurableObject {
@@ -279,7 +309,44 @@ export class Continuidade extends DurableObject {
   async definirPausa(valor) { await this.ctx.storage.put("pausa", !!valor); }
   async estadoNuvem() {
     const m = await this.ctx.storage.get(["contato", "pausa", "copia"]);
-    return { contato: m.get("contato") || "", pausa: !!m.get("pausa"), copia: m.get("copia") || "" };
+    return { contato: m.get("contato") || "", pausa: !!m.get("pausa"), copia: m.get("copia") || "", fila: await this.tamanhoFila() };
+  }
+
+  // Fila da coleta: cada item = meta (cabeçalhos, tamanho, data) + pedaços do corpo, para respeitar o limite de valor do armazenamento.
+  async enfileirar(headers, corpo) {
+    const st = this.ctx.storage;
+    const metas = await st.list({ prefix: "fila:m:" });
+    let total = 0;
+    for (const m of metas.values()) total += m.bytes || 0;
+    if (metas.size >= FILA.itens || total + corpo.length > FILA.bytes) return false;
+    const id = `${Date.now().toString().padStart(14, "0")}-${crypto.randomUUID().slice(0, 8)}`;
+    const n = Math.ceil(corpo.length / FILA.pedaco);
+    const grava = { ["fila:m:" + id]: { h: headers, n, bytes: corpo.length, em: Date.now() } };
+    for (let i = 0; i < n; i++) grava[`fila:c:${id}:${i}`] = corpo.slice(i * FILA.pedaco, (i + 1) * FILA.pedaco);
+    await st.put(grava);
+    return true;
+  }
+  async tamanhoFila() { return (await this.ctx.storage.list({ prefix: "fila:m:" })).size; }
+  async esvaziar() {
+    const st = this.ctx.storage;
+    const metas = await st.list({ prefix: "fila:m:" });
+    const destino = "https://" + (this.env.COLETA_HOST || "health.studiolibre.io") + ROTA_COLETA;
+    let enviados = 0;
+    for (const [chave, meta] of metas) {
+      const id = chave.slice("fila:m:".length);
+      const apagar = async () => { const ks = [chave]; for (let i = 0; i < meta.n; i++) ks.push(`fila:c:${id}:${i}`); await st.delete(ks); };
+      if (Date.now() - meta.em > FILA.ttlMs) { await apagar(); continue; }
+      let corpo = "";
+      for (let i = 0; i < meta.n; i++) corpo += (await st.get(`fila:c:${id}:${i}`)) || "";
+      try {
+        const h = new Headers(meta.h); h.set("X-Studio-Reenvio", "1");
+        const r = await fetch(destino, { method: "POST", headers: h, body: corpo, signal: AbortSignal.timeout(FILA.espera) });
+        if (FALHAS_DO_MAC.has(r.status)) break;   // o Mac continua fora: tenta de novo na próxima rodada
+        await apagar();   // aceito, ou recusado de vez (token revogado, formato inválido): não adianta repetir
+        enviados++;
+      } catch (e) { break; }
+    }
+    return enviados;
   }
 
   segredos() {

@@ -164,5 +164,40 @@ confere("avisos: sem token explica o que falta", (await W.avisosCloudflare({}, r
   const v = vistos[0] || {};
   confere("contêiner recebe o pedido em http, com o host e o caminho originais", r.status === 200 && v.porta === 8016 && v.url === "http://finance.x.tech/painel?a=1" && v.proto === "https", JSON.stringify(v));
 }
+// Fila da coleta do app Health: Mac fora -> guarda e responde 202; cron reenvia quando o Mac volta.
+{
+  const mem = new Map();
+  const st = { async list({ prefix }) { return new Map([...mem].filter(([k]) => k.startsWith(prefix)).sort()); },
+    async put(o) { for (const [k, v] of Object.entries(o)) mem.set(k, v); }, async delete(ks) { for (const k of ks) mem.delete(k); }, async get(k) { return mem.get(k); } };
+  const co = new W.Continuidade({ storage: st, waitUntil() {}, container: {} }, { COLETA_HOST: "health.x.tech" });
+  const cdo = { CONTAINER: { idFromName: (n) => n, get: () => co } };
+  const E = { CONTINUIDADE: "1", ROTAS: JSON.stringify({ "health.x.tech": 8013 }), ...cdo };
+  const tok = "Bearer sa_" + "a".repeat(30);
+  const post = (corpo = '{"data":{}}', h = {}) => new Request("https://health.x.tech/api/app/v1/coletar", { method: "POST", headers: { "Content-Type": "application/json", Authorization: tok, ...h }, body: corpo });
+  W.reiniciarMemoria(); macStatus = 200; macLanca = false;
+  let r = await W.default.fetch(post(), E, ctx);
+  confere("coleta com o Mac no ar vai direto ao Mac", (await r.text()) === "do mac" && mem.size === 0);
+  W.reiniciarMemoria(); macLanca = true;
+  r = await W.default.fetch(post('{"data":{"x":1}}'), E, ctx);
+  const j = await r.json();
+  confere("coleta com o Mac fora é guardada e responde 202", r.status === 202 && j.ok === true && j.enfileirado === true && mem.size >= 2);
+  r = await W.default.fetch(new Request("https://health.x.tech/api/app/v1/coletar", { method: "POST", body: "{}" }), E, ctx);
+  confere("coleta sem token de app não entra na fila", mem.size === 2 && r.status !== 202);
+  const grande = "x".repeat(1000000);
+  await W.default.fetch(post(grande), E, ctx);
+  confere("envio grande é dividido em pedaços", [...mem.keys()].filter((k) => k.startsWith("fila:c:")).length >= 4);
+  macLanca = true;
+  confere("cron com o Mac fora mantém a fila", (await co.esvaziar()) === 0 && (await co.tamanhoFila()) === 2);
+  macLanca = false; macStatus = 200;
+  const vistos = [];
+  const f0 = globalThis.fetch; globalThis.fetch = async (u, init) => { vistos.push({ u: String(u), corpo: init.body.length, re: new Headers(init.headers).get("X-Studio-Reenvio"), auth: new Headers(init.headers).get("authorization") }); return new Response("{}", { status: 200 }); };
+  confere("cron com o Mac no ar reenvia tudo com o mesmo token e esvazia", (await co.esvaziar()) === 2 && vistos.length === 2 && vistos[0].u === "https://health.x.tech/api/app/v1/coletar" && vistos[0].re === "1" && vistos[0].auth === tok && vistos[1].corpo === 1000000 && mem.size === 0);
+  globalThis.fetch = f0;
+  macStatus = 200; macLanca = true; W.reiniciarMemoria();
+  for (let i = 0; i < 52; i++) await co.enfileirar({}, "{}");
+  confere("fila cheia recusa (50 itens)", (await co.tamanhoFila()) === 50);
+  r = await W.default.fetch(post(), E, ctx);
+  confere("fila cheia devolve indisponível, e o app guarda a janela", r.status === 503);
+}
 console.log(falhas ? `${falhas} falha(s)` : "Tudo certo.");
 process.exit(falhas ? 1 : 0);
