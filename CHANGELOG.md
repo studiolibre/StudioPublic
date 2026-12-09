@@ -7,6 +7,7 @@ Registro dos recursos do StudioLibre, do mais recente ao mais antigo. Cada recur
 - Studio Health (iPhone): depois de um período sem conexão com o servidor, a coleta traz de volta os dias que ficaram sem envio, até 30 dias.
 - Coleta do Studio Health: se o servidor principal estiver fora do ar, o envio do app fica guardado na nuvem por até 7 dias e é entregue quando ele voltar.
 - Continuidade na nuvem: o atendimento pela nuvem passou a funcionar com o servidor principal parado (somente leitura), inclusive a leitura dos apps.
+- Studio Controls: com o servidor principal fora do ar, o app continua abrindo e mostra a situação, a continuidade na nuvem, o consumo e os avisos; as demais funções voltam com o servidor.
 - Cópia de continuidade: passa a ser feita a cada 15 minutos e inclui os documentos de saúde já lidos ou em revisão.
 - Avisos de serviço fora do ar: a conferência passou a ser feita de fora de casa, de 2 em 2 minutos, só em endereços que chegam ao servidor de verdade. Quando algo cai ou volta, o aviso chega pelo app Studio Controls (notificação urgente) e por e-mail, mesmo com o Mac desligado ou sem rede.
 - Aviso de serviço fora do ar configurável no Controls (painel web e app): a lista separa Produtos e Serviços e cada item tem a chave Avisar se sair do ar. Por padrão avisam os produtos, o Account e as dependências dos apps; os demais serviços continuam vigiados e religados, sem notificação.
