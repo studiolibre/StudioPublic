@@ -12,7 +12,8 @@ CONFIG=wrangler.jsonc   # relativo a cloudflare/vigia, onde o Wrangler roda (ass
 lerenv() { grep -E "^$1=" .env 2>/dev/null | tail -1 | cut -d= -f2- | sed -e "s/^['\"]//" -e "s/['\"]$//"; }
 gravaenv() { umask 077; grep -v "^$1=" .env > .env.novo 2>/dev/null; echo "$1='$2'" >> .env.novo; mv .env.novo .env; chmod 600 .env; }
 PY=venv/bin/python; [ -x "$PY" ] || PY=python3
-wr() { ( cd cloudflare/vigia && env -u CLOUDFLARE_API_TOKEN -u CLOUDFLARE_API_KEY npx --yes wrangler "$@" ); }
+# Wrangler 3: o Node do Mac (20) é velho para o Wrangler mais novo (exige 22.12).
+wr() { ( cd cloudflare/vigia && env -u CLOUDFLARE_API_TOKEN -u CLOUDFLARE_API_KEY npx --yes wrangler@3 "$@" ); }
 logado() { wr whoami 2>&1 | grep -qiE "not authenticated|not logged in" && { echo "O Wrangler não está logado. Rode: (cd ~ && env -u CLOUDFLARE_API_TOKEN npx wrangler login) (abre o navegador para você autorizar) e tente de novo."; return 1; }; return 0; }
 
 variaveis() {
