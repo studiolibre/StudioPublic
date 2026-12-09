@@ -172,6 +172,10 @@ confere("coleta sem token: 401", st == 401, (st, j))
 os.environ.pop("STUDIO_SAUDE_TOKEN", None)
 st, j = pedir("/api/app/v1/coletar", tok, metodo="POST", corpo=corpo_hae)
 confere("dono sem o fluxo configurado: 503, sem gravar errado", st == 503, (st, j))
+os.environ["STUDIO_COLETA_DIRETA"] = "1"
+st, j = pedir("/api/app/v1/coletar", tok, metodo="POST", corpo=corpo_hae)
+confere("dono com a coleta direta ligada: grava no próprio banco, sem o fluxo do n8n", st == 200 and j.get("ok") and j.get("registros", 0) >= 2, (st, j))
+os.environ.pop("STUDIO_COLETA_DIRETA", None)
 import studio_pessoas as _pes  # noqa: E402
 PC = _pes.id_da("c@exemplo.test")
 tok4 = api.criar(PC, "outra", "Pessoa C", "c@exemplo.test")

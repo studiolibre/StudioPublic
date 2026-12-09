@@ -1243,7 +1243,7 @@ class Painel(nuvem.ManipuladorBase):
             self._json(400, {"ok": False, "motivo": "pedido inválido"})
             return
         try:
-            if pessoa == "dono":
+            if pessoa == "dono" and os.environ.get("STUDIO_COLETA_DIRETA", "0").strip() != "1":   # padrão: fluxo do n8n; =1: grava direto, como para os convidados
                 import urllib.request
                 token = os.environ.get("STUDIO_SAUDE_TOKEN", "")
                 if not token:
