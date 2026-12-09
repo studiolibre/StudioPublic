@@ -2,6 +2,10 @@
 
 Registro dos recursos do StudioLibre, do mais recente ao mais antigo. Cada recurso novo ganha um bloco "## AAAA-MM-DD - título" com itens iniciados por hífen, acima dos anteriores. As páginas do site são geradas deste arquivo.
 
+## 2026-12-09
+
+- Avisos de serviço fora do ar: a conferência passou a ser feita de fora de casa, de 2 em 2 minutos, só em endereços que chegam ao servidor de verdade. Quando algo cai ou volta, o aviso chega pelo app Studio Controls (notificação urgente) e por e-mail, mesmo com o Mac desligado ou sem rede.
+
 ## 2026-12-08
 
 - Studio Jackbridge (iPhone): segunda rodada de testes do efeito de vela no diagnóstico da lâmpada.
