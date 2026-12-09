@@ -153,5 +153,16 @@ W.reiniciarMemoria();
 confere("avisos: 403 vira aviso de permissão", (await W.avisosCloudflare(E2, respAv({}, 403))).erro.includes("Notificações"));
 W.reiniciarMemoria();
 confere("avisos: sem token explica o que falta", (await W.avisosCloudflare({}, respAv({}))).erro.includes("não configurado"));
+// O contêiner só aceita HTTP: o pedido repassado a ele usa http, o mesmo host e o caminho original.
+{
+  const vistos = [];
+  const ctxDO = { storage: { put: async () => {}, get: async () => new Map() }, waitUntil() {},
+    container: { running: true, monitor: async () => {}, setInactivityTimeout() {},
+      getTcpPort: (porta) => ({ fetch: async (r, init) => { const u = typeof r === "string" ? r : r.url; if (typeof r !== "string") vistos.push({ porta, url: u, proto: r.headers.get("x-forwarded-proto"), metodo: r.method }); return new Response("ok", { headers: { "X-Studio-Copia": "2026-12-09" } }); } }) } };
+  const co = new W.Continuidade(ctxDO, { ROTAS });
+  const r = await co.fetch(new Request("https://finance.x.tech/painel?a=1", { method: "GET" }));
+  const v = vistos[0] || {};
+  confere("contêiner recebe o pedido em http, com o host e o caminho originais", r.status === 200 && v.porta === 8016 && v.url === "http://finance.x.tech/painel?a=1" && v.proto === "https", JSON.stringify(v));
+}
 console.log(falhas ? `${falhas} falha(s)` : "Tudo certo.");
 process.exit(falhas ? 1 : 0);

@@ -320,7 +320,10 @@ export class Continuidade extends DurableObject {
     const porta = JSON.parse(this.env.ROTAS || "{}")[url.hostname];
     if (!porta) return new Response("Site desconhecido", { status: 404 });
     await this.iniciar();
-    const resp = await this.ctx.container.getTcpPort(porta).fetch(request);
+    // O contêiner só aceita HTTP (sem TLS): refaz o pedido com o esquema http e o mesmo host, para o site ver o endereço que a pessoa usou.
+    const interno = new Request(`http://${url.host}${url.pathname}${url.search}`, request);
+    interno.headers.set("X-Forwarded-Proto", "https");
+    const resp = await this.ctx.container.getTcpPort(porta).fetch(interno);
     const saida = new Response(resp.body, resp);
     saida.headers.set("X-Studio-Copia", this.copia);
     return saida;
