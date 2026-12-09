@@ -260,7 +260,8 @@ class Account(nuvem.ManipuladorBase):
             token = app_api.token_do_cabecalho(self.headers)
             reg = app_api.registro(token, self.SERVICO_APP)
             if not reg:
-                nuvem.registrar_falha(ip)
+                if token:   # consulta sem token (como a do vigia) não é tentativa de adivinhar
+                    nuvem.registrar_falha(ip)
                 return self._app_json(401, {"ok": False, "motivo": "token inválido"})
             import studio_app_conta
             pessoa = reg.get("pessoa", "")

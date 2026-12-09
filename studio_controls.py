@@ -1577,7 +1577,8 @@ class Painel(nuvem.ManipuladorBase):
             reg = app_api.registro(token, capi.SERVICO_TOKEN)
             papel = capi.papel_do_registro(reg) if reg else ""
             if not reg or not papel:
-                nuvem.registrar_falha(ip)
+                if token:   # consulta sem token (como a do vigia) não é tentativa de adivinhar
+                    nuvem.registrar_falha(ip)
                 self._json(401, {"ok": False, "motivo": "token inválido"})
                 return
             self._api_rota(metodo, sub, reg, papel, token, ip)

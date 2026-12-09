@@ -472,5 +472,15 @@ confere("metas: a meta de uma pessoa não aparece para outra", st == 200 and j["
 st, j = pedir("/api/app/v1/habitos", None)
 confere("hábitos: sem token é recusada", st == 401, st)
 
+# Consulta sem token (como a do vigia) não conta como tentativa de adivinhar: o aparelho legítimo não pode ser bloqueado por ela.
+for _ in range(12):
+    pedir("/api/app/v1/conta")
+st, j = pedir("/api/app/v1/conta", tok)
+confere("12 consultas sem token não bloqueiam o aparelho legítimo", st == 200, (st, j))
+for _ in range(6):
+    pedir("/api/app/v1/conta", "sa_errado_errado_errado_errado")
+st, j = pedir("/api/app/v1/conta", tok)
+confere("token errado repetido ainda bloqueia o endereço", st == 429, (st, j))
+
 print("Tudo certo." if not falhas else f"{falhas} falha(s).")
 sys.exit(1 if falhas else 0)

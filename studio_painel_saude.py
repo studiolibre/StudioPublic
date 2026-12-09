@@ -1091,7 +1091,8 @@ class Painel(nuvem.ManipuladorBase):
             return
         pessoa = app_api.validar(app_api.token_do_cabecalho(self.headers))
         if not pessoa:
-            nuvem.registrar_falha(ip)
+            if app_api.token_do_cabecalho(self.headers):
+                nuvem.registrar_falha(ip)
             self._json(401, {"ok": False, "motivo": "token inválido"})
             return
         chave = rota[len("/api/app/v1"):].strip("/")
@@ -1225,7 +1226,8 @@ class Painel(nuvem.ManipuladorBase):
             return
         pessoa = app_api.validar(app_api.token_do_cabecalho(self.headers))
         if not pessoa:
-            nuvem.registrar_falha(ip)
+            if app_api.token_do_cabecalho(self.headers):
+                nuvem.registrar_falha(ip)
             self._json(401, {"ok": False, "motivo": "token inválido"})
             return
         try:
@@ -1272,7 +1274,8 @@ class Painel(nuvem.ManipuladorBase):
             return
         pessoa = app_api.validar(app_api.token_do_cabecalho(self.headers))
         if not pessoa:
-            nuvem.registrar_falha(ip)
+            if app_api.token_do_cabecalho(self.headers):
+                nuvem.registrar_falha(ip)
             self._json(401, {"ok": False, "motivo": "token inválido"})
             return
         try:
@@ -1300,7 +1303,8 @@ class Painel(nuvem.ManipuladorBase):
             return
         pessoa = app_api.validar(app_api.token_do_cabecalho(self.headers))
         if not pessoa:
-            nuvem.registrar_falha(ip)
+            if app_api.token_do_cabecalho(self.headers):
+                nuvem.registrar_falha(ip)
             self._json(401, {"ok": False, "motivo": "token inválido"})
             return
         try:
@@ -1328,7 +1332,8 @@ class Painel(nuvem.ManipuladorBase):
             return
         pessoa = app_api.validar(app_api.token_do_cabecalho(self.headers))
         if not pessoa:
-            nuvem.registrar_falha(ip)
+            if app_api.token_do_cabecalho(self.headers):
+                nuvem.registrar_falha(ip)
             self._json(401, {"ok": False, "motivo": "token inválido"})
             return
         try:
@@ -1382,7 +1387,8 @@ class Painel(nuvem.ManipuladorBase):
             return
         pessoa = app_api.validar(app_api.token_do_cabecalho(self.headers))
         if not pessoa:
-            nuvem.registrar_falha(ip)
+            if app_api.token_do_cabecalho(self.headers):
+                nuvem.registrar_falha(ip)
             self._json(401, {"ok": False, "motivo": "token inválido"})
             return
         try:
