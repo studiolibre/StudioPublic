@@ -67,6 +67,11 @@ final class Saude {
         for id in [HKCategoryTypeIdentifier.highHeartRateEvent, .lowHeartRateEvent, .irregularHeartRhythmEvent] {
             if let t = HKObjectType.categoryType(forIdentifier: id) { s.insert(t) }
         }
+        // Registro diário do app Saúde: sintomas, estado de ânimo (iOS 18), ciclo e medicamentos (iOS 26, com permissão por item).
+        for (id, _) in Saude.sintomasLidos { if let c = HKObjectType.categoryType(forIdentifier: id) { s.insert(c) } }
+        for (id, _) in Saude.cicloLido { if let c = HKObjectType.categoryType(forIdentifier: id) { s.insert(c) } }
+        if #available(iOS 18.0, *) { s.insert(HKObjectType.stateOfMindType()) }
+        if #available(iOS 26.0, *) { s.insert(HKObjectType.medicationDoseEventType()) }
         // Ficha de saúde do aparelho: sexo biológico, nascimento e tipo sanguíneo (usados no Perfil de saúde).
         for c in [HKCharacteristicTypeIdentifier.biologicalSex, .dateOfBirth, .bloodType] { if let t = HKObjectType.characteristicType(forIdentifier: c) { s.insert(t) } }
         return s
@@ -81,6 +86,10 @@ final class Saude {
     func pedirPermissao() async throws {
         guard disponivel else { throw ErroStudio.semSaude }
         try await loja.requestAuthorization(toShare: [], read: tiposLeitura)
+        if #available(iOS 26.0, *) {
+            // Medicamentos: o app Saúde pede a permissão medicamento por medicamento.
+            try? await loja.requestPerObjectReadAuthorization(for: HKObjectType.userAnnotatedMedicationType(), predicate: nil)
+        }
     }
 
     // MARK: Segundo plano
@@ -321,6 +330,143 @@ final class Saude {
         return saida
     }
 
+    // MARK: Registro diário (sintomas, ânimo, ciclo e medicamentos)
+
+    static let sintomasLidos: [(HKCategoryTypeIdentifier, String)] = [
+        ("Headache", "Dor de cabeça"), ("Fatigue", "Cansaço"), ("Fever", "Febre"), ("Chills", "Calafrios"), ("Dizziness", "Tontura"), ("Nausea", "Náusea"),
+        ("Vomiting", "Vômito"), ("Diarrhea", "Diarreia"), ("Constipation", "Prisão de ventre"), ("Coughing", "Tosse"), ("ShortnessOfBreath", "Falta de ar"),
+        ("SoreThroat", "Dor de garganta"), ("RunnyNose", "Nariz escorrendo"), ("SinusCongestion", "Nariz entupido"), ("Bloating", "Inchaço abdominal"),
+        ("AbdominalCramps", "Cólica abdominal"), ("Heartburn", "Azia"), ("LossOfSmell", "Perda de olfato"), ("LossOfTaste", "Perda de paladar"),
+        ("LowerBackPain", "Dor lombar"), ("GeneralizedBodyAche", "Dor no corpo"), ("ChestTightnessOrPain", "Dor ou aperto no peito"),
+        ("RapidPoundingOrFlutteringHeartbeat", "Coração acelerado ou palpitação"), ("SkippedHeartbeat", "Batimento falhando"), ("Fainting", "Desmaio"),
+        ("Wheezing", "Chiado no peito"), ("SleepChanges", "Alteração no sono"), ("MoodChanges", "Alteração de humor"), ("AppetiteChanges", "Alteração de apetite"),
+        ("HotFlashes", "Ondas de calor"), ("NightSweats", "Suor noturno"), ("Acne", "Acne"), ("DrySkin", "Pele seca"), ("HairLoss", "Queda de cabelo"),
+        ("MemoryLapse", "Lapso de memória"), ("PelvicPain", "Dor pélvica"), ("BreastPain", "Dor nas mamas"), ("BladderIncontinence", "Perda de urina"),
+    ].map { (HKCategoryTypeIdentifier(rawValue: "HKCategoryTypeIdentifier" + $0.0), $0.1) }
+
+    static let cicloLido: [(HKCategoryTypeIdentifier, String)] = [
+        (.menstrualFlow, "Fluxo menstrual"), (.intermenstrualBleeding, "Sangramento fora do período"),
+        (.cervicalMucusQuality, "Muco cervical"), (.ovulationTestResult, "Teste de ovulação"),
+    ]
+
+    private func amostras(_ tipo: HKSampleType, desde inicio: Date) async throws -> [HKSample] {
+        try await withCheckedThrowingContinuation { cont in
+            let p = HKQuery.predicateForSamples(withStart: inicio, end: Date(), options: [])
+            let q = HKSampleQuery(sampleType: tipo, predicate: p, limit: HKObjectQueryNoLimit, sortDescriptors: nil) { _, res, erro in
+                if let erro = erro { if Saude.semAutorizacao(erro) { cont.resume(returning: []) } else { cont.resume(throwing: erro) }; return }
+                cont.resume(returning: res ?? [])
+            }
+            loja.execute(q)
+        }
+    }
+
+    /// Sintomas, estado de ânimo, ciclo e medicamentos dos últimos dias, no formato do Health Auto Export (symptoms, stateOfMind, cycleTracking, medications).
+    /// Cada grupo é lido sozinho: um tipo sem permissão ou sem suporte no aparelho fica de fora e os demais seguem.
+    func registrosDiarios(dias: Int) async -> [String: [[String: Any]]] {
+        let inicio = Calendar.current.date(byAdding: .day, value: -(dias - 1), to: Calendar.current.startOfDay(for: Date()))!
+        var saida: [String: [[String: Any]]] = [:]
+
+        var sintomas: [[String: Any]] = []
+        for (id, nome) in Saude.sintomasLidos {
+            guard let tipo = HKObjectType.categoryType(forIdentifier: id), let lista = try? await amostras(tipo, desde: inicio) else { continue }
+            for a in lista {
+                guard let c = a as? HKCategorySample, c.value != HKCategoryValueSeverity.notPresent.rawValue else { continue }
+                let gravidade: String
+                switch c.value { case HKCategoryValueSeverity.mild.rawValue: gravidade = "Leve"; case HKCategoryValueSeverity.moderate.rawValue: gravidade = "Moderado"; case HKCategoryValueSeverity.severe.rawValue: gravidade = "Intenso"; default: gravidade = "" }
+                sintomas.append(["name": nome, "start": Formato.data(c.startDate), "end": Formato.data(c.endDate), "severity": gravidade])
+            }
+        }
+        if !sintomas.isEmpty { saida["symptoms"] = sintomas }
+
+        var ciclo: [[String: Any]] = []
+        for (id, nome) in Saude.cicloLido {
+            guard let tipo = HKObjectType.categoryType(forIdentifier: id), let lista = try? await amostras(tipo, desde: inicio) else { continue }
+            for a in lista {
+                guard let c = a as? HKCategorySample, let valor = Saude.valorDoCiclo(id, c.value) else { continue }
+                ciclo.append(["name": nome, "start": Formato.data(c.startDate), "value": valor])
+            }
+        }
+        if !ciclo.isEmpty { saida["cycleTracking"] = ciclo }
+
+        if #available(iOS 18.0, *), let lista = try? await amostras(HKObjectType.stateOfMindType(), desde: inicio) {
+            let humor: [[String: Any]] = lista.compactMap { a in
+                guard let m = a as? HKStateOfMind else { return nil }
+                return ["start": Formato.data(m.startDate), "kind": m.kind == .dailyMood ? "Humor do dia" : "Emoção do momento", "valence": (m.valence * 100).rounded() / 100,
+                        "valenceClassification": Saude.nomeDaValencia(m.valenceClassification),
+                        "labels": m.labels.map { Saude.nomeDoRotulo(String(describing: $0)) }, "associations": m.associations.map { Saude.nomeDoContexto(String(describing: $0)) }]
+            }
+            if !humor.isEmpty { saida["stateOfMind"] = humor }
+        }
+
+        if #available(iOS 26.0, *), let doses = await medicamentosTomados(desde: inicio), !doses.isEmpty { saida["medications"] = doses }
+        return saida
+    }
+
+    private static func valorDoCiclo(_ id: HKCategoryTypeIdentifier, _ v: Int) -> String? {
+        switch id {
+        case .menstrualFlow, .intermenstrualBleeding:
+            switch v { case 2: return "Leve"; case 3: return "Médio"; case 4: return "Intenso"; case 1: return "Não especificado"; default: return nil }
+        case .cervicalMucusQuality:
+            return ["Seco", "Pegajoso", "Cremoso", "Aquoso", "Clara de ovo"][safe: v - 1]
+        case .ovulationTestResult:
+            return ["Negativo", "Pico de hormônio luteinizante", "Indeterminado", "Pico de estrogênio"][safe: v - 1]
+        default: return nil
+        }
+    }
+
+    @available(iOS 18.0, *)
+    private static func nomeDaValencia(_ c: HKStateOfMind.ValenceClassification) -> String {
+        switch c {
+        case .veryUnpleasant: return "Muito desagradável"; case .unpleasant: return "Desagradável"; case .slightlyUnpleasant: return "Um pouco desagradável"
+        case .neutral: return "Neutro"; case .slightlyPleasant: return "Um pouco agradável"; case .pleasant: return "Agradável"; case .veryPleasant: return "Muito agradável"
+        @unknown default: return ""
+        }
+    }
+
+    private static let rotulos: [String: String] = ["amazed": "Admirado", "amused": "Divertido", "angry": "Com raiva", "annoyed": "Aborrecido", "anxious": "Ansioso", "ashamed": "Envergonhado",
+        "brave": "Corajoso", "calm": "Calmo", "content": "Contente", "disappointed": "Decepcionado", "discouraged": "Desanimado", "disgusted": "Com nojo", "drained": "Esgotado",
+        "embarrassed": "Constrangido", "excited": "Animado", "frustrated": "Frustrado", "grateful": "Grato", "guilty": "Culpado", "happy": "Feliz", "hopeful": "Esperançoso",
+        "hopeless": "Sem esperança", "indifferent": "Indiferente", "irritated": "Irritado", "jealous": "Com ciúme", "joyful": "Alegre", "lonely": "Sozinho", "overwhelmed": "Sobrecarregado",
+        "passionate": "Apaixonado", "peaceful": "Em paz", "proud": "Orgulhoso", "relieved": "Aliviado", "sad": "Triste", "scared": "Assustado", "stressed": "Estressado",
+        "surprised": "Surpreso", "worried": "Preocupado", "confident": "Confiante"]
+    private static let contextos: [String: String] = ["community": "Comunidade", "currentEvents": "Atualidades", "dating": "Encontros", "education": "Estudos", "family": "Família",
+        "fitness": "Exercício", "friends": "Amigos", "health": "Saúde", "hobbies": "Hobbies", "identity": "Identidade", "money": "Dinheiro", "partner": "Parceiro",
+        "selfCare": "Autocuidado", "spirituality": "Espiritualidade", "tasks": "Tarefas", "travel": "Viagem", "weather": "Clima", "work": "Trabalho"]
+    private static func nomeDoRotulo(_ s: String) -> String { rotulos[s] ?? s }
+    private static func nomeDoContexto(_ s: String) -> String { contextos[s] ?? s }
+
+    /// Medicamentos registrados no app Saúde (iOS 26): uma linha por dose tomada ou ignorada, com o nome dado pela pessoa ou o do medicamento.
+    @available(iOS 26.0, *)
+    private func medicamentosTomados(desde inicio: Date) async -> [[String: Any]]? {
+        guard let nomes = try? await nomesDeMedicamentos(), let lista = try? await amostras(HKObjectType.medicationDoseEventType(), desde: inicio) else { return nil }
+        return lista.compactMap { a in
+            guard let d = a as? HKMedicationDoseEvent else { return nil }
+            let situacao: String
+            switch d.logStatus {
+            case .taken: situacao = "Tomado"
+            case .skipped: situacao = "Ignorado"
+            default: return nil
+            }
+            var o: [String: Any] = ["displayText": nomes[d.medicationConceptIdentifier] ?? "Medicamento", "start": Formato.data(d.startDate), "status": situacao]
+            if let q = d.doseQuantity { o["dosage"] = q }
+            return o
+        }
+    }
+
+    @available(iOS 26.0, *)
+    private func nomesDeMedicamentos() async throws -> [HKHealthConceptIdentifier: String] {
+        try await withCheckedThrowingContinuation { cont in
+            let achados = Acumulador2()
+            let q = HKUserAnnotatedMedicationQuery(predicate: nil, limit: HKObjectQueryNoLimit) { _, resultado, concluido, erro in
+                if let erro = erro { if Saude.semAutorizacao(erro) { cont.resume(returning: [:]) } else { cont.resume(throwing: erro) }; return }
+                if let r = resultado { achados.nomes[r.medication.identifier] = (r.nickname?.isEmpty == false ? r.nickname : nil) ?? r.medication.displayText }
+                if concluido { cont.resume(returning: achados.nomes) }
+            }
+            loja.execute(q)
+        }
+    }
+    private final class Acumulador2: @unchecked Sendable { var nomes: [String: String] = [:] }
+
     private static func nomeDoTreino(_ t: HKWorkoutActivityType) -> String {
         switch t {
         case .running: return "Running"
@@ -488,4 +634,8 @@ enum ErroStudio: LocalizedError {
         case .semDados: return "Não há dados de saúde para coletar. Confira a permissão do app Saúde."
         }
     }
+}
+
+private extension Array {
+    subscript(safe i: Int) -> Element? { indices.contains(i) ? self[i] : nil }
 }

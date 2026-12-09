@@ -40,7 +40,9 @@ enum Envio {
             let treinos = (try? await Saude.compartilhado.treinos(dias: dias)) ?? []
             let ecgs = (try? await Saude.compartilhado.ecgs(dias: dias)) ?? []
             let avisosRelogio = (try? await Saude.compartilhado.avisosDoRelogio(dias: dias)) ?? []
+            let registros = await Saude.compartilhado.registrosDiarios(dias: dias)
             var conteudo: [String: Any] = ["metrics": metricas, "workouts": treinos]
+            for (chave, linhas) in registros where !linhas.isEmpty { conteudo[chave] = linhas }
             if !ecgs.isEmpty { conteudo["ecg"] = ecgs }
             if !avisosRelogio.isEmpty { conteudo["heartRateNotifications"] = avisosRelogio }
             let corpo = try JSONSerialization.data(withJSONObject: ["data": conteudo])

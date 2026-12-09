@@ -39,7 +39,7 @@ targets:
         NSCalendarsUsageDescription: O Studio Health cria no seu Calendário, no calendário Studio Events, as consultas e os prazos que você aceita adicionar.
         NSRemindersFullAccessUsageDescription: O Studio Health cria no app Lembretes, na lista Studio Events, os lembretes de acompanhamento que você aceita adicionar.
         NSRemindersUsageDescription: O Studio Health cria no app Lembretes, na lista Studio Events, os lembretes de acompanhamento que você aceita adicionar.
-        NSHealthShareUsageDescription: O Studio Health lê passos, energia, frequência cardíaca, variabilidade, respiração, oxigênio, glicose, pressão, temperatura, água, treinos e sono, e da ficha de saúde o sexo, o nascimento e o tipo sanguíneo, para coletar e montar o seu painel de saúde no Studio Health.
+        NSHealthShareUsageDescription: O Studio Health lê passos, energia, frequência cardíaca, variabilidade, respiração, oxigênio, glicose, pressão, temperatura, água, treinos, sono, eletrocardiograma, avisos de frequência cardíaca, sintomas, estado de ânimo, ciclo e medicamentos, e da ficha de saúde o sexo, o nascimento e o tipo sanguíneo, para coletar e montar o seu painel de saúde no Studio Health.
     entitlements:
       path: StudioLibre/StudioLibre.entitlements
       properties:
