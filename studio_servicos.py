@@ -270,6 +270,12 @@ def reconciliar_uma_vez() -> list:
 
 
 def iniciar_vigia() -> None:
+    try:
+        import studio_vigia_nuvem
+        studio_vigia_nuvem.sincronizar_em_segundo_plano()   # o vigia da Cloudflare recebe o token do aparelho do dono a cada subida
+    except Exception as ex:  # a cópia nunca pode atrasar nem derrubar o painel
+        sys.stderr.write(f"vigia na nuvem: {type(ex).__name__}\n")
+
     def laco():
         time.sleep(ESPERA_VIGIA_S)
         while True:

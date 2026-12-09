@@ -1,0 +1,15 @@
+{
+  // StudioLibre Status (vigia de fora de casa). Implantação: scripts/vigia_nuvem.sh implantar.
+  // O destino do e-mail (ALERTA_PARA) e a chave da Apple (APNS_KEY) são segredos e ficam só na Cloudflare; o script os envia sem imprimir.
+  "name": "studiolibre-vigia",
+  "main": "../vigia.js",
+  "compatibility_date": "2025-01-01",
+  "workers_dev": true,   // endereço próprio do Worker: o servidor copia por ele o token do aparelho (PUT /aparelhos, protegido por senha); abrir só mostra o estado
+  "triggers": { "crons": ["*/2 * * * *"] },
+  "vars": {
+    "ALERTA_DE": "vigia@studiolibre.io",
+    "AVISO_APP": "1"   // "0" desliga o aviso pelo app (o e-mail continua): scripts/vigia_nuvem.sh desligar
+  },
+  "kv_namespaces": [{ "binding": "ESTADO", "id": "84c3b5a9c5d44c778f06e79430ebe896" }],
+  "send_email": [{ "name": "EMAIL" }]
+}

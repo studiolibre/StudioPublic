@@ -71,7 +71,19 @@ def registrar(pessoa: str, token: str, ambiente: str = "producao", app: str = AP
         do_app = [x for x in d[pessoa] if x.get("app", APP_PADRAO) == app][-5:]
         d[pessoa] = [x for x in d[pessoa] if x.get("app", APP_PADRAO) != app] + do_app
         _gravar(d)
+    _copiar_para_o_vigia(pessoa)
     return True
+
+
+def _copiar_para_o_vigia(pessoa: str) -> None:
+    """O vigia da Cloudflare avisa o dono pelo app Controls mesmo com o Mac fora do ar: guarda uma cópia dos tokens do dono."""
+    if pessoa != pessoas.DONO:
+        return
+    try:
+        import studio_vigia_nuvem
+        studio_vigia_nuvem.sincronizar_em_segundo_plano()
+    except Exception:  # noqa: BLE001
+        pass
 
 
 def remover(pessoa: str, token: str) -> None:
@@ -83,6 +95,7 @@ def remover(pessoa: str, token: str) -> None:
             if not d[pessoa]:
                 del d[pessoa]
             _gravar(d)
+    _copiar_para_o_vigia(pessoa)
 
 
 def aparelhos(pessoa: str, app: str = None) -> list:
