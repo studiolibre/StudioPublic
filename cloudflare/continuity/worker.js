@@ -295,7 +295,12 @@ export class Continuidade extends DurableObject {
     if (this.pronto && !c.running) this.pronto = null;   // o contêiner caiu depois de pronto: sobe de novo em vez de reaproveitar a promessa antiga
     if (this.pronto) return this.pronto;   // requisições simultâneas compartilham a mesma subida
     this.pronto = (async () => {
+      const assinatura = JSON.stringify(this.segredos());
+      if (c.running && (await this.ctx.storage.get("assinatura")) !== assinatura) {   // segredos ou configuração mudaram numa implantação nova: recria o contêiner para valerem
+        try { await c.destroy(); } catch (e) { /* já parou */ }
+      }
       if (!c.running) {
+        await this.ctx.storage.put("assinatura", assinatura);
         c.start({ enableInternet: true, env: this.segredos() });   // imagem, tipo de instância e máximo vêm do wrangler.jsonc (política default)
         this.ctx.waitUntil(c.monitor().catch(() => {}).finally(() => { this.pronto = null; }));
       }

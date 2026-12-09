@@ -28,7 +28,7 @@ from pathlib import Path
 import studio_backup as backup
 
 PROJECT_DIR = Path(__file__).resolve().parent
-PADROES = ("db/*.db", "db/people/*/*.db", "finance/*.db", "db/avisos_config_*.json", "finance/avisos_config_*.json",
+PADROES = ("db/app_tokens.json", "db/*.db", "db/people/*/*.db", "finance/*.db", "db/avisos_config_*.json", "finance/avisos_config_*.json",
            # documentos de saúde já lidos ou em revisão (do dono e de cada pessoa); a caixa de entrada não entra: ainda será processada no Mac
            "health/archive/*", "health/review/*", "health/people/*/archive/*", "health/people/*/review/*")
 LIMITE_ARQUIVO = 25 * 1024 * 1024   # arquivo maior que isto fica só no Mac
