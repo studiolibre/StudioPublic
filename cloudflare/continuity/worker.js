@@ -286,6 +286,7 @@ export class Continuidade extends DurableObject {
     const e = {};
     for (const nome of SEGREDOS) { const v = seg(this.env, nome); if (v) e["STUDIO_" + nome] = v; }
     e.STUDIO_CONTINUIDADE_MODO = "1";
+    e.STUDIO_APP_API = "1";   // os apps continuam lendo pela API de leitura com o Mac fora (as escritas seguem recusadas)
     return e;
   }
 
