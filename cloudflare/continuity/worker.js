@@ -227,9 +227,9 @@ export async function coletaComFila(request, env, ctx, marcarFora) {
     } catch (e) { /* sem resposta: o Mac está fora */ }
     marcarFora();
   }
-  let guardado = false;
-  try { guardado = await dono(env).enfileirar(h, corpo); } catch (e) { /* sem fila */ }
-  if (!guardado) return paginaIndisponivel("A fila de envio está cheia ou indisponível.");
+  let guardado = false, motivo = "A fila de envio está cheia.";
+  try { guardado = await dono(env).enfileirar(h, corpo); } catch (e) { motivo = "A fila de envio não respondeu: " + String(e.message || e).slice(0, 160); }
+  if (!guardado) return paginaIndisponivel(motivo);
   return new Response(JSON.stringify({ ok: true, enfileirado: true }), { status: 202, headers: { "Content-Type": "application/json", "Cache-Control": "no-store" } });
 }
 
