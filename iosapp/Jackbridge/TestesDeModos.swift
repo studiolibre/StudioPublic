@@ -40,6 +40,27 @@ enum TestesDeModos {
     /// Matiz em duas partes: centenas e depois dezenas e unidades.
     private static func matiz(_ h: Int) -> [Int] { [h / 100, h % 100] }
 
+    /// Segunda rodada da vela: cada byte em 255 e pares de bytes como número de 2 bytes, para achar cor, velocidade e brilho.
+    static func mapaDaVela() -> [TesteDeModo] {
+        var t: [TesteDeModo] = []
+        func add(_ nome: String, _ bytes: [Int]) {
+            t.append(TesteDeModo(id: t.count + 1, grupo: "Vela", nome: nome, codigo: "candle_mode_data", valor: hex(bytes), espera: 20))
+        }
+        func base() -> [Int] { [1, 0, 0, 0, 0, 0, 0, 0, 0, 0] }
+        add("Vela, base, só ligada", base())
+        for i in 1...9 { var b = base(); b[i] = 255; add("Vela, byte \(i + 1) em 255", b) }
+        for (a, nome) in [(1, "2 e 3"), (3, "4 e 5"), (5, "6 e 7"), (7, "8 e 9")] {
+            for (v, rotulo) in [(120, "120"), (240, "240")] {
+                var b = base(); b[a] = (v >> 8) & 0xff; b[a + 1] = v & 0xff
+                add("Vela, bytes \(nome) valendo \(rotulo)", b)
+            }
+        }
+        add("Vela, todos em 255", [1] + Array(repeating: 255, count: 9))
+        add("Vela, todos em 25", [1] + Array(repeating: 25, count: 9))
+        add("Vela, base, só ligada, de novo", base())
+        return t
+    }
+
     static func lista(inicio: Int = 2, fim: Int = 6) -> [TesteDeModo] {
         var t: [TesteDeModo] = []
         func add(_ grupo: String, _ nome: String, _ codigo: String, _ valor: String, espera: Int = 6) {
@@ -137,6 +158,11 @@ struct TestesDeModosView: View {
                 }.botaoStudio(.principal)
                 Text("Executa todos os testes em sequência, em cerca de 35 minutos, e fala cada teste e o resultado. Deixe o iPhone parado, com a câmera de trás voltada para a lâmpada, e a tela pode ficar para baixo. No fim, volte aqui e copie o registro.")
                     .foregroundColor(Cor.suave)
+                Button("Mapear a vela, segunda rodada") {
+                    if !sequencia { executar(TestesDeModos.mapaDaVela(), nome: "Mapa da vela") }
+                }
+                .botaoStudio(.secundario)
+                .disabled(sequencia)
                 Button("Repetir só a vela e o último teste") {
                     if !sequencia { executar(pendentes(), nome: "Repetição dos pendentes") }
                 }

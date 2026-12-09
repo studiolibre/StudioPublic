@@ -4,6 +4,7 @@ Registro dos recursos do StudioLibre, do mais recente ao mais antigo. Cada recur
 
 ## 2026-12-08
 
+- Studio Jackbridge (iPhone): segunda rodada de testes do efeito de vela no diagnóstico da lâmpada.
 - Studio Jackbridge (iPhone): registro de diagnóstico da entrada na conta Xiaomi, com cópia do texto.
 - Studio Jackbridge (iPhone): Intensidade das luzes coloridas com nome de suave a intensa; mensagens de lista vazia sem nome de empresa.
 - Studio Jackbridge (iPhone): Temperatura e Intensidade da lâmpada falam no mesmo padrão (nome e valor) e o botão de ligar diz só o estado.
