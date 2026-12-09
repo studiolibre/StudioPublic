@@ -196,7 +196,8 @@ def publicar_tokens(raiz: Path = PROJECT_DIR, env=None, post=None, buscar=None) 
         vistos = set(ler(vistos_arq).get("hashes", []))
         agora_nuvem = {h for h, r in reg.items() if isinstance(r, dict) and r.get("nuvem")}
         revogar = sorted(vistos - agora_nuvem)   # estavam aqui e sumiram: o Mac os revogou
-        tokens = {h: {k: r.get(k, "") for k in ("pessoa", "quem", "email", "papel", "nome")} for h, r in reg.items() if isinstance(r, dict) and r.get("servico") == "controls"}
+        tokens = {h: {**{k: r.get(k, "") for k in ("pessoa", "quem", "email", "papel", "nome")}, "servico": r.get("servico", "health")}
+                  for h, r in reg.items() if isinstance(r, dict) and r.get("servico", "health") in ("controls", "health")}
         corpo = json.dumps({"tokens": tokens, "revogar": revogar}).encode("utf-8")
         if post is not None:
             post(url, corpo, senha)

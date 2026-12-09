@@ -144,7 +144,7 @@ _d = Path(_tf.mkdtemp()); (_d / "db").mkdir()
 _vistos = []
 os.environ["STUDIO_DB_DIR"] = str(_d / "db")
 _r = hc.publicar_tokens(_d, {"STUDIO_CONTINUIDADE_SENHA": "s"}, post=lambda u, b, s: _vistos.append((u, json.loads(b), s)), buscar=lambda u, s: {"ok": True, "tokens": {}, "revogados": []})
-confere("publica só os hashes do Controls, sem data de criação, com a senha", _r["ok"] and list(_vistos[0][1]["tokens"]) == ["h1"] and "criado" not in _vistos[0][1]["tokens"]["h1"] and _vistos[0][2] == "s" and _vistos[0][0].endswith("/api/app/v1/nuvem/tokens"))
+confere("publica os hashes do Controls e do Health com o serviço, sem data de criação, com a senha", _r["ok"] and sorted(_vistos[0][1]["tokens"]) == ["h1", "h2"] and _vistos[0][1]["tokens"]["h1"]["servico"] == "controls" and _vistos[0][1]["tokens"]["h2"]["servico"] == "health" and "criado" not in _vistos[0][1]["tokens"]["h1"] and _vistos[0][2] == "s" and _vistos[0][0].endswith("/api/app/v1/nuvem/tokens"))
 confere("sem senha não publica", not hc.publicar_tokens(_d, {})["ok"])
 
 # Aparelhos criados pela nuvem: o Mac passa a aceitá-los (só o hash) e avisa a nuvem quando um é revogado aqui.

@@ -6,6 +6,8 @@ const dir = fs.mkdtempSync(path.join(os.tmpdir(), "continuity-"));
 const fonte = fs.readFileSync(new URL("./continuity/worker.js", import.meta.url), "utf8")
   .replace('import { DurableObject } from "cloudflare:workers";', "class DurableObject { constructor(ctx, env) { this.ctx = ctx; } }");
 fs.writeFileSync(path.join(dir, "worker.mjs"), fonte);
+fs.writeFileSync(path.join(dir, "saude_diaria.js"), fs.readFileSync(new URL("./continuity/saude_diaria.js", import.meta.url), "utf8"));
+fs.writeFileSync(path.join(dir, "package.json"), '{"type":"module"}');
 const W = await import(path.join(dir, "worker.mjs"));
 let falhas = 0;
 const confere = (n, ok, d = "") => { console.log((ok ? "OK    " : "FALHA ") + n + (ok || !d ? "" : "  -> " + d)); if (!ok) falhas++; };
@@ -215,7 +217,7 @@ confere("avisos: sem token explica o que falta", (await W.avisosCloudflare({}, r
   confere("Controls sem hashes publicados: 503 (nunca 401, para o app não apagar o login)", r.status === 503 && (await r.json()).ok === false);
   r = await W.default.fetch(new Request("https://controls.x.tech/api/app/v1/nuvem/tokens", { method: "POST", headers: { "X-Studio-Senha": "errada" }, body: "{}" }), E, ctx);
   confere("publicar hashes com senha errada é recusado", r.status === 403);
-  r = await W.default.fetch(new Request("https://controls.x.tech/api/app/v1/nuvem/tokens", { method: "POST", headers: { "X-Studio-Senha": "segredo-da-continuidade" }, body: JSON.stringify({ tokens: { [hash]: { pessoa: "dono", papel: "dono", quem: "Murilo", email: "a@b.c" } } }) }), E, ctx);
+  r = await W.default.fetch(new Request("https://controls.x.tech/api/app/v1/nuvem/tokens", { method: "POST", headers: { "X-Studio-Senha": "segredo-da-continuidade" }, body: JSON.stringify({ tokens: { [hash]: { pessoa: "dono", servico: "controls", papel: "dono", quem: "Murilo", email: "a@b.c" } } }) }), E, ctx);
   confere("publicar hashes com a senha certa grava", r.status === 200 && (await r.json()).tokens === 1);
   r = await W.default.fetch(app("conta"), E, ctx);
   let j = await r.json();
@@ -291,6 +293,34 @@ confere("avisos: sem token explica o que falta", (await W.avisosCloudflare({}, r
   macLanca = false; W.reiniciarMemoria();
   r = await W.default.fetch(await comAccess("dono@x.tech"), { ...E, TOKENS_NUVEM: "0" }, ctx);
   const tx0 = await r.text(); confere("TOKENS_NUVEM=0 devolve a entrada ao Mac", tx0 === "do mac", r.status + " " + tx0.slice(0, 80));
+}
+// Fase 3a: a coleta do Health é gravada no D1 pela nuvem (token de Health conhecido), em paralelo ao Mac.
+{
+  const mem = new Map();
+  const st = { async list({ prefix }) { return new Map([...mem].filter(([k]) => k.startsWith(prefix))); }, async put(k, v) { if (typeof k === "object") for (const [a, b] of Object.entries(k)) mem.set(a, b); else mem.set(k, v); },
+    async get(k) { return mem.get(k); }, async delete(k) { mem.delete(k); } };
+  const co = new W.Continuidade({ storage: st, waitUntil() {}, container: {} }, {});
+  const tk = "sa_" + "h".repeat(40), tkC = "sa_" + "c".repeat(40);
+  const hx = async (t) => [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(t)))].map((b) => b.toString(16).padStart(2, "0")).join("");
+  const diaria = new Map();
+  const db = { prepare(sql) { return { sql, a: [], bind(...x) { this.a = x; return this; }, async all() { return { results: [] }; }, async run() { return {}; } }; },
+    async batch(cs) { for (const c of cs) if (c.sql.startsWith("INSERT INTO saude_diaria")) diaria.set(c.a.slice(0, 3).join("|"), c.a[3]); return []; } };
+  const E = { CONTINUIDADE: "1", ROTAS: JSON.stringify({ "health.x.tech": 8013 }), COLETA_HOST: "health.x.tech", SAUDE_D1: "1", SAUDE: db, STUDIO_CONTINUIDADE_SENHA: "segredo-da-continuidade", PAINEL: "controls.x.tech", CONTAINER: { idFromName: (n) => n, get: () => co } };
+  await W.default.fetch(new Request("https://controls.x.tech/api/app/v1/nuvem/tokens", { method: "POST", headers: { "X-Studio-Senha": "segredo-da-continuidade" }, body: JSON.stringify({ tokens: { [await hx(tk)]: { pessoa: "ana", servico: "health" }, [await hx(tkC)]: { pessoa: "dono", servico: "controls", papel: "dono" } } }) }), { ...E, TOKENS_NUVEM: "0" }, ctx);
+  const corpo = JSON.stringify({ data: { metrics: [{ name: "step_count", units: "count", data: [{ date: "2026-12-08 08:00:00 -0300", qty: 900 }] }] } });
+  const coleta = (t) => new Request("https://health.x.tech/api/app/v1/coletar", { method: "POST", headers: { Authorization: "Bearer " + t, "Content-Type": "application/json" }, body: corpo });
+  macLanca = true; W.reiniciarMemoria();
+  let r = await W.default.fetch(coleta(tk), E, ctx), j = await r.json();
+  confere("com o Mac fora: enfileira para o Mac e grava na nuvem (202 com registros)", r.status === 202 && j.enfileirado === true && j.nuvem === 1 && diaria.get("ana|2026-12-08|passos") === 900, JSON.stringify(j));
+  r = await W.default.fetch(coleta(tkC), E, ctx); j = await r.json();
+  confere("token de Controls não grava saúde", r.status === 202 && j.nuvem === undefined && diaria.size === 1);
+  r = await W.default.fetch(coleta("sa_" + "z".repeat(40)), E, ctx); j = await r.json();
+  confere("token desconhecido não grava", j.nuvem === undefined && diaria.size === 1);
+  r = await W.default.fetch(coleta(tk), { ...E, SAUDE_D1: "0" }, ctx); j = await r.json();
+  confere("SAUDE_D1=0 desliga a gravação na nuvem", j.nuvem === undefined);
+  macLanca = false; W.reiniciarMemoria();
+  r = await W.default.fetch(coleta(tk), E, ctx);
+  confere("com o Mac no ar a resposta é a dele e a nuvem também recebe", (await r.text()) === "do mac" && diaria.get("ana|2026-12-08|passos") === 900);
 }
 console.log(falhas ? `${falhas} falha(s)` : "Tudo certo.");
 process.exit(falhas ? 1 : 0);

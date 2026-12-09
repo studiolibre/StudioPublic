@@ -1,0 +1,338 @@
+{
+ "payload": {
+  "data": {
+   "metrics": [
+    {
+     "name": "step_count",
+     "units": "count",
+     "data": [
+      {
+       "date": "2026-12-08 07:00:00 -0300",
+       "qty": 1200
+      },
+      {
+       "date": "2026-12-08 08:00:00 -0300",
+       "qty": 800
+      },
+      {
+       "date": "2026-12-08 08:00:00 -0300",
+       "qty": 300
+      }
+     ]
+    },
+    {
+     "name": "active_energy",
+     "units": "kJ",
+     "data": [
+      {
+       "date": "2026-12-08 09:00:00 -0300",
+       "qty": 418.4
+      }
+     ]
+    },
+    {
+     "name": "resting_heart_rate",
+     "units": "bpm",
+     "data": [
+      {
+       "date": "2026-12-08",
+       "qty": 58
+      }
+     ]
+    },
+    {
+     "name": "heart_rate_variability",
+     "units": "ms",
+     "data": [
+      {
+       "date": "2026-12-08",
+       "qty": 42.5
+      },
+      {
+       "date": "2026-12-08",
+       "qty": 47.5
+      }
+     ]
+    },
+    {
+     "name": "blood_oxygen_saturation",
+     "units": "%",
+     "data": [
+      {
+       "date": "2026-12-08 03:10:00 -0300",
+       "qty": 0.96,
+       "Min": 0.93
+      }
+     ]
+    },
+    {
+     "name": "blood_glucose",
+     "units": "mmol/L",
+     "data": [
+      {
+       "date": "2026-12-08 10:00:00 -0300",
+       "qty": 5.0
+      },
+      {
+       "date": "2026-12-08 12:00:00 -0300",
+       "qty": 4.0
+      }
+     ]
+    },
+    {
+     "name": "sleep_analysis",
+     "units": "hr",
+     "data": [
+      {
+       "sleepEnd": "2026-12-08 06:30:00 -0300",
+       "totalSleep": 7.5,
+       "deep": 1.2,
+       "rem": 1.8,
+       "awake": 0.4,
+       "awakeCount": 3,
+       "asleepStart": "2026-12-07 23:40:00 -0300"
+      }
+     ]
+    },
+    {
+     "name": "blood_pressure",
+     "units": "mmHg",
+     "data": [
+      {
+       "date": "2026-12-08 09:00:00 -0300",
+       "systolic": 120,
+       "diastolic": 80
+      }
+     ]
+    },
+    {
+     "name": "body_temperature",
+     "units": "degF",
+     "data": [
+      {
+       "date": "2026-12-08 09:00:00 -0300",
+       "qty": 98.6
+      }
+     ]
+    },
+    {
+     "name": "environmental_audio_exposure",
+     "units": "dBASPL",
+     "data": [
+      {
+       "date": "2026-12-08 10:00:00 -0300",
+       "qty": 70
+      },
+      {
+       "date": "2026-12-08 14:00:00 -0300",
+       "qty": 85
+      }
+     ]
+    },
+    {
+     "name": "dietary_water",
+     "units": "mL",
+     "data": [
+      {
+       "date": "2026-12-08 10:00:00 -0300",
+       "qty": 300
+      },
+      {
+       "date": "2026-12-08 15:00:00 -0300",
+       "qty": 250
+      }
+     ]
+    },
+    {
+     "name": "heart_rate",
+     "units": "bpm",
+     "data": [
+      {
+       "date": "2026-12-08 10:00:00 -0300",
+       "Avg": 70
+      }
+     ]
+    }
+   ]
+  }
+ },
+ "esperado": [
+  {
+   "dia": "2026-12-08",
+   "metrica": "energia",
+   "valor": 100.0,
+   "unidade": "kcal"
+  },
+  {
+   "dia": "2026-12-08",
+   "metrica": "fc_repouso",
+   "valor": 58.0,
+   "unidade": "bpm"
+  },
+  {
+   "dia": "2026-12-08",
+   "metrica": "glicose",
+   "valor": 81.1,
+   "unidade": "mg/dL"
+  },
+  {
+   "dia": "2026-12-08",
+   "metrica": "glicose_min",
+   "valor": 72.0,
+   "unidade": "mg/dL"
+  },
+  {
+   "dia": "2026-12-08",
+   "metrica": "hrv",
+   "valor": 45.0,
+   "unidade": "ms"
+  },
+  {
+   "dia": "2026-12-08",
+   "metrica": "passos",
+   "valor": 2300.0,
+   "unidade": "count"
+  },
+  {
+   "dia": "2026-12-08",
+   "metrica": "ruido_pico_hora",
+   "valor": 840,
+   "unidade": ""
+  },
+  {
+   "dia": "2026-12-08",
+   "metrica": "sono_acordado",
+   "valor": 24.0,
+   "unidade": "min"
+  },
+  {
+   "dia": "2026-12-08",
+   "metrica": "sono_despertares",
+   "valor": 3.0,
+   "unidade": "count"
+  },
+  {
+   "dia": "2026-12-08",
+   "metrica": "sono_inicio",
+   "valor": 700,
+   "unidade": "min"
+  },
+  {
+   "dia": "2026-12-08",
+   "metrica": "sono_profundo",
+   "valor": 72.0,
+   "unidade": "min"
+  },
+  {
+   "dia": "2026-12-08",
+   "metrica": "sono_rem",
+   "valor": 108.0,
+   "unidade": "min"
+  },
+  {
+   "dia": "2026-12-08",
+   "metrica": "sono_total",
+   "valor": 450.0,
+   "unidade": "min"
+  },
+  {
+   "dia": "2026-12-08",
+   "metrica": "spo2",
+   "valor": 96.0,
+   "unidade": "%"
+  },
+  {
+   "dia": "2026-12-08",
+   "metrica": "spo2_min",
+   "valor": 93.0,
+   "unidade": "%"
+  },
+  {
+   "dia": "2026-12-08",
+   "metrica": "spo2_min_hora",
+   "valor": 190,
+   "unidade": ""
+  },
+  {
+   "dia": "2026-12-08",
+   "metrica": "x:body_temperature",
+   "valor": 37.0,
+   "unidade": "°C"
+  },
+  {
+   "dia": "2026-12-08",
+   "metrica": "x:dietary_water",
+   "valor": 550.0,
+   "unidade": "mL"
+  },
+  {
+   "dia": "2026-12-08",
+   "metrica": "x:environmental_audio_exposure",
+   "valor": 77.5,
+   "unidade": "dBASPL"
+  },
+  {
+   "dia": "2026-12-08",
+   "metrica": "x:pressao_diastolica",
+   "valor": 80.0,
+   "unidade": "mmHg"
+  },
+  {
+   "dia": "2026-12-08",
+   "metrica": "x:pressao_sistolica",
+   "valor": 120.0,
+   "unidade": "mmHg"
+  }
+ ],
+ "payload2": {
+  "data": {
+   "metrics": [
+    {
+     "name": "step_count",
+     "units": "count",
+     "data": [
+      {
+       "date": "2026-12-08 08:00:00 -0300",
+       "qty": 500
+      },
+      {
+       "date": "2026-12-08 09:00:00 -0300",
+       "qty": 700
+      }
+     ]
+    }
+   ]
+  }
+ },
+ "esperado2": [
+  {
+   "dia": "2026-12-08",
+   "metrica": "passos",
+   "valor": 3000.0,
+   "unidade": "count"
+  }
+ ],
+ "memoria_final": {
+  "2026-12-08|energia": {
+   "h": {
+    "09": 99.99999999999999
+   },
+   "dia": 0.0
+  },
+  "2026-12-08|passos": {
+   "h": {
+    "07": 1200.0,
+    "08": 1100.0,
+    "09": 700.0
+   },
+   "dia": 0.0
+  },
+  "2026-12-08|x:dietary_water": {
+   "h": {
+    "10": 300.0,
+    "15": 250.0
+   },
+   "dia": 0.0
+  }
+ }
+}

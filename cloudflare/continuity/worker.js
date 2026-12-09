@@ -9,6 +9,7 @@
 //   CONTAINER      Durable Object com o contêiner (classe Continuidade).
 //   Segredos repassados ao contêiner (wrangler secret put, lidos do .env por scripts/continuidade_nuvem.sh): ver SEGREDOS.
 import { DurableObject } from "cloudflare:workers";
+import { ingerir as ingerirSaude } from "./saude_diaria.js";
 
 const FALHAS_DO_MAC = new Set([502, 503, 504, 520, 521, 522, 523, 524, 525, 526, 530]);   // o que a Cloudflare devolve com o túnel fora
 const ESPERA_MAC_MS = 4000;          // quanto esperar o Mac antes de considerar que caiu
@@ -286,10 +287,24 @@ async function painel(request, env, macNoAr) {
   return paginaPainel(await estadoNuvem(env), macNoAr, await consumoMes(env, buscar), await avisosCloudflare(env, buscar));
 }
 
+// Grava a coleta do app no D1 (SAUDE_D1=1 e binding SAUDE) quando o token é de um aparelho do Health conhecido na nuvem. Devolve quantos registros ou null.
+export async function gravarSaudeNaNuvem(request, env, corpo) {
+  if (env.SAUDE_D1 !== "1" || !env.SAUDE) return null;
+  try {
+    const m = (request.headers.get("Authorization") || "").match(/^Bearer\s+(sa_[A-Za-z0-9_-]{20,})$/);
+    const reg = m ? await dono(env).tokenSaude(await sha256hex(m[1])) : null;
+    if (!reg) return null;
+    const dado = JSON.parse(corpo);
+    if (!dado || typeof dado !== "object" || Array.isArray(dado)) return null;
+    return await ingerirSaude(env.SAUDE, String(reg.pessoa || "dono"), dado);
+  } catch (e) { console.log("saúde na nuvem: " + String(e.message || e).slice(0, 160)); return null; }
+}
+
 // Coleta do app: repassa ao Mac; se ele não responde, guarda o envio e responde 202 (o app o considera entregue, o Mac valida o token ao receber).
 export async function coletaComFila(request, env, ctx, marcarFora) {
   const corpo = await request.clone().text();
   if (!corpo || corpo.length > FILA.corpo) return fetch(request);
+  const gravados = await gravarSaudeNaNuvem(request, env, corpo);   // dados na nuvem (D1) antes de qualquer repasse ao Mac
   const h = {};
   for (const n of ["content-type", "authorization"]) if (request.headers.get(n)) h[n] = request.headers.get(n);
   if (Date.now() >= foraAte) {
@@ -302,7 +317,7 @@ export async function coletaComFila(request, env, ctx, marcarFora) {
   let guardado = false, motivo = "A fila de envio está cheia.";
   try { guardado = await dono(env).enfileirar(h, corpo); } catch (e) { motivo = "A fila de envio não respondeu: " + String(e.message || e).slice(0, 160); }
   if (!guardado) return paginaIndisponivel(motivo);
-  return new Response(JSON.stringify({ ok: true, enfileirado: true }), { status: 202, headers: { "Content-Type": "application/json", "Cache-Control": "no-store" } });
+  return new Response(JSON.stringify({ ok: true, enfileirado: true, ...(gravados !== null ? { nuvem: gravados } : {}) }), { status: 202, headers: { "Content-Type": "application/json", "Cache-Control": "no-store" } });
 }
 
 export async function viaContainer(original, env, ctx) {
@@ -442,7 +457,8 @@ export class Continuidade extends DurableObject {
     rev.add(hash);
     await this.ctx.storage.put({ tokens_controls: tokens, tokens_revogados: [...rev].slice(-200) });
   }
-  async tokenControls(hash) { const t = (await this.ctx.storage.get("tokens_controls")) || {}; return t[hash] || null; }
+  async tokenControls(hash) { const t = (await this.ctx.storage.get("tokens_controls")) || {}; return t[hash] && t[hash].servico === "controls" ? t[hash] : null; }
+  async tokenSaude(hash) { const t = (await this.ctx.storage.get("tokens_controls")) || {}; return t[hash] && t[hash].servico === "health" ? t[hash] : null; }
   async definirPausa(valor) { await this.ctx.storage.put("pausa", !!valor); }
   async estadoNuvem() {
     const m = await this.ctx.storage.get(["contato", "pausa", "copia"]);
