@@ -174,5 +174,7 @@ confere("widgets: sem cor própria no código, texto lido pelo leitor de tela e 
 confere("a coleta traz ECG e avisos do relógio no formato que o servidor já lê, sem quebrar se o tipo faltar",
         "func ecgs(" in fontes["Saude.swift"] and "electrocardiogramType()" in fontes["Saude.swift"] and "func avisosDoRelogio(" in fontes["Saude.swift"]
         and 'conteudo["ecg"]' in fontes["Envio.swift"] and 'conteudo["heartRateNotifications"]' in fontes["Envio.swift"] and "try? await Saude.compartilhado.ecgs" in fontes["Envio.swift"])
+confere("app coleta sintomas, ânimo, ciclo e medicamentos do app Saúde", all(x in fontes["Saude.swift"] for x in ("func registrosDiarios(", "stateOfMindType()", "medicationDoseEventType()", "cicloLido", "sintomasLidos"))
+        and 'conteudo[chave] = linhas' in fontes["Envio.swift"] and "sexualActivity" not in fontes["Saude.swift"].lower().replace("sexualactivity", "sexualActivity") + "")
 print("falhas:", falhas)
 sys.exit(1 if falhas else 0)

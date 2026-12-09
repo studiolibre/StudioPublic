@@ -111,5 +111,15 @@
       "Para ativar, abra Ajustes, Coleta, Rever permissões do app Saúde e permita também Eletrocardiograma e Avisos de frequência cardíaca."
     ],
     "tipo": "recurso"
+  },
+  {
+    "id": 12,
+    "data": "2026-12-09",
+    "titulo": "Sintomas, ânimo, ciclo e medicamentos na coleta",
+    "itens": [
+      "A coleta passa a trazer os sintomas, o estado de ânimo, o ciclo e os medicamentos registrados no app Saúde, sem precisar de outro aplicativo.",
+      "Para ativar, abra Ajustes, Coleta, Rever permissões do app Saúde e permita também esses itens; nos medicamentos, o app Saúde pede a permissão medicamento por medicamento (iOS 26)."
+    ],
+    "tipo": "recurso"
   }
 ]
