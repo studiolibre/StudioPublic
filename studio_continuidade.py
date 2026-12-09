@@ -142,6 +142,29 @@ def enviar(raiz: Path = PROJECT_DIR, env=None, cliente=None, agora=None) -> dict
     return resultado
 
 
+def puxar_tokens(env=None, buscar=None) -> dict:
+    """Traz da nuvem os aparelhos do Controls criados lá (só hashes) e passa a aceitá-los. Rápido (5 s), para uso na validação de um token desconhecido."""
+    e = os.environ if env is None else env
+    senha = e.get("STUDIO_CONTINUIDADE_SENHA", "")
+    if not senha:
+        return {"ok": False, "erro": "falta STUDIO_CONTINUIDADE_SENHA"}
+    url = f"https://{e.get('STUDIO_CONTINUIDADE_PAINEL', 'controls.studiolibre.io')}/api/app/v1/nuvem/tokens"
+    try:
+        if buscar is None:
+            import urllib.request
+
+            def buscar(u, s_):
+                rq = urllib.request.Request(u, headers={"X-Studio-Senha": s_, "User-Agent": "StudioLibre"})
+                return json.loads(urllib.request.urlopen(rq, timeout=5).read().decode("utf-8"))
+        d = buscar(url, senha) or {}
+        if not d.get("ok"):
+            return {"ok": False, "erro": "resposta da nuvem recusada"}
+        import studio_app_api as app_api
+        return {"ok": True, **app_api.sincronizar_da_nuvem(d.get("tokens") or {}, d.get("revogados") or [])}
+    except Exception as ex:  # noqa: BLE001
+        return {"ok": False, "erro": str(ex)[:160]}
+
+
 def publicar_tokens(raiz: Path = PROJECT_DIR, env=None, post=None, buscar=None) -> dict:
     """Sincroniza com o Worker os aparelhos do Controls: traz os criados pela nuvem (só hashes; o Mac passa a aceitá-los) e envia os do Mac.
     Vai com a senha da continuidade. Aparelho criado pela nuvem e revogado no Mac é avisado à nuvem. Devolve {ok} ou {ok: False, erro}."""

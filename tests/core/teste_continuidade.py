@@ -162,5 +162,12 @@ _r = hc.publicar_tokens(_d, {"STUDIO_CONTINUIDADE_SENHA": "s"}, post=lambda u, b
 confere("a revogação é avisada uma vez só", _vistos[-1][1]["revogar"] == [])
 confere("falha ao falar com a nuvem devolve erro sem quebrar", not hc.publicar_tokens(_d, {"STUDIO_CONTINUIDADE_SENHA": "s"}, buscar=lambda u, s: (_ for _ in ()).throw(OSError("sem rede")))["ok"])
 
+# Token do Controls desconhecido: o Mac consulta a nuvem antes de recusar.
+import studio_app_api as _aa
+_t = "sa_" + "m" * 40
+_h2 = _aa._hash(_t)
+_r = hc.puxar_tokens({"STUDIO_CONTINUIDADE_SENHA": "s"}, buscar=lambda u, s_: {"ok": True, "tokens": {_h2: {"pessoa": "dono", "servico": "controls", "papel": "dono"}}, "revogados": []})
+confere("puxar_tokens aceita o aparelho novo da nuvem", _r["ok"] and _r["novos"] == 1 and _aa.registro(_t, "controls") is not None, _r)
+confere("sem senha, puxar_tokens não consulta", not hc.puxar_tokens({})["ok"])
 print("\nFALHAS:", falhas)
 sys.exit(1 if falhas else 0)

@@ -69,9 +69,27 @@ def registro(token: str, servico: str = "health"):
     if not (16 <= len(token) <= 200):
         return None
     reg = _ler().get(_hash(token))
+    if not reg and servico == "controls" and token.startswith("sa_") and _puxar_da_nuvem():
+        reg = _ler().get(_hash(token))   # aparelho criado pela nuvem há pouco
     if not reg or reg.get("servico", "health") != servico:
         return None
     return reg
+
+
+_ULTIMA_PUXADA = [0.0]
+
+
+def _puxar_da_nuvem() -> bool:
+    """Token do Controls desconhecido aqui: consulta a nuvem (no máximo a cada 10 s) antes de recusar. True se algo novo entrou."""
+    if not os.environ.get("STUDIO_CONTINUIDADE_SENHA") or time.time() - _ULTIMA_PUXADA[0] < 10:
+        return False
+    _ULTIMA_PUXADA[0] = time.time()
+    try:
+        import studio_continuidade as cont
+        r = cont.puxar_tokens()
+        return bool(r.get("ok") and r.get("novos"))
+    except Exception:  # noqa: BLE001 - sem rede, vale a recusa normal
+        return False
 
 
 def validar(token: str, servico: str = "health"):
