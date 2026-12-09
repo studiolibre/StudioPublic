@@ -171,5 +171,8 @@ yml = (RAIZ / "iosapp/project.yml").read_text(encoding="utf-8")
 confere("widgets do Painel de Saúde: pequeno, médio e grande, dados do servidor e token do mesmo Keychain do app",
         all(x in wid for x in (".systemSmall", ".systemMedium", ".systemLarge", "/api/app/v1/widget", "token-painel", "Cor.")) and "StudioWidgets" in yml and "io.studiolibre.studio.widgets" in yml and "keychain-access-groups" in yml)
 confere("widgets: sem cor própria no código, texto lido pelo leitor de tela e fundo do iOS 17", "Color(red" not in wid and ".accessibilityLabel(" in wid and "containerBackground" in wid)
+confere("a coleta traz ECG e avisos do relógio no formato que o servidor já lê, sem quebrar se o tipo faltar",
+        "func ecgs(" in fontes["Saude.swift"] and "electrocardiogramType()" in fontes["Saude.swift"] and "func avisosDoRelogio(" in fontes["Saude.swift"]
+        and 'conteudo["ecg"]' in fontes["Envio.swift"] and 'conteudo["heartRateNotifications"]' in fontes["Envio.swift"] and "try? await Saude.compartilhado.ecgs" in fontes["Envio.swift"])
 print("falhas:", falhas)
 sys.exit(1 if falhas else 0)

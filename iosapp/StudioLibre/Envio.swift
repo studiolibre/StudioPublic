@@ -38,7 +38,12 @@ enum Envio {
             let metricas = try await Saude.compartilhado.metricas(dias: dias)
             guard !metricas.isEmpty else { throw ErroStudio.semDados }
             let treinos = (try? await Saude.compartilhado.treinos(dias: dias)) ?? []
-            let corpo = try JSONSerialization.data(withJSONObject: ["data": ["metrics": metricas, "workouts": treinos]])
+            let ecgs = (try? await Saude.compartilhado.ecgs(dias: dias)) ?? []
+            let avisosRelogio = (try? await Saude.compartilhado.avisosDoRelogio(dias: dias)) ?? []
+            var conteudo: [String: Any] = ["metrics": metricas, "workouts": treinos]
+            if !ecgs.isEmpty { conteudo["ecg"] = ecgs }
+            if !avisosRelogio.isEmpty { conteudo["heartRateNotifications"] = avisosRelogio }
+            let corpo = try JSONSerialization.data(withJSONObject: ["data": conteudo])
             var pedido = URLRequest(url: url, timeoutInterval: 30)
             pedido.httpMethod = "POST"
             pedido.setValue("application/json", forHTTPHeaderField: "Content-Type")

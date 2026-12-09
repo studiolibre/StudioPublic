@@ -62,6 +62,11 @@ final class Saude {
         s.insert(freqCardiaca)
         s.insert(sono)
         s.insert(HKObjectType.workoutType())
+        // ECG do Apple Watch e avisos de frequência cardíaca do relógio (tipos que só existem em aparelhos e versões compatíveis).
+        s.insert(HKObjectType.electrocardiogramType())
+        for id in [HKCategoryTypeIdentifier.highHeartRateEvent, .lowHeartRateEvent, .irregularHeartRhythmEvent] {
+            if let t = HKObjectType.categoryType(forIdentifier: id) { s.insert(t) }
+        }
         // Ficha de saúde do aparelho: sexo biológico, nascimento e tipo sanguíneo (usados no Perfil de saúde).
         for c in [HKCharacteristicTypeIdentifier.biologicalSex, .dateOfBirth, .bloodType] { if let t = HKObjectType.characteristicType(forIdentifier: c) { s.insert(t) } }
         return s
@@ -215,6 +220,105 @@ final class Saude {
             }
             return o
         }
+    }
+
+    /// Acumulador simples para os dados que a consulta do ECG entrega aos poucos.
+    private final class Acumulador: @unchecked Sendable { var valores: [Double] = [] }
+
+    /// Eletrocardiogramas do Apple Watch dos últimos dias, no mesmo formato que o StudioLibre já lê (tensão em microvolts).
+    /// No máximo os 20 mais recentes, para o envio não ficar grande demais.
+    func ecgs(dias: Int) async throws -> [[String: Any]] {
+        let cal = Calendar.current
+        let inicio = cal.date(byAdding: .day, value: -(dias - 1), to: cal.startOfDay(for: Date()))!
+        let lista: [HKElectrocardiogram] = try await withCheckedThrowingContinuation { cont in
+            let p = HKQuery.predicateForSamples(withStart: inicio, end: Date(), options: [])
+            let ordem = [NSSortDescriptor(key: HKSampleSortIdentifierStartDate, ascending: false)]
+            let q = HKSampleQuery(sampleType: HKObjectType.electrocardiogramType(), predicate: p, limit: 20, sortDescriptors: ordem) { _, res, erro in
+                if let erro = erro { if Saude.semAutorizacao(erro) { cont.resume(returning: []) } else { cont.resume(throwing: erro) }; return }
+                cont.resume(returning: (res as? [HKElectrocardiogram]) ?? [])
+            }
+            loja.execute(q)
+        }
+        let bpm = HKUnit.count().unitDivided(by: .minute())
+        var saida: [[String: Any]] = []
+        for e in lista {
+            guard let tensoes = try? await tensoes(de: e), !tensoes.isEmpty else { continue }   // um ECG ilegível não derruba os demais
+            var o: [String: Any] = [
+                "start": Formato.data(e.startDate),
+                "classification": Saude.classificacaoDoECG(e.classification),
+                "voltageMeasurements": tensoes.map { ["voltage": $0] },
+                "numberOfVoltageMeasurements": e.numberOfVoltageMeasurements,
+                "source": "Apple Watch",
+            ]
+            if let f = e.samplingFrequency?.doubleValue(for: HKUnit.hertz()) { o["samplingFrequency"] = f }
+            if let m = e.averageHeartRate?.doubleValue(for: bpm) { o["averageHeartRate"] = m.rounded() }
+            saida.append(o)
+        }
+        return saida
+    }
+
+    private func tensoes(de e: HKElectrocardiogram) async throws -> [Double] {
+        let micro = HKUnit.voltUnit(with: .micro)
+        return try await withCheckedThrowingContinuation { cont in
+            let acc = Acumulador()
+            let q = HKElectrocardiogramQuery(e) { _, resultado in
+                switch resultado {
+                case .measurement(let m):
+                    if let v = m.quantity(for: .appleWatchSimilarToLeadI)?.doubleValue(for: micro) { acc.valores.append(v) }
+                case .done:
+                    cont.resume(returning: acc.valores)
+                case .error(let erro):
+                    cont.resume(throwing: erro)
+                @unknown default:
+                    cont.resume(returning: acc.valores)
+                }
+            }
+            loja.execute(q)
+        }
+    }
+
+    /// Mesmo vocabulário em inglês do Health Auto Export, que o servidor traduz.
+    private static func classificacaoDoECG(_ c: HKElectrocardiogram.Classification) -> String {
+        switch c {
+        case .sinusRhythm: return "Sinus Rhythm"
+        case .atrialFibrillation: return "Atrial Fibrillation"
+        case .inconclusiveLowHeartRate: return "Inconclusive Low Heart Rate"
+        case .inconclusiveHighHeartRate: return "Inconclusive High Heart Rate"
+        case .inconclusivePoorReading: return "Inconclusive Poor Reading"
+        case .inconclusiveOther: return "Inconclusive"
+        case .unrecognized: return "Unrecognized"
+        default: return "Not Set"
+        }
+    }
+
+    /// Avisos do relógio (frequência alta, baixa ou ritmo irregular) dos últimos dias.
+    func avisosDoRelogio(dias: Int) async throws -> [[String: Any]] {
+        let cal = Calendar.current
+        let inicio = cal.date(byAdding: .day, value: -(dias - 1), to: cal.startOfDay(for: Date()))!
+        let tipos: [(HKCategoryTypeIdentifier, String)] = [
+            (.highHeartRateEvent, "high_heart_rate_notification"),
+            (.lowHeartRateEvent, "low_heart_rate_notification"),
+            (.irregularHeartRhythmEvent, "irregular_rhythm_notification"),
+        ]
+        let bpm = HKUnit.count().unitDivided(by: .minute())
+        var saida: [[String: Any]] = []
+        for (id, nome) in tipos {
+            guard let tipo = HKObjectType.categoryType(forIdentifier: id) else { continue }
+            let amostras: [HKSample] = try await withCheckedThrowingContinuation { cont in
+                let p = HKQuery.predicateForSamples(withStart: inicio, end: Date(), options: [])
+                let q = HKSampleQuery(sampleType: tipo, predicate: p, limit: HKObjectQueryNoLimit, sortDescriptors: nil) { _, res, erro in
+                    if let erro = erro { if Saude.semAutorizacao(erro) { cont.resume(returning: []) } else { cont.resume(throwing: erro) }; return }
+                    cont.resume(returning: res ?? [])
+                }
+                loja.execute(q)
+            }
+            for a in amostras {
+                var o: [String: Any] = ["heartNotification": nome, "start": Formato.data(a.startDate), "end": Formato.data(a.endDate)]
+                if let limite = (a.metadata?[HKMetadataKeyHeartRateEventThreshold] as? HKQuantity)?.doubleValue(for: bpm) { o["threshold"] = limite }
+                saida.append(o)
+            }
+        }
+        return saida
     }
 
     private static func nomeDoTreino(_ t: HKWorkoutActivityType) -> String {

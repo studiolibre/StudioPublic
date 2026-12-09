@@ -101,5 +101,15 @@
       "Depois de um período sem conexão com o servidor, a próxima coleta traz de volta os dias que ficaram sem envio, até 30 dias."
     ],
     "tipo": "correcao"
+  },
+  {
+    "id": 11,
+    "data": "2026-12-09",
+    "titulo": "ECG e avisos do relógio na coleta",
+    "itens": [
+      "A coleta passa a trazer os eletrocardiogramas do Apple Watch e os avisos de frequência cardíaca alta, baixa e ritmo irregular, sem precisar de outro aplicativo.",
+      "Para ativar, abra Ajustes, Coleta, Rever permissões do app Saúde e permita também Eletrocardiograma e Avisos de frequência cardíaca."
+    ],
+    "tipo": "recurso"
   }
 ]

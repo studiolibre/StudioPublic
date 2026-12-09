@@ -4,6 +4,7 @@ Registro dos recursos do StudioLibre, do mais recente ao mais antigo. Cada recur
 
 ## 2026-12-09
 
+- Studio Health (iPhone): a coleta passa a trazer os eletrocardiogramas do Apple Watch e os avisos de frequência cardíaca alta, baixa e ritmo irregular, sem precisar de outro aplicativo. Para ativar, permita também esses dados em Ajustes, Coleta, Rever permissões do app Saúde.
 - Studio Health, Account e Controls: a conferência de disponibilidade feita de fora de casa deixou de bloquear temporariamente os aparelhos por excesso de tentativas; só token errado conta como tentativa.
 - Continuidade na nuvem: o histórico de métricas diárias de saúde de cada pessoa pode ser levado ao banco da nuvem, em lotes e sem duplicar dados.
 - Studio Controls: a entrada de um aparelho novo, a troca do código por acesso e a saída passam a ser feitas pela nuvem, sem depender do servidor principal. Aparelhos criados na nuvem são aceitos também pelo servidor principal.
