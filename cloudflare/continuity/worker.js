@@ -290,8 +290,9 @@ export class Continuidade extends DurableObject {
   }
 
   iniciar() {
-    if (this.pronto) return this.pronto;   // requisições simultâneas compartilham a mesma subida
     const c = this.ctx.container;
+    if (this.pronto && !c.running) this.pronto = null;   // o contêiner caiu depois de pronto: sobe de novo em vez de reaproveitar a promessa antiga
+    if (this.pronto) return this.pronto;   // requisições simultâneas compartilham a mesma subida
     this.pronto = (async () => {
       if (!c.running) {
         c.start({ enableInternet: true, env: this.segredos() });   // imagem, tipo de instância e máximo vêm do wrangler.jsonc (política default)
@@ -322,6 +323,7 @@ export class Continuidade extends DurableObject {
     const porta = JSON.parse(this.env.ROTAS || "{}")[url.hostname];
     if (!porta) return new Response("Site desconhecido", { status: 404 });
     await this.iniciar();
+    if (!this.ctx.container.running) { this.pronto = null; await this.iniciar(); }
     // O contêiner só aceita HTTP (sem TLS): refaz o pedido com o esquema http e o mesmo host, para o site ver o endereço que a pessoa usou.
     const interno = new Request(`http://${url.host}${url.pathname}${url.search}`, request);
     interno.headers.set("X-Forwarded-Proto", "https");
