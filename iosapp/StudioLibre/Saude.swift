@@ -465,7 +465,8 @@ final class Saude {
             loja.execute(q)
         }
     }
-    private final class Acumulador2: @unchecked Sendable { var nomes: [String: String] = [:] }
+    @available(iOS 26.0, *)
+    private final class Acumulador2: @unchecked Sendable { var nomes: [HKHealthConceptIdentifier: String] = [:] }
 
     private static func nomeDoTreino(_ t: HKWorkoutActivityType) -> String {
         switch t {
