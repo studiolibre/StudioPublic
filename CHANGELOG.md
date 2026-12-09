@@ -4,6 +4,7 @@ Registro dos recursos do StudioLibre, do mais recente ao mais antigo. Cada recur
 
 ## 2026-12-09
 
+- Studio Health: os relatórios de Hoje, Tendências, Sono, Atividade, Recuperação, Coração e Treinos e o widget passam a poder ser calculados na nuvem, com os mesmos textos e regras do servidor principal, e a responder mesmo com o servidor fora do ar.
 - Studio Health: eletrocardiogramas, treinos, avisos do relógio e eventos recebidos na coleta passam a ser gravados na hora e também guardados na nuvem; se a gravação falhar, a coleta informa o erro em vez de parecer concluída.
 - Studio Health (iPhone): a coleta passa a trazer os eletrocardiogramas do Apple Watch e os avisos de frequência cardíaca alta, baixa e ritmo irregular, sem precisar de outro aplicativo. Para ativar, permita também esses dados em Ajustes, Coleta, Rever permissões do app Saúde.
 - Studio Health, Account e Controls: a conferência de disponibilidade feita de fora de casa deixou de bloquear temporariamente os aparelhos por excesso de tentativas; só token errado conta como tentativa.

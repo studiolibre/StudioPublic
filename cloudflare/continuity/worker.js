@@ -11,6 +11,7 @@
 import { DurableObject } from "cloudflare:workers";
 import { ingerir as ingerirSaude, migrar as migrarSaude } from "./saude_diaria.js";
 import { ingerir as ingerirHae, migrar as migrarHae } from "./saude_hae.js";
+import { CHAVES_NUVEM, responder as responderSaude } from "./saude_relatorios.js";
 
 const FALHAS_DO_MAC = new Set([502, 503, 504, 520, 521, 522, 523, 524, 525, 526, 530]);   // o que a Cloudflare devolve com o túnel fora
 const ESPERA_MAC_MS = 4000;          // quanto esperar o Mac antes de considerar que caiu
@@ -304,6 +305,22 @@ export async function gravarSaudeNaNuvem(request, env, corpo) {
   } catch (e) { console.log("saúde na nuvem: " + String(e.message || e).slice(0, 160)); return null; }
 }
 
+// Leitura do Health pela nuvem: hoje, tendências, sono, atividade, recuperação, coração, treinos e widget, calculados do D1 com as mesmas regras do Mac.
+// SAUDE_LEITURA=1: a nuvem responde primeiro; senão só responde quando o Mac não responde. Chave de outro assunto ou token desconhecido: null (segue o fluxo normal).
+export async function lerSaudeNuvem(request, env, url) {
+  if (env.SAUDE_D1 !== "1" || !env.SAUDE || request.method !== "GET") return null;
+  const chave = url.pathname.replace(/^\/api\/app\/v1\//, "");
+  if (chave === url.pathname || !CHAVES_NUVEM.has(chave)) return null;
+  try {
+    const m = (request.headers.get("Authorization") || "").match(/^Bearer\s+(sa_[A-Za-z0-9_-]{20,})$/);
+    const reg = m ? await dono(env).tokenSaude(await sha256hex(m[1])) : null;
+    if (!reg) return null;
+    const d = parseInt(url.searchParams.get("dias") || "30", 10);
+    const r = await responderSaude(env.SAUDE, String(reg.pessoa || "dono"), chave, Number.isFinite(d) ? d : 30);
+    return r ? new Response(JSON.stringify(r), { status: 200, headers: { "Content-Type": "application/json", "Cache-Control": "no-store", "X-Studio-Fonte": "nuvem" } }) : null;
+  } catch (e) { console.log("leitura de saúde na nuvem: " + String(e.message || e).slice(0, 160)); return null; }
+}
+
 // Coleta do app: repassa ao Mac; se ele não responde, guarda o envio e responde 202 (o app o considera entregue, o Mac valida o token ao receber).
 export async function coletaComFila(request, env, ctx, marcarFora) {
   const corpo = await request.clone().text();
@@ -384,6 +401,7 @@ export default {
     }
     if (ePainel && request.method === "POST") return fetch(request);   // o resto é do Controls do Mac
     if (eDados && request.method === "POST" && url.pathname === ROTA_COLETA && tokenDeApp(request) && !request.headers.get("X-Studio-Reenvio")) return coletaComFila(request, env, ctx, () => { foraAte = Date.now() + PAUSA_SONDA_MS; });
+    if (eDados && env.SAUDE_LEITURA === "1") { const r = await lerSaudeNuvem(request, env, url); if (r) return r; }   // a nuvem responde primeiro
     if (!ePainel || request.method === "GET" || request.method === "HEAD") {
       if (Date.now() >= foraAte) {
         try {
@@ -408,6 +426,7 @@ export default {
       const buscar = env.BUSCAR || fetch;
       return controlsSemMac(original, env, await estadoNuvem(env), await consumoMes(env, buscar), await avisosCloudflare(env, buscar));
     }
+    if (eDados) { const r = await lerSaudeNuvem(request, env, url); if (r) return r; }   // Mac fora: a leitura do Health vem do D1
     if (ePainel) return painel(original, env, false);
     if (eFora) return paginaForaDoAr(fora[host], (await estadoNuvem(env)).contato, Object.keys(rotas));
     return viaContainer(original, env, ctx);

@@ -8,6 +8,7 @@ const fonte = fs.readFileSync(new URL("./continuity/worker.js", import.meta.url)
 fs.writeFileSync(path.join(dir, "worker.mjs"), fonte);
 fs.writeFileSync(path.join(dir, "saude_diaria.js"), fs.readFileSync(new URL("./continuity/saude_diaria.js", import.meta.url), "utf8"));
 fs.writeFileSync(path.join(dir, "saude_hae.js"), fs.readFileSync(new URL("./continuity/saude_hae.js", import.meta.url), "utf8"));
+fs.writeFileSync(path.join(dir, "saude_relatorios.js"), fs.readFileSync(new URL("./continuity/saude_relatorios.js", import.meta.url), "utf8"));
 fs.writeFileSync(path.join(dir, "package.json"), '{"type":"module"}');
 const W = await import(path.join(dir, "worker.mjs"));
 let falhas = 0;
@@ -322,6 +323,24 @@ confere("avisos: sem token explica o que falta", (await W.avisosCloudflare({}, r
   macLanca = false; W.reiniciarMemoria();
   r = await W.default.fetch(coleta(tk), E, ctx);
   confere("com o Mac no ar a resposta é a dele e a nuvem também recebe", (await r.text()) === "do mac" && diaria.get("ana|2026-12-08|passos") === 900);
+  // Fase 3b: leitura do Health pela nuvem (relatórios e widget calculados do D1).
+  const leitura = (chave, t2 = tk) => new Request("https://health.x.tech/api/app/v1/" + chave, { method: "GET", headers: { Authorization: "Bearer " + t2 } });
+  macLanca = true; W.reiniciarMemoria();
+  r = await W.default.fetch(leitura("sono?dias=30"), E, ctx); j = await r.json();
+  confere("Mac fora: o relatório de sono vem da nuvem", r.status === 200 && j.ok && j.chave === "sono" && j.titulo === "Sono" && r.headers.get("X-Studio-Fonte") === "nuvem", r.status + " " + JSON.stringify(j).slice(0, 200));
+  r = await W.default.fetch(leitura("widget"), E, ctx); j = await r.json();
+  confere("Mac fora: o widget vem da nuvem", j.ok && j.noite.length === 7 && j.dia_atual.length === 3 && !!j.gerado);
+  r = await W.default.fetch(leitura("sono", tkC), E, ctx);
+  confere("token de Controls não lê saúde pela nuvem", r.headers.get("X-Studio-Fonte") !== "nuvem");
+  r = await W.default.fetch(leitura("semana"), E, ctx);
+  confere("relatório que a nuvem não calcula não é respondido por ela", r.headers.get("X-Studio-Fonte") !== "nuvem");
+  r = await W.default.fetch(leitura("sono"), { ...E, SAUDE_D1: "0" }, ctx);
+  confere("SAUDE_D1=0 desliga a leitura pela nuvem", r.headers.get("X-Studio-Fonte") !== "nuvem");
+  macLanca = false; W.reiniciarMemoria();
+  r = await W.default.fetch(leitura("sono"), E, ctx);
+  confere("Mac no ar e SAUDE_LEITURA=0: a resposta é a do Mac", (await r.text()) === "do mac");
+  r = await W.default.fetch(leitura("sono"), { ...E, SAUDE_LEITURA: "1" }, ctx); j = await r.json();
+  confere("SAUDE_LEITURA=1: a nuvem responde primeiro, mesmo com o Mac no ar", j.ok && r.headers.get("X-Studio-Fonte") === "nuvem");
   // Migração do histórico: protegida por senha, grava em lotes e valida a pessoa.
   const horasD1 = new Map(), diaria2 = new Map();
   const db2 = { prepare(sql) { return { sql, a: [], bind(...x) { this.a = x; return this; } }; },

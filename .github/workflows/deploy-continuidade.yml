@@ -44,7 +44,10 @@ jobs:
         with:
           node-version: 22
       - name: Testar o Worker
-        run: node cloudflare/teste_continuity.mjs
+        run: |
+          node cloudflare/teste_continuity.mjs
+          node --no-warnings cloudflare/teste_saude_hae.mjs
+          node --no-warnings cloudflare/teste_saude_relatorios.mjs
       - name: Conferir os limites de gasto (regra do projeto)
         env:
           TOKEN: ${{ secrets.STUDIO_CF_LEITURA_TOKEN || secrets.HEIMDALL_CF_LEITURA_TOKEN }}
