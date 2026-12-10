@@ -513,5 +513,17 @@
       "Se o aspirador mudar de endereço na rede, o app o procura de novo e atualiza sozinho, também com a tela do aspirador aberta, sem a pessoa precisar fazer nada."
     ],
     "tipo": "correcao"
+  },
+  {
+    "id": 56,
+    "data": "2026-12-10",
+    "titulo": "Aspirador: relógio, não perturbe e idioma do mapa",
+    "itens": [
+      "Em Mais ajustes: o app confere o fuso do relógio do aspirador e o acerta para o do iPhone, para que o não perturbe e as agendas sigam a sua hora.",
+      "Não perturbe com horário de início e fim, e idioma do mapa, ajustáveis pelo app.",
+      "Peças de manutenção mostram também as horas restantes.",
+      "Localizar desliga o sinal sonoro sozinho depois de alguns segundos."
+    ],
+    "tipo": "recurso"
   }
 ]

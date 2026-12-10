@@ -32,7 +32,8 @@ extension Xiaomi {
     static let estadosDoAspirador: [Int: String] = [0: "Dormindo", 1: "Em espera", 2: "Pausado", 3: "Voltando à base", 4: "Carregando", 5: "Limpando", 6: "Aspirando e passando pano", 7: "Passando pano", 8: "Atualizando", 9: "Mapeando", 10: "Carga completa"]
 
     /// Peças de desgaste: serviço, nome e a propriedade de vida útil em porcentagem.
-    static let pecasDoAspirador: [(siid: Int, nome: String, piidVida: Int)] = [(15, "Filtro", 1), (16, "Escova principal", 2), (17, "Escova lateral", 2), (18, "Pano de limpeza", 1)]
+    static let pecasDoAspirador: [(siid: Int, nome: String, piidVida: Int, piidHoras: Int)] = [(15, "Filtro", 1, 2), (16, "Escova principal", 2, 1), (17, "Escova lateral", 2, 1), (18, "Pano de limpeza", 1, 2)]
+    static let idiomasDoMapa: [(String, String)] = [("pt_BR", "Português do Brasil"), ("en_US", "Inglês"), ("zh_CN", "Chinês")]
 
     private func inteiro(_ v: Any?) -> Int? { (v as? NSNumber)?.intValue }
 
@@ -119,6 +120,14 @@ extension Xiaomi {
         catch { aviso = descrever(error, a); UIAccessibility.post(notification: .announcement, argument: aviso); return false }
     }
 
+    /// Define o horário de não perturbe (ação do serviço 12); o fuso precisa ser o mesmo que o aspirador usa.
+    func salvarNaoPerturbe(_ a: AspiradorXiaomi, ativo: Bool, inicio: (Int, Int), fim: (Int, Int), fuso: Int?) async -> Bool {
+        var entradas: [[String: Any]] = [["piid": 1, "value": ativo ? 1 : 0], ["piid": 2, "value": inicio.0], ["piid": 3, "value": inicio.1], ["piid": 4, "value": fim.0], ["piid": 5, "value": fim.1]]
+        if let f = fuso { entradas.append(["piid": 6, "value": f]) }
+        do { _ = try await executarAcaoMiot(a, siid: 12, aiid: 1, entradas: entradas); return true }
+        catch { aviso = descrever(error, a); UIAccessibility.post(notification: .announcement, argument: aviso); return false }
+    }
+
     /// Inicia a limpeza só dos cômodos escolhidos (serviço de limpeza, ação "selecionar cômodos").
     func limpar(comodos ids: [Int], em a: AspiradorXiaomi) async -> Bool {
         do {
@@ -141,6 +150,16 @@ final class ControleDoAspirador: ObservableObject {
     @Published var buscandoComodos = true
     @Published var resultado = ""
     private var falhasSeguidas = 0
+    private var alarmeConferido = false
+    @Published var idiomaDoMapa = ""
+    @Published var naoPerturbeCarregado = false
+    @Published var naoPerturbeAtivo = false
+    @Published var naoPerturbeInicio = Date()
+    @Published var naoPerturbeFim = Date()
+
+    /// Diferença entre o fuso guardado no aspirador (segundos, com o sinal invertido: -28800 é UTC+8) e o do iPhone.
+    var fusoDoIPhone: Int { -TimeZone.current.secondsFromGMT() }
+    var fusoDiferente: Bool { if let f = valores["7.20"] { return f != fusoDoIPhone } else { return false } }
 
     init(_ a: AspiradorXiaomi, _ x: Xiaomi) { aspirador = a; xiaomi = x }
 
@@ -171,9 +190,9 @@ final class ControleDoAspirador: ObservableObject {
     func atualizar(completo: Bool = false) async {
         var ids: [(Int, Int)] = [(2, 1), (3, 1)]
         if completo || !carregou {
-            ids += [(4, 2), (10, 2), (10, 3), (14, 2)]
+            ids += [(4, 1), (4, 2), (10, 2), (10, 3), (7, 20), (7, 21), (12, 1), (12, 2), (12, 3), (12, 4), (12, 5)]
             ids += Xiaomi.ajustesDeLimpeza.map { ($0.siid, $0.piid) }
-            ids += Xiaomi.pecasDoAspirador.map { ($0.siid, $0.piidVida) }
+            ids += Xiaomi.pecasDoAspirador.flatMap { [($0.siid, $0.piidVida), ($0.siid, $0.piidHoras)] }
         }
         let lidos = await xiaomi.lerPropriedades(aspirador, ids)
         if lidos.isEmpty {
@@ -184,7 +203,20 @@ final class ControleDoAspirador: ObservableObject {
         }
         falhasSeguidas = 0
         for (k, v) in lidos { if !(v is String), let n = (v as? NSNumber)?.intValue { valores[k] = n } }
-        if let t = lidos["14.2"] as? String { voz = t }
+        if let t = lidos["7.21"] as? String { idiomaDoMapa = t }
+        if !naoPerturbeCarregado, let ativo = valores["12.1"], let h1 = valores["12.2"], let m1 = valores["12.3"], let h2 = valores["12.4"], let m2 = valores["12.5"] {
+            let c = Calendar.current
+            naoPerturbeAtivo = ativo == 1
+            naoPerturbeInicio = c.date(bySettingHour: h1, minute: m1, second: 0, of: Date()) ?? Date()
+            naoPerturbeFim = c.date(bySettingHour: h2, minute: m2, second: 0, of: Date()) ?? Date()
+            naoPerturbeCarregado = true
+        }
+        // O alarme é um sinal sonoro que não deve ficar ligado: um teste de Localizar anterior pode tê-lo deixado assim.
+        if !alarmeConferido, valores["4.1"] == 1, estado != nil {
+            alarmeConferido = true
+            _ = await xiaomi.gravar(aspirador, siid: 4, piid: 1, valor: false)
+            valores["4.1"] = 0
+        }
         carregou = true
     }
 
@@ -217,7 +249,33 @@ final class ControleDoAspirador: ObservableObject {
     }
     func pausar() async { await xiaomi.executar(.pausar, em: aspirador); await depoisDeAgir() }
     func voltar() async { await xiaomi.executar(.voltar, em: aspirador); await depoisDeAgir() }
-    func localizar() async { await xiaomi.executar(.localizar, em: aspirador) }
+    func localizar() async {
+        await xiaomi.executar(.localizar, em: aspirador)
+        // Desliga o alarme depois de alguns segundos para o sinal não ficar preso.
+        try? await Task.sleep(nanoseconds: 5_000_000_000)
+        _ = await xiaomi.gravar(aspirador, siid: 4, piid: 1, valor: false)
+    }
+
+    func acertarFuso() async {
+        guard await xiaomi.gravar(aspirador, siid: 7, piid: 20, valor: fusoDoIPhone) else { return }
+        let novo = await xiaomi.lerPropriedades(aspirador, [(7, 20)])["7.20"] as? NSNumber
+        if let n = novo?.intValue { valores["7.20"] = n }
+        aviso(valores["7.20"] == fusoDoIPhone ? "O relógio do aspirador foi acertado para o fuso do iPhone." : "O aspirador aceitou o comando, mas manteve o fuso anterior.")
+    }
+
+    func salvarNaoPerturbe() async {
+        let c = Calendar.current
+        let i = c.dateComponents([.hour, .minute], from: naoPerturbeInicio), f = c.dateComponents([.hour, .minute], from: naoPerturbeFim)
+        if await xiaomi.salvarNaoPerturbe(aspirador, ativo: naoPerturbeAtivo, inicio: (i.hour ?? 0, i.minute ?? 0), fim: (f.hour ?? 0, f.minute ?? 0), fuso: valores["7.20"]) {
+            aviso(naoPerturbeAtivo ? "Não perturbe salvo." : "Não perturbe desligado.")
+        }
+    }
+
+    func definirIdiomaDoMapa(_ novo: String) async {
+        let antes = idiomaDoMapa
+        idiomaDoMapa = novo
+        if await xiaomi.gravar(aspirador, siid: 7, piid: 21, valor: novo) { aviso("Idioma do mapa alterado.") } else { idiomaDoMapa = antes }
+    }
 
     func mapear() async {
         if await xiaomi.mapear(aspirador) { aviso("Mapeamento iniciado. O aspirador vai percorrer a casa; quando voltar à base, os cômodos aparecem na escolha de onde limpar.") }
@@ -294,6 +352,30 @@ struct AspiradorXiaomiView: View {
                     if c.valores[Xiaomi.ajusteDeVolume.chave] != nil { SeletorDeAjuste(c: c, aj: Xiaomi.ajusteDeVolume) }
                 }.grupoStudio()
             }
+            if c.valores["7.20"] != nil {
+                Section("Relógio do aspirador") {
+                    if c.fusoDiferente {
+                        Text("O relógio do aspirador está em outro fuso horário. O não perturbe e as agendas seguem o relógio dele.").foregroundColor(Cor.suave)
+                        Button("Acertar o fuso do aspirador") { Task { await c.acertarFuso() } }.botaoStudio(.principal).listRowBackground(Color.clear)
+                    } else { Text("O fuso do aspirador é o mesmo do iPhone.").foregroundColor(Cor.suave) }
+                }.grupoStudio()
+            }
+            if c.naoPerturbeCarregado {
+                Section("Não perturbe") {
+                    Toggle("Não perturbe", isOn: $c.naoPerturbeAtivo).foregroundColor(Cor.texto)
+                    DatePicker("Das", selection: $c.naoPerturbeInicio, displayedComponents: .hourAndMinute).foregroundColor(Cor.texto)
+                    DatePicker("Até", selection: $c.naoPerturbeFim, displayedComponents: .hourAndMinute).foregroundColor(Cor.texto)
+                    Button("Salvar não perturbe") { Task { await c.salvarNaoPerturbe() } }.botaoStudio(.secundario).listRowBackground(Color.clear)
+                }.grupoStudio()
+            }
+            if !c.idiomaDoMapa.isEmpty {
+                Section("Idioma do mapa") {
+                    Picker("Idioma dos nomes no mapa", selection: Binding(get: { c.idiomaDoMapa }, set: { novo in Task { await c.definirIdiomaDoMapa(novo) } })) {
+                        if !Xiaomi.idiomasDoMapa.contains(where: { $0.0 == c.idiomaDoMapa }) { Text(c.idiomaDoMapa).tag(c.idiomaDoMapa) }
+                        ForEach(Xiaomi.idiomasDoMapa, id: \.0) { Text($0.1).tag($0.0) }
+                    }.pickerStyle(.menu).foregroundColor(Cor.texto)
+                }.grupoStudio()
+            }
             Section("Aspirador") {
                 Button("Localizar o aspirador") { Task { await c.localizar() } }.botaoStudio(.secundario).listRowBackground(Color.clear)
                 if !c.voz.isEmpty { Text("Voz instalada: \(c.voz)").foregroundColor(Cor.texto) }
@@ -321,7 +403,10 @@ struct AspiradorXiaomiView: View {
             let pecas = Xiaomi.pecasDoAspirador.filter { c.valores["\($0.siid).\($0.piidVida)"] != nil }
             if !pecas.isEmpty {
                 Section("Desgaste das peças") {
-                    ForEach(pecas, id: \.siid) { p in Text("\(p.nome): \(c.valores["\(p.siid).\(p.piidVida)"] ?? 0) por cento de vida útil").foregroundColor(Cor.texto) }
+                    ForEach(pecas, id: \.siid) { p in
+                        let horas = c.valores["\(p.siid).\(p.piidHoras)"].map { ", cerca de \($0) horas restantes" } ?? ""
+                        Text("\(p.nome): \(c.valores["\(p.siid).\(p.piidVida)"] ?? 0) por cento de vida útil\(horas)").foregroundColor(Cor.texto)
+                    }
                 }.grupoStudio()
             }
         }

@@ -2,6 +2,10 @@
 
 Registro dos recursos do StudioLibre, do mais recente ao mais antigo. Cada recurso novo ganha um bloco "## AAAA-MM-DD - título" com itens iniciados por hífen, acima dos anteriores. As páginas do site são geradas deste arquivo.
 
+## 2026-12-10 - Jackbridge: relógio, não perturbe e idioma do mapa do aspirador
+- Fuso do relógio do aspirador conferido e acertado pelo app; não perturbe e idioma do mapa editáveis.
+- Peças de manutenção mostram as horas restantes; Localizar desliga o sinal sonoro sozinho.
+
 ## 2026-12-10 - Jackbridge: tela principal do aspirador
 - Modo, sucção, vazão de água e onde limpar na tela principal; botões de pausar, continuar e voltar à base só quando o estado pede.
 - Mapear a casa oferecido na própria tela quando não há mapa; demais ajustes em Mais ajustes.
