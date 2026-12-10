@@ -2,6 +2,11 @@
 
 Registro dos recursos do StudioLibre, do mais recente ao mais antigo. Cada recurso novo ganha um bloco "## AAAA-MM-DD - título" com itens iniciados por hífen, acima dos anteriores. As páginas do site são geradas deste arquivo.
 
+## 2026-12-10 - Jackbridge: tela principal do aspirador
+- Modo, sucção, vazão de água e onde limpar na tela principal; botões de pausar, continuar e voltar à base só quando o estado pede.
+- Mapear a casa oferecido na própria tela quando não há mapa; demais ajustes em Mais ajustes.
+- Novidades: a versão mostrada em cada entrada respeita o piso de versão.
+
 ## 2026-12-10 - Jackbridge: tela completa do aspirador Xiaomi
 - Situação e bateria, modo de limpeza, sucção, vazão de água, trajeto do pano, reforço em tapetes, limpar duas vezes e volume, todos em listas suspensas.
 - Limpeza só dos cômodos escolhidos, com a lista de cômodos informada pelo aspirador.

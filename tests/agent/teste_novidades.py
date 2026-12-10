@@ -47,6 +47,7 @@ import versao_do_app as vd  # noqa: E402
 E = lambda i, t: {"id": i, "tipo": t}
 confere("regra: começa em 1.0.0; recurso sobe a 2ª casa, correção a 3ª, grande a 1ª (zerando as seguintes)", vd.versao([]) == "1.0.0" and vd.versao([E(1, "recurso"), E(2, "correcao"), E(3, "correcao")]) == "1.1.2"
         and vd.versao([E(1, "recurso"), E(2, "correcao"), E(3, "recurso")]) == "1.2.0" and vd.versao([E(1, "recurso"), E(2, "correcao"), E(3, "grande"), E(4, "correcao")]) == "2.0.1" and vd.versao([E(2, "recurso"), E(1, "grande")]) == "2.1.0")
+confere("o app respeita o piso versao_base ao mostrar a versão de cada entrada", "versao_base" in nov and "versaoBase" in nov)
 confere("versao_base impede a queda: recomeça do piso e aplica o tipo", vd.versao([E(1, "recurso"), {"id": 2, "tipo": "correcao", "versao_base": "2.16.0"}]) == "2.16.1")
 try:
     vd.versao([{"id": 1, "tipo": "outro"}])

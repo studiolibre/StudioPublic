@@ -474,5 +474,25 @@
       "Na tela do aspirador, o botão Mapear a casa pede um mapa novo e inicia a limpeza para o aspirador percorrer a casa; também é possível renomear cômodos e apagar o mapa, com confirmação."
     ],
     "tipo": "recurso"
+  },
+  {
+    "id": 52,
+    "data": "2026-12-10",
+    "titulo": "Aspirador: tudo na tela principal",
+    "itens": [
+      "A tela do aspirador agora mostra o estado e a bateria, o modo de limpeza, a sucção, a vazão de água (só quando o modo passa pano) e onde limpar: a casa toda ou os cômodos que você escolher.",
+      "Iniciar, Pausar, Continuar e Voltar à base aparecem só quando fazem sentido para o estado do aspirador.",
+      "Quando ainda não há mapa, o próprio app oferece mapear a casa. Trajeto do pano, tapetes, volume, localizar, renomear cômodos e desgaste das peças ficam em Mais ajustes."
+    ],
+    "tipo": "recurso"
+  },
+  {
+    "id": 53,
+    "data": "2026-12-10",
+    "titulo": "Novidades: versão de cada entrada",
+    "itens": [
+      "A lista de novidades passa a mostrar a versão correta de cada entrada."
+    ],
+    "tipo": "correcao"
   }
 ]

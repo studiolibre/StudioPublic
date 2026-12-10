@@ -2,33 +2,84 @@ import SwiftUI
 import UIKit
 import WebKit
 
-/// Aspiradores Xiaomi da categoria Aspiradores: estado do cadastro e comandos.
+/// Aspiradores Xiaomi da categoria Aspiradores: uma tela principal por aspirador, com a escolha de como e onde limpar e só os botões que fazem sentido no estado dele.
 struct SecaoDeAspiradoresXiaomi: View {
     @EnvironmentObject var xiaomi: Xiaomi
-    @ObservedObject private var apelidos = Apelidos.shared
     @State private var removendo: AspiradorXiaomi?
 
     var body: some View {
         if !xiaomi.aviso.isEmpty {
             Section { Text(xiaomi.aviso).foregroundColor(Cor.erro) }.grupoStudio()
         }
-        if !xiaomi.aspiradores.isEmpty {
-            ForEach(xiaomi.aspiradores) { a in
-                Section(apelidos.nome("xiaomi-" + a.ip, a.nome)) {
-                    Button("Iniciar limpeza") { Task { await xiaomi.executar(.iniciar, em: a) } }.botaoStudio(.principal).listRowBackground(Color.clear)
-                    Button("Pausar") { Task { await xiaomi.executar(.pausar, em: a) } }.botaoStudio(.secundario).listRowBackground(Color.clear)
-                    Button("Voltar à base") { Task { await xiaomi.executar(.voltar, em: a) } }.botaoStudio(.secundario).listRowBackground(Color.clear)
-                    Button("Localizar") { Task { await xiaomi.executar(.localizar, em: a) } }.botaoStudio(.secundario).listRowBackground(Color.clear)
-                    if a.protocolo != "legado" { NavigationLink("Ajustes, cômodos e peças") { AspiradorXiaomiView(aspirador: a) } }
-                    NavigationLink("Informações técnicas") { InformacoesTecnicasXiaomiView(aspirador: a) }
-                    BotaoRenomear(id: "xiaomi-" + a.ip, original: a.nome)
-                    Button("Remover aspirador", role: .destructive) { removendo = a }.botaoStudio(.secundario).listRowBackground(Color.clear)
+        ForEach(xiaomi.aspiradores) { a in
+            CartaoDoAspirador(aspirador: a, xiaomi: xiaomi, remover: { removendo = $0 })
+        }
+        .confirmationDialog("Remover \(removendo?.nome ?? "aspirador")?", isPresented: Binding(get: { removendo != nil }, set: { if !$0 { removendo = nil } }), titleVisibility: .visible) {
+            Button("Remover aspirador", role: .destructive) { if let r = removendo { xiaomi.remover(r) }; removendo = nil }
+            Button("Cancelar", role: .cancel) { removendo = nil }
+        } message: { Text("O aspirador sai do Jackbridge e precisa ser adicionado de novo para voltar.") }
+    }
+}
+
+struct CartaoDoAspirador: View {
+    let aspirador: AspiradorXiaomi
+    let remover: (AspiradorXiaomi) -> Void
+    @EnvironmentObject var xiaomi: Xiaomi
+    @ObservedObject private var apelidos = Apelidos.shared
+    @StateObject private var c: ControleDoAspirador
+    @State private var confirmandoMapa = false
+    @State private var confirmandoApagar = false
+
+    init(aspirador: AspiradorXiaomi, xiaomi: Xiaomi, remover: @escaping (AspiradorXiaomi) -> Void) {
+        self.aspirador = aspirador
+        self.remover = remover
+        _c = StateObject(wrappedValue: ControleDoAspirador(aspirador, xiaomi))
+    }
+
+    private var miot: Bool { aspirador.protocolo != "legado" }
+
+    var body: some View {
+        Section(apelidos.nome("xiaomi-" + aspirador.ip, aspirador.nome)) {
+            if miot {
+                Text(c.textoDoEstado).foregroundColor(Cor.texto).accessibilityAddTraits(.updatesFrequently)
+                ForEach(Xiaomi.ajustesDeLimpeza.filter { ["modo", "succao", "agua"].contains($0.id) && c.vale($0) }) { SeletorDeAjuste(c: c, aj: $0) }
+                if c.comodos.isEmpty && !c.buscandoComodos {
+                    if (c.valores["10.3"] ?? 0) == 0 {
+                        Text("Ainda não há mapa. Mapeie a casa para poder escolher cômodos; enquanto isso a limpeza é da casa toda.").foregroundColor(Cor.suave)
+                        Button("Mapear a casa") { confirmandoMapa = true }.botaoStudio(.secundario).listRowBackground(Color.clear)
+                    } else {
+                        Text("O aspirador não informou cômodos neste mapa. A limpeza é da casa toda.").foregroundColor(Cor.suave)
+                    }
+                } else if !c.comodos.isEmpty {
+                    NavigationLink { EscolherComodosView(c: c) } label: {
+                        HStack { Text("Onde limpar").foregroundColor(Cor.texto); Spacer(); Text(c.resumoDosComodos).foregroundColor(Cor.suave) }
+                    }.accessibilityElement(children: .ignore).accessibilityLabel("Onde limpar").accessibilityValue(c.resumoDosComodos).accessibilityAddTraits(.isButton)
                 }
-                .grupoStudio()
-                .confirmationDialog("Remover \(removendo?.nome ?? "aspirador")?", isPresented: Binding(get: { removendo != nil }, set: { if !$0 { removendo = nil } }), titleVisibility: .visible) {
-                    Button("Remover aspirador", role: .destructive) { if let r = removendo { xiaomi.remover(r) }; removendo = nil }
-                    Button("Cancelar", role: .cancel) { removendo = nil }
-                } message: { Text("O aspirador sai do Jackbridge e precisa ser adicionado de novo para voltar.") }
+            }
+            if !miot || c.iniciarVisivel {
+                Button(miot ? c.rotuloDeIniciar : "Iniciar limpeza") { Task { if miot { await c.iniciar() } else { await xiaomi.executar(.iniciar, em: aspirador) } } }.botaoStudio(.principal).listRowBackground(Color.clear)
+            }
+            if !miot || c.pausarVisivel {
+                Button("Pausar") { Task { if miot { await c.pausar() } else { await xiaomi.executar(.pausar, em: aspirador) } } }.botaoStudio(.secundario).listRowBackground(Color.clear)
+            }
+            if !miot || c.voltarVisivel {
+                Button("Voltar à base") { Task { if miot { await c.voltar() } else { await xiaomi.executar(.voltar, em: aspirador) } } }.botaoStudio(.secundario).listRowBackground(Color.clear)
+            }
+            if miot { NavigationLink("Mais ajustes") { AspiradorXiaomiView(c: c) } }
+            else { Button("Localizar") { Task { await xiaomi.executar(.localizar, em: aspirador) } }.botaoStudio(.secundario).listRowBackground(Color.clear) }
+            NavigationLink("Informações técnicas") { InformacoesTecnicasXiaomiView(aspirador: aspirador) }
+            BotaoRenomear(id: "xiaomi-" + aspirador.ip, original: aspirador.nome)
+            Button("Remover aspirador", role: .destructive) { remover(aspirador) }.botaoStudio(.secundario).listRowBackground(Color.clear)
+        }
+        .grupoStudio()
+        .mapearEApagar(c: c, confirmandoMapa: $confirmandoMapa, confirmandoApagar: $confirmandoApagar)
+        .task {
+            guard miot else { return }
+            await c.atualizar(completo: true)
+            await c.carregarComodos()
+            while !Task.isCancelled {
+                try? await Task.sleep(nanoseconds: 8_000_000_000)
+                await c.atualizar()
             }
         }
     }

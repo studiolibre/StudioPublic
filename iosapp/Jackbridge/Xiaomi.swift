@@ -356,7 +356,7 @@ final class Xiaomi: ObservableObject {
         case Miio.Falha.semResposta:
             return "\(a.nome) não respondeu na rede Wi-Fi. Ele pode estar desligado, em outra rede ou ter mudado de endereço. Veja as informações técnicas do aspirador."
         case Miio.Falha.tokenInvalido:
-            return "O aspirador respondeu, mas a chave de acesso (token) não abre mais a conversa. Isso acontece quando ele é pareado de novo no app da Xiaomi. Conecte a conta Xiaomi de novo para buscar a chave nova."
+            return "O aspirador respondeu, mas a chave de acesso (token) não abre mais a conversa. Conecte a conta Xiaomi de novo no Jackbridge para buscar a chave nova."
         case Miio.Falha.resposta(let m):
             return "O aspirador respondeu, mas recusou o comando (\(m)). Este modelo pode usar outros comandos; veja as informações técnicas do aspirador."
         default:

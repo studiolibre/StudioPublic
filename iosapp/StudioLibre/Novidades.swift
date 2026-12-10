@@ -7,6 +7,9 @@ struct EntradaNovidade: Decodable, Identifiable, Equatable {
     let titulo: String
     let tipo: String
     let itens: [String]
+    var versaoBase: String? = nil   // piso opcional: a contagem recomeça desta versão (mesma regra do envio)
+
+    enum CodingKeys: String, CodingKey { case id, data, titulo, tipo, itens, versaoBase = "versao_base" }
 }
 
 /// Histórico de mudanças do app, lido de Novidades.json (um por aplicativo, dentro do pacote do app).
@@ -34,6 +37,10 @@ enum Novidades {
         var maior = 1, menor = 0, ajuste = 0
         var saida: [Int: String] = [:]
         for e in lista.sorted(by: { $0.id < $1.id }) {
+            if let base = e.versaoBase {
+                let p = base.split(separator: ".").compactMap { Int($0) }
+                if p.count == 3 { maior = p[0]; menor = p[1]; ajuste = p[2] }
+            }
             switch e.tipo {
             case "grande": maior += 1; menor = 0; ajuste = 0
             case "recurso": menor += 1; ajuste = 0
