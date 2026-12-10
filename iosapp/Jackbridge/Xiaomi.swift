@@ -381,11 +381,11 @@ final class Xiaomi: ObservableObject {
         return nil
     }
 
-    func executar(_ acao: Acao, em a: AspiradorXiaomi) async {
+    func executar(_ acao: Acao, em a: AspiradorXiaomi, dizer: Bool = true) async {
         let dito = [Acao.iniciar: "Iniciando a limpeza.", .pausar: "Pausado.", .voltar: "Voltando à base.", .localizar: "Localizando."][acao] ?? ""
         do {
             try await enviarAcao(acao, em: a)
-            aviso = ""; anunciar(dito)
+            aviso = ""; if dizer { anunciar(dito) }
         } catch Miio.Falha.semResposta {
             if let novo = await redescobrir(a) {
                 do { try await enviarAcao(acao, em: novo); aviso = ""; anunciar("O endereço do aspirador mudou e foi atualizado. " + dito) }

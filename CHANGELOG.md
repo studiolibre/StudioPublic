@@ -2,6 +2,10 @@
 
 Registro dos recursos do StudioLibre, do mais recente ao mais antigo. Cada recurso novo ganha um bloco "## AAAA-MM-DD - título" com itens iniciados por hífen, acima dos anteriores. As páginas do site são geradas deste arquivo.
 
+## 2026-12-10 - Jackbridge: pausar e continuar do aspirador conferidos
+- Depois de pausar ou continuar a limpeza, o app lê o estado do aspirador e informa se ficou em pausa, retomou ou começou uma limpeza nova.
+- Se o primeiro comando não tiver efeito, tenta um segundo método.
+
 ## 2026-12-10 - Jackbridge: ajustes do aspirador conferidos e aviso de mapeamento
 - Cada ajuste gravado é conferido lendo o valor de volta no aspirador; se ele não guardou, a tela mostra o valor real e avisa.
 - Mais ajustes lê os valores atuais ao abrir.

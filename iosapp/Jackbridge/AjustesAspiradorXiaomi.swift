@@ -276,13 +276,39 @@ final class ControleDoAspirador: ObservableObject {
         await atualizar()
     }
 
+    /// Pedido de pausa ou de início da limpeza pelo serviço de limpeza por cômodos (oper: 1 iniciar, 2 pausar); sem cômodos vale a casa toda.
+    private func operar(_ oper: Int) async {
+        _ = try? await xiaomi.executarAcaoMiot(aspirador, siid: 7, aiid: 3, entradas: [["piid": 24, "value": ""], ["piid": 25, "value": 0], ["piid": 26, "value": oper]])
+        try? await Task.sleep(nanoseconds: 2_500_000_000)
+        await atualizar()
+    }
+
     func iniciar() async {
         let ids = comodos.map { $0.id }.filter { escolhidos.contains($0) }
-        if ids.isEmpty { await xiaomi.executar(.iniciar, em: aspirador) }
+        let retomando = estado == 2
+        let minutosAntes = valores["7.22"]
+        if ids.isEmpty { await xiaomi.executar(.iniciar, em: aspirador, dizer: !retomando) }
         else if await xiaomi.limpar(comodos: ids, em: aspirador) { aviso("Limpeza iniciada: \(resumoDosComodos).") }
         await depoisDeAgir()
+        guard retomando, xiaomi.aviso.isEmpty else { return }
+        // Confere o que o aspirador fez: retomou de onde parou, começou do zero ou continua parado.
+        if estado == 2 { await operar(1) }
+        if limpando, let antes = minutosAntes, let agora = valores["7.22"] {
+            aviso(agora >= antes ? "Limpeza retomada. \(textoDoEstado)." : "O aspirador começou uma limpeza nova em vez de retomar a anterior. \(textoDoEstado).")
+        } else if limpando { aviso("Limpeza retomada. \(textoDoEstado).") }
+        else { aviso("O aspirador aceitou o comando, mas não retomou a limpeza: \(textoDoEstado).") }
     }
-    func pausar() async { await xiaomi.executar(.pausar, em: aspirador); await depoisDeAgir() }
+
+    func pausar() async {
+        await xiaomi.executar(.pausar, em: aspirador, dizer: false)
+        guard xiaomi.aviso.isEmpty else { await depoisDeAgir(); return }
+        try? await Task.sleep(nanoseconds: 2_500_000_000)
+        await atualizar()
+        if limpando { await operar(2) }   // a ação de parar não pausou: tenta o pedido de pausa
+        if estado == 2 { aviso("Limpeza pausada. Use Continuar a limpeza para retomar.") }
+        else if limpando { aviso("O aspirador aceitou o comando, mas continua limpando: \(textoDoEstado).") }
+        else { aviso("O aspirador parou, mas não ficou em pausa: \(textoDoEstado). Continuar pode começar uma limpeza nova.") }
+    }
     func voltar() async { await xiaomi.executar(.voltar, em: aspirador); await depoisDeAgir() }
     func localizar() async {
         await xiaomi.executar(.localizar, em: aspirador)

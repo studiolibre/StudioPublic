@@ -537,5 +537,15 @@
       "Na tela do aspirador aparecem o tempo de limpeza e a área percorrida, e os erros informados pelo aparelho, como sensor bloqueado, com o aviso falado."
     ],
     "tipo": "correcao"
+  },
+  {
+    "id": 58,
+    "data": "2026-12-10",
+    "titulo": "Aspirador: pausar e continuar conferidos",
+    "itens": [
+      "Depois de Pausar ou Continuar a limpeza, o app confere o estado real do aspirador e diz se ele ficou em pausa, retomou de onde parou ou começou uma limpeza nova.",
+      "Se o primeiro comando de pausa ou de retomada não surtir efeito, o app tenta um segundo método."
+    ],
+    "tipo": "correcao"
   }
 ]
