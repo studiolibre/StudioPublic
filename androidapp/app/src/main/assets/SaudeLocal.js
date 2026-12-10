@@ -1,0 +1,1390 @@
+// Gerado por scripts/empacotar_saude_js.mjs: não edite. Mesmo código do Worker de continuidade.
+"use strict";
+const __mod = {};
+const __B64 = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+function __b64(bytes) {
+  let s = "";
+  for (let i = 0; i < bytes.length; i += 3) {
+    const a = bytes[i], b = bytes[i + 1], c = bytes[i + 2];
+    s += __B64[a >> 2] + __B64[((a & 3) << 4) | ((b ?? 0) >> 4)] + (b === undefined ? "=" : __B64[((b & 15) << 2) | ((c ?? 0) >> 6)]) + (c === undefined ? "=" : __B64[c & 63]);
+  }
+  return s;
+}
+function __zlib(int16) {   // inteiros de 16 bits little-endian, comprimidos em zlib pelo aparelho
+  const bytes = new Uint8Array(int16.length * 2);
+  for (let i = 0; i < int16.length; i++) { bytes[2 * i] = int16[i] & 255; bytes[2 * i + 1] = (int16[i] >> 8) & 255; }
+  return { b64: __nativo.zlib(__b64(bytes)) };
+}
+const __conv = (v) => (v instanceof Uint8Array ? { b64: __b64(v) } : v === undefined ? null : v);
+const __db = {
+  prepare(sql) {
+    return {
+      sql, params: [],
+      bind(...p) { this.params = p.map(__conv); return this; },
+      async all() { return { results: JSON.parse(__nativo.consultar(this.sql, JSON.stringify(this.params))) }; },
+      async run() { __nativo.executar(this.sql, JSON.stringify(this.params)); return { success: true }; },
+    };
+  },
+  async batch(cmds) { __nativo.lote(JSON.stringify(cmds.map((c) => [c.sql, c.params]))); return []; },
+};
+__mod.saude_diaria = (() => {
+// Métricas diárias de saúde na nuvem: porta de studio_saude_diaria.py (mesmas regras, conferidas por teste contra o resultado do Python).
+// A função `registros` é pura (recebe e atualiza a memória das horas); `ingerir` grava no D1 studio-saude.
+const SOMA = /^(basal_energy_burned|flights_climbed|walking_running_distance|cycling_distance|swimming_distance|wheelchair_distance|push_count|swimming_stroke_count|apple_exercise_time|apple_move_time|apple_stand_time|apple_stand_hour|time_in_daylight|mindful_minutes|number_of_times_fallen|handwashing|toothbrushing|dietary_.*|carbohydrates|protein|total_fat|saturated_fat|caffeine|fiber|alcohol_consumption|inhaler_usage|insulin_delivery|uv_exposure)$/;
+const SUBSTITUI = new Set(["x:basal_energy_burned"]);
+const UNIDADE = { passos: "count", energia: "kcal", fc_repouso: "bpm", hrv: "ms", resp: "rpm", spo2: "%", spo2_min: "%", glicose: "mg/dL", glicose_min: "mg/dL",
+  sono_total: "min", sono_profundo: "min", sono_rem: "min", sono_cama: "min", sono_acordado: "min", sono_despertares: "count", sono_inicio: "min",
+  "x:pressao_sistolica": "mmHg", "x:pressao_diastolica": "mmHg" };
+const DIA = /^\d{4}-\d{2}-\d{2}$/;
+const KJ_POR_KCAL = 4.184, UNIDADES_KJ = ["kj", "kilojoule", "kilojoules"];
+
+function num(v) {
+  if (typeof v === "boolean") return null;
+  if (typeof v === "number") return Number.isFinite(v) ? v : null;
+  if (typeof v === "string" && v.trim()) { const n = Number(v.trim()); return Number.isFinite(n) ? n : null; }
+  return null;
+}
+function val(p) { for (const k of ["qty", "Avg", "avg"]) { const v = num(p[k]); if (v !== null) return v; } return null; }
+const horasMin = (v) => { const x = num(v); return x === null ? null : (x <= 24 ? x * 60 : x); };
+// round() do Python: arredonda pelo valor exato do número e, no empate exato, vai para o par.
+function arredondar(v, casas) {
+  const exato = Math.abs(v).toFixed(Math.min(100, casas + 25));
+  const [, frac = ""] = exato.split(".");
+  const resto = frac.slice(casas);
+  const empate = resto.length > 0 && /^50*$/.test(resto);
+  let r = Number(Math.abs(v).toFixed(casas));
+  if (empate) {
+    const baixo = Number((Math.abs(v) - 0.5 / 10 ** casas).toFixed(casas));   // o vizinho de baixo
+    r = Math.round(baixo * 10 ** casas) % 2 === 0 ? baixo : Number((baixo + 1 / 10 ** casas).toFixed(casas));
+  }
+  return v < 0 ? -r : r;
+}
+const hhmm = (s) => { const m = /^(\d\d):(\d\d)$/.exec(String(s || "").slice(11, 16)); return m ? [Number(m[1]), Number(m[2])] : null; };
+const str = (v) => (v === undefined || v === null ? "" : String(v));
+
+function acumular(payload) {
+  const d = payload && typeof payload === "object" ? (payload.data !== undefined ? payload.data : payload) : {};
+  const mets = d && typeof d === "object" ? d.metrics : null;
+  const acc = new Map();
+  const reg = (dia, k, v, modo, p, un = "") => {
+    if (!dia || v === null || !DIA.test(dia)) return;
+    const id = dia + "\u0000" + k;
+    let c = acc.get(id);
+    if (!c) { c = { dia, k, modo, soma: 0, n: 0, horas: {}, pts: 0, min: null, un: "" }; acc.set(id, c); }
+    c.soma += v; c.n += 1; c.min = c.min === null ? v : Math.min(c.min, v); c.modo = modo;
+    if (un) c.un = un;
+    if (modo === "soma") {
+      let hh = str((p || {}).date).slice(11, 13);
+      if (!/^\d\d$/.test(hh)) hh = "00";
+      c.horas[hh] = (c.horas[hh] || 0) + v; c.pts += 1;
+    }
+  };
+  const poe = (dia, k, c) => { if (dia && DIA.test(dia)) acc.set(dia + "\u0000" + k, { dia, k, horas: {}, pts: 0, min: null, un: "", n: 1, ...c }); };
+  const ultimo = (dia, k, v) => poe(dia, k, { modo: "ultimo", soma: v });
+  for (const m of Array.isArray(mets) ? mets : []) {
+    if (!m || typeof m !== "object" || Array.isArray(m)) continue;
+    const nome = str(m.name), un = str(m.units);
+    for (const p of Array.isArray(m.data) ? m.data : []) {
+      if (!p || typeof p !== "object" || Array.isArray(p)) continue;
+      const dia = str(p.date || p.sleepEnd || p.sleepStart).slice(0, 10);
+      let v = val(p);
+      if (nome === "step_count") reg(dia, "passos", v, "soma", p);
+      else if (nome === "active_energy") reg(dia, "energia", v !== null && un.toLowerCase().includes("kj") ? v / 4.184 : v, "soma", p);
+      else if (nome === "resting_heart_rate") reg(dia, "fc_repouso", v, "media");
+      else if (nome === "heart_rate_variability") reg(dia, "hrv", v, "media");
+      else if (nome === "respiratory_rate") reg(dia, "resp", v, "media");
+      else if (nome === "blood_oxygen_saturation") {
+        if (v !== null && v <= 1) v *= 100;
+        reg(dia, "spo2", v, "media");
+        let mn = num(p.Min !== undefined ? p.Min : p.min);
+        mn = mn !== null && mn <= 1 ? mn * 100 : mn;
+        const cand = mn !== null ? mn : v;
+        if (cand !== null && DIA.test(dia)) {
+          const ant = acc.get(dia + "\u0000spo2_min");
+          poe(dia, "spo2_min", { modo: "minimo", soma: ant === undefined ? cand : Math.min(ant.soma, cand) });
+          const hm = hhmm(p.date);
+          if (hm && (ant === undefined || cand < ant.soma)) poe(dia, "spo2_min_hora", { modo: "ultimo", soma: hm[0] * 60 + hm[1] });
+        }
+      } else if (nome === "blood_glucose") reg(dia, "glicose", v !== null && un.toLowerCase().includes("mmol") ? v * 18.0182 : v, "media");
+      else if (nome === "sleep_analysis") {
+        const dd = str(p.sleepEnd || p.date).slice(0, 10);
+        let tot = horasMin(p.totalSleep);
+        if (tot === null) tot = horasMin(p.asleep);
+        const [deep, rem, core, cama] = ["deep", "rem", "core", "inBed"].map((k) => horasMin(p[k]));
+        if (tot === null && [deep, rem, core].some((x) => x !== null)) tot = (deep || 0) + (rem || 0) + (core || 0);
+        if ((tot === null || tot <= 0) && cama && cama > 0) ultimo(dd, "sono_cama", cama);
+        if (tot !== null && tot > 0) {
+          ultimo(dd, "sono_total", tot);
+          if (deep !== null) ultimo(dd, "sono_profundo", deep);
+          if (rem !== null) ultimo(dd, "sono_rem", rem);
+          const acordado = horasMin(p.awake);
+          if (acordado !== null) {
+            ultimo(dd, "sono_acordado", acordado);
+            const nA = num(p.awakeCount);
+            if (nA !== null) ultimo(dd, "sono_despertares", nA);
+          }
+          const hm = /^(\d\d):(\d\d)$/.exec(str(p.asleepStart).slice(11, 16));
+          if (hm) ultimo(dd, "sono_inicio", (((Number(hm[1]) * 60 + Number(hm[2]) - 720) % 1440) + 1440) % 1440);
+        }
+      } else if (nome === "blood_pressure") {
+        for (const [chave, k] of [["systolic", "x:pressao_sistolica"], ["diastolic", "x:pressao_diastolica"]]) reg(dia, k, num(p[chave]), "media");
+      } else if (nome && nome !== "heart_rate") {
+        if (v === null) continue;
+        if (nome === "body_temperature" && un.toLowerCase().includes("f") && !un.toLowerCase().includes("c")) v = ((v - 32) * 5) / 9;
+        reg(dia, "x:" + nome, v, SOMA.test(nome) ? "soma" : "media", p, nome === "body_temperature" ? "°C" : un);
+        if (nome === "environmental_audio_exposure" && DIA.test(dia)) {
+          const hm = hhmm(p.date), ant = acc.get(dia + "\u0000ruido_pico_hora");
+          if (hm && str(p.date).slice(11, 16) !== "00:00" && (ant === undefined || v > ant.min)) poe(dia, "ruido_pico_hora", { modo: "ultimo", soma: hm[0] * 60 + hm[1], min: v });
+        }
+      }
+    }
+  }
+  return acc;
+}
+
+// Registros prontos para saude_diaria. `mem` é a memória das horas ({"dia|metrica": {h:{hh:valor}, dia:total}}) e é atualizada aqui.
+function registros(payload, mem = {}) {
+  const acc = acumular(payload);
+  const lista = [...acc.values()].sort((a, b) => (a.dia < b.dia ? -1 : a.dia > b.dia ? 1 : a.k < b.k ? -1 : a.k > b.k ? 1 : 0));
+  const saida = [];
+  for (const c of lista) {
+    const { dia, k } = c;
+    let valor;
+    if (c.modo === "soma") {
+      const id = `${dia}|${k}`;
+      const m = mem[id] || (mem[id] = { h: {}, dia: 0 });
+      if (c.pts === 1 && "00" in c.horas) m.dia = Math.max(m.dia, c.horas["00"]);
+      else for (const [hh, v] of Object.entries(c.horas)) m.h[hh] = SUBSTITUI.has(k) ? v : Math.max(m.h[hh] || 0, v);
+      const soma = Object.values(m.h).reduce((a, b) => a + b, 0);
+      valor = SUBSTITUI.has(k) ? soma : Math.max(m.dia, soma);
+    } else if (c.modo === "ultimo" || c.modo === "minimo") valor = c.soma;
+    else valor = c.soma / c.n;
+    saida.push({ dia, metrica: k, valor: arredondar(valor, k.startsWith("x:") ? 2 : 1), unidade: UNIDADE[k] || c.un || "" });
+    if (k === "glicose" && c.min !== null) saida.push({ dia, metrica: "glicose_min", valor: arredondar(c.min, 0), unidade: "mg/dL" });
+  }
+  return saida;
+}
+
+// A gravação converte energia que chegou em kJ para kcal (como studio_banco.gravar).
+function normalizar(r) {
+  if (UNIDADES_KJ.includes(String(r.unidade || "").trim().toLowerCase())) return { ...r, valor: r.valor / KJ_POR_KCAL, unidade: "kcal" };
+  return r;
+}
+
+// Grava no D1. Devolve quantos registros entraram. Cada pessoa só enxerga a própria chave.
+async function ingerir(db, pessoa, payload, agora = new Date()) {
+  const acc = acumular(payload);
+  const chaves = [...acc.values()].filter((c) => c.modo === "soma").map((c) => `${c.dia}|${c.k}`);
+  const mem = {};
+  for (let i = 0; i < chaves.length; i += 40) {
+    const parte = chaves.slice(i, i + 40);
+    const { results } = await db.prepare(`SELECT chave, horas, dia_total FROM saude_horas WHERE pessoa = ? AND chave IN (${parte.map(() => "?").join(",")})`).bind(pessoa, ...parte).all();
+    for (const r of results || []) { try { mem[r.chave] = { h: JSON.parse(r.horas || "{}"), dia: Number(r.dia_total) || 0 }; } catch (e) { mem[r.chave] = { h: {}, dia: Number(r.dia_total) || 0 }; } }
+  }
+  const regs = registros(payload, mem).map(normalizar).filter((r) => Number.isFinite(r.valor));
+  const carimbo = agora.toISOString().replace("T", " ").slice(0, 19);
+  const cmds = [];
+  for (const r of regs) cmds.push(db.prepare("INSERT INTO saude_diaria (pessoa, dia, metrica, valor, unidade, atualizado) VALUES (?, ?, ?, ?, ?, ?) ON CONFLICT (pessoa, dia, metrica) DO UPDATE SET valor = excluded.valor, unidade = excluded.unidade, atualizado = excluded.atualizado").bind(pessoa, r.dia, r.metrica, r.valor, r.unidade, carimbo));
+  for (const id of chaves) { const m = mem[id]; if (m) cmds.push(db.prepare("INSERT INTO saude_horas (pessoa, chave, horas, dia_total) VALUES (?, ?, ?, ?) ON CONFLICT (pessoa, chave) DO UPDATE SET horas = excluded.horas, dia_total = excluded.dia_total").bind(pessoa, id, JSON.stringify(m.h), m.dia)); }
+  for (let i = 0; i < cmds.length; i += 90) await db.batch(cmds.slice(i, i + 90));
+  const ult = regs.reduce((a, r) => (r.dia > a ? r.dia : a), "");
+  if (ult) {   // a memória das horas só interessa para os últimos dias (o Python guarda 75 dias)
+    const corte = new Date(Date.parse(ult + "T00:00:00Z") - 75 * 86400000).toISOString().slice(0, 10);
+    await db.prepare("DELETE FROM saude_horas WHERE pessoa = ? AND substr(chave, 1, 10) < ?").bind(pessoa, corte).run();
+  }
+  return regs.length;
+}
+
+// Migração do histórico do Mac: grava linhas de saude_diaria e a memória das horas de uma pessoa (até 3000 linhas por pedido).
+async function migrar(db, pessoa, corpo, agora = new Date()) {
+  const carimbo = agora.toISOString().replace("T", " ").slice(0, 19);
+  const diaria = (Array.isArray(corpo.diaria) ? corpo.diaria : []).slice(0, 3000).filter((r) => r && DIA.test(String(r.dia)) && r.metrica && Number.isFinite(Number(r.valor)));
+  const horas = Object.entries(corpo.horas && typeof corpo.horas === "object" ? corpo.horas : {}).slice(0, 3000);
+  const cmds = [];
+  for (const r of diaria) cmds.push(db.prepare("INSERT INTO saude_diaria (pessoa, dia, metrica, valor, unidade, atualizado) VALUES (?, ?, ?, ?, ?, ?) ON CONFLICT (pessoa, dia, metrica) DO UPDATE SET valor = excluded.valor, unidade = excluded.unidade, atualizado = excluded.atualizado").bind(pessoa, String(r.dia), String(r.metrica).slice(0, 80), Number(r.valor), String(r.unidade || "").slice(0, 20), String(r.atualizado || carimbo)));
+  for (const [id, m] of horas) if (m && typeof m === "object") cmds.push(db.prepare("INSERT INTO saude_horas (pessoa, chave, horas, dia_total) VALUES (?, ?, ?, ?) ON CONFLICT (pessoa, chave) DO UPDATE SET horas = excluded.horas, dia_total = excluded.dia_total").bind(pessoa, String(id).slice(0, 120), JSON.stringify(m.h || {}), Number(m.dia) || 0));
+  for (let i = 0; i < cmds.length; i += 90) await db.batch(cmds.slice(i, i + 90));
+  return { diaria: diaria.length, horas: horas.length };
+}
+
+return { arredondar, acumular, registros, ingerir, migrar };
+})();
+
+__mod.saude_relatorios = (() => {
+// Relatórios de leitura da saúde na nuvem: porta de studio_saude.py (hoje, agora, tendências, sono, atividade, recuperação, coração, ECG, treinos, eventos e widget),
+// lendo do D1 studio-saude. Mesmas regras e mesmos textos do Python, conferidos por teste contra o resultado dele.
+const {arredondar} = __mod.saude_diaria;
+const FUSO_MIN = -180;
+const AVISO = "Isto é informação do seu histórico, não diagnóstico. Qualquer dúvida sobre o coração, converse com um médico.";
+const DIAS_SEMANA = ["segunda", "terça", "quarta", "quinta", "sexta", "sábado", "domingo"];
+const NOMES = {
+  fc_repouso: ["Pulso em repouso", "bpm", 0], hrv: ["Variabilidade (HRV)", "ms", 0], resp: ["Respiração no sono", "rpm", 1], spo2: ["Oxigênio no sangue", "por cento", 1],
+  spo2_min: ["Oxigênio mínimo", "por cento", 1], sono_total: ["Sono", "min", 0], passos: ["Passos", "", 0], energia: ["Energia ativa", "kcal", 0],
+  "x:vo2_max": ["VO2 máx", "mL/min·kg", 1], "x:walking_heart_rate_average": ["Frequência ao caminhar", "bpm", 0], "x:apple_exercise_time": ["Minutos de exercício", "min", 0],
+  "x:dietary_water": ["Água", "mL", 0],
+};
+const SONO_MIN = 180;
+
+// ------------------------------------------------------------------ utilidades (mesmo comportamento do Python)
+const p2 = (n) => String(n).padStart(2, "0");
+function fmt(v, casas) {
+  const r = arredondar(Math.abs(v), casas);
+  return (v < 0 ? "-" : "") + r.toFixed(casas);
+}
+function num(v, casas = 0) {
+  if (v === null || v === undefined) return "sem dado";
+  let s = fmt(v, casas);
+  if (Math.abs(v) >= 1000) {
+    const neg = s.startsWith("-"); if (neg) s = s.slice(1);
+    const [i, f] = s.split(".");
+    s = (neg ? "-" : "") + i.replace(/\B(?=(\d{3})+(?!\d))/g, ".") + (f !== undefined ? "," + f : "");
+    return s;
+  }
+  return s.replace(".", ",");
+}
+function dur(min) {
+  if (min === null || min === undefined) return "sem duração";
+  const m = Math.round(arredondar(min, 0));
+  return m >= 60 ? `${Math.floor(m / 60)}h${p2(m % 60)}min` : `${m}min`;
+}
+const soma = (v) => v.reduce((a, b) => a + b, 0);
+const fmean = (v) => soma(v) / v.length;
+const mediaN = (v) => { const x = v.filter((n) => n !== null && n !== undefined); return x.length ? fmean(x) : null; };
+function median(v) { const s = [...v].sort((a, b) => a - b), n = s.length, m = n >> 1; return n % 2 ? s[m] : (s[m - 1] + s[m]) / 2; }
+const pstdev = (v) => { const m = fmean(v); return Math.sqrt(fmean(v.map((x) => (x - m) ** 2))); };
+function correlacao(xs, ys) {
+  if (xs.length < 20) return null;
+  const mx = fmean(xs), my = fmean(ys);
+  let sxy = 0, sxx = 0, syy = 0;
+  for (let i = 0; i < xs.length; i++) { sxy += (xs[i] - mx) * (ys[i] - my); sxx += (xs[i] - mx) ** 2; syy += (ys[i] - my) ** 2; }
+  return sxx === 0 || syy === 0 ? null : sxy / Math.sqrt(sxx * syy);
+}
+const br = (t) => (typeof t === "string" ? t.replace(/\b(\d{4})-(\d{2})-(\d{2})\b/g, "$3/$2/$1") : t);
+const semAcento = (t) => String(t || "").normalize("NFKD").replace(/[̀-ͯ]/g, "").toLowerCase();
+const somaDias = (dia, n) => new Date(Date.parse(dia + "T00:00:00Z") + n * 86400000).toISOString().slice(0, 10);
+const diaSemana = (dia) => (new Date(dia + "T00:00:00Z").getUTCDay() + 6) % 7;   // segunda = 0
+const semana = (dia) => somaDias(dia, -diaSemana(dia));
+const artigo = (i) => (i >= 5 ? "no" : "na");
+const topo = (obj, cmp) => { let melhor = null; for (const [k, v] of obj) if (melhor === null || cmp(v, melhor[1])) melhor = [k, v]; return melhor; };
+const porDiaSemana = (serie) => { const ds = new Map(); for (const [d, x] of serie) { const k = diaSemana(d); (ds.get(k) || ds.set(k, []).get(k)).push(x); } return ds; };
+const diaLocal = (agora = new Date()) => new Date(agora.getTime() + FUSO_MIN * 60000).toISOString().slice(0, 10);
+const horaLocal = (agora = new Date()) => new Date(agora.getTime() + FUSO_MIN * 60000).toISOString().slice(11, 16);
+
+// ------------------------------------------------------------------ acesso ao D1 (sempre filtrado pela pessoa)
+class Leitor {
+  constructor(db, pessoa, agora = new Date()) { this.db = db; this.pessoa = pessoa; this.agora = agora; this.hoje = diaLocal(agora); this.cache = new Map(); }
+  async ler(sql, ...params) {   // o SQL leva `pessoa = ?` como primeiro parâmetro
+    const chave = sql + "|" + params.join("|");
+    if (this.cache.has(chave)) return this.cache.get(chave);
+    const { results } = await this.db.prepare(sql).bind(this.pessoa, ...params).all();
+    this.cache.set(chave, results || []);
+    return results || [];
+  }
+  atras(n) { return somaDias(this.hoje, -n); }
+  async serieBruta(m, de) { return new Map((await this.ler("SELECT dia, valor FROM saude_diaria WHERE pessoa = ? AND metrica = ? AND dia >= ? ORDER BY dia", m, de)).map((r) => [r.dia, r.valor])); }
+  async serie(m, de) {
+    const d = await this.serieBruta(m, de);
+    if (m === "sono_total") for (const [k, v] of [...d]) if (v < SONO_MIN) d.delete(k);
+    return d;
+  }
+  async fcMadrugada(dia, diasBase = 14) {
+    const de = somaDias(dia, -diasBase), porDia = new Map();
+    for (const r of await this.ler("SELECT dia, fc_media, leituras FROM fc_hora WHERE pessoa = ? AND dia >= ? AND dia <= ? AND hora <= 6 AND fc_media IS NOT NULL", de, dia)) (porDia.get(r.dia) || porDia.set(r.dia, []).get(r.dia)).push([r.fc_media, r.leituras || 1]);
+    const medias = new Map();
+    for (const [d, rs] of porDia) if (rs.length >= 4) medias.set(d, soma(rs.map(([v, n]) => v * n)) / soma(rs.map(([, n]) => n)));
+    const base = [...medias].filter(([d]) => d < dia).map(([, v]) => v);
+    return { dia, hoje: medias.has(dia) ? medias.get(dia) : null, normal: base.length ? fmean(base) : null, sd: base.length >= 2 ? pstdev(base) : null, n_dias: base.length };
+  }
+}
+const fmtV = (m, v) => {
+  if (v === null || v === undefined) return "sem dado";
+  if (m.startsWith("sono")) return dur(v);
+  const [, un, casas] = NOMES[m] || ["", "", 0];
+  return num(v, casas) + (un ? ` ${un}` : "");
+};
+
+// ------------------------------------------------------------------ relatórios
+async function relatorioHoje(L) {
+  const hoje = L.hoje, de = L.atras(31), linhas = [], faltam = [];
+  for (const [m, nome, acumula] of [["sono_total", "Sono da última noite", false], ["fc_repouso", "Pulso em repouso", false], ["hrv", "Variabilidade (HRV)", false], ["resp", "Respiração no sono", false],
+    ["spo2", "Oxigênio no sangue", false], ["passos", "Passos até agora", true], ["x:apple_exercise_time", "Minutos de exercício até agora", true], ["energia", "Energia ativa até agora", true]]) {
+    const serie = await L.serie(m, de), v = serie.get(hoje), tipico = [...serie].filter(([d]) => d < hoje).map(([, x]) => x);
+    if (v === undefined) { faltam.push(nome.replace(" da última noite", "").replace(" até agora", "").toLowerCase()); continue; }
+    let t = `${nome}: ${fmtV(m, v)}`;
+    if (tipico.length >= 7) t += `; o seu dia típico (mediana de 30 dias) é ${fmtV(m, median(tipico))}` + (acumula ? ", e o dia ainda não acabou" : "");
+    linhas.push(t + ".");
+  }
+  const omin = (await L.serie("spo2_min", de)).get(hoje);
+  if (omin !== undefined) linhas.push(`Oxigênio no sangue, menor leitura de hoje: ${fmtV("spo2_min", omin)}` + (omin <= 90 ? ". Abaixo de 91 por cento merece atenção; a leitura no pulso pode errar, mas vale conversar com um médico se se repetir." : "."));
+  const horas = await L.ler("SELECT hora, fc_min, fc_media, fc_max FROM fc_hora WHERE pessoa = ? AND dia = ? ORDER BY hora", hoje);
+  if (horas.length) {
+    const mins = horas.filter((h) => h.fc_min).map((h) => h.fc_min), maxs = horas.filter((h) => h.fc_max).map((h) => h.fc_max);
+    if (!mins.length || !maxs.length) throw new Error("sem leituras");
+    linhas.push(`Frequência cardíaca de hoje: ${horas.length} hora(s) com leitura, mínima de ${num(Math.min(...mins))} bpm, máxima de ${num(Math.max(...maxs))} bpm; a última leitura chegou na faixa das ${horas[horas.length - 1].hora}h.`);
+    const fm = await L.fcMadrugada(hoje);
+    if (fm.hoje !== null && fm.normal !== null && fm.n_dias >= 7) {
+      const dif = fm.hoje - fm.normal;
+      linhas.push(`Frequência cardíaca na madrugada (0h às 7h): média de ${num(fm.hoje)} bpm; o seu normal nos últimos ${fm.n_dias} dias é ${num(fm.normal)} bpm` + (Math.abs(dif) >= 3 ? `, ${num(Math.abs(dif))} bpm ${dif > 0 ? "acima" : "abaixo"}.` : ", sem diferença importante."));
+    }
+  } else faltam.push("frequência cardíaca por hora");
+  for (const t of await L.ler("SELECT tipo, inicio, duracao_min, distancia_km FROM treinos WHERE pessoa = ? AND dia = ? ORDER BY inicio", hoje)) linhas.push(`Treino de hoje: ${t.tipo}, ${dur(t.duracao_min)}` + (t.distancia_km ? `, ${num(t.distancia_km, 1)} km` : "") + ".");
+  for (const x of await L.ler("SELECT classificacao, inicio FROM ecg WHERE pessoa = ? AND dia = ? ORDER BY inicio", hoje)) linhas.push(`ECG de hoje: ${x.classificacao || "sem classificação"}.`);
+  const ev = await L.ler("SELECT tipo, titulo FROM saude_eventos WHERE pessoa = ? AND dia = ? AND tipo != 'aviso_fc'", hoje);
+  for (const [tipo, rot] of [["sintoma", "Sintomas de hoje"], ["medicamento", "Medicamentos de hoje"]]) {
+    const t = [...new Set(ev.filter((e) => e.tipo === tipo).map((e) => e.titulo))].sort();
+    if (t.length) linhas.push(`${rot}: ${t.join(", ")}.`);
+  }
+  const ult = (await L.ler("SELECT MAX(atualizado) AS a FROM saude_diaria WHERE pessoa = ? AND dia = ?", hoje))[0].a;
+  if (!linhas.length) {
+    const anterior = (await L.ler("SELECT MAX(dia) AS d FROM saude_diaria WHERE pessoa = ?"))[0].d;
+    return br("Hoje:\nAinda não chegou nenhum dado de hoje. " + (anterior ? `O último dado recebido é de ${anterior}. ` : "Ainda não há dados no banco. ") +
+      "Se as automações do Health Auto Export estão ligadas, elas podem simplesmente ainda não ter rodado hoje (as de uma vez por dia rodam num horário só). Veja a página Estado dos dados do painel.");
+  }
+  let fim = "";
+  if (faltam.length) fim = "Ainda sem dado de hoje: " + faltam.join(", ") + ". Isso é normal para o sono e as métricas da manhã antes da exportação diária, mas se continuar assim à noite vale conferir a automação.";
+  if (ult) fim += ` Última atualização dos números diários: ${ult.slice(0, 10)} às ${ult.slice(11, 16)}.`;
+  return br("Hoje:\n" + linhas.join("\n") + (fim.trim() ? "\n" + fim.trim() : ""));
+}
+
+async function relatorioEstadoAtual(L) {
+  const deRec = L.atras(7), deBase = L.atras(97), linhas = [], pioras = [];
+  for (const [m, sentido, limAbs] of [["fc_repouso", 1, 3], ["hrv", -1, 0], ["resp", 1, 1], ["spo2", -1, 1], ["sono_total", -1, 45]]) {
+    const todos = await L.serie(m, deBase);
+    const rec = [...todos].filter(([d]) => d >= deRec).map(([, v]) => v), base = [...todos].filter(([d]) => d < deRec).map(([, v]) => v);
+    if (rec.length < 3 || base.length < 15) continue;
+    const mr = fmean(rec), mb = fmean(base), dp = pstdev(base) || 1e-9, pct = mb ? (100 * (mr - mb)) / mb : 0, z = (mr - mb) / dp, nome = NOMES[m][0];
+    let texto = `${nome}: média de ${fmtV(m, mr)} nos últimos 7 dias, contra ${fmtV(m, mb)} nos 90 dias anteriores (${pct >= 0 ? "+" : ""}${fmt(pct, 0)} por cento)`;
+    let pior = sentido * (mr - mb) > 0 && (Math.abs(z) >= 1.0 || (limAbs && Math.abs(mr - mb) >= limAbs));
+    if (m === "hrv") pior = mr < mb * 0.85;
+    if (pior) { pioras.push(nome.includes("HRV") ? "hrv" : nome.toLowerCase()); texto += Math.abs(z) >= 1.0 ? ", fora do seu padrão" : ", um pouco pior que o seu padrão"; }
+    else if (sentido * (mr - mb) < 0 && Math.abs(z) >= 1.0) texto += ", melhor que o seu padrão";
+    linhas.push(texto + ".");
+  }
+  if (!linhas.length) return "";
+  const fecho = pioras.length >= 3 ? "Vários sinais de recuperação pioraram juntos (" + pioras.join(", ") + "): vale dormir mais, aliviar a carga e observar febre, cansaço ou falta de ar."
+    : pioras.length === 1 ? `Sinal isolado de piora (${pioras[0]}), sem um padrão claro de recuperação ruim.`
+    : pioras.length === 2 ? "Sinais em mais de uma frente (" + pioras.join(", ") + "), mas ainda sem um padrão forte."
+    : "Nada saiu do seu padrão nos últimos 7 dias.";
+  return br("Como você está agora:\n" + linhas.join("\n") + "\n" + fecho);
+}
+
+async function relatorioTendencias(L, dias = 90) {
+  dias = Math.max(14, Math.min(Math.trunc(dias), 1825));
+  const deRec = L.atras(dias), deAnt = L.atras(2 * dias), itens = [];
+  for (const [m, [nome]] of Object.entries(NOMES)) {
+    const todos = await L.serie(m, deAnt);
+    const rec = [...todos].filter(([d]) => d >= deRec).map(([, v]) => v), ant = [...todos].filter(([d]) => d < deRec).map(([, v]) => v);
+    if (rec.length < 5) continue;
+    const mr = fmean(rec);
+    if (ant.length >= 5) {
+      const ma = fmean(ant), pct = ma ? (100 * (mr - ma)) / ma : 0, sentido = pct > 3 ? "subiu" : pct < -3 ? "caiu" : "ficou estável";
+      itens.push([Math.abs(pct), `${nome}: média de ${fmtV(m, mr)} nos últimos ${dias} dias (${rec.length} dias com dado); ${sentido}` +
+        (sentido !== "ficou estável" ? ` ${fmt(Math.abs(pct), 0)} por cento em relação aos ${dias} dias anteriores (${fmtV(m, ma)})` : ` em relação aos ${dias} dias anteriores (${fmtV(m, ma)})`) + "."]);
+    } else itens.push([0, `${nome}: média de ${fmtV(m, mr)} nos últimos ${dias} dias (${rec.length} dias com dado); ainda não há período anterior para comparar.`]);
+  }
+  if (!itens.length) return "";
+  itens.sort((a, b) => b[0] - a[0]);
+  return br(`Tendências (${dias} dias contra os ${dias} anteriores), das maiores mudanças para as menores:\n` + itens.map((x) => x[1]).join("\n"));
+}
+
+async function relatorioSono(L, dias = 90) {
+  dias = Math.max(7, Math.min(Math.trunc(dias), 1825));
+  const de = L.atras(dias), tot = await L.serie("sono_total", de);
+  if (tot.size < 5) return "";
+  const prof = await L.serie("sono_profundo", de), rem = await L.serie("sono_rem", de), cama = await L.serie("sono_cama", de), v = [...tot.values()];
+  const out = [`Sono (${v.length} noites com dado nos últimos ${dias} dias): média de ${dur(fmean(v))} por noite, mediana de ${dur(median(v))}.`];
+  const curtas = v.filter((x) => x < 360).length, boas = v.filter((x) => x >= 420).length;
+  const incompletas = await L.ler("SELECT dia, valor FROM saude_diaria WHERE pessoa = ? AND metrica = 'sono_total' AND dia >= ? AND valor < ? ORDER BY dia", de, SONO_MIN);
+  if (incompletas.length) out.push(`Ficaram fora das médias ${incompletas.length} noite(s) com menos de 3 horas registradas (${incompletas.slice(0, 4).map((r) => r.dia.slice(8, 10) + "/" + r.dia.slice(5, 7) + ": " + dur(r.valor)).join("; ")}), provavelmente registro cortado ou relógio fora do pulso.`);
+  out.push(`${curtas} noite(s) com menos de 6 horas (${fmt((100 * curtas) / v.length, 0)} por cento) e ${boas} com 7 horas ou mais (${fmt((100 * boas) / v.length, 0)} por cento). A recomendação para adultos é de 7 a 9 horas.`);
+  let pares = [...prof].filter(([d]) => tot.has(d) && tot.get(d) > 0).map(([d, p]) => [p, tot.get(d)]);
+  if (pares.length >= 5) out.push(`Sono profundo: média de ${dur(fmean(pares.map((p) => p[0])))}, cerca de ${fmt(100 * fmean(pares.map(([p, t]) => p / t)), 0)} por cento da noite.`);
+  pares = [...rem].filter(([d]) => tot.has(d) && tot.get(d) > 0).map(([d, p]) => [p, tot.get(d)]);
+  if (pares.length >= 5) out.push(`Sono REM: média de ${dur(fmean(pares.map((p) => p[0])))}, cerca de ${fmt(100 * fmean(pares.map(([p, t]) => p / t)), 0)} por cento da noite.`);
+  const pcs = [...tot].filter(([d, t]) => cama.has(d) && cama.get(d) > 0 && t <= cama.get(d)).map(([d, t]) => t / cama.get(d));
+  if (pcs.length >= 5) out.push(`Eficiência do sono (tempo dormindo sobre o tempo na cama): ${fmt(100 * fmean(pcs), 0)} por cento.`);
+  const meds = new Map([...porDiaSemana(tot)].filter(([, x]) => x.length >= 3).map(([k, x]) => [k, fmean(x)]));
+  if (meds.size >= 5) {
+    const mx = topo(meds, (a, b) => a > b)[0], mn = topo(meds, (a, b) => a < b)[0];
+    out.push(`Por dia da semana, você dorme mais na noite que termina ${artigo(mx)} ${DIAS_SEMANA[mx]} (${dur(meds.get(mx))}) e menos ${artigo(mn)} ${DIAS_SEMANA[mn]} (${dur(meds.get(mn))}).`);
+  }
+  const ordem = [...tot.keys()].sort();
+  if (ordem.length >= 20) {
+    const t3 = Math.floor(ordem.length / 3), a = fmean(ordem.slice(0, t3).map((d) => tot.get(d))), b = fmean(ordem.slice(-t3).map((d) => tot.get(d)));
+    out.push(`Tendência: o último terço do período teve média de ${dur(b)}, contra ${dur(a)} no primeiro terço (${b > a + 10 ? "mais" : b < a - 10 ? "menos" : "o mesmo"} sono).`);
+  }
+  const pior = [...tot].sort((a, b) => a[1] - b[1]).slice(0, 3);
+  out.push("Noites mais curtas (de 3 horas ou mais): " + pior.map(([d, x]) => `${d.slice(8, 10)}/${d.slice(5, 7)}: ${dur(x)}`).join("; ") + ".");
+  return br(out.join("\n"));
+}
+
+async function relatorioAtividade(L, dias = 90) {
+  dias = Math.max(7, Math.min(Math.trunc(dias), 1825));
+  const de = L.atras(dias), passos = await L.serie("passos", de), ex = await L.serie("x:apple_exercise_time", de), ene = await L.serie("energia", de), out = [];
+  if (passos.size >= 5) {
+    const v = [...passos.values()], bons = v.filter((x) => x >= 7500).length;
+    out.push(`Passos (${v.length} dias com dado): média de ${num(fmean(v))} por dia, mediana de ${num(median(v))}; ${bons} dia(s) com 7.500 passos ou mais (${fmt((100 * bons) / v.length, 0)} por cento) e ${v.filter((x) => x < 3000).length} dia(s) com menos de 3.000.`);
+    const meds = new Map([...porDiaSemana(passos)].filter(([, x]) => x.length >= 3).map(([k, x]) => [k, fmean(x)]));
+    if (meds.size >= 5) { const mx = topo(meds, (a, b) => a > b)[0], mn = topo(meds, (a, b) => a < b)[0]; out.push(`Dia mais ativo da semana: ${DIAS_SEMANA[mx]} (${num(meds.get(mx))} passos). Menos ativo: ${DIAS_SEMANA[mn]} (${num(meds.get(mn))}).`); }
+  }
+  if (ex.size >= 5) {
+    const v = [...ex.values()], semanas = new Map();
+    for (const [d, x] of ex) semanas.set(semana(d), (semanas.get(semana(d)) || 0) + x);
+    const cheias = new Map([...semanas].filter(([k]) => [...ex.keys()].filter((d) => semana(d) === k).length >= 6));
+    const trinta = v.filter((x) => x >= 30).length;
+    out.push(`Minutos de exercício (o que o relógio conta como atividade acima de uma caminhada leve): média de ${num(fmean(v))} por dia; ${trinta} dia(s) com 30 minutos ou mais (${fmt((100 * trinta) / v.length, 0)} por cento).`
+      + (cheias.size ? ` Semanas completas com 150 minutos ou mais (meta da OMS): ${[...cheias.values()].filter((x) => x >= 150).length} de ${cheias.size}.` : ""));
+  }
+  if (ene.size >= 5) out.push(`Energia ativa: média de ${num(fmean([...ene.values()]))} kcal por dia.`);
+  const horas = await L.ler("SELECT dia, hora, fc_media, fc_max FROM fc_hora WHERE pessoa = ? AND dia >= ?", de);
+  if (horas.length) {
+    const picos = new Map();
+    for (const h of horas) if (h.fc_max && h.fc_max >= 130 && h.hora >= 6 && h.hora <= 23) (picos.get(h.dia) || picos.set(h.dia, []).get(h.dia)).push(h.hora);
+    if (picos.size) {
+      const top = [...picos].sort((a, b) => b[1].length - a[1].length).slice(0, 3);
+      out.push(`Esforço sem treino registrado: em ${picos.size} dia(s) o pulso passou de 130 bpm em algum momento da vigília (pode ser subida de escada, caminhada rápida, correria ou estresse). Mais horas com pico: ` + top.map(([d, hs]) => `${d} (${hs.length} hora(s))`).join("; ") + ".");
+    }
+  }
+  return out.length ? br("Atividade (medida o dia todo pelo relógio, sem precisar iniciar treino):\n" + out.join("\n")) : "";
+}
+
+async function relatorioOxigenio(L, dias = 30) {
+  dias = Math.max(7, Math.min(Math.trunc(dias), 1825));
+  const de = L.atras(dias), spo2 = await L.serie("spo2", de), minimo = await L.serie("spo2_min", de), resp = await L.serie("resp", de), out = [];
+  const tendencia = (serie, un, casas, limite) => {
+    const v = [...serie.keys()].sort().map((d) => serie.get(d));
+    if (v.length < 6) return "";
+    const meio = Math.floor(v.length / 2), a = fmean(v.slice(0, meio)), b = fmean(v.slice(meio));
+    return ` Entre a primeira e a segunda metade do período a média ${b > a + limite ? "subiu" : b < a - limite ? "caiu" : "ficou estável"} (${num(a, casas)} para ${num(b, casas)} ${un}).`;
+  };
+  if (spo2.size >= 3) { const v = [...spo2.values()]; out.push(`Oxigênio no sangue (${v.length} dias com dado): média de ${num(fmean(v), 1)} por cento, de ${num(Math.min(...v), 1)} a ${num(Math.max(...v), 1)}.` + tendencia(spo2, "por cento", 1, 0.5)); }
+  if (minimo.size) {
+    const baixos = [...minimo.values()].filter((x) => x <= 90).length;
+    out.push(`Menor leitura do período: ${num(Math.min(...minimo.values()), 1)} por cento. Dias com leitura mínima de 90 por cento ou menos: ${baixos} de ${minimo.size}.` + (baixos ? " Uma leitura isolada no pulso pode errar; se isso se repetir, vale conversar com um médico." : ""));
+  }
+  if (resp.size >= 3) { const v = [...resp.values()]; out.push(`Respiração no sono (${v.length} dias com dado): média de ${num(fmean(v), 1)} respirações por minuto, de ${num(Math.min(...v), 1)} a ${num(Math.max(...v), 1)}.` + tendencia(resp, "rpm", 1, 0.3)); }
+  return br(out.join("\n"));
+}
+
+async function relatorioRecuperacao(L, dias = 180) {
+  dias = Math.max(30, Math.min(Math.trunc(dias), 1825));
+  const de = L.atras(dias), hrv = await L.serie("hrv", de), fcr = await L.serie("fc_repouso", de), sono = await L.serie("sono_total", de), passos = await L.serie("passos", de), ex = await L.serie("x:apple_exercise_time", de), out = [];
+  const ant = (d) => somaDias(d, -1);
+  const frase = (nx, ny, xs, ys) => {
+    const r = correlacao(xs, ys);
+    if (r === null || Math.abs(r) < 0.2) return null;
+    return `Relação ${Math.abs(r) >= 0.5 ? "forte" : Math.abs(r) >= 0.3 ? "moderada" : "fraca"} entre ${nx} e ${ny} (correlação ${num(r, 2)}, ${xs.length} dias).`;
+  };
+  const par = (a, b, f = (d) => d) => [...b.keys()].filter((d) => a.has(f(d))).map((d) => [a.get(f(d)), b.get(d)]);
+  let pares = par(sono, hrv), f = frase("sono da noite", "variabilidade (HRV) do dia", pares.map((p) => p[0]), pares.map((p) => p[1]));
+  if (f) out.push(f);
+  const curto = [...hrv].filter(([d]) => sono.has(d) && sono.get(d) < 360).map(([, v]) => v), longo = [...hrv].filter(([d]) => sono.has(d) && sono.get(d) >= 420).map(([, v]) => v);
+  if (curto.length >= 4 && longo.length >= 4) out.push(`Depois de noites com menos de 6 horas, a HRV média foi de ${num(fmean(curto), 1)} ms; depois de noites com 7 horas ou mais, ${num(fmean(longo), 1)} ms.`);
+  pares = par(sono, fcr); f = frase("sono da noite", "pulso em repouso do dia", pares.map((p) => p[0]), pares.map((p) => p[1])); if (f) out.push(f);
+  pares = par(passos, hrv, ant); f = frase("passos do dia anterior", "variabilidade (HRV)", pares.map((p) => p[0]), pares.map((p) => p[1])); if (f) out.push(f);
+  pares = par(ex, hrv, ant); f = frase("minutos de exercício do dia anterior", "variabilidade (HRV)", pares.map((p) => p[0]), pares.map((p) => p[1])); if (f) out.push(f);
+  if (hrv.size >= 20) {
+    const vals = [...hrv.values()], mh = fmean(vals), dh = pstdev(vals);
+    const ruins = [...hrv].filter(([, v]) => v < mh - dh).sort((a, b) => a[1] - b[1]).slice(0, 5).map(([d]) => d);
+    if (ruins.length) {
+      const det = ruins.map((d) => { const p = [`${d}: HRV ${num(hrv.get(d), 0)} ms`]; if (sono.has(d)) p.push(`sono ${dur(sono.get(d))}`); if (passos.has(ant(d))) p.push(`${num(passos.get(ant(d)))} passos no dia anterior`); return p.join(", "); });
+      out.push(`Dias com a HRV mais baixa que o seu normal (abaixo de ${num(mh - dh, 0)} ms): ` + det.join("; ") + ".");
+    }
+    const meds = new Map([...porDiaSemana(hrv)].filter(([, x]) => x.length >= 4).map(([k, x]) => [k, fmean(x)]));
+    if (meds.size >= 5) { const mx = topo(meds, (a, b) => a > b)[0], mn = topo(meds, (a, b) => a < b)[0]; out.push(`A HRV é mais alta ${artigo(mx)} ${DIAS_SEMANA[mx]} (${num(meds.get(mx), 1)} ms) e mais baixa ${artigo(mn)} ${DIAS_SEMANA[mn]} (${num(meds.get(mn), 1)} ms).`); }
+  }
+  return out.length ? br("Recuperação (o que costuma acompanhar a sua HRV e o seu pulso em repouso):\n" + out.join("\n")) : "";
+}
+
+async function relatorioFc(L, dias = 14) {
+  dias = Math.max(1, Math.min(Math.trunc(dias), 3650));
+  const de = L.atras(dias);
+  const diario = await L.ler("SELECT dia, metrica, valor FROM saude_diaria WHERE pessoa = ? AND dia >= ? AND metrica IN ('fc_repouso','hrv','fc_min','fc_max','fc_media','x:walking_heart_rate_average','x:cardio_recovery','x:vo2_max') ORDER BY dia", de);
+  const por = new Map();
+  for (const r of diario) (por.get(r.metrica) || por.set(r.metrica, []).get(r.metrica)).push([r.dia, r.valor]);
+  const out = [], nomes = { fc_repouso: "Frequência em repouso", hrv: "Variabilidade (HRV)", "x:walking_heart_rate_average": "Frequência média ao caminhar", "x:cardio_recovery": "Recuperação cardíaca", "x:vo2_max": "VO2 máx" };
+  const un = { fc_repouso: "bpm", hrv: "ms", "x:walking_heart_rate_average": "bpm", "x:cardio_recovery": "bpm", "x:vo2_max": "mL/min·kg" };
+  for (const [k, nome] of Object.entries(nomes)) {
+    const v = por.get(k);
+    if (!v) continue;
+    const vals = v.map((x) => x[1]);
+    let fr = `${nome}: média de ${num(fmean(vals), 1)} ${un[k]} em ${vals.length} dia(s), último ${num(vals[vals.length - 1], 1)} em ${v[v.length - 1][0]}`;
+    if (vals.length >= 6) { const m = Math.floor(vals.length / 2), a = fmean(vals.slice(0, m)), b = fmean(vals.slice(m)); fr += `; metade mais recente do período (${num(b, 1)}) ${b > a + 0.5 ? "acima" : b < a - 0.5 ? "abaixo" : "igual"} à metade mais antiga (${num(a, 1)})`; }
+    out.push(fr + ".");
+  }
+  const horas = await L.ler("SELECT dia, hora, fc_min, fc_media, fc_max, leituras FROM fc_hora WHERE pessoa = ? AND dia >= ?", de);
+  if (horas.length) {
+    const noite = horas.filter((h) => h.hora >= 0 && h.hora <= 5 && h.fc_min).map((h) => h.fc_min);
+    if (noite.length) out.push(`Frequência mínima de madrugada (0h às 6h): média de ${num(mediaN(noite))} bpm; a menor foi ${num(Math.min(...noite))} bpm.`);
+    const porHora = new Map();
+    for (const h of horas) (porHora.get(h.hora) || porHora.set(h.hora, []).get(h.hora)).push(h.fc_media);
+    const alta = topo(porHora, (a, b) => (mediaN(a) || 0) > (mediaN(b) || 0));
+    out.push(`A hora do dia com a frequência média mais alta é ${alta[0]}h (${num(mediaN(alta[1]))} bpm).`);
+    const diasMax = new Map();
+    for (const h of horas) diasMax.set(h.dia, Math.max(diasMax.get(h.dia) || 0, h.fc_max || 0));
+    const pico = topo(diasMax, (a, b) => a > b);
+    out.push(`Maior pico no período: ${num(pico[1])} bpm em ${pico[0]}.`);
+  }
+  const av = await L.ler("SELECT dia, titulo, texto FROM saude_eventos WHERE pessoa = ? AND tipo = 'aviso_fc' AND dia >= ? ORDER BY inicio", de);
+  if (av.length) out.push(`Avisos do relógio no período: ${av.length}. ` + av.slice(-5).map((a) => `${a.dia}: ${a.titulo} (${a.texto})`).join("; ") + ".");
+  return br(out.length ? out.join("\n") : `Sem dados de frequência cardíaca nos últimos ${dias} dias no banco.`);
+}
+
+async function relatorioEcg(L, dias = 365) {
+  dias = Math.max(1, Math.min(Math.trunc(dias), 3650));
+  const linhas = await L.ler("SELECT * FROM ecg WHERE pessoa = ? AND dia >= ? ORDER BY inicio", L.atras(dias));
+  if (!linhas.length) return br(`Nenhum ECG nos últimos ${dias} dias. Os registros chegam com os dados enviados pelo aplicativo de saúde.`);
+  const cont = new Map();
+  for (const l of linhas) { const k = l.classificacao || "Sem classificação"; cont.set(k, (cont.get(k) || 0) + 1); }
+  const out = [`ECG dos últimos ${dias} dias: ${linhas.length} gravação(ões). ` + [...cont].sort((a, b) => b[1] - a[1]).map(([k, v]) => `${k}: ${v}`).join("; ") + "."];
+  const af = linhas.filter((l) => l.classificacao === "Fibrilação atrial");
+  if (af.length) out.push("Atenção: houve gravação classificada pela Apple como fibrilação atrial em " + af.slice(-5).map((l) => l.dia).join(", ") + ". Mostre ao seu médico; o StudioLibre não faz diagnóstico.");
+  const inc = linhas.filter((l) => (l.classificacao || "").startsWith("Inconclusivo"));
+  if (inc.length) {
+    const ruins = inc.filter((l) => l.classificacao.includes("gravação ruim"));
+    out.push(`${inc.length} de ${linhas.length} gravação(ões) inconclusiva(s)` + (ruins.length ? `, ${ruins.length} por gravação ruim` : "") +
+      ". Costuma ser movimento ou contato fraco: sente, apoie o braço do relógio numa mesa, mantenha o dedo da outra mão na coroa sem apertar e respire normalmente durante os 30 segundos. Frequência muito baixa ou alta também gera resultado inconclusivo.");
+  }
+  const u = linhas[linhas.length - 1];
+  let fr = `Último ECG: ${u.dia}, ${u.classificacao || "sem classificação"}`;
+  if (u.fc_media) fr += `, frequência média de ${num(u.fc_media)} bpm`;
+  if (u.rr_medio_ms) fr += `. Pela forma de onda (análise do StudioLibre, qualidade ${u.qualidade}): ${u.picos} batimentos, intervalo médio de ${num(u.rr_medio_ms)} ms, variação entre batimentos (RMSSD) de ${num(u.rmssd_ms)} ms, irregularidade de ${num(u.cv_rr, 1)} por cento`;
+  out.push(fr + ".");
+  const boas = linhas.filter((l) => l.qualidade === "boa" && l.cv_rr !== null && l.classificacao === "Ritmo sinusal");
+  if (boas.length >= 5) out.push(`Em ritmo sinusal com boa qualidade, a irregularidade típica dos seus ECG é de ${num(mediaN(boas.map((l) => l.cv_rr)), 1)} por cento (varia com a respiração; valores bem acima disso aparecem em arritmias).`);
+  out.push(AVISO);
+  return br(out.join("\n"));
+}
+
+async function carga(L) {
+  const todos = await L.ler("SELECT dia, duracao_min FROM treinos WHERE pessoa = ? AND dia >= ?", L.atras(35));
+  if (!todos.length) return [];
+  const hoje = semana(L.hoje), sem = new Map();
+  for (const l of todos) sem.set(semana(l.dia), (sem.get(semana(l.dia)) || 0) + (l.duracao_min || 0));
+  const atual = sem.get(hoje) || 0, base = fmean([1, 2, 3, 4].map((k) => sem.get(somaDias(hoje, -7 * k)) || 0));
+  const out = [`Carga de treino: esta semana ${dur(atual)}; média das 4 semanas anteriores ${dur(base)}.`];
+  if (base >= 30 && atual > 0) {
+    const razao = atual / base;
+    if (razao > 1.5) out.push("A semana está com carga mais de 50 por cento acima da média recente: aumento rápido, vale observar cansaço, pulso em repouso e variabilidade.");
+    else if (razao < 0.5) out.push("A semana está com menos da metade da carga recente.");
+  }
+  return out;
+}
+async function relatorioTreinos(L, dias = 30, tipo = "") {
+  dias = Math.max(1, Math.min(Math.trunc(dias), 3650));
+  let linhas = await L.ler("SELECT * FROM treinos WHERE pessoa = ? AND dia >= ? ORDER BY inicio", L.atras(dias));
+  if (tipo) { const alvo = semAcento(tipo); linhas = linhas.filter((l) => semAcento(l.tipo).includes(alvo)); }
+  if (!linhas.length) return br(`Nenhum treino${tipo ? " de " + tipo : ""} nos últimos ${dias} dias. Os registros chegam com os dados enviados pelo aplicativo de saúde.`);
+  const porTipo = new Map();
+  for (const l of linhas) (porTipo.get(l.tipo) || porTipo.set(l.tipo, []).get(l.tipo)).push(l);
+  const out = [`Treinos dos últimos ${dias} dias: ${linhas.length} no total, ${dur(soma(linhas.map((l) => l.duracao_min || 0)))} de atividade.`];
+  for (const [t, ls] of [...porTipo].sort((a, b) => b[1].length - a[1].length)) {
+    let fr = `${t}: ${ls.length} treino(s), ${dur(soma(ls.map((l) => l.duracao_min || 0)))}`;
+    const km = soma(ls.map((l) => l.distancia_km || 0)); if (km > 0) fr += `, ${num(km, 1)} km`;
+    const kcal = soma(ls.map((l) => l.energia_kcal || 0)); if (kcal) fr += `, ${num(kcal)} kcal ativas`;
+    const fm = mediaN(ls.map((l) => l.fc_media)); if (fm) fr += `, frequência cardíaca média ${num(fm)} bpm`;
+    out.push(fr + ".");
+  }
+  const u = linhas[linhas.length - 1];
+  let ultimo = `Último treino: ${u.tipo} em ${u.dia}, ${dur(u.duracao_min)}`;
+  if (u.distancia_km) ultimo += `, ${num(u.distancia_km, 2)} km`;
+  if (u.fc_media) ultimo += `, frequência cardíaca média ${num(u.fc_media)} e máxima ${num(u.fc_max)} bpm`;
+  if (u.fc_recuperacao !== null) ultimo += `, recuperação de ${num(u.fc_recuperacao)} bpm no primeiro minuto`;
+  out.push(ultimo + ".");
+  const mais = linhas.reduce((a, l) => ((l.duracao_min || 0) > (a.duracao_min || 0) ? l : a), linhas[0]);
+  out.push(`Treino mais longo: ${mais.tipo} em ${mais.dia}, ${dur(mais.duracao_min)}.`);
+  const rec = linhas.filter((l) => l.fc_recuperacao !== null).map((l) => l.fc_recuperacao);
+  if (rec.length >= 4) { const meio = Math.floor(rec.length / 2), a = mediaN(rec.slice(0, meio)), b = mediaN(rec.slice(meio)); out.push(`Recuperação da frequência cardíaca no primeiro minuto: média de ${num(a)} bpm na primeira metade do período e ${num(b)} bpm na segunda (${b > a + 1 ? "melhorou" : b < a - 1 ? "piorou" : "ficou estável"}; quanto maior a queda, melhor o condicionamento).`); }
+  out.push(...(await carga(L)));
+  return br(out.join("\n"));
+}
+
+function estadoDose(texto) {
+  const t = (texto || "").trim().toLowerCase();
+  if (t.includes("interagido") || t.includes("registrad")) return "sem registro";
+  return t ? t.split(" ")[0] : "sem estado";
+}
+
+async function relatorioEventos(L, dias = 30) {
+  const ev = await L.ler("SELECT tipo, dia, titulo, valor, texto FROM saude_eventos WHERE pessoa = ? AND dia >= ? AND tipo != 'aviso_fc' ORDER BY inicio", L.atras(dias));
+  if (!ev.length) return "";
+  const out = [], sint = ev.filter((e) => e.tipo === "sintoma");
+  if (sint.length) { const cont = new Map(); for (const e of sint) cont.set(e.titulo, (cont.get(e.titulo) || 0) + 1); out.push("Sintomas registrados: " + [...cont].sort((a, b) => b[1] - a[1]).slice(0, 8).map(([k, v]) => `${k} (${v}x)`).join("; ") + "."); }
+  const hum = ev.filter((e) => e.tipo === "humor" && e.valor !== null).map((e) => e.valor);
+  if (hum.length) out.push(`Humor registrado: ${hum.length} entrada(s), valor médio ${num(fmean(hum), 2)} (de menos 1, muito desagradável, a 1, muito agradável).`);
+  const med = ev.filter((e) => e.tipo === "medicamento");
+  if (med.length) { const cont = new Map(); for (const e of med) { const k = e.titulo + "\u0000" + estadoDose(e.texto); cont.set(k, (cont.get(k) || 0) + 1); } out.push("Medicamentos: " + [...cont].sort((a, b) => b[1] - a[1]).slice(0, 8).map(([k, v]) => { const [t, s] = k.split("\u0000"); return `${t} ${s} (${v}x)`; }).join("; ") + "."); }
+  return br(out.join("\n"));
+}
+
+const WIDGET_NOITE = [["sono_total", "Sono", "", 0, false], ["sono_profundo", "Sono profundo", "", 0, false], ["sono_rem", "Sono REM", "", 0, false], ["fc_repouso", "Pulso em repouso", "bpm", 0, false],
+  ["hrv", "Variabilidade (HRV)", "ms", 0, false], ["resp", "Respiração no sono", "rpm", 1, false], ["spo2", "Oxigênio no sangue", "%", 1, false]];
+const WIDGET_DIA = [["passos", "Passos", "", 0, true], ["x:apple_exercise_time", "Exercício", "min", 0, true], ["energia", "Energia ativa", "kcal", 0, true]];
+async function resumoWidget(L) {
+  const hoje = L.hoje, de = L.atras(31);
+  const bloco = async (medidas) => {
+    const saida = [];
+    for (const [m, rotulo, un, casas, acumula] of medidas) {
+      const serie = m !== "sono_profundo" && m !== "sono_rem" ? await L.serie(m, de) : await L.serieBruta(m, de);
+      let diaUsado = hoje, v = serie.get(hoje);
+      if (v === undefined || v === null) {
+        const ant = [...serie].filter(([d, x]) => d < hoje && x !== null).map(([d]) => d).sort();
+        if (ant.length) { diaUsado = ant[ant.length - 1]; v = serie.get(diaUsado); } else v = null;
+      }
+      const tipico = [...serie].filter(([d]) => d < diaUsado).map(([, x]) => x);
+      const texto = (x) => (m.startsWith("sono") ? dur(x) : num(x, casas));
+      const item = { chave: m, rotulo, unidade: un, valor: v === null ? null : texto(v), tipico: null, acumula };
+      if (v !== null && diaUsado !== hoje) item.quando = diaUsado === somaDias(hoje, -1) ? "ontem" : br(diaUsado).slice(0, 5);
+      if (v !== null && tipico.length >= 7) {
+        const med = median(tipico), lim = Math.max(Math.abs(med) * 0.05, 1e-9);
+        item.tipico = texto(med); item.situacao = v > med + lim ? "acima" : v < med - lim ? "abaixo" : "igual";
+      }
+      saida.push(item);
+    }
+    return saida;
+  };
+  return { dia: hoje, gerado: `${hoje}T${horaLocal(L.agora)}`, noite: await bloco(WIDGET_NOITE), dia_atual: await bloco(WIDGET_DIA) };
+}
+
+// Os relatórios do app (a mesma lista de studio_app_api._relatorios que depende só dos dados de saúde)
+const RELATORIOS = {
+  hoje: ["Hoje", async (L) => ((await relatorioEstadoAtual(L)) + "\n\n" + (await relatorioHoje(L))).trim()],
+  tendencias: ["Tendências", (L, d) => relatorioTendencias(L, d)],
+  sono: ["Sono", (L, d) => relatorioSono(L, d)],
+  atividade: ["Atividade", async (L, d) => ((await relatorioAtividade(L, d)) + "\n\n" + (await relatorioTreinos(L, d))).trim()],
+  recuperacao: ["Recuperação", (L, d) => relatorioRecuperacao(L, Math.max(d, 30))],
+  coracao: ["Coração", (L, d) => relatorioFc(L, d)],
+  treinos: ["Treinos", (L, d) => relatorioTreinos(L, d)],
+  oxigenio: ["Oxigênio", (L, d) => relatorioOxigenio(L, d)],
+  registro: ["Registro diário", (L, d) => relatorioEventos(L, d)],
+};
+async function relatorio(db, pessoa, chave, dias = 30, agora = new Date()) {
+  const rel = RELATORIOS[chave];
+  if (!rel) return null;
+  dias = Math.max(1, Math.min(Math.trunc(dias), 365));
+  let texto = "";
+  try { texto = ((await rel[1](new Leitor(db, pessoa, agora), dias)) || "").trim(); } catch (e) { texto = ""; }
+  return { chave, titulo: rel[0], texto: texto || "Ainda não há dados suficientes para este relatório.", gerado: `${diaLocal(agora)} ${new Date(agora.getTime() + FUSO_MIN * 60000).toISOString().slice(11, 19)} -0300` };
+}
+
+const CHAVES_NUVEM = new Set([...Object.keys(RELATORIOS), "widget"]);
+// Resposta de GET /api/app/v1/<chave> (mesmo formato do painel do Mac) ou null se a chave não é desta porta.
+async function responder(db, pessoa, chave, dias, agora = new Date()) {
+  if (chave === "widget") return { ok: true, ...(await resumoWidget(new Leitor(db, pessoa, agora))) };
+  const r = await relatorio(db, pessoa, chave, dias, agora);
+  return r ? { ok: true, ...r } : null;
+}
+
+return { fmt, num, dur, diaLocal, Leitor, relatorioHoje, relatorioEstadoAtual, relatorioTendencias, relatorioSono, relatorioAtividade, relatorioOxigenio, relatorioRecuperacao, relatorioFc, relatorioEcg, relatorioTreinos, relatorioEventos, resumoWidget, RELATORIOS, relatorio, CHAVES_NUVEM, responder };
+})();
+
+__mod.saude_hae = (() => {
+// Treinos, ECG, avisos do relógio, eventos e frequência cardíaca por hora na nuvem: porta de studio_saude.processar_hae
+// (mesmas regras, conferidas por teste contra o resultado do Python). Funções puras devolvem linhas; `ingerir` grava no D1.
+const {arredondar} = __mod.saude_diaria;
+const FUSO_MIN = -180;   // horário de parede do local (Brasil, sem horário de verão)
+const MAX_SERIE_FC = 600, MAX_ROTA = 400;
+const p2 = (n) => String(n).padStart(2, "0");
+
+function num(v) {
+  if (typeof v === "boolean" || v === null || v === undefined) return null;
+  if (typeof v === "number") return Number.isFinite(v) ? v : null;
+  const n = Number(String(v).trim().replace(",", "."));
+  return String(v).trim() !== "" && Number.isFinite(n) ? n : null;
+}
+const R = (v, casas = 1) => (v === null || v === undefined ? null : arredondar(v, casas));
+const semAcento = (t) => String(t === undefined || t === null ? "" : t).normalize("NFKD").replace(/[̀-ͯ]/g, "").toLowerCase();
+const txt = (v) => (v === undefined || v === null ? "" : String(v));
+
+function fmtOffset(min) { const s = min < 0 ? "-" : "+"; const a = Math.abs(min); return `${s}${p2(Math.floor(a / 60))}:${p2(a % 60)}`; }
+function partes(ms, off) {   // horário de parede de um instante em um deslocamento (minutos)
+  const d = new Date(ms + off * 60000);
+  return { dia: `${d.getUTCFullYear()}-${p2(d.getUTCMonth() + 1)}-${p2(d.getUTCDate())}`, hora: d.getUTCHours(), hms: `${p2(d.getUTCHours())}:${p2(d.getUTCMinutes())}:${p2(d.getUTCSeconds())}` };
+}
+// Data e hora: 'AAAA-MM-DD HH:MM:SS -0300', ISO com Z ou deslocamento, sem fuso (vale o local) ou segundos desde 1970.
+function dt(s) {
+  if (s === undefined || s === null || s === "") return null;
+  let ms, off;
+  if (typeof s === "number") { if (!Number.isFinite(s)) return null; ms = s * 1000; off = FUSO_MIN; }
+  else {
+    const t = String(s).trim();
+    const m = /^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2}):(\d{2})(\.\d+)?\s*(Z|[+-]\d{2}:?\d{2})?$/.exec(t);
+    if (!m) return null;
+    const base = Date.UTC(+m[1], +m[2] - 1, +m[3], +m[4], +m[5], +m[6]) + (m[7] ? Math.round(Number("0" + m[7]) * 1000) : 0);
+    const z = m[8];
+    if (z === undefined) { off = FUSO_MIN; ms = base - off * 60000; }
+    else if (z === "Z") { off = 0; ms = base; }
+    else { const sg = z[0] === "-" ? -1 : 1, d = z.replace(":", ""); off = sg * (Number(d.slice(1, 3)) * 60 + Number(d.slice(3, 5))); ms = base - off * 60000; }
+  }
+  const sem = off === 0;   // UTC ('Z') vira o fuso do local; o resto vale como está escrito
+  const wall = partes(ms, sem ? FUSO_MIN : off);
+  const loc = partes(ms, off);
+  return { ms, epoch: ms / 1000, dia: wall.dia, hora: wall.hora, hms: wall.hms, iso: `${loc.dia}T${loc.hms}${fmtOffset(off)}` };
+}
+
+function qty(o) {
+  if (o && typeof o === "object" && !Array.isArray(o)) return [num(o.qty !== undefined ? o.qty : o.value), txt(o.units || o.unit)];
+  return [num(o), ""];
+}
+const km = (q, u) => (q === null ? null : ({ mi: 1.609344, mile: 1.609344, miles: 1.609344, m: 0.001, meter: 0.001, meters: 0.001 }[(u || "km").toLowerCase()] || 1) * q);
+const metros = (q, u) => (q === null ? null : ({ ft: 0.3048, foot: 0.3048, feet: 0.3048, cm: 0.01 }[(u || "m").toLowerCase()] || 1) * q);
+const kcal = (q, u) => (q === null ? null : ["kj", "kilojoule", "kilojoules"].includes((u || "").toLowerCase()) ? q / 4.184 : q);
+const kmh = (q, u) => { if (q === null) return null; const x = (u || "").toLowerCase().replace(/ /g, ""); return ["mi/hr", "mi/h", "mph"].includes(x) ? q * 1.609344 : ["m/s", "m/sec"].includes(x) ? q * 3.6 : q; };
+const celsius = (q, u) => (q === null ? null : (u || "").toLowerCase().includes("f") ? ((q - 32) * 5) / 9 : q);
+function reduz(l, max) { if (l.length <= max) return l; const passo = l.length / max; return Array.from({ length: max }, (_, i) => l[Math.floor(i * passo)]); }
+
+const TIPOS = {
+  running: "Corrida", outdoorrun: "Corrida ao ar livre", indoorrun: "Corrida na esteira", treadmillrunning: "Corrida na esteira",
+  walking: "Caminhada", outdoorwalk: "Caminhada ao ar livre", indoorwalk: "Caminhada em local fechado", treadmillwalking: "Caminhada na esteira",
+  hiking: "Trilha", cycling: "Ciclismo", outdoorcycling: "Ciclismo ao ar livre", indoorcycling: "Ciclismo em local fechado",
+  swimming: "Natação", poolswim: "Natação na piscina", openwaterswim: "Natação em águas abertas",
+  traditionalstrengthtraining: "Musculação", strengthtraining: "Musculação", functionalstrengthtraining: "Treino funcional de força",
+  highintensityintervaltraining: "Treino intervalado de alta intensidade", hiit: "Treino intervalado de alta intensidade",
+  coretraining: "Treino de core", yoga: "Ioga", pilates: "Pilates", elliptical: "Elíptico", rowing: "Remo", stairclimbing: "Escada",
+  stairs: "Escada", mixedcardio: "Cardio misto", cardiodance: "Dança", socialdance: "Dança", dance: "Dança", cooldown: "Volta à calma",
+  flexibility: "Alongamento", mindandbody: "Mente e corpo", kickboxing: "Kickboxing", boxing: "Boxe", martialarts: "Artes marciais",
+  soccer: "Futebol", basketball: "Basquete", tennis: "Tênis", volleyball: "Vôlei", golf: "Golfe", jumprope: "Pular corda",
+  wheelchairwalkpace: "Cadeira de rodas (caminhada)", wheelchairrunpace: "Cadeira de rodas (corrida)", other: "Outro", preparationandrecovery: "Preparação e recuperação",
+  trainingwithweights: "Musculação", skatingsports: "Patinação", surfingsports: "Surfe", paddlesports: "Remo e canoa", play: "Brincadeira ativa",
+};
+function tipoPt(nome) {
+  const base = txt(nome).trim().replace(/^HKWorkoutActivityType/, "");
+  const chave = base.toLowerCase().replace(/[^a-z]/g, "");
+  if (chave in TIPOS) return TIPOS[chave];
+  return base.replace(/(?<=[a-z])(?=[A-Z])/g, " ").trim() || "Treino";
+}
+function classificacaoPt(s) {
+  const t = semAcento(s);
+  if (!t || t.includes("not set") || t.includes("nao defin")) return "Sem classificação";
+  if (t.includes("fibril") || t.includes("atrial fib")) return "Fibrilação atrial";
+  if (t.includes("inconclu")) {
+    if (t.includes("low") || t.includes("baix")) return "Inconclusivo (frequência cardíaca baixa)";
+    if (t.includes("high") || t.includes("alta") || t.includes("elevad")) return "Inconclusivo (frequência cardíaca alta)";
+    if (t.includes("poor") || t.includes("ruim") || t.includes("qualidade")) return "Inconclusivo (gravação ruim)";
+    return "Inconclusivo";
+  }
+  if (t.includes("sinus")) return "Ritmo sinusal";
+  if (t.includes("gravacao ruim") || t.includes("gravacao de baixa") || t.includes("baixa qualidade")) return "Inconclusivo (gravação ruim)";
+  if (t.includes("frequencia cardiaca") && (t.includes("baixa") || t.includes("alta"))) return t.includes("baixa") ? "Inconclusivo (frequência cardíaca baixa)" : "Inconclusivo (frequência cardíaca alta)";
+  if (t.includes("unrecogn") || t.includes("nao reconhec")) return "Não reconhecida";
+  return txt(s).trim().slice(0, 80);
+}
+
+// ---------------------------------------------------------------- Treinos
+const media = (v) => v.reduce((a, b) => a + b, 0) / v.length;
+function treinoDeHae(w, rota = true) {
+  const ini = dt(w.start), fim = dt(w.end);
+  if (!ini) return null;
+  const nome = txt(w.name);
+  let segTotal = num(w.duration);
+  if (segTotal === null && fim) segTotal = fim.epoch - ini.epoch;   // o Python usa o horário de parede; no mesmo fuso dá o mesmo valor
+  const dist = qty(w.distance);
+  let eneObj = w.activeEnergyBurned;
+  if (!eneObj || typeof eneObj !== "object" || Array.isArray(eneObj)) eneObj = w.activeEnergy && typeof w.activeEnergy === "object" && !Array.isArray(w.activeEnergy) ? w.activeEnergy : null;
+  const ene = qty(eneObj), tot = qty(w.totalEnergy), subida = qty(w.elevationUp), vel = qty(w.avgSpeed || w.speed), temp = qty(w.temperature);
+  const met = qty(w.intensity)[0], esforco = qty(w.effortScore || w.estimatedEffortScore)[0];
+  const fc = w.heartRate && typeof w.heartRate === "object" && !Array.isArray(w.heartRate) ? w.heartRate : {};
+  let fmin = qty(fc.min)[0], fmed = qty(fc.avg)[0], fmax = qty(fc.max)[0];
+  if (fmed === null) fmed = qty(w.avgHeartRate)[0];
+  if (fmax === null) fmax = qty(w.maxHeartRate)[0];
+  const pontos = [];
+  for (const p of Array.isArray(w.heartRateData) ? w.heartRateData : []) {
+    if (!p || typeof p !== "object") continue;
+    const d = dt(p.date || p.start);
+    const avg = num(p.Avg !== undefined ? p.Avg : p.avg !== undefined ? p.avg : p.qty);
+    if (!d || avg === null) continue;
+    pontos.push([d.epoch, avg, num(p.Min !== undefined ? p.Min : p.min), num(p.Max !== undefined ? p.Max : p.max)]);
+  }
+  const t0 = ini.epoch;
+  let serie = [];
+  if (pontos.length) {
+    serie = pontos.map(([e, a]) => [Math.round(e - t0), arredondar(a, 1)]);
+    if (fmed === null) fmed = media(pontos.map((p) => p[1]));
+    const mins = pontos.map(([, a, m]) => (m !== null ? m : a)), maxs = pontos.map(([, a, , m]) => (m !== null ? m : a));
+    if (fmin === null) fmin = Math.min(...mins);
+    if (fmax === null) fmax = Math.max(...maxs);
+  }
+  let recup = null;
+  const rec = (Array.isArray(w.heartRateRecovery) ? w.heartRateRecovery : []).filter((p) => p && typeof p === "object");
+  if (rec.length && pontos.length && fim) {
+    const fimE = fim.epoch;
+    let final = pontos.filter(([e]) => e >= fimE - 20).map((p) => p[1]);
+    if (!final.length) final = [pontos[pontos.length - 1][1]];
+    const base = media(final);
+    let alvo = null;
+    for (const p of rec) {
+      const d = dt(p.date || p.start), a = num(p.Avg !== undefined ? p.Avg : p.qty);
+      if (!d || a === null) continue;
+      const dif = Math.abs(d.epoch - (fimE + 60));
+      if (alvo === null || dif < alvo[0]) alvo = [dif, a];
+    }
+    if (alvo && alvo[0] <= 45) recup = base - alvo[1];
+  }
+  const passos = Array.isArray(w.stepCount) ? w.stepCount.filter((p) => p && typeof p === "object").reduce((a, p) => a + (num(p.qty) || 0), 0) : qty(w.stepCount)[0];
+  const rt = [];
+  for (const p of Array.isArray(w.route) ? w.route : []) {
+    if (!p || typeof p !== "object") continue;
+    const la = num(p.latitude !== undefined ? p.latitude : p.lat), lo = num(p.longitude !== undefined ? p.longitude : p.lon);
+    if (la !== null && lo !== null) rt.push([R(la, 5), R(lo, 5), R(num(p.altitude !== undefined ? p.altitude : p.alt), 0)]);
+  }
+  const loc = txt(w.location);
+  const local = { indoor: "interno", outdoor: "externo", pool: "piscina", "open water": "águas abertas" }[loc.toLowerCase()] || (w.isIndoor === true ? "interno" : "");
+  const fonte = w.source && typeof w.source === "object" ? w.source.name : w.source;
+  const chave = txt(w.id || sha1curto(nome + txt(w.start)));
+  return {
+    id: chave, dia: ini.dia, inicio: ini.iso, fim: fim ? fim.iso : "", tipo: tipoPt(nome), tipo_original: nome.slice(0, 80),
+    duracao_min: R(segTotal !== null ? segTotal / 60 : null, 1), local, distancia_km: R(km(dist[0], dist[1]), 3), energia_kcal: R(kcal(ene[0], ene[1]), 1),
+    energia_total_kcal: R(kcal(tot[0], tot[1]), 1), met: R(met, 2), fc_min: R(fmin), fc_media: R(fmed), fc_max: R(fmax), fc_recuperacao: R(recup),
+    subida_m: R(metros(subida[0], subida[1]), 1), passos: R(passos, 0), velocidade_kmh: R(kmh(vel[0], vel[1]), 2), esforco: R(esforco, 1),
+    temperatura_c: R(celsius(temp[0], temp[1]), 1), fc_serie: JSON.stringify(reduz(serie, MAX_SERIE_FC)), rota: rota ? JSON.stringify(reduz(rt, MAX_ROTA)) : "[]",
+    fonte: txt(fonte).slice(0, 80), extra: JSON.stringify(w.metadata && typeof w.metadata === "object" && !Array.isArray(w.metadata) ? w.metadata : {}).slice(0, 4000),
+  };
+}
+function sha1curto(s) {   // identificador estável quando o treino não traz id (não precisa ser igual ao do Python: o id só vale na nuvem)
+  let h = 5381; for (const c of s) h = ((h << 5) + h + c.codePointAt(0)) >>> 0;
+  return "w" + h.toString(16).padStart(8, "0");
+}
+
+// ---------------------------------------------------------------- ECG
+function mediaMovel(x, janela) {
+  const n = x.length, cs = [0];
+  for (const v of x) cs.push(cs[cs.length - 1] + v);
+  const meio = Math.floor(janela / 2), s = new Array(n);
+  for (let i = 0; i < n; i++) { const a = Math.max(0, i - meio), b = Math.min(n, i + meio + 1); s[i] = (cs[b] - cs[a]) / (b - a); }
+  return s;
+}
+function picosR(x, fs) {
+  const n = x.length;
+  if (fs <= 0 || n < fs * 5) return [];
+  const base = mediaMovel(x, Math.max(3, Math.trunc(fs * 0.6)) | 1);
+  const y = x.map((v, i) => v - base[i]);
+  const d = new Array(n).fill(0);
+  for (let i = 1; i < n - 1; i++) d[i] = (y[i + 1] - y[i - 1]) ** 2;
+  const sm = mediaMovel(d, Math.max(3, Math.trunc(fs * 0.08)) | 1);
+  const ord = Float64Array.from(sm).sort();
+  const p99 = ord[Math.trunc(0.995 * (n - 1))];
+  if (p99 <= 0) return [];
+  const limiar = 0.22 * p99, refrat = Math.trunc(fs * 0.25), folga = Math.trunc(fs * 0.06);
+  const picos = [];
+  let i = 0;
+  while (i < n) {
+    if (sm[i] > limiar) {
+      let j = i;
+      while (j < n && sm[j] > limiar) j++;
+      const a = Math.max(0, i - folga), b = Math.min(n, j + folga);
+      let k = a;
+      for (let q = a; q < b; q++) if (Math.abs(y[q]) > Math.abs(y[k])) k = q;
+      if (!picos.length || k - picos[picos.length - 1] >= refrat) picos.push(k);
+      else if (Math.abs(y[k]) > Math.abs(y[picos[picos.length - 1]])) picos[picos.length - 1] = k;
+      i = j;
+    } else i++;
+  }
+  return picos;
+}
+function analisarOnda(x, fs, fcRelogio = null) {
+  const vazio = { picos: 0, fc_forma_onda: null, rr_medio_ms: null, sdnn_ms: null, rmssd_ms: null, pnn50: null, cv_rr: null, qualidade: "ruim" };
+  const p = picosR(x, fs);
+  if (p.length < 5) return { ...vazio, picos: p.length };
+  const rrBruto = []; for (let i = 0; i < p.length - 1; i++) rrBruto.push(((p[i + 1] - p[i]) * 1000) / fs);
+  const rr = rrBruto.filter((v) => v >= 300 && v <= 2000);
+  if (rr.length < 4) return { ...vazio, picos: p.length };
+  const med = media(rr), sdnn = Math.sqrt(media(rr.map((v) => (v - med) ** 2)));
+  const difs = []; for (let i = 0; i < rr.length - 1; i++) difs.push(rr[i + 1] - rr[i]);
+  const rmssd = difs.length ? Math.sqrt(media(difs.map((v) => v * v))) : null;
+  const pnn50 = difs.length ? (100 * difs.filter((v) => Math.abs(v) > 50).length) / difs.length : null;
+  const fc = 60000 / med, okRr = rr.length / rrBruto.length, okFc = fcRelogio === null || Math.abs(fc - fcRelogio) <= 10;
+  const qual = okRr >= 0.95 && okFc ? "boa" : okRr >= 0.8 || okFc ? "regular" : "ruim";
+  return { picos: p.length, fc_forma_onda: arredondar(fc, 1), rr_medio_ms: arredondar(med, 1), sdnn_ms: arredondar(sdnn, 1), rmssd_ms: R(rmssd), pnn50: R(pnn50), cv_rr: arredondar((100 * sdnn) / med, 1), qualidade: qual };
+}
+// microvolts em inteiros de 16 bits (little-endian), comprimidos com zlib (o formato do Mac)
+async function empacotarOnda(x) {
+  const buf = new Int16Array(x.length);
+  x.forEach((v, i) => { buf[i] = Math.max(-32768, Math.min(32767, Math.round(v))); });
+  return __zlib(buf);
+}
+function ecgDeHae(e) {
+  const ini = dt(e.start);
+  if (!ini) return null;
+  const volts = [];
+  for (const p of Array.isArray(e.voltageMeasurements) ? e.voltageMeasurements : []) { const v = num(p && typeof p === "object" ? p.voltage : p); if (v !== null) volts.push(v); }
+  const fs = num(e.samplingFrequency) || 512, fcMedia = num(e.averageHeartRate), total = Math.trunc(num(e.numberOfVoltageMeasurements) || 0) || null;
+  const an = analisarOnda(volts, fs, fcMedia);
+  const orig = txt(e.classification), n = volts.length;
+  const fonte = e.source && typeof e.source === "object" ? txt(e.source.name) : txt(e.source);
+  const linha = {
+    id: "ecg|" + Math.trunc(ini.epoch), dia: ini.dia, inicio: ini.iso, classificacao: classificacaoPt(orig), classificacao_original: orig.slice(0, 80),
+    fc_media: R(fcMedia), freq_hz: fs, amostras: total || n, duracao_s: arredondar(n / fs, 1), completo: total && n < 0.98 * total ? 0 : 1,
+    sintomas: "", fonte: fonte.slice(0, 80), ...an,
+  };
+  return { linha, volts, fs };
+}
+
+// ---------------------------------------------------------------- Eventos
+const AVISOS_FC = { high_heart_rate_notification: "Aviso de frequência cardíaca alta", low_heart_rate_notification: "Aviso de frequência cardíaca baixa",
+  irregular_rhythm_notification: "Aviso de ritmo irregular", irregular_heart_rhythm_notification: "Aviso de ritmo irregular" };
+function evento(tipo, inicio, titulo, valor = null, texto = "", extra = {}) {
+  const d = dt(inicio);
+  if (!d) return null;
+  return { id: `${tipo}|${Math.trunc(d.epoch)}|${semAcento(titulo).slice(0, 40)}`, tipo, dia: d.dia, inicio: d.iso, titulo: txt(titulo).slice(0, 120), valor, texto: txt(texto).slice(0, 400), extra: JSON.stringify(extra).slice(0, 2000) };
+}
+const lista = (v) => (Array.isArray(v) ? v : []);
+const objs = (v) => lista(v).filter((x) => x && typeof x === "object" && !Array.isArray(x));
+function eventosDeHae(d) {
+  const ev = [];
+  for (const s of objs(d.symptoms)) if (s.name) ev.push(evento("sintoma", s.start, s.name, null, txt(s.severity), { inicio_ciclo: !!s.cycleStart }));
+  for (const m of objs(d.stateOfMind)) {
+    const rotulos = lista(m.labels).map(txt).join(", ") || txt(m.kind || "humor");
+    const partesT = [txt(m.kind), lista(m.associations).length ? "contextos: " + lista(m.associations).map(txt).join(", ") : "", txt(m.valenceClassification)].filter(Boolean);
+    ev.push(evento("humor", m.start, rotulos, num(m.valence), partesT.join(" | ")));
+  }
+  for (const m of objs(d.medications)) if (m.displayText || m.nickname) ev.push(evento("medicamento", m.start || m.scheduledDate, m.nickname || m.displayText, num(m.dosage), `${txt(m.status)} ${txt(m.units)}`.trim()));
+  for (const a of objs(d.heartRateNotifications)) {
+    const tipo = txt(a.heartNotification);
+    const lei = objs(a.heartRateData).map((p) => num(p.qty)).filter((x) => x !== null);
+    const lim = num(a.threshold);
+    const texto = (lei.length ? `${lei.length} leituras, de ${Math.min(...lei).toFixed(0)} a ${Math.max(...lei).toFixed(0)} bpm` : "sem leituras") + (lim ? `; limite ${lim.toFixed(0)} bpm` : "");
+    ev.push(evento("aviso_fc", a.start, AVISOS_FC[tipo] || tipo.replace(/_/g, " ") || "Aviso do relógio", lim, texto));
+  }
+  for (const c of objs(d.cycleTracking)) ev.push(evento("ciclo", c.start || c.date, txt(c.name || c.type || c.category || "ciclo"), null, txt(c.value || c.severity || c.flow)));
+  return ev.filter(Boolean);
+}
+
+// ---------------------------------------------------------------- Frequência por hora
+function fcPorHora(d) {
+  const h = new Map(), diarias = [];
+  for (const m of objs(d.metrics)) {
+    if (m.name !== "heart_rate") continue;
+    const pts = objs(m.data);
+    const horario = pts.some((p) => !["", "00:00:00"].includes(txt(p.date).slice(11, 19)));
+    for (const p of pts) {
+      const dh = dt(p.date), mediaFc = num(p.Avg !== undefined ? p.Avg : p.avg !== undefined ? p.avg : p.qty);
+      if (!dh || mediaFc === null) continue;
+      if (horario) {
+        const mn = num(p.Min !== undefined ? p.Min : p.min), mx = num(p.Max !== undefined ? p.Max : p.max);
+        const chave = dh.dia + "|" + dh.hora, c = h.get(chave), lo = mn === null ? mediaFc : mn, hi = mx === null ? mediaFc : mx;
+        if (!c) h.set(chave, { dia: dh.dia, hora: dh.hora, mn: lo, mx: hi, soma: mediaFc, n: 1 });
+        else { c.mn = Math.min(c.mn, lo); c.mx = Math.max(c.mx, hi); c.soma += mediaFc; c.n += 1; }
+      } else for (const [k, v] of [["fc_media", mediaFc], ["fc_min", num(p.Min)], ["fc_max", num(p.Max)]]) if (v !== null) diarias.push({ dia: dh.dia, metrica: k, valor: v, unidade: "bpm" });
+    }
+  }
+  const linhas = [...h.values()].filter((c) => c.hora >= 0 && c.hora <= 23).map((c) => ({ dia: c.dia, hora: c.hora, fc_min: arredondar(c.mn, 1), fc_media: arredondar(c.soma / c.n, 1), fc_max: arredondar(c.mx, 1), leituras: c.n }));
+  return { linhas, diarias };
+}
+
+// ---------------------------------------------------------------- Gravação no D1
+const COL = {
+  treinos: ["id", "dia", "inicio", "fim", "tipo", "tipo_original", "duracao_min", "local", "distancia_km", "energia_kcal", "energia_total_kcal", "met", "fc_min", "fc_media", "fc_max", "fc_recuperacao", "subida_m", "passos", "velocidade_kmh", "esforco", "temperatura_c", "fc_serie", "rota", "fonte", "extra"],
+  ecg: ["id", "dia", "inicio", "classificacao", "classificacao_original", "fc_media", "freq_hz", "amostras", "duracao_s", "completo", "sintomas", "picos", "fc_forma_onda", "rr_medio_ms", "sdnn_ms", "rmssd_ms", "pnn50", "cv_rr", "qualidade", "fonte"],
+  saude_eventos: ["id", "tipo", "dia", "inicio", "titulo", "valor", "texto", "extra"],
+  fc_hora: ["dia", "hora", "fc_min", "fc_media", "fc_max", "leituras"],
+};
+const CHAVE = { treinos: ["id"], ecg: ["id"], saude_eventos: ["id"], fc_hora: ["dia", "hora"] };
+function upsert(db, tabela, pessoa, l, carimbo) {
+  const cols = ["pessoa", ...COL[tabela], "atualizado"], chave = ["pessoa", ...CHAVE[tabela]];
+  const sql = `INSERT INTO ${tabela} (${cols.join(", ")}) VALUES (${cols.map(() => "?").join(", ")}) ON CONFLICT (${chave.join(", ")}) DO UPDATE SET ${cols.filter((c) => !chave.includes(c)).map((c) => `${c} = excluded.${c}`).join(", ")}`;
+  return db.prepare(sql).bind(pessoa, ...COL[tabela].map((c) => (l[c] === undefined ? null : l[c])), carimbo);
+}
+
+// Processa o corpo do app (formato do Health Auto Export). Devolve o resumo, como processar_hae.
+async function ingerir(db, pessoa, payload, agora = new Date(), opcoes = {}) {
+  const d = payload && typeof payload === "object" && !Array.isArray(payload) ? (payload.data !== undefined && payload.data && typeof payload.data === "object" ? payload.data : payload) : {};
+  const carimbo = agora.toISOString().replace("T", " ").slice(0, 19);
+  const res = { treinos: 0, ecg: 0, ecg_fibrilacao: [], eventos: 0, fc_horas: 0, recusados: 0 };
+  const cmds = [];
+  for (const w of lista(d.workouts)) {
+    try { const t = w && typeof w === "object" ? treinoDeHae(w, opcoes.rota !== false) : null; if (t) { cmds.push(upsert(db, "treinos", pessoa, t, carimbo)); res.treinos++; } else res.recusados++; } catch (e) { res.recusados++; }
+  }
+  const ondas = [];
+  for (const e of lista(d.ecg)) {
+    try {
+      const r = e && typeof e === "object" ? ecgDeHae(e) : null;
+      if (!r) { res.recusados++; continue; }
+      cmds.push(upsert(db, "ecg", pessoa, r.linha, carimbo)); res.ecg++;
+      if (r.volts.length) ondas.push({ id: r.linha.id, fs: r.fs, volts: r.volts });
+      if (r.linha.classificacao === "Fibrilação atrial") res.ecg_fibrilacao.push({ id: r.linha.id, inicio: txt(e.start) });
+    } catch (e2) { res.recusados++; }
+  }
+  for (const o of ondas) cmds.push(db.prepare("INSERT INTO ecg_ondas (pessoa, ecg_id, freq_hz, amostras, atualizado) VALUES (?, ?, ?, ?, ?) ON CONFLICT (pessoa, ecg_id) DO UPDATE SET freq_hz = excluded.freq_hz, amostras = excluded.amostras, atualizado = excluded.atualizado").bind(pessoa, o.id, o.fs, await empacotarOnda(o.volts), carimbo));
+  const ev = eventosDeHae(d);
+  for (const e of ev) cmds.push(upsert(db, "saude_eventos", pessoa, e, carimbo));
+  res.eventos = ev.length;
+  const fc = fcPorHora(d);
+  for (const l of fc.linhas) cmds.push(upsert(db, "fc_hora", pessoa, l, carimbo));
+  res.fc_horas = fc.linhas.length;
+  for (const r of fc.diarias) cmds.push(db.prepare("INSERT INTO saude_diaria (pessoa, dia, metrica, valor, unidade, atualizado) VALUES (?, ?, ?, ?, ?, ?) ON CONFLICT (pessoa, dia, metrica) DO UPDATE SET valor = excluded.valor, unidade = excluded.unidade, atualizado = excluded.atualizado").bind(pessoa, r.dia, r.metrica, r.valor, r.unidade, carimbo));
+  for (let i = 0; i < cmds.length; i += 40) await db.batch(cmds.slice(i, i + 40));
+  const dias = [...new Set(fc.linhas.map((l) => l.dia))];   // fc_min, fc_media e fc_max do dia, a partir de fc_hora (como _fc_diaria)
+  for (let i = 0; i < dias.length; i += 40) {
+    const parte = dias.slice(i, i + 40);
+    const { results } = await db.prepare(`SELECT dia, MIN(fc_min) AS mn, MAX(fc_max) AS mx, SUM(fc_media * leituras) AS soma, SUM(leituras) AS n FROM fc_hora WHERE pessoa = ? AND dia IN (${parte.map(() => "?").join(",")}) GROUP BY dia`).bind(pessoa, ...parte).all();
+    const lote = [];
+    for (const r of results || []) if (r.n) for (const [k, v] of [["fc_min", r.mn], ["fc_max", r.mx], ["fc_media", r.soma / r.n]]) lote.push(db.prepare("INSERT INTO saude_diaria (pessoa, dia, metrica, valor, unidade, atualizado) VALUES (?, ?, ?, ?, 'bpm', ?) ON CONFLICT (pessoa, dia, metrica) DO UPDATE SET valor = excluded.valor, unidade = excluded.unidade, atualizado = excluded.atualizado").bind(pessoa, r.dia, k, v, carimbo));
+    for (let j = 0; j < lote.length; j += 40) await db.batch(lote.slice(j, j + 40));
+  }
+  return res;
+}
+
+// Migração do histórico do Mac: linhas prontas das tabelas (até 400 linhas por tabela e pedido; as ondas do ECG vêm em base64).
+const b64 = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
+async function migrar(db, pessoa, corpo, agora = new Date()) {
+  const carimbo = agora.toISOString().replace("T", " ").slice(0, 19), h = corpo && corpo.hae && typeof corpo.hae === "object" ? corpo.hae : {};
+  const cmds = [], cont = {};
+  for (const t of Object.keys(COL)) {
+    const linhas = (Array.isArray(h[t]) ? h[t] : []).slice(0, 400).filter((l) => l && typeof l === "object" && CHAVE[t].every((k) => l[k] !== undefined && l[k] !== null && l[k] !== ""));
+    cont[t] = linhas.length;
+    for (const l of linhas) cmds.push(upsert(db, t, pessoa, l, String(l.atualizado || carimbo)));
+  }
+  const ondas = (Array.isArray(h.ecg_ondas) ? h.ecg_ondas : []).slice(0, 40).filter((o) => o && o.ecg_id && typeof o.amostras === "string");
+  cont.ecg_ondas = ondas.length;
+  for (const o of ondas) cmds.push(db.prepare("INSERT INTO ecg_ondas (pessoa, ecg_id, freq_hz, amostras, atualizado) VALUES (?, ?, ?, ?, ?) ON CONFLICT (pessoa, ecg_id) DO UPDATE SET freq_hz = excluded.freq_hz, amostras = excluded.amostras, atualizado = excluded.atualizado").bind(pessoa, String(o.ecg_id), Number(o.freq_hz) || 512, b64(o.amostras), carimbo));
+  for (let i = 0; i < cmds.length; i += 40) await db.batch(cmds.slice(i, i + 40));
+  return { hae: cont };
+}
+
+return { num, dt, tipoPt, classificacaoPt, treinoDeHae, picosR, analisarOnda, empacotarOnda, ecgDeHae, eventosDeHae, fcPorHora, upsert, ingerir, migrar };
+})();
+
+__mod.saude_anomalias = (() => {
+// Anomalias da saúde: porta de studio_anomalias.py (compara cada medida com o normal da pessoa, junta sinais, resumo do dia), lendo do D1.
+// Mesmas regras e mesmos textos do Python, conferidos por teste (cloudflare/teste_saude_anomalias.mjs). Não é diagnóstico.
+// O módulo não usa nada do Worker: roda igual no aparelho (JavaScriptCore) quando o app calcular localmente.
+const {arredondar} = __mod.saude_diaria;
+const {num, dur} = __mod.saude_relatorios;
+// chave: [nome, unidade, sentido ruim (1 subir, -1 cair, 0 os dois), variação mínima absoluta, variação mínima relativa, mede o dia inteiro?, casas]
+const METRICAS = {
+  fc_repouso: ["Pulso em repouso", "bpm", 0, 4, 0.05, false, 0],
+  hrv: ["Variabilidade cardíaca (HRV)", "ms", -1, 8, 0.2, false, 0],
+  resp: ["Respiração no sono", "rpm", 0, 1, 0.05, false, 1],
+  spo2: ["Oxigênio no sangue (média)", "%", -1, 1.5, 0.0, false, 1],
+  spo2_min: ["Oxigênio no sangue (menor leitura)", "%", -1, 2, 0.0, false, 1],
+  sono_total: ["Duração do sono", "min", -1, 60, 0.15, false, 0],
+  sono_profundo: ["Sono profundo", "min", -1, 20, 0.25, false, 0],
+  sono_rem: ["Sono REM", "min", -1, 20, 0.25, false, 0],
+  fc_min: ["Frequência cardíaca mínima do dia", "bpm", 1, 4, 0.05, true, 0],
+  fc_media: ["Frequência cardíaca média do dia", "bpm", 1, 6, 0.07, true, 0],
+  passos: ["Passos", "", -1, 0, 0.4, true, 0],
+  energia: ["Energia ativa", "kcal", -1, 0, 0.4, true, 0],
+  "x:body_temperature": ["Temperatura corporal", "°C", 1, 0.6, 0.0, false, 1],
+  "x:apple_exercise_time": ["Minutos de exercício", "min", -1, 10, 0.4, true, 0],
+  "x:apple_stand_hour": ["Horas em pé", "h", -1, 2, 0.3, true, 0],
+  "x:flights_climbed": ["Andares subidos", "", -1, 0, 0.5, true, 0],
+  "x:walking_running_distance": ["Distância a pé", "km", -1, 0, 0.4, true, 1],
+  "x:time_in_daylight": ["Tempo à luz do dia", "min", -1, 0, 0.5, true, 0],
+  "x:basal_energy_burned": ["Energia em repouso", "kcal", 0, 0, 0.15, true, 0],
+  "x:breathing_disturbances": ["Distúrbios respiratórios no sono", "", 1, 8, 0.3, false, 1],
+  "x:walking_heart_rate_average": ["Frequência cardíaca ao caminhar", "bpm", 1, 5, 0.05, false, 0],
+  "x:walking_speed": ["Velocidade de caminhada", "", -1, 0, 0.1, false, 1],
+  "x:walking_step_length": ["Comprimento do passo", "", -1, 0, 0.1, false, 1],
+  "x:walking_asymmetry_percentage": ["Assimetria ao caminhar", "%", 1, 0, 0.3, false, 1],
+  "x:walking_double_support_percentage": ["Apoio duplo ao caminhar", "%", 1, 0, 0.15, false, 1],
+  "x:apple_sleeping_wrist_temperature": ["Temperatura do pulso no sono", "°C", 0, 0.3, 0.0, false, 2],
+  "x:vo2_max": ["VO2 máximo", "", -1, 1.5, 0.0, false, 1],
+  "x:environmental_audio_exposure": ["Ruído do ambiente", "dB", 1, 0, 0.15, false, 0],
+  "x:weight_body_mass": ["Peso", "kg", 0, 1.5, 0.0, false, 1],
+};
+const IGNORAR = new Set(["sono_cama", "x:heart_rate", "fc_max", "x:physical_effort", "x:apple_stand_time", "x:apple_move_time", "x:stair_speed_up", "x:stair_speed_down"]);
+const LIMITES = {
+  "x:basal_energy_burned": [800, 4500], fc_media: [35, 180], fc_min: [30, 140], fc_repouso: [30, 130], spo2: [80, 100], spo2_min: [60, 100],
+  "x:environmental_audio_exposure": [20, 130], hrv: [5, 300], resp: [6, 40], "x:body_temperature": [30, 43], "x:weight_body_mass": [20, 400],
+};
+const SISTEMA = {
+  fc_repouso: "coração", fc_madrugada: "coração", fc_min: "coração", fc_horas: "coração", hrv: "autonômico", resp: "respiração", spo2: "respiração", spo2_min: "respiração",
+  "x:breathing_disturbances": "respiração", sono_total: "sono", sono_profundo: "sono", sono_rem: "sono", "x:apple_sleeping_wrist_temperature": "temperatura", "x:body_temperature": "temperatura",
+};
+const EFEITO_ESFORCO = new Set(["fc_repouso", "fc_madrugada", "fc_min", "fc_horas", "hrv", "resp"]);
+const EXPOSICAO = { "x:environmental_audio_exposure": [70.0, 75.0] };
+const CONTEXTO_NORMAL = ["sono_total", "fc_repouso", "hrv", "resp", "spo2", "passos", "energia", "x:apple_exercise_time"];
+const BASE_DIAS = 30, BASE_MIN = 10, Z_ALERTA = 2.5, Z_FORTE = 3.5, MAX_ATRASO = 2, SONO_MIN = 180;
+
+const fmean = (v) => v.reduce((a, b) => a + b, 0) / v.length;
+const median = (v) => { const s = [...v].sort((a, b) => a - b), n = s.length, m = n >> 1; return n % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };
+const pstdev = (v) => { const m = fmean(v); return Math.sqrt(fmean(v.map((x) => (x - m) ** 2))); };
+const br = (t) => (typeof t === "string" ? t.replace(/\b(\d{4})-(\d{2})-(\d{2})\b/g, "$3/$2/$1") : t);
+const somaDias = (dia, n) => new Date(Date.parse(dia + "T00:00:00Z") + n * 86400000).toISOString().slice(0, 10);
+const diasEntre = (a, b) => Math.round((Date.parse(a + "T00:00:00Z") - Date.parse(b + "T00:00:00Z")) / 86400000);
+const pyRound = (x) => { const f = Math.floor(x), d = x - f; return d < 0.5 ? f : d > 0.5 ? f + 1 : (f % 2 === 0 ? f : f + 1); };   // round() do Python: metade vai ao par
+const capitalizar = (t) => (t ? t[0].toUpperCase() + t.slice(1).toLowerCase() : t);
+
+function especificacao(chave) {
+  if (METRICAS[chave]) return METRICAS[chave];
+  if (IGNORAR.has(chave) || chave.startsWith("x:anel_")) return null;
+  if (chave.startsWith("x:")) return [capitalizar(chave.slice(2).replace(/_/g, " ")), "", 0, 0, 0.25, false, 1];
+  return null;
+}
+function fmtV(chave, v, casas, un) {
+  if (chave.startsWith("sono_")) return dur(v);
+  return num(v, casas) + (un && un !== "%" ? ` ${un}` : (un === "%" ? " %" : ""));
+}
+function sdRobusto(base, med, minAbs) {
+  const mad = 1.4826 * median(base.map((x) => Math.abs(x - med)));
+  return Math.max(mad, 0.5 * pstdev(base), minAbs / 2.0, Math.abs(med) * 0.005, 1e-6);
+}
+const maxChave = (m) => { let r = null; for (const k of m.keys()) if (r === null || k > r) r = k; return r; };
+
+async function serie(L, metrica, de) {
+  const d = await L.serieBruta(metrica, de);
+  if (metrica === "sono_total") for (const [k, v] of [...d]) if (v < SONO_MIN) d.delete(k);
+  return d;
+}
+
+async function esforcoRecente(L, dia) {
+  const ontem = somaDias(dia, -1);
+  let linhas = [];
+  try { linhas = await L.ler("SELECT dia, tipo, duracao_min, energia_kcal FROM treinos WHERE pessoa = ? AND dia IN (?, ?)", ontem, dia); } catch (e) { linhas = []; }
+  const fortes = linhas.filter((r) => (r.duracao_min || 0) >= 40 || (r.energia_kcal || 0) >= 300);
+  const hoje = fortes.filter((r) => r.dia === dia);
+  const partes = fortes.filter((r) => r.duracao_min).map((r) => `${r.tipo} de ${dur(r.duracao_min)} ${r.dia === dia ? "hoje" : "ontem"}`);
+  return { hoje: hoje.length > 0, recente: fortes.length > 0, texto: partes.length ? "treino forte recente (" + partes.join("; ") + ")" : (fortes.length ? "treino forte recente" : "") };
+}
+
+// Pulso da madrugada bem acima do normal (pelo menos 10 bpm e 2,5 desvios); null quando não há alerta.
+async function alertaFc(L, dia) {
+  const m = await L.fcMadrugada(dia);
+  if (m.hoje === null || m.normal === null || m.n_dias < 7) return null;
+  const dif = m.hoje - m.normal;
+  if (dif < 10 || dif / Math.max(m.sd || 0, 2.0) < 2.5) return null;
+  if ((await esforcoRecente(L, dia)).recente) {
+    const mo = await L.fcMadrugada(somaDias(dia, -1));
+    if (mo.hoje === null || mo.normal === null || mo.hoje - mo.normal < 8) return null;
+  }
+  return true;
+}
+
+async function analisaMetrica(L, chave, hoje) {
+  const spec = especificacao(chave);
+  if (!spec) return null;
+  const [nome, un, sentido, minAbs, minRel, diaTodo, casas] = spec;
+  let s = await serie(L, chave, somaDias(hoje, -(BASE_DIAS + 10)));
+  const lim = LIMITES[chave];
+  let suspeito = null;
+  if (diaTodo) { const ontem = somaDias(hoje, -1); s = new Map([...s].filter(([d]) => d <= ontem)); }
+  if (lim) {
+    const fora = new Map([...s].filter(([, v]) => !(lim[0] <= v && v <= lim[1])));
+    s = new Map([...s].filter(([d]) => !fora.has(d)));
+    if (fora.size && maxChave(fora) >= (s.size ? maxChave(s) : "")) {
+      const dRuim = maxChave(fora);
+      suspeito = `${nome} em ${br(dRuim)} (${num(fora.get(dRuim), 0)}${un ? " " + un : ""}), fora do que é possível medir em um dia inteiro`;
+    }
+  }
+  const limite = !diaTodo ? hoje : somaDias(hoje, -1);
+  const dias = [...s.keys()].filter((d) => d <= limite).sort();
+  if (suspeito) return { dado_suspeito: suspeito };
+  if (!dias.length) return null;
+  const dia = dias[dias.length - 1];
+  if (diasEntre(hoje, dia) > MAX_ATRASO + (diaTodo ? 1 : 0)) return { sem_dado_recente: nome };
+  const baseDe = somaDias(dia, -BASE_DIAS);
+  const base = dias.filter((d) => baseDe <= d && d < dia).map((d) => s.get(d));
+  if (base.length < BASE_MIN) return { sem_base: nome };
+  const med = median(base), sd = sdRobusto(base, med, minAbs);
+  let v = s.get(dia);
+  let dif = v - med, z = dif / sd;
+  const rel = med ? Math.abs(dif) / Math.abs(med) : 0;
+  const ruim = sentido === 0 || (dif > 0) === (sentido > 0);
+  const achado = { chave, nome, dia, valor: v, normal: med, z, dif, ruim, sentido, seguidos: 0, tipo: "dia" };
+  const pct = med ? 100 * dif / med : 0.0;
+  const tao = base.filter((x) => (dif < 0 ? x <= v : x >= v)).length;
+  achado.pct = pct; achado.tao_extremo = tao; achado.n_base = base.length;
+  const palavra = dif < 0 ? "baixo" : "alto";
+  const raridade = tao === 0 ? `o mais ${palavra} dos últimos ${base.length} dias`
+    : tao <= Math.max(2, Math.floor(base.length / 6)) ? `só em ${tao} dos últimos ${base.length} dias o valor foi tão ${palavra}`
+    : `em ${tao} dos últimos ${base.length} dias o valor foi tão ${palavra}, ou seja, não é raro`;
+  if (EXPOSICAO[chave]) {
+    const [aviso, forte] = EXPOSICAO[chave];
+    if (v < aviso) { achado.nivel = "normal"; return achado; }
+    Object.assign(achado, { nivel: v >= forte ? "forte" : "moderada", ruim: true, tipo: "exposicao",
+      texto: `${nome}: média de ${fmtV(chave, v, casas, un)} em ${br(dia)}, acima de ${fmtV(chave, aviso, 0, un)}, o limite de referência para 24 horas de exposição (OMS e EPA); ruído assim por muito tempo pode prejudicar a audição` });
+    const hp = chave === "x:environmental_audio_exposure" ? (await serie(L, "ruido_pico_hora", dia)).get(dia) : undefined;
+    if (hp !== undefined) achado.texto += `; a hora mais barulhenta começou às ${String(Math.floor(hp / 60)).padStart(2, "0")}h${String(Math.floor(hp) % 60).padStart(2, "0")}`;
+    return achado;
+  }
+  const grande = ruim && minAbs > 0 && Math.abs(dif) >= 2 * minAbs && Math.abs(z) >= 1.5;
+  if ((Math.abs(z) >= Z_ALERTA || grande) && Math.abs(dif) >= minAbs && rel >= minRel) {
+    achado.nivel = ruim ? (Math.abs(z) >= Z_FORTE ? "forte" : "moderada") : "positivo";
+    let n = 0;
+    for (const d of dias.filter((x) => x <= dia).slice(-7).reverse()) {
+      if ((s.get(d) - med) / sd * (dif > 0 ? 1 : -1) >= 1.5) n++; else break;
+    }
+    achado.seguidos = n;
+    const sinal = dif > 0 ? "acima" : "abaixo";
+    let quando = "";
+    if (chave === "spo2_min") {
+      const hm = (await serie(L, "spo2_min_hora", dia)).get(dia);
+      if (hm !== undefined) quando = ` às ${String(Math.floor(hm / 60)).padStart(2, "0")}h${String(Math.floor(hm) % 60).padStart(2, "0")}`;
+    }
+    achado.texto = `${nome}: ${fmtV(chave, v, casas, un)} em ${br(dia)}${quando}, ${sinal} do seu normal de ${fmtV(chave, med, casas, un)} `
+      + `(${dif > 0 ? "+" : "-"}${fmtV(chave, Math.abs(dif), casas, un)}, ${Math.abs(pyRound(pct))} por cento ${sinal}; ${raridade})` + (n >= 3 ? `; ${n} dias seguidos fora do normal` : "");
+    return achado;
+  }
+  const ult = dias.filter((d) => d <= dia).slice(-7).map((d) => s.get(d));
+  if (ult.length >= 5) {
+    const m7 = fmean(ult), z7 = (m7 - med) / sd;
+    const ruim7 = sentido === 0 || (m7 - med > 0) === (sentido > 0);
+    if (ruim7 && Math.abs(z7) >= 1.5 && Math.abs(m7 - med) >= Math.max(minAbs * 0.75, 1e-9) && (med ? Math.abs(m7 - med) / Math.abs(med) : 0) >= minRel * 0.75) {
+      Object.assign(achado, { nivel: "moderada", tipo: "tendencia", z: z7, valor: m7, dif: m7 - med,
+        texto: `${nome}: média dos últimos ${ult.length} dias de ${fmtV(chave, m7, casas, un)}, ${m7 > med ? "acima" : "abaixo"} do seu normal de ${fmtV(chave, med, casas, un)} (uma mudança gradual; o último dia isolado não saiu do normal)` });
+      return achado;
+    }
+  }
+  achado.nivel = "normal";
+  return achado;
+}
+
+async function fcHoras(L, hoje) {
+  const linhas = await L.ler("SELECT hora, fc_media, leituras FROM fc_hora WHERE pessoa = ? AND dia = ? AND fc_media IS NOT NULL", hoje);
+  const hojeH = new Map(linhas.map((r) => [r.hora, r.fc_media]));
+  if (hojeH.size < 6) return null;
+  const de = somaDias(hoje, -14), porDia = new Map();
+  for (const r of await L.ler("SELECT dia, hora, fc_media FROM fc_hora WHERE pessoa = ? AND dia >= ? AND dia < ? AND fc_media IS NOT NULL", de, hoje)) {
+    if (hojeH.has(r.hora)) (porDia.get(r.dia) || porDia.set(r.dia, new Map()).get(r.dia)).set(r.hora, r.fc_media);
+  }
+  const base = [...porDia.values()].filter((h) => h.size >= 0.8 * hojeH.size).map((h) => fmean([...h.values()]));
+  if (base.length < 7) return null;
+  const mHoje = fmean([...hojeH.values()]), normal = fmean(base), sd = Math.max(pstdev(base), 2.0), dif = mHoje - normal;
+  if (dif >= 8 && dif / sd >= Z_ALERTA) {
+    return { chave: "fc_horas", nome: "Frequência cardíaca nas horas já medidas de hoje", dia: hoje, valor: mHoje, normal, z: dif / sd, dif, ruim: true, sentido: 1, seguidos: 0, tipo: "dia", nivel: dif >= 15 ? "forte" : "moderada",
+      texto: `Frequência cardíaca nas ${hojeH.size} horas já medidas de hoje (${br(hoje)}): média de ${num(mHoje)} bpm, ${num(dif)} bpm acima do normal para essas mesmas horas (${num(normal)} bpm)` };
+  }
+  return null;
+}
+
+async function fcMadrugadaAchado(L, hoje) {
+  if (!(await alertaFc(L, hoje))) return null;
+  const m = await L.fcMadrugada(hoje);
+  return { chave: "fc_madrugada", nome: "Frequência cardíaca na madrugada", dia: hoje, valor: m.hoje, normal: m.normal, z: (m.hoje - m.normal) / Math.max(m.sd || 0, 2.0), dif: m.hoje - m.normal, ruim: true, sentido: 1, seguidos: 0, tipo: "dia", nivel: "forte",
+    texto: `Frequência cardíaca na madrugada de ${br(hoje)} (0h às 7h): média de ${num(m.hoje)} bpm, ${num(m.hoje - m.normal)} bpm acima do seu normal de ${num(m.normal)} bpm` };
+}
+
+function combos(f) {
+  const sobe = (...ks) => ks.some((k) => k in f && f[k].dif > 0);
+  const cai = (...ks) => ks.some((k) => k in f && f[k].dif < 0);
+  const fcAlta = sobe("fc_repouso", "fc_media", "fc_min", "fc_madrugada", "fc_horas", "x:walking_heart_rate_average");
+  const sinais = { "pulso alto": fcAlta, "variabilidade (HRV) baixa": cai("hrv"), "respiração mais rápida": sobe("resp"), "oxigênio baixo": cai("spo2", "spo2_min"),
+    "sono curto ou pior": cai("sono_total", "sono_profundo", "sono_rem"), "temperatura do pulso alta": sobe("x:apple_sleeping_wrist_temperature") };
+  const ativos = Object.keys(sinais).filter((k) => sinais[k]);
+  const out = [];
+  if (ativos.length >= 3) out.push({ chave: "combo_estresse", nivel: "forte", texto: "Vários sinais fora do normal ao mesmo tempo (" + ativos.join(", ") + "). É um padrão comum quando o corpo está sob estresse, com infecção ou com má recuperação, mas também pode ter outras causas. Não é diagnóstico: observe febre, falta de ar, palpitação ou tontura e procure atendimento se houver." });
+  const apneia = { "distúrbios respiratórios altos": sobe("x:breathing_disturbances"), "oxigênio baixo": cai("spo2", "spo2_min"), "sono curto ou pior": cai("sono_total", "sono_profundo", "sono_rem"), "pulso alto na madrugada": sobe("fc_madrugada", "fc_min") };
+  const aAtivos = Object.keys(apneia).filter((k) => apneia[k]);
+  if (aAtivos.length >= 3 || (apneia["distúrbios respiratórios altos"] && apneia["oxigênio baixo"])) out.push({ chave: "combo_sono_respiracao", nivel: "forte", texto: "Sinais de respiração e sono alterados juntos (" + aAtivos.join(", ") + "). Esse conjunto costuma ser investigado quando há suspeita de apneia do sono. Não é diagnóstico: vale levar os números a um médico, que pode pedir uma avaliação do sono." });
+  return out;
+}
+
+// Devolve {dia, achados, combos, positivos, sem_base, sem_dado_recente, analisadas, suspeitos, esforco, normais}.
+async function analisar(L, hoje = null) {
+  hoje = hoje || L.hoje;
+  const chaves = (await L.ler("SELECT DISTINCT metrica FROM saude_diaria WHERE pessoa = ? AND dia >= ?", somaDias(hoje, -(BASE_DIAS + 10)))).map((r) => r.metrica).sort();
+  const achados = [], positivos = [], semBase = [], semRecente = [], suspeitos = [], normais = [];
+  let analisadas = 0;
+  for (const ch of chaves) {
+    const r = await analisaMetrica(L, ch, hoje);
+    if (!r) continue;
+    if ("dado_suspeito" in r) { suspeitos.push(r.dado_suspeito); continue; }
+    if ("sem_base" in r) { semBase.push(r.sem_base); continue; }
+    if ("sem_dado_recente" in r) { semRecente.push(r.sem_dado_recente); continue; }
+    analisadas++;
+    if (r.nivel === "forte" || r.nivel === "moderada") achados.push(r);
+    else if (r.nivel === "positivo") positivos.push(r);
+    else if (r.nivel === "normal" && CONTEXTO_NORMAL.includes(r.chave) && "normal" in r) {
+      const u = METRICAS[r.chave];
+      normais.push(`${u[0]}: ${fmtV(r.chave, r.valor, u[6], u[1])} em ${br(r.dia)}, dentro do seu normal de ${fmtV(r.chave, r.normal, u[6], u[1])}`);
+    }
+  }
+  for (const extra of [await fcMadrugadaAchado(L, hoje), await fcHoras(L, hoje)]) if (extra) { analisadas++; achados.push(extra); }
+  const esforco = await esforcoRecente(L, hoje);
+  for (const a of achados) {
+    if (EFEITO_ESFORCO.has(a.chave) && a.seguidos < 3 && (a.chave === "fc_horas" ? esforco.hoje : esforco.recente)) {
+      a.explicado = esforco.texto;
+      a.texto += ` (provável efeito de ${esforco.texto}, não necessariamente um problema)`;
+    }
+    a.contexto = !(a.chave in SISTEMA) && a.tipo !== "exposicao";
+  }
+  achados.sort((a, b) => (a.nivel !== "forte") - (b.nivel !== "forte") || -Math.abs(a.z) + Math.abs(b.z));
+  const f = {};
+  for (const a of achados) if (a.ruim && a.chave in SISTEMA && !a.explicado) f[a.chave] = a;
+  return { dia: hoje, achados, combos: combos(f), positivos, sem_base: semBase, sem_dado_recente: semRecente, analisadas, suspeitos, esforco, normais };
+}
+
+async function relatorioAnomalias(L, hoje = null) {
+  const r = await analisar(L, hoje);
+  const linhas = [];
+  if (r.combos.length) { linhas.push("Padrões que juntam sinais:"); for (const c of r.combos) linhas.push(c.texto + "."); }
+  const fortes = r.achados.filter((a) => a.nivel === "forte"), outros = r.achados.filter((a) => a.nivel !== "forte");
+  if (fortes.length) { linhas.push("Muito fora do seu normal:"); for (const a of fortes) linhas.push(a.texto + "."); }
+  if (outros.length) { linhas.push("Um pouco fora do seu normal:"); for (const a of outros) linhas.push(a.texto + "."); }
+  if (!r.achados.length && !r.analisadas) linhas.push("Ainda não há medidas com histórico suficiente (pelo menos 10 dias) para comparar com o seu normal.");
+  else if (!r.achados.length) linhas.push("Nenhuma medida saiu do seu normal.");
+  if (r.positivos.length) { linhas.push("Melhor que o seu normal:"); for (const a of r.positivos.slice(0, 6)) linhas.push(a.texto + "."); }
+  let rodape = `Medidas comparadas com o seu normal dos últimos ${BASE_DIAS} dias: ${r.analisadas}.`;
+  if (r.suspeitos.length) rodape += " Dados que parecem incorretos ou incompletos (ignorados, não são alerta de saúde): " + r.suspeitos.join("; ") + ".";
+  if (r.sem_dado_recente.length) rodape += " Sem dado recente (não entraram): " + [...r.sem_dado_recente].sort().join(", ") + ".";
+  if (r.sem_base.length) rodape += " Ainda sem histórico suficiente: " + [...r.sem_base].sort().join(", ") + ".";
+  linhas.push(rodape + " Isto não é diagnóstico.");
+  return br("Anomalias de " + br(r.dia) + ":\n" + linhas.join("\n"));
+}
+
+// Texto do resumo do dia: sono da noite, passos de ontem e o que saiu do normal (ou que nada saiu).
+async function montarResumo(L, hoje = null) {
+  hoje = hoje || L.hoje;
+  const ontem = somaDias(hoje, -1);
+  const valor = async (dia, m) => { const r = await L.ler("SELECT valor FROM saude_diaria WHERE pessoa = ? AND dia = ? AND metrica = ?", dia, m); return r.length ? r[0].valor : null; };
+  const linhas = [];
+  const sono = await valor(hoje, "sono_total"), passos = await valor(ontem, "passos");
+  if (sono) linhas.push(`Sono da noite: ${durResumo(sono)}.`);
+  if (passos) linhas.push(`Passos de ontem: ${Math.trunc(passos)}.`);
+  const r = await analisar(L, hoje);
+  const fortes = r.achados.filter((a) => a.nivel === "forte"), outros = r.achados.filter((a) => a.nivel !== "forte");
+  for (const c of r.combos) linhas.push(c.texto + ".");
+  if (fortes.length || outros.length) linhas.push("Mudanças em relação ao seu normal dos últimos 30 dias: " + [...fortes, ...outros].slice(0, 5).map((a) => a.texto).join("; ") + ".");
+  else if (r.analisadas) linhas.push("Nada saiu do esperado em relação ao seu normal dos últimos 30 dias.");
+  else linhas.push("Ainda estou formando o seu normal de referência; os números acima são só registro.");
+  linhas.push("Procure atendimento médico se houver febre, falta de ar, dor no peito, palpitação forte, desmaio ou confusão. Este resumo não é diagnóstico.");
+  return linhas.join("\n");
+}
+// O resumo usa a duração do Python em "h min" (studio_saude_rotina._duracao), diferente da do relatório.
+function durResumo(min) { const m = Math.round(arredondar(min, 0)); return m >= 60 ? `${Math.floor(m / 60)} h ${String(m % 60).padStart(2, "0")} min` : `${m} min`; }
+
+// Início do aviso para a notificação: o texto até o fim de uma frase, no máximo n caracteres.
+function inicio(texto, n = 180) {
+  const t = String(texto).replace(/\s+/g, " ").trim();
+  if (t.length <= n) return t;
+  const c = t.slice(0, n), i = c.lastIndexOf(". ");
+  return i > n * 0.5 ? c.slice(0, i + 1) : c.trimEnd() + "...";
+}
+
+// O que justifica o alerta do dia: combinação de sinais ou sinal forte, ruim e não explicado em medidas de sistema do corpo. Texto vazio se nada justifica.
+const SISTEMA_ALERTA = { fc_repouso: 1, fc_madrugada: 1, fc_min: 1, fc_horas: 1, hrv: 1, resp: 1, spo2: 1, spo2_min: 1, "x:breathing_disturbances": 1, sono_total: 1, "x:body_temperature": 1 };
+function motivoAlerta(a) {
+  const fortes = a.achados.filter((x) => x.nivel === "forte" && x.ruim && x.chave in SISTEMA_ALERTA && !x.explicado);
+  return a.combos.length ? a.combos[0].texto : (fortes.length ? fortes[0].texto : "");
+}
+
+return { esforcoRecente, alertaFc, analisar, relatorioAnomalias, montarResumo, inicio, motivoAlerta };
+})();
+
+const __r = __mod.saude_relatorios, __d = __mod.saude_diaria, __h = __mod.saude_hae, __a = __mod.saude_anomalias;
+const __agora = (iso) => (iso ? new Date(iso) : new Date());
+const __acoes = {
+  relatorio: (p, chave, dias, iso) => __r.responder(__db, p, chave, dias, __agora(iso)),
+  resumo: (p, iso) => __a.montarResumo(new __r.Leitor(__db, p, __agora(iso))),
+  semana: async (p, iso) => {   // versão do aparelho: a semana em sono, atividade, oxigênio e recuperação (o estado atual fica em Hoje), sem o texto dos documentos
+    const L = new __r.Leitor(__db, p, __agora(iso));
+    const partes = [await __r.relatorioSono(L, 7), await __r.relatorioAtividade(L, 7), await __r.relatorioOxigenio(L, 7), await __r.relatorioRecuperacao(L, 30)];
+    return partes.map((t) => (t || "").trim()).filter(Boolean).join("\n\n");
+  },
+  avisoDia: async (p, iso) => {   // o que o aparelho avisa hoje: resumo (início do texto) e, se houver, o motivo do alerta
+    const L = new __r.Leitor(__db, p, __agora(iso));
+    const texto = await __a.montarResumo(L, L.hoje), motivo = __a.motivoAlerta(await __a.analisar(L, L.hoje));
+    const dados = (await L.ler("SELECT 1 AS x FROM saude_diaria WHERE pessoa = ? AND dia >= ? LIMIT 1", L.atras(2))).length > 0;
+    return { resumo: __a.inicio(texto), alerta: motivo ? __a.inicio(motivo) : null, hoje: L.hoje, dados };
+  },
+  anomalias: (p, iso) => __a.relatorioAnomalias(new __r.Leitor(__db, p, __agora(iso))),
+  achados: async (p, iso) => { const r = await __a.analisar(new __r.Leitor(__db, p, __agora(iso))); return { achados: r.achados.length, combos: r.combos.map((c) => c.chave) }; },
+  ingerir: async (p, payload, iso) => { if (typeof payload === "string") payload = JSON.parse(payload); return { diaria: await __d.ingerir(__db, p, payload, __agora(iso)), hae: await __h.ingerir(__db, p, payload, __agora(iso)) }; },
+};
+// Devolve o resultado em __resultado (JSON), porque o JavaScriptCore não espera promessas sozinho.
+function studioRodar(acao, ...args) {
+  globalThis.__resultado = null;
+  Promise.resolve().then(() => __acoes[acao](...args)).then(
+    (v) => { globalThis.__resultado = JSON.stringify({ ok: v === undefined ? null : v }); },
+    (e) => { globalThis.__resultado = JSON.stringify({ erro: String((e && e.message) || e) }); });
+}

@@ -11,7 +11,7 @@ private val SECOES = listOf("hoje" to "Hoje", "semana" to "Semana", "tendencias"
 fun ResumoTela() {
     val c = contexto(); val carga = rememberCarga()
     var i by remember { mutableStateOf(0) }
-    LaunchedEffect(i) { carga.dados = null; carga.carregar { Painel.relatorio(c, SECOES[i].first) } }
+    LaunchedEffect(i) { carga.dados = null; carga.carregar { Painel.relatorioPrimeiro(c, SECOES[i].first) } }
     Pagina {
         Titulo("Resumo")
         Subabas(SECOES.map { it.second }, i) { i = it }
@@ -22,6 +22,7 @@ fun ResumoTela() {
             if (gerado.isNotEmpty()) Text("Gerado em $gerado", color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         ColetaGrupo()
+        CopiaGrupo()
     }
 }
 
@@ -30,11 +31,16 @@ fun ResumoTela() {
 fun ColetaGrupo() {
     val c = contexto(); val escopo = rememberCoroutineScope()
     var texto by remember { mutableStateOf<String?>(null) }
+    val pedirExtras = androidx.activity.compose.rememberLauncherForActivityResult(
+        androidx.health.connect.client.PermissionController.createRequestPermissionResultContract()
+    ) { _ -> escopo.launch { texto = try { Coleta.sincronizar(c) } catch (e: Exception) { e.message ?: "Não foi possível coletar." } } }
     val pedir = androidx.activity.compose.rememberLauncherForActivityResult(
         androidx.health.connect.client.PermissionController.createRequestPermissionResultContract()
     ) { concedidas ->
-        if (concedidas.isNotEmpty()) escopo.launch { texto = try { Coleta.sincronizar(c) } catch (e: Exception) { e.message ?: "Não foi possível coletar." } }
-        else texto = "Sem autorização, não há o que coletar. Você pode autorizar de novo quando quiser."
+        if (concedidas.isNotEmpty()) {
+            // Segundo pedido: histórico e segundo plano. Se esta versão do Health Connect não oferecer, coleta com o que há.
+            try { pedirExtras.launch(Coleta.extras) } catch (_: Exception) { escopo.launch { texto = try { Coleta.sincronizar(c) } catch (e: Exception) { e.message ?: "Não foi possível coletar." } } }
+        } else texto = "Sem autorização, não há o que coletar. Você pode autorizar de novo quando quiser."
     }
     Grupo("Dados do aparelho") {
         Text("O Studio Health lê as medidas do Health Connect, onde o app da sua pulseira ou do seu relógio grava os dados.")

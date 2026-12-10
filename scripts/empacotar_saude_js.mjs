@@ -1,13 +1,13 @@
 // Empacota os módulos JS da saúde (cloudflare/continuity/saude_*.js) num único script comum, sem import/export,
 // para rodar no JavaScriptCore do iPhone (e no Android), com o mesmo código do Worker.
-// Saída: iosapp/StudioLibre/SaudeLocal.js e iosapp/StudioLibre/SaudeLocal.sql. Use --conferir para só acusar defasagem.
+// Saída (a mesma nos dois apps): iosapp/StudioLibre e androidapp/app/src/main/assets, SaudeLocal.js e SaudeLocal.sql. Use --conferir para só acusar defasagem.
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const raiz = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const dirJs = path.join(raiz, "cloudflare/continuity");
-const saida = path.join(raiz, "iosapp/StudioLibre");
+const saidas = [path.join(raiz, "iosapp/StudioLibre"), path.join(raiz, "androidapp/app/src/main/assets")];
 const MODULOS = ["saude_diaria", "saude_relatorios", "saude_hae", "saude_anomalias"];
 
 function converter(nome) {
@@ -87,11 +87,11 @@ function studioRodar(acao, ...args) {
 
 const js = PROLOGO + MODULOS.map(converter).join("\n") + EPILOGO;
 const sql = ["0001_saude.sql", "0002_saude_hae.sql"].map((m) => fs.readFileSync(path.join(dirJs, "migrations", m), "utf8")).join("\n");
-const alvos = [[path.join(saida, "SaudeLocal.js"), js], [path.join(saida, "SaudeLocal.sql"), sql]];
+const alvos = saidas.flatMap((d) => [[path.join(d, "SaudeLocal.js"), js], [path.join(d, "SaudeLocal.sql"), sql]]);
 if (process.argv.includes("--conferir")) {
   const velhos = alvos.filter(([f, c]) => !fs.existsSync(f) || fs.readFileSync(f, "utf8") !== c);
   if (velhos.length) { console.error("Defasado: rode node scripts/empacotar_saude_js.mjs\n" + velhos.map(([f]) => " " + path.relative(raiz, f)).join("\n")); process.exit(1); }
   console.log("Empacotamento em dia."); process.exit(0);
 }
-for (const [f, c] of alvos) fs.writeFileSync(f, c);
+for (const [f, c] of alvos) { fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, c); }
 console.log("Gerado:", alvos.map(([f]) => path.relative(raiz, f)).join(", "));

@@ -14,13 +14,15 @@ fun AcompanhamentoTela() {
     val c = contexto(); val carga = rememberCarga()
     var ciclo by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) { try { ciclo = Painel.perfil(c).optBoolean("ciclo_ativo") } catch (_: Exception) { } }
-    val abas = listOf("Sugestões", "Hábitos") + if (ciclo) listOf("Ciclo") else emptyList()
+    val abas = listOf("Sugestões", "Alertas", "Hábitos") + if (ciclo) listOf("Ciclo") else emptyList()
     var i by remember { mutableStateOf(0) }
+    LaunchedEffect(Destino.subaba) { Destino.subaba?.let { s -> abas.indexOf(s).takeIf { it >= 0 }?.let { i = it }; Destino.subaba = null } }
     Pagina {
         Titulo("Acompanhamento")
         Subabas(abas, i) { i = it }
         when (abas.getOrNull(i)) {
             "Sugestões" -> Sugestoes()
+            "Alertas" -> Alertas()
             "Hábitos" -> Habitos()
             "Ciclo" -> Ciclo()
         }
@@ -175,4 +177,13 @@ fun Ciclo() {
             }
         }
     }
+}
+
+/** Sinais fora do normal, calculados no aparelho (o servidor só é consultado se faltar dado local). */
+@Composable
+fun Alertas() {
+    val c = contexto(); val carga = rememberCarga()
+    LaunchedEffect(Unit) { carga.carregar { Painel.relatorioPrimeiro(c, "alertas") } }
+    Mensagens(carga)
+    carga.dados?.let { d -> Grupo(d.optString("titulo", "Alertas")) { Text(d.optString("texto")) } }
 }

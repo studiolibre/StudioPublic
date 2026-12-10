@@ -93,6 +93,17 @@ object Painel {
     suspend fun ajuda(c: Context) = chamar(c, "conta/ajuda")
     suspend fun enviarMensagem(c: Context, assunto: String, mensagem: String) = chamar(c, "conta/ajuda", JSONObject().put("assunto", assunto).put("mensagem", mensagem))
     suspend fun relatorio(c: Context, chave: String, dias: Int = 30) = chamar(c, "$chave?dias=$dias")
+
+    /** Relatórios que o aparelho calcula sozinho, com o mesmo texto do servidor. Os demais (documentos) só vêm do servidor. */
+    private val LOCAIS = setOf("hoje", "semana", "tendencias", "sono", "recuperacao", "atividade", "treinos", "coracao", "oxigenio", "alertas")
+
+    /** Lê primeiro do banco do aparelho; só pergunta ao servidor se faltar dado local ou se o cálculo local falhar. */
+    suspend fun relatorioPrimeiro(c: Context, chave: String, dias: Int = 30): JSONObject {
+        if (chave in LOCAIS) {
+            try { BancoLocal.relatorio(c, chave, dias)?.let { return it } } catch (_: Exception) { }
+        }
+        return relatorio(c, chave, dias)
+    }
     suspend fun sugestoes(c: Context) = chamar(c, "sugestoes")
     suspend fun agirSugestao(c: Context, id: Int, acao: String, data: String = "", hora: String = "") =
         chamar(c, "sugestoes", JSONObject().put("id", id).put("acao", acao).put("data", data).put("hora", hora))

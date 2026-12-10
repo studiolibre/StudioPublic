@@ -11,6 +11,8 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         receber(intent)
+        BancoLocal.iniciar(this)
+        Avisos.agendar(this)
         setContent {
             MaterialTheme(colorScheme = if (isSystemInDarkTheme()) esquemaEscuro() else esquemaClaro()) {
                 Raiz()
@@ -25,6 +27,12 @@ class MainActivity : ComponentActivity() {
 
     /** O navegador devolve studiolibre://entrada?codigo=... depois da aprovação no autenticador. */
     private fun receber(i: Intent?) {
+        when (i?.getStringExtra("destino")) {
+            "resumo" -> Destino.aba = 0
+            "alertas" -> { Destino.subaba = "Alertas"; Destino.aba = 1 }
+            "sugestoes", "documentos" -> Destino.aba = 1
+            "agenda" -> Destino.aba = 2
+        }
         val d = i?.data ?: return
         if (d.scheme == "studiolibre" && d.host == "entrada") d.getQueryParameter("codigo")?.takeIf { it.isNotEmpty() }?.let { Entrada.codigo = it }
     }

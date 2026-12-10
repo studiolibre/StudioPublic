@@ -32,6 +32,9 @@ object Coleta {
     )
     val permissoes: Set<String> = tipos.map { HealthPermission.getReadPermission(it) }.toSet()
 
+    /** Permissões extras: histórico além de 30 dias e leitura em segundo plano. Pedidas à parte, porque nem toda versão do Health Connect as oferece. */
+    val extras: Set<String> = setOf("android.permission.health.READ_HEALTH_DATA_HISTORY", "android.permission.health.READ_HEALTH_DATA_IN_BACKGROUND")
+
     fun disponivel(c: Context) = HealthConnectClient.getSdkStatus(c) == HealthConnectClient.SDK_AVAILABLE
 
     private val formato = SimpleDateFormat("yyyy-MM-dd HH:mm:ss Z", Locale.US)
@@ -147,14 +150,17 @@ object Coleta {
         else -> "Other"
     }
 
-    /** Lê e envia ao servidor. Devolve o texto de resultado para a tela. */
-    suspend fun sincronizar(c: Context): String {
+    /** Lê, guarda no banco do aparelho e, se o servidor responder, envia a ele também. Devolve o texto de resultado para a tela. */
+    suspend fun sincronizar(c: Context, silencioso: Boolean = false): String {
         if (!disponivel(c)) return "O Health Connect não está disponível neste aparelho. Instale ou atualize o Health Connect na Google Play."
         val cli = HealthConnectClient.getOrCreate(c)
         if (!cli.permissionController.getGrantedPermissions().containsAll(permissoes.take(1))) return "Autorize a leitura do Health Connect para coletar os dados."
+        BancoLocal.iniciar(c)
+        try { BancoLocal.carregarHistorico(c) } catch (_: Exception) { }
         val dados = ler(c, 3)
         if (dados.getJSONArray("metrics").length() == 0) return "Não há dados de saúde para coletar. Confira se o app da sua pulseira ou relógio está sincronizando com o Health Connect."
-        Painel.coletar(c, dados)
-        return "Dados coletados."
+        BancoLocal.ingerir(c, dados)
+        if (silencioso) return "Dados coletados."
+        return try { Painel.coletar(c, dados); "Dados coletados." } catch (_: Exception) { "Dados coletados e guardados neste aparelho." }
     }
 }

@@ -115,8 +115,8 @@ fun NotificacoesTela(aoVoltar: () -> Unit, aoAbrirAba: (Int) -> Unit) {
             Grupo(a.optString("titulo")) {
                 a.optString("texto").takeIf { it.isNotEmpty() }?.let { Text(it) }
                 Text(quandoPorExtenso(a.optString("quando")), color = MaterialTheme.colorScheme.onSurfaceVariant)
-                val aba = when (a.optString("destino")) { "resumo", "alertas" -> 0; "sugestoes", "documentos" -> 1; "agenda" -> 2; else -> -1 }
-                if (aba >= 0) Botao("Abrir", secundario = true) { aoAbrirAba(aba) }
+                val aba = when (a.optString("destino")) { "resumo" -> 0; "alertas", "sugestoes", "documentos" -> 1; "agenda" -> 2; else -> -1 }
+                if (aba >= 0) Botao("Abrir", secundario = true) { if (a.optString("destino") == "alertas") Destino.subaba = "Alertas"; aoAbrirAba(aba) }
             }
         }
         Botao("Voltar para Conta", secundario = true, aoClicar = aoVoltar)

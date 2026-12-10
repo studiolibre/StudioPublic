@@ -24,6 +24,12 @@ fun Raiz() {
     }
 }
 
+/** Para onde abrir o app ao tocar numa notificação (aba de baixo e subaba). */
+object Destino {
+    var aba by mutableStateOf<Int?>(null)
+    var subaba by mutableStateOf<String?>(null)
+}
+
 /** Código de uso único que o navegador devolve ao app (studiolibre://entrada?codigo=...) depois da aprovação no autenticador. */
 object Entrada { var codigo by mutableStateOf<String?>(null) }
 
@@ -56,6 +62,10 @@ fun Entrar(aoEntrar: () -> Unit) {
 @Composable
 fun Principal(aoSair: () -> Unit) {
     var aba by remember { mutableStateOf(0) }
+    val c = contexto()
+    LaunchedEffect(Destino.aba) { Destino.aba?.let { aba = it; Destino.aba = null } }
+    // Aparelho novo: se o Android devolveu a cópia de segurança e o banco está vazio, restaura sozinho.
+    LaunchedEffect(Unit) { try { Copia.restaurarSeAparelhoNovo(c) } catch (_: Exception) { } }
     Scaffold(bottomBar = {
         NavigationBar {
             ABAS.forEachIndexed { i, t -> NavigationBarItem(selected = aba == i, onClick = { aba = i }, icon = {}, label = { Text(t) }, alwaysShowLabel = true) }

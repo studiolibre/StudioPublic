@@ -30,5 +30,18 @@
       "Ajuda com perguntas frequentes e formulário para enviar uma mensagem ao suporte."
     ],
     "tipo": "grande"
+  },
+  {
+    "id": 4,
+    "data": "2026-12-10",
+    "titulo": "Saúde guardada no aparelho, alertas e cópia automática",
+    "itens": [
+      "Os dados de saúde passam a ficar guardados no próprio aparelho, e o Resumo funciona mesmo sem conexão com o servidor.",
+      "Nova subaba Alertas em Acompanhar, com os sinais fora do seu normal.",
+      "Avisos do resumo do dia e de sinais fora do normal, em horário diurno, uma vez por dia.",
+      "Cópia diária no seu Google Drive, feita pelo Android, com restauração em aparelho novo e botão para restaurar.",
+      "Coleta em segundo plano e histórico maior, quando você autoriza no Health Connect."
+    ],
+    "tipo": "recurso"
   }
 ]
