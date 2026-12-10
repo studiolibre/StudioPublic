@@ -418,6 +418,7 @@
     "itens": [
       "Antes de avisar que um aspirador Xiaomi deixou de responder, o app o procura de novo na rede e atualiza o endereço se ele mudou."
     ],
-    "tipo": "correcao"
+    "tipo": "correcao",
+    "versao_base": "2.16.0"
   }
 ]
