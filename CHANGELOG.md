@@ -4,6 +4,7 @@ Registro dos recursos do StudioLibre, do mais recente ao mais antigo. Cada recur
 
 ## 2026-12-10 - Jackbridge: ajustes do aspirador e aviso nas lâmpadas
 - Aspirador Xiaomi: listas para escolher modo de limpeza, potência de sucção e quantidade de água.
+- Lâmpadas: o histórico de conexão é individual e entra no texto copiado das informações técnicas.
 - Lâmpadas: o aviso de comando não entregue aparece na lista e na tela da lâmpada, com o resultado de cada caminho, e fica no histórico de conexão.
 
 ## 2026-12-10 - Jackbridge: Localizar no aspirador de modelo novo

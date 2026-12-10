@@ -447,5 +447,14 @@
       "Quando uma lâmpada não recebe o comando de ligar ou desligar, o app agora mostra e fala o motivo em cada caminho (nuvem e rede local) e guarda o registro no histórico de conexão."
     ],
     "tipo": "correcao"
+  },
+  {
+    "id": 49,
+    "data": "2026-12-10",
+    "titulo": "Lâmpadas: histórico de conexão por lâmpada",
+    "itens": [
+      "O histórico de conexão agora é individual: cada lâmpada mostra só o dela, e o botão Copiar informações inclui esse histórico."
+    ],
+    "tipo": "correcao"
   }
 ]

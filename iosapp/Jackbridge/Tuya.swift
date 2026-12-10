@@ -249,27 +249,44 @@ final class Tuya: NSObject, ObservableObject, ThingSmartActivatorDelegate, Thing
     // MARK: Conexão: nuvem e rede local
 
     private var conexaoAnterior: [String: String] = [:]
-    private let chaveHistorico = "tuya.historicoConexao"
+    private let chaveHistorico = "tuya.historicoConexaoPorLampada"
+    private var idDoComando = ""
 
-    /// Linhas com a hora de cada mudança de conexão (nuvem e rede local) de cada lâmpada; ajudam a entender por que uma lâmpada caiu.
-    var historicoConexao: [String] { UserDefaults.standard.stringArray(forKey: chaveHistorico) ?? [] }
+    /// Registros "id<TAB>linha" de todas as lâmpadas; cada tela mostra só os da lâmpada dela.
+    private var registros: [String] { UserDefaults.standard.stringArray(forKey: chaveHistorico) ?? [] }
 
-    func apagarHistoricoConexao() { UserDefaults.standard.removeObject(forKey: chaveHistorico); objectWillChange.send() }
+    /// Linhas com a hora de cada mudança de conexão (nuvem e rede local) de uma lâmpada, da mais recente para a mais antiga.
+    func historicoConexao(de id: String) -> [String] {
+        registros.compactMap { r -> String? in
+            let p = r.split(separator: "\t", maxSplits: 1, omittingEmptySubsequences: false)
+            return p.count == 2 && String(p[0]) == id ? String(p[1]) : nil
+        }.reversed()
+    }
+
+    func apagarHistoricoConexao(de id: String) {
+        UserDefaults.standard.set(registros.filter { !$0.hasPrefix(id + "\t") }, forKey: chaveHistorico)
+        objectWillChange.send()
+    }
+
+    private func gravarRegistro(_ id: String, _ texto: String) {
+        let f = DateFormatter(); f.dateFormat = "dd/MM HH:mm:ss"
+        var r = registros
+        r.append("\(id)\t\(f.string(from: Date())) \(texto)")
+        if r.count > 300 { r.removeFirst(r.count - 300) }
+        UserDefaults.standard.set(r, forKey: chaveHistorico)
+    }
 
     private func anotarConexao(_ lista: [LampadaTuya]) {
-        let f = DateFormatter(); f.dateFormat = "dd/MM HH:mm:ss"
-        var linhas = historicoConexao
         for l in lista {
             let agora = "nuvem \(l.nuvem ? "sim" : "não"), rede local \(l.local ? "sim" : "não")"
-            guard let antes = conexaoAnterior[l.id] else { conexaoAnterior[l.id] = agora; if !l.online { linhas.append("\(f.string(from: Date())) \(l.nome): ao abrir o app, \(agora)") }; continue }
-            if antes != agora { linhas.append("\(f.string(from: Date())) \(l.nome): era \(antes); agora \(agora)"); conexaoAnterior[l.id] = agora }
+            guard let antes = conexaoAnterior[l.id] else { conexaoAnterior[l.id] = agora; if !l.online { gravarRegistro(l.id, "ao abrir o app, \(agora)") }; continue }
+            if antes != agora { gravarRegistro(l.id, "era \(antes); agora \(agora)"); conexaoAnterior[l.id] = agora }
         }
-        if linhas.count > 80 { linhas.removeFirst(linhas.count - 80) }
-        UserDefaults.standard.set(linhas, forKey: chaveHistorico)
     }
 
     /// Envia comandos pelo melhor caminho: pela rede local quando a lâmpada responde nela (funciona com a nuvem fora do ar) e, se falhar, pelo outro caminho.
     private func publicarComFallback(_ id: String, _ dps: [String: Any], depois: ((Error?) -> Void)? = nil) {
+        idDoComando = id
         guard let d = ThingSmartDevice(deviceId: id) else { depois?(nil); return }
         let local = home?.deviceList.first(where: { $0.devId == id })?.isLocalOnline ?? false
         let pelaRede: (@escaping (Error?) -> Void) -> Void = { fim in
@@ -299,7 +316,7 @@ final class Tuya: NSObject, ObservableObject, ThingSmartActivatorDelegate, Thing
     /// Tudo o que a lâmpada informa ao app: modelo, comandos aceitos, faixas e valores atuais. Para diagnóstico.
     func diagnostico(_ l: LampadaTuya) -> [String] {
         guard let m = home?.deviceList.first(where: { $0.devId == l.id }) else { return ["Lâmpada não encontrada na conta."] }
-        var linhas = ["Nome: \(m.name ?? "sem nome")", "Produto: \(m.productId ?? "desconhecido")", "Conexão: \(m.isOnline ? "ligada" : "sem conexão")", "Nuvem da Tuya: \(m.isCloudOnline ? "conectada" : "sem conexão")", "Rede local: \(m.isLocalOnline ? "responde" : "não responde")", "Endereço na rede: \((m.ip ?? "").isEmpty ? "desconhecido" : m.ip!)"]
+        var linhas = ["Nome: \(m.name ?? "sem nome")", "Produto: \(m.productId ?? "desconhecido")", "Conexão: \(m.isOnline ? "ligada" : "sem conexão")", "Nuvem da Tuya: \(m.isCloudOnline ? "conectada" : "sem conexão")", "Rede local: \(m.isLocalOnline ? "responde" : "não responde")", "Endereço público da conexão (informado pela Tuya): \((m.ip ?? "").isEmpty ? "desconhecido" : m.ip!)"]
         let dps = m.dps ?? [:]
         let modos = opcoes(m, "work_mode")
         linhas.append(modos.isEmpty ? "Modos de funcionamento: não informa" : "Modos de funcionamento: " + modos.joined(separator: ", "))
@@ -339,10 +356,7 @@ final class Tuya: NSObject, ObservableObject, ThingSmartActivatorDelegate, Thing
 
     private func fimDoComando(_ e: Error?) {
         if e == nil { atualizarLista(); return }
-        let f = DateFormatter(); f.dateFormat = "dd/MM HH:mm:ss"
-        var linhas = historicoConexao
-        linhas.append("\(f.string(from: Date())) Comando não entregue. \(detalheDaFalha)")
-        UserDefaults.standard.set(Array(linhas.suffix(80)), forKey: chaveHistorico)
+        gravarRegistro(idDoComando, "comando não entregue. \(detalheDaFalha)")
         avisar("A lâmpada não respondeu nem pela nuvem nem pela rede local. Confira se ela está energizada e no mesmo Wi-Fi do iPhone. \(detalheDaFalha)")
         atualizarLista()
     }

@@ -484,19 +484,20 @@ struct DiagnosticoDaLampadaView: View {
 
     var body: some View {
         let linhas = tuya.diagnostico(lampada)
+        let historico = tuya.historicoConexao(de: lampada.id)
         List {
             Section {
                 Button(copiado ? "Copiado" : "Copiar informações") {
-                    UIPasteboard.general.string = linhas.joined(separator: "\n")
+                    UIPasteboard.general.string = (linhas + ["", "Histórico de conexão:"] + (historico.isEmpty ? ["sem mudanças registradas"] : historico)).joined(separator: "\n")
                     copiado = true
                 }.botaoStudio(.secundario).listRowBackground(Color.clear)
             }
             Section("Histórico de conexão") {
-                if tuya.historicoConexao.isEmpty {
-                    Text("Ainda não houve mudança de conexão. Quando uma lâmpada perder ou recuperar a nuvem ou a rede local, a hora fica registrada aqui.").foregroundColor(Cor.suave)
+                if historico.isEmpty {
+                    Text("Ainda não houve mudança de conexão. Quando esta lâmpada perder ou recuperar a nuvem ou a rede local, a hora fica registrada aqui.").foregroundColor(Cor.suave)
                 } else {
-                    ForEach(Array(tuya.historicoConexao.reversed().enumerated()), id: \.offset) { _, l in Text(l).foregroundColor(Cor.texto) }
-                    Button("Apagar histórico", role: .destructive) { tuya.apagarHistoricoConexao() }.botaoStudio(.secundario)
+                    ForEach(Array(historico.enumerated()), id: \.offset) { _, l in Text(l).foregroundColor(Cor.texto) }
+                    Button("Apagar histórico", role: .destructive) { tuya.apagarHistoricoConexao(de: lampada.id) }.botaoStudio(.secundario)
                 }
             }.grupoStudio()
             Section("O que a lâmpada informa") {
