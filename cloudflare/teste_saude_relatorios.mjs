@@ -2,7 +2,7 @@
 // (cloudflare/fixtures_saude_relatorios.json, gerado por scripts/gerar_fixtures_saude_relatorios.py; data fixa 2026-12-09).
 import fs from "node:fs";
 import { DatabaseSync } from "node:sqlite";
-import { Leitor, relatorioHoje, relatorioEstadoAtual, relatorioTendencias, relatorioSono, relatorioAtividade, relatorioRecuperacao, relatorioFc, relatorioEcg, relatorioTreinos, relatorioEventos, resumoWidget, relatorio, responder, CHAVES_NUVEM, num, dur } from "./continuity/saude_relatorios.js";
+import { Leitor, relatorioHoje, relatorioEstadoAtual, relatorioTendencias, relatorioSono, relatorioAtividade, relatorioRecuperacao, relatorioFc, relatorioEcg, relatorioTreinos, relatorioEventos, relatorioOxigenio, resumoWidget, relatorio, responder, CHAVES_NUVEM, num, dur } from "./continuity/saude_relatorios.js";
 const fx = JSON.parse(fs.readFileSync(new URL("./fixtures_saude_relatorios.json", import.meta.url), "utf8"));
 let falhas = 0;
 const confere = (n, ok, d = "") => { console.log((ok ? "OK    " : "FALHA ") + n + (ok || !d ? "" : "\n" + d)); if (!ok) falhas++; };
@@ -25,7 +25,7 @@ const AGORA = new Date("2026-12-09T17:30:00Z");   // 14h30 em -03:00
 const L = () => new Leitor(db, "dono", AGORA);
 const funcoes = { relatorio_hoje: () => relatorioHoje(L()), relatorio_estado_atual: () => relatorioEstadoAtual(L()), relatorio_tendencias: (d) => relatorioTendencias(L(), d), relatorio_sono: (d) => relatorioSono(L(), d),
   relatorio_atividade: (d) => relatorioAtividade(L(), d), relatorio_recuperacao: (d) => relatorioRecuperacao(L(), d), relatorio_fc: (d) => relatorioFc(L(), d), relatorio_ecg: (d) => relatorioEcg(L(), d),
-  relatorio_treinos: (d, t) => relatorioTreinos(L(), d, t || ""), relatorio_eventos: (d) => relatorioEventos(L(), d) };
+  relatorio_treinos: (d, t) => relatorioTreinos(L(), d, t || ""), relatorio_eventos: (d) => relatorioEventos(L(), d), relatorio_oxigenio: (d) => relatorioOxigenio(L(), d) };
 for (const [nome, [f, args]] of Object.entries(fx.casos)) {
   let r; try { r = await funcoes[f](...args); } catch (e) { r = "ERRO:" + e.stack; }
   const esp = fx.esperado[nome];

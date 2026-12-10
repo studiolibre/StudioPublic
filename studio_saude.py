@@ -1151,6 +1151,14 @@ def relatorio_fc(dias: int = 14) -> str:
 
 
 @_em_portugues
+def _estado_dose(texto) -> str:
+    """Estado da dose por extenso: "Não Interagido" (dose prevista sem registro) vira "sem registro"; o resto vem da primeira palavra, sem a unidade."""
+    t = (texto or "").strip().lower()
+    if "interagido" in t or "registrad" in t:
+        return "sem registro"
+    return t.split(" ")[0] if t else "sem estado"
+
+
 def relatorio_eventos(dias: int = 30) -> str:
     de = _dias_atras(dias)
     ev = _ler("SELECT tipo, dia, titulo, valor, texto FROM saude_eventos WHERE dia >= ? AND tipo != 'aviso_fc' ORDER BY inicio", (de,))
@@ -1170,9 +1178,9 @@ def relatorio_eventos(dias: int = 30) -> str:
     if med:
         cont = {}
         for e in med:
-            k = (e["titulo"], (e["texto"] or "").split(" ")[0])
+            k = (e["titulo"], _estado_dose(e["texto"]))
             cont[k] = cont.get(k, 0) + 1
-        out.append("Medicamentos: " + "; ".join(f"{k[0]} {k[1].lower()} ({v}x)" for k, v in sorted(cont.items(), key=lambda x: -x[1])[:8]) + ".")
+        out.append("Medicamentos: " + "; ".join(f"{k[0]} {k[1]} ({v}x)" for k, v in sorted(cont.items(), key=lambda x: -x[1])[:8]) + ".")
     return "\n".join(out)
 
 
@@ -1547,6 +1555,36 @@ def relatorio_atividade(dias: int = 90) -> str:
             out.append(f"Esforço sem treino registrado: em {len(picos)} dia(s) o pulso passou de 130 bpm em algum momento da vigília (pode ser subida de escada, caminhada rápida, correria ou estresse). "
                        "Mais horas com pico: " + "; ".join(f"{d} ({len(hs)} hora(s))" for d, hs in top) + ".")
     return ("Atividade (medida o dia todo pelo relógio, sem precisar iniciar treino):\n" + "\n".join(out)) if out else ""
+
+
+@_em_portugues
+def relatorio_oxigenio(dias: int = 30) -> str:
+    """Oxigênio no sangue e frequência respiratória: média, extremos, dias de leitura baixa e tendência do período."""
+    dias = max(7, min(int(dias), 1825))
+    de = _dias_atras(dias)
+    spo2, minimo, resp = _serie("spo2", de), _serie("spo2_min", de), _serie("resp", de)
+    out = []
+
+    def tendencia(serie, un, casas, limite):
+        v = [serie[d] for d in sorted(serie)]
+        if len(v) < 6:
+            return ""
+        meio = len(v) // 2
+        a, b = statistics.fmean(v[:meio]), statistics.fmean(v[meio:])
+        sentido = "subiu" if b > a + limite else "caiu" if b < a - limite else "ficou estável"
+        return f" Entre a primeira e a segunda metade do período a média {sentido} ({_num(a, casas)} para {_num(b, casas)} {un})."
+
+    if len(spo2) >= 3:
+        v = list(spo2.values())
+        out.append(f"Oxigênio no sangue ({len(v)} dias com dado): média de {_num(statistics.fmean(v), 1)} por cento, de {_num(min(v), 1)} a {_num(max(v), 1)}." + tendencia(spo2, "por cento", 1, 0.5))
+    if minimo:
+        baixos = [d for d, x in minimo.items() if x <= 90]
+        out.append(f"Menor leitura do período: {_num(min(minimo.values()), 1)} por cento. Dias com leitura mínima de 90 por cento ou menos: {len(baixos)} de {len(minimo)}."
+                   + (" Uma leitura isolada no pulso pode errar; se isso se repetir, vale conversar com um médico." if baixos else ""))
+    if len(resp) >= 3:
+        v = list(resp.values())
+        out.append(f"Respiração no sono ({len(v)} dias com dado): média de {_num(statistics.fmean(v), 1)} respirações por minuto, de {_num(min(v), 1)} a {_num(max(v), 1)}." + tendencia(resp, "rpm", 1, 0.3))
+    return "\n".join(out)
 
 
 @_em_portugues

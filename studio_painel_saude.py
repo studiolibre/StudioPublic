@@ -106,16 +106,16 @@ CSS += design.tom("health")  # tom do aplicativo dentro da família de cores (st
 #   Ajustes (botão) perfil de saúde, estado dos dados e ajuda, na tela sem abas de cima, como nos demais serviços
 # Cada grupo é (chave, nome da aba, [(rota, nome da subaba)]); a aba aponta para a primeira subaba. Rota nova entra no grupo a que pertence.
 GRUPOS = [("resumo", "Resumo", [("/", "Hoje"), ("/diario", "Dia a dia"), ("/semana", "Semana"), ("/tendencias", "Tendências")]),
-          ("medidas", "Medidas", [("/sono", "Sono"), ("/recuperacao", "Recuperação"), ("/atividade", "Atividade"), ("/treinos", "Treinos"), ("/coracao", "Coração"),
-                                  ("/registro-diario", "Registro diário")]),
+          ("medidas", "Medidas", [("/sono", "Sono"), ("/recuperacao", "Recuperação"), ("/atividade", "Atividade"), ("/coracao", "Coração"),
+                                  ("/oxigenio", "Oxigênio")]),
           ("prontuario", "Prontuário", [("/exames", "Exames"), ("/documentos", "Documentos"), ("/receitas", "Receitas"),
                                         ("/atestados", "Atestados"), ("/consultas", "Consultas")]),
-          ("acompanhamento", "Acompanhamento", [("/sugestoes", "Sugestões"), ("/habitos", "Hábitos"), ("/ciclo", "Ciclo"), ("/alertas", "Alertas")]),
+          ("acompanhamento", "Acompanhamento", [("/sugestoes", "Sugestões"), ("/habitos", "Hábitos"), ("/medicamentos", "Medicamentos"), ("/ciclo", "Ciclo"), ("/alertas", "Alertas")]),
           ("ajustes", "Ajustes", [("/perfil", "Perfil de saúde"), ("/lembretes", "Lembretes"), ("/dados", "Estado dos dados"), ("/ajuda", "Ajuda")])]
 SECOES = [(g[2][0][0], g[1]) for g in GRUPOS if g[0] != "ajustes"]   # as abas de cima; Ajustes é botão
 
 
-ALIASES = {"/hoje": "/", "/avisos": "/alertas", "/anomalias": "/alertas", "/laudos": "/atestados", "/eventos": "/registro-diario", "/alimentacao": "/habitos"}   # endereço antigo da página Hoje: redireciona (301) para a rota atual, regra "rotas sempre atualizadas"
+ALIASES = {"/hoje": "/", "/avisos": "/alertas", "/anomalias": "/alertas", "/laudos": "/atestados", "/eventos": "/habitos", "/registro-diario": "/habitos", "/treinos": "/atividade", "/alimentacao": "/habitos"}   # endereço antigo da página Hoje: redireciona (301) para a rota atual, regra "rotas sempre atualizadas"
 
 
 def subabas(grupo: tuple) -> list:
@@ -329,15 +329,18 @@ def pg_coracao(q: dict) -> tuple:
     return "Coração", corpo + AVISO_HTML
 
 
-def pg_treinos(q: dict) -> tuple:
-    dias = dias_de(q, 30)
-    corpo = seletor("/treinos", dias, 30) + texto_html(saude.relatorio_treinos(dias))
+def pg_atividade(q: dict) -> tuple:
+    dias = dias_de(q, 90)
+    corpo = seletor("/atividade", dias, 90) + "".join(graficos.html_grafico(m, dias) for m in ("passos", "energia"))
+    corpo += secao("Atividade do dia a dia", saude.relatorio_atividade(dias)) if saude.relatorio_atividade(dias) else "<p>Poucos dados de atividade neste período.</p>"
+    tre = saude.relatorio_treinos(dias)
+    if tre:
+        corpo += secao("Treinos", tre)
     cruz = saude.relatorio_cruzado(dias)
     if cruz:
         corpo += secao("Treino e recuperação", cruz)
-    corpo += ("<p>O Apple Watch só registra um treino quando você inicia um no app Treino ou aceita o aviso de início. "
-              "A atividade do dia a dia, sem treino, está na página Atividade.</p>")
-    return "Treinos", corpo + AVISO_HTML
+    corpo += "<p>O Apple Watch só registra um treino quando você inicia um no app Treino ou aceita o aviso de início.</p>"
+    return "Atividade", corpo + AVISO_HTML
 
 
 def pg_diario(q: dict) -> tuple:
@@ -398,11 +401,11 @@ def pg_documentos(q: dict) -> tuple:
 
 
 def pg_receitas(q: dict) -> tuple:
-    return "Receitas", secao("Receitas", exames.relatorio_receitas()) + secao("Encaminhamentos", exames.relatorio_encaminhamentos()) + AVISO_EXAMES
+    return "Receitas", secao("Receitas", exames.relatorio_receitas()) + AVISO_EXAMES
 
 
 def pg_laudos(q: dict) -> tuple:
-    return "Atestados", secao("Atestados e afastamentos", exames.relatorio_atestados()) + secao("Laudos de imagem e procedimentos", exames.relatorio_laudos()) + AVISO_EXAMES
+    return "Atestados", secao("Encaminhamentos", exames.relatorio_encaminhamentos()) + secao("Atestados e afastamentos", exames.relatorio_atestados()) + secao("Laudos de imagem e procedimentos", exames.relatorio_laudos()) + AVISO_EXAMES
 
 
 def pg_consultas(q: dict) -> tuple:
@@ -650,6 +653,22 @@ def pg_habitos(q: dict) -> tuple:
         corpo += f'<table><caption>Sintomas dos últimos 7 dias</caption><thead><tr><th scope="col">Dia</th><th scope="col">Sintoma</th><th scope="col">Intensidade</th><th scope="col">Ação</th></tr></thead><tbody>{sl}</tbody></table>'
     else:
         corpo += design.forms.group("Sintomas dos últimos 7 dias", "<p>Nenhum sintoma registrado nos últimos 7 dias. Quando sentir algo, registre acima: o histórico ajuda na conversa com o médico.</p>")
+    cab = "".join(f'<th scope="col">{e(r)}</th>' for _, r in alimentacao.GRUPOS)
+    linhas = "".join(f'<tr><th scope="row">{e(exames._br(d["dia"]))}</th>' + "".join(f'<td>{d[g]}</td>' for g, _ in alimentacao.GRUPOS) + "</tr>" for d in reversed(alimentacao.semana(hoje)))
+    corpo += f'<table><caption>Últimos 7 dias</caption><thead><tr><th scope="col">Dia</th>{cab}</tr></thead><tbody>{linhas}</tbody></table>'
+    reg = saude.relatorio_eventos(30)
+    if reg:
+        corpo += secao("Registrado no app Saúde (últimos 30 dias)", reg)
+    return "Hábitos", corpo
+
+
+def pg_medicamentos(q: dict) -> tuple:
+    csrf = (q.get("_csrf") or [""])[0]
+    hoje = date.today()
+    dias = dias_de(q, 30)
+    cruz = remedios.relatorio_medicamentos(dias, hoje)
+    corpo = seletor("/medicamentos", dias, 30) + (secao("Receitas e registros", cruz) if cruz else
+                                                   "<p>Ainda não há medicamentos para cruzar. Envie uma receita em Prontuário ou cadastre o remédio abaixo; os registros do app Saúde entram sozinhos depois da coleta.</p>")
     ops = remedios.opcoes(hoje)
     if ops:
         cks = "".join(f'<p><input type="checkbox" id="rem-{e(o["chave"])}" name="r_{e(o["chave"])}" value="1"{" checked" if o["tomado"] else ""}>'
@@ -666,10 +685,7 @@ def pg_habitos(q: dict) -> tuple:
     if manuais:
         rm = "".join(f'<li>{e(o["nome"])} ' + design.botao_post("/habitos/remedio-remover", "Remover", csrf, {"id": str(o["id"])}, confirmar=f"Remover {o['nome']} da lista? Os registros de tomada dele também são apagados.") + "</li>" for o in manuais)
         corpo += design.forms.group("Remédios cadastrados por você", f"<ul>{rm}</ul>")
-    cab = "".join(f'<th scope="col">{e(r)}</th>' for _, r in alimentacao.GRUPOS)
-    linhas = "".join(f'<tr><th scope="row">{e(exames._br(d["dia"]))}</th>' + "".join(f'<td>{d[g]}</td>' for g, _ in alimentacao.GRUPOS) + "</tr>" for d in reversed(alimentacao.semana(hoje)))
-    corpo += f'<table><caption>Últimos 7 dias</caption><thead><tr><th scope="col">Dia</th>{cab}</tr></thead><tbody>{linhas}</tbody></table>'
-    return "Hábitos", corpo
+    return "Medicamentos", corpo + AVISO_HTML
 
 
 def acao_clinica(rota: str, c: dict, dono: bool) -> tuple:
@@ -713,17 +729,17 @@ def acao_clinica(rota: str, c: dict, dono: bool) -> tuple:
             return "/habitos", ("ok", "Registro de sintoma removido.")
         if rota == "/habitos/remedios":
             n = remedios.marcar_varios({o["chave"] for o in remedios.opcoes() if c.get("r_" + o["chave"])}, c.get("dia", ""))
-            return "/habitos", ("ok", f"Remédios de hoje salvos: {n} marcado(s).")
+            return "/medicamentos", ("ok", f"Remédios de hoje salvos: {n} marcado(s).")
         if rota == "/habitos/remedio-dose":
             r = remedios.marcar(c.get("chave", ""), True)
             hoje_ = next((o for o in remedios.opcoes() if o["chave"] == r["chave"]), {})
-            return "/habitos", ("ok", f"Registrado: {r['nome']} {hoje_.get('tomado_texto', 'tomado')}.")
+            return "/medicamentos", ("ok", f"Registrado: {r['nome']} {hoje_.get('tomado_texto', 'tomado')}.")
         if rota == "/habitos/remedio-adicionar":
             r = remedios.adicionar(c.get("nome", ""))
-            return "/habitos", ("ok", f"Remédio adicionado: {r['nome']}. Ele já aparece em Remédios de hoje.")
+            return "/medicamentos", ("ok", f"Remédio adicionado: {r['nome']}. Ele já aparece em Remédios de hoje.")
         if rota == "/habitos/remedio-remover":
             remedios.remover(c.get("id", ""))
-            return "/habitos", ("ok", "Remédio removido da lista.")
+            return "/medicamentos", ("ok", "Remédio removido da lista.")
         if rota == "/habitos/metas":
             for m in metas.METAS:
                 metas.definir(m, (c.get(m) or "").strip())
@@ -758,7 +774,7 @@ def acao_clinica(rota: str, c: dict, dono: bool) -> tuple:
             return "/sugestoes", ("ok", f"Adiada; volta em {exames._br(r['volta_em'])}.")
         return "/sugestoes", ("erro", "Ação desconhecida.")
     except (clinico.ErroClinico, exames.ErroExames, alimentacao.ErroAlimentacao, humor.ErroHumor, remedios.ErroRemedios, sintomas.ErroSintomas, perfil_saude.ErroPerfil, metas.ErroMetas, lembretes.ErroLembretes, ValueError) as err:
-        return ("/perfil" if rota.startswith("/perfil") else "/ciclo" if rota.startswith("/ciclo") else "/habitos" if rota.startswith("/habitos") else "/sugestoes"), ("erro", str(err)[:300])
+        return ("/perfil" if rota.startswith("/perfil") else "/ciclo" if rota.startswith("/ciclo") else "/medicamentos" if rota.startswith("/habitos/remedio") else "/habitos" if rota.startswith("/habitos") else "/sugestoes"), ("erro", str(err)[:300])
 
 
 ROTAS_CLINICAS = ("/lembretes/salvar", "/perfil/dados", "/ciclo/registrar", "/ciclo/remover", "/perfil/adicionar", "/perfil/remover", "/perfil/concluir", "/perfil/adiar", "/sugestoes/atualizar", "/sugestoes/acao", "/habitos/registrar", "/habitos/metas", "/habitos/humor", "/habitos/sintoma", "/habitos/sintoma-remover", "/habitos/remedios", "/habitos/remedio-adicionar", "/habitos/remedio-remover", "/habitos/remedio-dose")
@@ -769,12 +785,12 @@ ROTAS = {
     "/tendencias": pg_tendencias,
     "/semana": pg_semana,
         "/sono": lambda q: pg_relatorio("Sono", "/sono", saude.relatorio_sono, 90, q, "Poucos dados de sono neste período.", ("sono_total",)),
-    "/atividade": lambda q: pg_relatorio("Atividade", "/atividade", saude.relatorio_atividade, 90, q, "Poucos dados de atividade neste período.", ("passos", "energia")),
+    "/atividade": pg_atividade,
     "/recuperacao": lambda q: pg_relatorio("Recuperação", "/recuperacao", lambda d: saude.relatorio_recuperacao(max(d, 30)), 180, q,
                                            "Poucos dados para a recuperação (precisa de pelo menos 20 dias de HRV e sono).", ("hrv", "fc_repouso", "resp")),
     "/coracao": pg_coracao,
-    "/treinos": pg_treinos,
-    "/registro-diario": lambda q: pg_relatorio("Registro diário", "/registro-diario", saude.relatorio_eventos, 30, q, "Nenhum sintoma, humor ou medicamento registrado neste período. Os registros chegam do aplicativo de saúde; escolha um período maior para ver mais."),
+    "/oxigenio": lambda q: pg_relatorio("Oxigênio", "/oxigenio", saude.relatorio_oxigenio, 30, q, "Poucos dados de oxigênio no sangue neste período.", ("spo2", "resp")),
+    "/medicamentos": pg_medicamentos,
     "/diario": pg_diario,
     "/exames": pg_exames,
     "/documentos": pg_documentos,

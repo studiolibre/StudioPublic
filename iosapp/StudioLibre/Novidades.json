@@ -143,9 +143,12 @@
   {
     "id": 15,
     "data": "2026-12-09",
-    "titulo": "Registro diário no app",
+    "titulo": "Medicamentos, Oxigênio e abas reorganizadas",
     "itens": [
-      "Em Medidas, a nova seção Registro mostra os sintomas, o estado de ânimo e os medicamentos coletados do app Saúde."
+      "Nova subaba Medicamentos em Acompanhamento: cruza as receitas do Prontuário com os remédios que você marca e com as doses coletadas do app Saúde, e reúne o registro de hoje.",
+      "Nova subaba Oxigênio em Medidas, com oxigênio no sangue e respiração no sono; Treinos passa a fazer parte de Atividade.",
+      "Nova subaba Atestados em Prontuário, com encaminhamentos, atestados e laudos; Receitas fica só com as receitas.",
+      "Os sintomas e o estado de ânimo coletados do app Saúde aparecem em Hábitos, e o estado dos medicamentos passa a ser escrito por extenso, como \"sem registro\"."
     ],
     "tipo": "recurso"
   }

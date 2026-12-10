@@ -345,12 +345,13 @@ struct AcompanhamentoView: View {
     @Binding var atual: Int
     @EnvironmentObject private var estado: Estado
     var body: some View {
-        SubabasView(titulos: ["Alertas", "Sugestões", "Agenda", "Hábitos"] + (estado.cicloAtivo ? ["Ciclo"] : []), atual: $atual) { i in
+        SubabasView(titulos: ["Alertas", "Sugestões", "Agenda", "Hábitos", "Medicamentos"] + (estado.cicloAtivo ? ["Ciclo"] : []), atual: $atual) { i in
             switch i {
             case 0: RelatorioView(chave: "alertas", titulo: "Alertas").id("alertas")
             case 1: SugestoesView()
             case 2: AgendaView()
             case 3: HabitosView()
+            case 4: MedicamentosView()
             default: CicloView()
             }
         }
@@ -461,6 +462,95 @@ struct SugestoesView: View {
 }
 
 /// Hábitos: metas diárias da pessoa, hábitos aceitos em andamento e o registro simples do dia (frutas, legumes e verduras, integrais e copos de água), com os últimos 7 dias.
+/// Medicamentos: o que foi registrado (à mão ou coletado do app Saúde) cruzado com as receitas do Prontuário, e o registro de hoje.
+struct MedicamentosView: View {
+    @State private var remedios: [RemedioApp] = []
+    @State private var novoRemedio = ""
+    @State private var removendo: RemedioApp?
+    @State private var cruzamento: [String] = []
+    @State private var aviso: String?
+    @State private var erro: String?
+
+    var body: some View {
+        List {
+            if let aviso = aviso { Section { Text(aviso) }.grupoStudio() }
+            if let erro = erro { Section("Alerta") { Text(erro).foregroundColor(Cor.erro) }.grupoStudio() }
+            if cruzamento.isEmpty {
+                Section { Text("Ainda não há medicamentos para cruzar. Envie uma receita em Prontuário ou cadastre o remédio abaixo; os registros do app Saúde entram sozinhos depois da coleta.") }.grupoStudio()
+            } else {
+                Section("Receitas e registros") {
+                    ForEach(Array(cruzamento.enumerated()), id: \.offset) { i, linha in Text(linha).fontWeight(i == 0 ? .semibold : .regular) }
+                }.grupoStudio()
+            }
+            Section("Remédios de hoje") {
+                if remedios.isEmpty {
+                    Text("Ainda não há remédios para marcar. Os remédios das suas receitas aparecem aqui sozinhos; para um remédio sem receita, use Adicionar remédio sem receita.")
+                }
+                ForEach(remedios) { r in
+                    Toggle(isOn: Binding(get: { r.tomado }, set: { novo in Task { await gravarRemedio(r.chave, novo) } })) {
+                        VStack(alignment: .leading) { Text(r.nome); Text(r.detalhe + ((r.tomadoTexto ?? "").isEmpty ? "" : ", " + (r.tomadoTexto ?? ""))).font(.footnote) }
+                    }
+                    if (r.doses ?? 0) > 0 {
+                        Button("Tomei de novo") { Task { await gravarRemedio(r.chave, true) } }.botaoStudio(.secundario)
+                    }
+                }
+            }.grupoStudio()
+            Section("Adicionar remédio sem receita") {
+                TextField("Nome do remédio", text: $novoRemedio).textInputAutocapitalization(.sentences)
+                Button("Adicionar remédio") { Task { await adicionarRemedio() } }.botaoStudio()
+            }.grupoStudio()
+            if remedios.contains(where: { $0.origem == "manual" }) {
+                Section("Remédios cadastrados por você") {
+                    ForEach(remedios.filter { $0.origem == "manual" }) { r in
+                        HStack { Text(r.nome); Spacer(); Button("Remover") { removendo = r }.botaoStudio() }
+                    }
+                }.grupoStudio()
+            }
+        }
+        .temaStudio()
+        .avisoTemporario($aviso)
+        .confirmationDialog("Remover este remédio da lista? Os registros de tomada dele também são apagados.", isPresented: Binding(get: { removendo != nil }, set: { if !$0 { removendo = nil } }), titleVisibility: .visible) {
+            Button("Remover", role: .destructive) { if let r = removendo { Task { await removerRemedio(r) } } }
+            Button("Cancelar", role: .cancel) { removendo = nil }
+        }
+        .task { await carregar() }
+        .refreshable { await carregar() }
+    }
+
+    private func gravarRemedio(_ chave: String, _ tomado: Bool) async {
+        do { try await Painel.marcarRemedio(chave, tomado: tomado); erro = nil }
+        catch { let m = (error as? LocalizedError)?.errorDescription ?? error.localizedDescription; erro = m; anunciar(m) }
+        remedios = (try? await Painel.remedios().remedios) ?? remedios
+    }
+
+    private func adicionarRemedio() async {
+        let nome = novoRemedio.trimmingCharacters(in: .whitespacesAndNewlines)
+        do {
+            try await Painel.adicionarRemedio(nome)
+            novoRemedio = ""; erro = nil; aviso = "Remédio adicionado. Ele já aparece em Remédios de hoje."
+        } catch { let m = (error as? LocalizedError)?.errorDescription ?? error.localizedDescription; erro = m; anunciar(m) }
+        remedios = (try? await Painel.remedios().remedios) ?? remedios
+    }
+
+    private func removerRemedio(_ r: RemedioApp) async {
+        removendo = nil
+        do { try await Painel.removerRemedio(r.id); erro = nil; aviso = "Remédio removido da lista." }
+        catch { let m = (error as? LocalizedError)?.errorDescription ?? error.localizedDescription; erro = m; anunciar(m) }
+        remedios = (try? await Painel.remedios().remedios) ?? remedios
+    }
+
+    private func carregar() async {
+        remedios = (try? await Painel.remedios().remedios) ?? remedios
+        do {
+            let r = try await Painel.buscar("medicamentos", dias: 30)
+            cruzamento = r.texto.components(separatedBy: "\n").map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty && !$0.hasPrefix("Ainda não há dados") }
+            erro = nil
+        } catch {
+            erro = (error as? LocalizedError)?.errorDescription ?? error.localizedDescription
+        }
+    }
+}
+
 struct HabitosView: View {
     @State private var metas: [MetaApp] = []
     @State private var andamento: [AndamentoApp] = []
@@ -472,9 +562,7 @@ struct HabitosView: View {
     @State private var sintomaOutro = ""
     @State private var intensidadeSintoma = 2
     @State private var removendoSintoma: SintomaDia?
-    @State private var remedios: [RemedioApp] = []
-    @State private var novoRemedio = ""
-    @State private var removendo: RemedioApp?
+    @State private var registroColetado = ""
     @State private var carregou = false
     @State private var aviso: String?
     @State private var erro: String?
@@ -549,28 +637,9 @@ struct HabitosView: View {
                     }
                 }.grupoStudio()
             }
-            Section("Remédios de hoje") {
-                if remedios.isEmpty {
-                    Text("Ainda não há remédios para marcar. Os remédios das suas receitas aparecem aqui sozinhos; para um remédio sem receita, use Adicionar remédio sem receita.")
-                }
-                ForEach(remedios) { r in
-                    Toggle(isOn: Binding(get: { r.tomado }, set: { novo in Task { await gravarRemedio(r.chave, novo) } })) {
-                        VStack(alignment: .leading) { Text(r.nome); Text(r.detalhe + ((r.tomadoTexto ?? "").isEmpty ? "" : ", " + (r.tomadoTexto ?? ""))).font(.footnote) }
-                    }
-                    if (r.doses ?? 0) > 0 {
-                        Button("Tomei de novo") { Task { await gravarRemedio(r.chave, true) } }.botaoStudio(.secundario)
-                    }
-                }
-            }.grupoStudio()
-            Section("Adicionar remédio sem receita") {
-                TextField("Nome do remédio", text: $novoRemedio).textInputAutocapitalization(.sentences)
-                Button("Adicionar remédio") { Task { await adicionarRemedio() } }.botaoStudio()
-            }.grupoStudio()
-            if remedios.contains(where: { $0.origem == "manual" }) {
-                Section("Remédios cadastrados por você") {
-                    ForEach(remedios.filter { $0.origem == "manual" }) { r in
-                        HStack { Text(r.nome); Spacer(); Button("Remover") { removendo = r }.botaoStudio() }
-                    }
+            if !registroColetado.isEmpty {
+                Section("Registrado no app Saúde (últimos 30 dias)") {
+                    ForEach(registroColetado.components(separatedBy: "\n").filter { !$0.isEmpty }, id: \.self) { Text($0) }
                 }.grupoStudio()
             }
             if !semana.isEmpty {
@@ -586,10 +655,6 @@ struct HabitosView: View {
         .confirmationDialog("Remover este registro de sintoma?", isPresented: Binding(get: { removendoSintoma != nil }, set: { if !$0 { removendoSintoma = nil } }), titleVisibility: .visible) {
             Button("Remover", role: .destructive) { if let d = removendoSintoma { Task { await removerSintoma(d) } } }
             Button("Cancelar", role: .cancel) { removendoSintoma = nil }
-        }
-        .confirmationDialog("Remover este remédio da lista? Os registros de tomada dele também são apagados.", isPresented: Binding(get: { removendo != nil }, set: { if !$0 { removendo = nil } }), titleVisibility: .visible) {
-            Button("Remover", role: .destructive) { if let r = removendo { Task { await removerRemedio(r) } } }
-            Button("Cancelar", role: .cancel) { removendo = nil }
         }
         .task { await carregar() }
         .refreshable { await carregar() }
@@ -613,34 +678,13 @@ struct HabitosView: View {
         sintomas = try? await Painel.sintomas()
     }
 
-    private func gravarRemedio(_ chave: String, _ tomado: Bool) async {
-        do { try await Painel.marcarRemedio(chave, tomado: tomado); erro = nil }
-        catch { let m = (error as? LocalizedError)?.errorDescription ?? error.localizedDescription; erro = m; anunciar(m) }
-        remedios = (try? await Painel.remedios().remedios) ?? remedios
-    }
-
-    private func adicionarRemedio() async {
-        let nome = novoRemedio.trimmingCharacters(in: .whitespacesAndNewlines)
-        do {
-            try await Painel.adicionarRemedio(nome)
-            novoRemedio = ""; erro = nil; aviso = "Remédio adicionado. Ele já aparece em Remédios de hoje."
-        } catch { let m = (error as? LocalizedError)?.errorDescription ?? error.localizedDescription; erro = m; anunciar(m) }
-        remedios = (try? await Painel.remedios().remedios) ?? remedios
-    }
-
-    private func removerRemedio(_ r: RemedioApp) async {
-        removendo = nil
-        do { try await Painel.removerRemedio(r.id); erro = nil; aviso = "Remédio removido da lista." }
-        catch { let m = (error as? LocalizedError)?.errorDescription ?? error.localizedDescription; erro = m; anunciar(m) }
-        remedios = (try? await Painel.remedios().remedios) ?? remedios
-    }
-
     private func carregar() async {
         do {
             let r = try await Painel.alimentacao()
             grupos = r.grupos; semana = r.semana; erro = nil
             humor = try? await Painel.humor()
-            remedios = (try? await Painel.remedios().remedios) ?? remedios
+            registroColetado = (try? await Painel.buscar("registro", dias: 30).texto) ?? ""
+            if registroColetado.hasPrefix("Ainda não há dados") { registroColetado = "" }
             sintomas = try? await Painel.sintomas()
             if let h = try? await Painel.habitos() { metas = h.metas; andamento = h.andamento }
         } catch {

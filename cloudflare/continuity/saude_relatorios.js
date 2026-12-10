@@ -236,6 +236,24 @@ export async function relatorioAtividade(L, dias = 90) {
   return out.length ? br("Atividade (medida o dia todo pelo relógio, sem precisar iniciar treino):\n" + out.join("\n")) : "";
 }
 
+export async function relatorioOxigenio(L, dias = 30) {
+  dias = Math.max(7, Math.min(Math.trunc(dias), 1825));
+  const de = L.atras(dias), spo2 = await L.serie("spo2", de), minimo = await L.serie("spo2_min", de), resp = await L.serie("resp", de), out = [];
+  const tendencia = (serie, un, casas, limite) => {
+    const v = [...serie.keys()].sort().map((d) => serie.get(d));
+    if (v.length < 6) return "";
+    const meio = Math.floor(v.length / 2), a = fmean(v.slice(0, meio)), b = fmean(v.slice(meio));
+    return ` Entre a primeira e a segunda metade do período a média ${b > a + limite ? "subiu" : b < a - limite ? "caiu" : "ficou estável"} (${num(a, casas)} para ${num(b, casas)} ${un}).`;
+  };
+  if (spo2.size >= 3) { const v = [...spo2.values()]; out.push(`Oxigênio no sangue (${v.length} dias com dado): média de ${num(fmean(v), 1)} por cento, de ${num(Math.min(...v), 1)} a ${num(Math.max(...v), 1)}.` + tendencia(spo2, "por cento", 1, 0.5)); }
+  if (minimo.size) {
+    const baixos = [...minimo.values()].filter((x) => x <= 90).length;
+    out.push(`Menor leitura do período: ${num(Math.min(...minimo.values()), 1)} por cento. Dias com leitura mínima de 90 por cento ou menos: ${baixos} de ${minimo.size}.` + (baixos ? " Uma leitura isolada no pulso pode errar; se isso se repetir, vale conversar com um médico." : ""));
+  }
+  if (resp.size >= 3) { const v = [...resp.values()]; out.push(`Respiração no sono (${v.length} dias com dado): média de ${num(fmean(v), 1)} respirações por minuto, de ${num(Math.min(...v), 1)} a ${num(Math.max(...v), 1)}.` + tendencia(resp, "rpm", 1, 0.3)); }
+  return br(out.join("\n"));
+}
+
 export async function relatorioRecuperacao(L, dias = 180) {
   dias = Math.max(30, Math.min(Math.trunc(dias), 1825));
   const de = L.atras(dias), hrv = await L.serie("hrv", de), fcr = await L.serie("fc_repouso", de), sono = await L.serie("sono_total", de), passos = await L.serie("passos", de), ex = await L.serie("x:apple_exercise_time", de), out = [];
@@ -369,6 +387,12 @@ export async function relatorioTreinos(L, dias = 30, tipo = "") {
   return br(out.join("\n"));
 }
 
+function estadoDose(texto) {
+  const t = (texto || "").trim().toLowerCase();
+  if (t.includes("interagido") || t.includes("registrad")) return "sem registro";
+  return t ? t.split(" ")[0] : "sem estado";
+}
+
 export async function relatorioEventos(L, dias = 30) {
   const ev = await L.ler("SELECT tipo, dia, titulo, valor, texto FROM saude_eventos WHERE pessoa = ? AND dia >= ? AND tipo != 'aviso_fc' ORDER BY inicio", L.atras(dias));
   if (!ev.length) return "";
@@ -377,7 +401,7 @@ export async function relatorioEventos(L, dias = 30) {
   const hum = ev.filter((e) => e.tipo === "humor" && e.valor !== null).map((e) => e.valor);
   if (hum.length) out.push(`Humor registrado: ${hum.length} entrada(s), valor médio ${num(fmean(hum), 2)} (de menos 1, muito desagradável, a 1, muito agradável).`);
   const med = ev.filter((e) => e.tipo === "medicamento");
-  if (med.length) { const cont = new Map(); for (const e of med) { const k = e.titulo + "\u0000" + ((e.texto || "").split(" ")[0]); cont.set(k, (cont.get(k) || 0) + 1); } out.push("Medicamentos: " + [...cont].sort((a, b) => b[1] - a[1]).slice(0, 8).map(([k, v]) => { const [t, s] = k.split("\u0000"); return `${t} ${s.toLowerCase()} (${v}x)`; }).join("; ") + "."); }
+  if (med.length) { const cont = new Map(); for (const e of med) { const k = e.titulo + "\u0000" + estadoDose(e.texto); cont.set(k, (cont.get(k) || 0) + 1); } out.push("Medicamentos: " + [...cont].sort((a, b) => b[1] - a[1]).slice(0, 8).map(([k, v]) => { const [t, s] = k.split("\u0000"); return `${t} ${s} (${v}x)`; }).join("; ") + "."); }
   return br(out.join("\n"));
 }
 
@@ -415,10 +439,11 @@ export const RELATORIOS = {
   hoje: ["Hoje", async (L) => ((await relatorioEstadoAtual(L)) + "\n\n" + (await relatorioHoje(L))).trim()],
   tendencias: ["Tendências", (L, d) => relatorioTendencias(L, d)],
   sono: ["Sono", (L, d) => relatorioSono(L, d)],
-  atividade: ["Atividade", (L, d) => relatorioAtividade(L, d)],
+  atividade: ["Atividade", async (L, d) => ((await relatorioAtividade(L, d)) + "\n\n" + (await relatorioTreinos(L, d))).trim()],
   recuperacao: ["Recuperação", (L, d) => relatorioRecuperacao(L, Math.max(d, 30))],
   coracao: ["Coração", (L, d) => relatorioFc(L, d)],
   treinos: ["Treinos", (L, d) => relatorioTreinos(L, d)],
+  oxigenio: ["Oxigênio", (L, d) => relatorioOxigenio(L, d)],
   registro: ["Registro diário", (L, d) => relatorioEventos(L, d)],
 };
 export async function relatorio(db, pessoa, chave, dias = 30, agora = new Date()) {

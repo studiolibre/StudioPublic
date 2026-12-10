@@ -119,7 +119,7 @@ def rodar(f, *a):
 casos = {
     "hoje": ["relatorio_hoje", []], "estado": ["relatorio_estado_atual", []], "tendencias": ["relatorio_tendencias", [90]], "tendencias30": ["relatorio_tendencias", [30]],
     "sono": ["relatorio_sono", [90]], "atividade": ["relatorio_atividade", [90]], "recuperacao": ["relatorio_recuperacao", [180]], "coracao": ["relatorio_fc", [14]],
-    "ecg": ["relatorio_ecg", [365]], "treinos": ["relatorio_treinos", [30]], "treinos_corrida": ["relatorio_treinos", [60, "corrida"]], "eventos": ["relatorio_eventos", [30]],
+    "ecg": ["relatorio_ecg", [365]], "treinos": ["relatorio_treinos", [30]], "treinos_corrida": ["relatorio_treinos", [60, "corrida"]], "eventos": ["relatorio_eventos", [30]], "oxigenio": ["relatorio_oxigenio", [30]],
 }
 esperado = {k: rodar(getattr(s, f), *a) for k, (f, a) in casos.items()}
 esperado["widget"] = s.resumo_widget()

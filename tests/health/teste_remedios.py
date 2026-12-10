@@ -69,5 +69,16 @@ confere("o resumo para o modelo traz nome, origem e dias com tomada, sem dose", 
 mid = [x for x in rem.opcoes(hoje) if x["chave"] == "creatina"][0]["id"]
 rem.remover(mid)
 confere("remover o manual tira da lista e apaga as tomadas; receita não se remove aqui", not any(x["chave"] == "creatina" for x in rem.opcoes(hoje)) and erra(rem.remover, 999) and not rem.tomadas_por_dia("2026-01-01").get("creatina"))
+
+# cruzamento com o que veio do app Saúde: receita sem registro, coletado sem receita e dose prevista sem registro por extenso
+con = banco.conectar()
+for i, (tit, txt, dia) in enumerate([("Losartana", "Tomado count", "2026-12-18"), ("Losartana", "Ignorado count", "2026-12-17"), ("Sertralina", "Não Interagido count", "2026-12-19")]):
+    con.execute("INSERT INTO saude_eventos (id, tipo, dia, inicio, titulo, valor, texto, extra, atualizado) VALUES (?, 'medicamento', ?, ?, ?, NULL, ?, '{}', '')", (f"M{i}", dia, dia + "T08:00:00-03:00", tit, txt))
+con.commit()
+con.close()
+rel = rem.relatorio_medicamentos(30, hoje)
+confere("cruzamento: receita com doses do app Saúde mostra tomadas e ignoradas", "Losartana" in rel and "1 dose(s) tomada(s), 1 ignorada(s)" in rel, rel)
+confere("cruzamento: remédio coletado sem receita é dito, e dose sem registro vem por extenso", "Sertralina" in rel and "sem receita no Prontuário" in rel and "sem registro" in rel and "não" not in rel.lower().replace("não há", ""), rel)
+confere("cruzamento: receita sem dose registrada diz isso", "Dipirona: receita de 01/12/2026" in rel and "nenhuma dose registrada no período" in rel, rel)
 print("\n" + ("TUDO OK" if not falhas else f"{falhas} FALHA(S)"))
 raise SystemExit(1 if falhas else 0)

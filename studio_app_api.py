@@ -21,7 +21,7 @@ import time
 from pathlib import Path
 
 PROJECT_DIR = Path(__file__).resolve().parent
-CHAVES_VALIDAS = ("hoje", "semana", "tendencias", "sono", "atividade", "recuperacao", "coracao", "treinos", "registro", "alertas", "exames", "consultas", "receitas", "documentos")
+CHAVES_VALIDAS = ("hoje", "semana", "tendencias", "sono", "atividade", "recuperacao", "coracao", "treinos", "oxigenio", "registro", "medicamentos", "atestados", "alertas", "exames", "consultas", "receitas", "documentos")
 
 
 def ativa() -> bool:
@@ -247,15 +247,18 @@ def _relatorios():
         "semana": ("Semana", lambda d: saude.relatorio_semanal()["audio"].replace(saude.AVISO, "").strip()),
         "tendencias": ("Tendências", lambda d: saude.relatorio_tendencias(d)),
         "sono": ("Sono", lambda d: saude.relatorio_sono(d)),
-        "atividade": ("Atividade", lambda d: saude.relatorio_atividade(d)),
+        "atividade": ("Atividade", lambda d: (saude.relatorio_atividade(d) + "\n\n" + saude.relatorio_treinos(d)).strip()),
         "recuperacao": ("Recuperação", lambda d: saude.relatorio_recuperacao(max(d, 30))),
         "coracao": ("Coração", lambda d: saude.relatorio_fc(d)),
         "treinos": ("Treinos", lambda d: saude.relatorio_treinos(d)),
+        "oxigenio": ("Oxigênio", lambda d: saude.relatorio_oxigenio(d)),
         "registro": ("Registro diário", lambda d: saude.relatorio_eventos(d)),
+        "medicamentos": ("Medicamentos", lambda d: __import__("studio_remedios").relatorio_medicamentos(d)),
+        "atestados": ("Atestados", lambda d: _juntar("encaminhamentos", "atestados", "laudos")),
         "alertas": ("Alertas", lambda d: __import__("studio_anomalias").relatorio()),
         "exames": ("Exames", lambda d: __import__("studio_exames").relatorio_exames(730)),
         "consultas": ("Consultas", lambda d: _juntar("consultas", "pedidos")),
-        "receitas": ("Receitas", lambda d: _juntar("receitas", "encaminhamentos", "atestados")),
+        "receitas": ("Receitas", lambda d: _juntar("receitas")),
         "documentos": ("Documentos", lambda d: _documentos()),
     }
 

@@ -43,7 +43,8 @@ enum GraficosDaSecao {
         case "sono": return ["sono_total"]
         case "recuperacao": return ["hrv", "fc_repouso", "resp"]
         case "atividade": return ["passos", "energia"]
-        case "coracao": return ["fc_repouso", "spo2"]
+        case "coracao": return ["fc_repouso"]
+        case "oxigenio": return ["spo2", "resp"]
         default: return []
         }
     }

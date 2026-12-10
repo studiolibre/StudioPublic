@@ -26471,6 +26471,12 @@
    [
     30
    ]
+  ],
+  "oxigenio": [
+   "relatorio_oxigenio",
+   [
+    30
+   ]
   ]
  },
  "esperado": {
@@ -26486,6 +26492,7 @@
   "treinos": "Treinos dos últimos 30 dias: 9 no total, 6h35min de atividade.\nCorrida: 5 treino(s), 2h57min, 28,5 km, 1.720 kcal ativas, frequência cardíaca média 154 bpm.\nCaminhada: 2 treino(s), 1h35min, 7,4 km, 340 kcal ativas, frequência cardíaca média 106 bpm.\nCiclismo: 1 treino(s), 1h15min, 22,4 km, 520 kcal ativas, frequência cardíaca média 131 bpm.\nForça: 1 treino(s), 48min, 220 kcal ativas, frequência cardíaca média 118 bpm.\nÚltimo treino: Corrida em 09/12/2026, 40min, 6,10 km, frequência cardíaca média 154 e máxima 176 bpm, recuperação de 29 bpm no primeiro minuto.\nTreino mais longo: Ciclismo em 18/11/2026, 1h15min.\nRecuperação da frequência cardíaca no primeiro minuto: média de 29 bpm na primeira metade do período e 27 bpm na segunda (piorou; quanto maior a queda, melhor o condicionamento).\nCarga de treino: esta semana 1h12min; média das 4 semanas anteriores 1h21min.",
   "treinos_corrida": "Treinos dos últimos 60 dias: 5 no total, 2h57min de atividade.\nCorrida: 5 treino(s), 2h57min, 28,5 km, 1.720 kcal ativas, frequência cardíaca média 154 bpm.\nÚltimo treino: Corrida em 09/12/2026, 40min, 6,10 km, frequência cardíaca média 154 e máxima 176 bpm, recuperação de 29 bpm no primeiro minuto.\nTreino mais longo: Corrida em 30/11/2026, 41min.\nRecuperação da frequência cardíaca no primeiro minuto: média de 32 bpm na primeira metade do período e 29 bpm na segunda (piorou; quanto maior a queda, melhor o condicionamento).\nCarga de treino: esta semana 1h12min; média das 4 semanas anteriores 1h21min.",
   "eventos": "Sintomas registrados: Dor de cabeça (2x); Cansaço (1x).\nHumor registrado: 2 entrada(s), valor médio 0,20 (de menos 1, muito desagradável, a 1, muito agradável).\nMedicamentos: Remédio A tomado (2x); Remédio B ignorado (1x).",
+  "oxigenio": "Oxigênio no sangue (27 dias com dado): média de 96,4 por cento, de 94,7 a 97,9. Entre a primeira e a segunda metade do período a média ficou estável (96,5 para 96,3 por cento).\nMenor leitura do período: 88,6 por cento. Dias com leitura mínima de 90 por cento ou menos: 3 de 27. Uma leitura isolada no pulso pode errar; se isso se repetir, vale conversar com um médico.\nRespiração no sono (27 dias com dado): média de 14,5 respirações por minuto, de 12,7 a 15,6. Entre a primeira e a segunda metade do período a média ficou estável (14,4 para 14,6 rpm).",
   "widget": {
    "dia": "2026-12-09",
    "noite": [

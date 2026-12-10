@@ -204,3 +204,63 @@ def resumo_para_modelo(hoje: date = None) -> list:
     de = (hoje - timedelta(days=13)).isoformat()
     t = tomadas_por_dia(de)
     return [{"remedio": o["nome"], "origem": o["origem"], "dias_com_tomada_em_14": len(t.get(o["chave"], ()))} for o in opcoes(hoje)]
+
+
+def _primeiro(chave: str) -> str:
+    return (chave or "").split("-")[0]
+
+
+def relatorio_medicamentos(dias: int = 30, hoje: date = None) -> str:
+    """Cruza as receitas confirmadas com o que a pessoa registrou (à mão ou coletado do app Saúde): só fatos, sem dose e sem orientação sobre o remédio."""
+    hoje = hoje or date.today()
+    dias = max(7, min(int(dias), 365))
+    de = (hoje - timedelta(days=dias)).isoformat()
+    receitas = {}
+    for r in _ler("SELECT medicamento, dia, validade FROM receitas ORDER BY dia DESC, id DESC"):
+        receitas.setdefault(_chave(r["medicamento"]), r)
+    manuais = {m["chave"]: m["nome"] for m in _ler("SELECT nome, chave FROM remedios_manuais")}
+    feitas = tomadas_por_dia(de)
+    coletadas = {}
+    try:
+        eventos = _ler("SELECT titulo, dia, texto FROM saude_eventos WHERE tipo = 'medicamento' AND dia >= ? ORDER BY inicio", (de,))
+    except Exception:  # noqa: BLE001 - banco sem a tabela de eventos
+        eventos = []
+    for e in eventos:
+        t = (e["texto"] or "").strip().lower()
+        estado = "sem registro" if ("interagido" in t or "registrad" in t) else ("ignorada" if t.startswith("ignorad") else "tomada" if t.startswith("tomad") else "outro")
+        d = coletadas.setdefault(_chave(e["titulo"]), {"nome": e["titulo"], "tomada": 0, "ignorada": 0, "sem registro": 0, "outro": 0, "ultima": ""})
+        d[estado] += 1
+        if estado == "tomada":
+            d["ultima"] = max(d["ultima"], e["dia"])
+    out, vistos_col = [], set()
+    nomes = {k: r["medicamento"].strip() for k, r in receitas.items()}
+    for k, n in manuais.items():
+        nomes.setdefault(k, n)
+    for k, nome in nomes.items():
+        partes = []
+        r = receitas.get(k)
+        if r:
+            v = r["validade"]
+            partes.append(f"receita de {_br(r['dia'])}" + (f", validade {_br(v)}" + (" (vencida)" if v < hoje.isoformat() else "") if v else ""))
+        else:
+            partes.append("sem receita no Prontuário (cadastrado por você)")
+        c = next((x for kk, x in coletadas.items() if kk == k or (_primeiro(kk) and _primeiro(kk) == _primeiro(k))), None)
+        if c:
+            vistos_col.add(_chave(c["nome"]))
+        n_dias = len(feitas.get(k, set()))
+        if n_dias:
+            partes.append(f"{n_dias} dia(s) marcados por você nos últimos {dias} dias")
+        if c and (c["tomada"] or c["ignorada"]):
+            partes.append(f"no app Saúde: {c['tomada']} dose(s) tomada(s), {c['ignorada']} ignorada(s)" + (f", a última em {_br(c['ultima'])}" if c["ultima"] else ""))
+        elif c and c["sem registro"]:
+            partes.append(f"no app Saúde: {c['sem registro']} dose(s) previstas sem registro")
+        if not n_dias and not (c and (c["tomada"] or c["ignorada"])):
+            partes.append("nenhuma dose registrada no período")
+        out.append(f"{nome}: " + "; ".join(partes) + ".")
+    for kk, c in coletadas.items():
+        if kk in vistos_col or any(_primeiro(kk) == _primeiro(k) for k in nomes):
+            continue
+        out.append(f"{c['nome']}: no app Saúde ({c['tomada']} tomada(s), {c['ignorada']} ignorada(s), {c['sem registro']} sem registro), sem receita no Prontuário.")
+    if not out:
+        return ""
+    return f"Medicamentos nos últimos {dias} dias, cruzando as receitas do Prontuário com o que você registrou:\n" + "\n".join(out)

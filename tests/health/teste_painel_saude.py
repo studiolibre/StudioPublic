@@ -147,10 +147,10 @@ st, _, cab = postar("/habitos/registrar", {"dia": __import__("datetime").date.to
 st, corpo, _ = pedir("/habitos", ck)
 confere("alimentação: valor inválido vira aviso de erro", 'role="alert"' in corpo and "0 a 20" in corpo, corpo[:200])
 st, _, cab = postar("/habitos/remedio-adicionar", {"nome": "Creatina"})
-st, corpo, _ = pedir("/habitos", ck)
+st, corpo, _ = pedir("/medicamentos", ck)
 confere("remédio sem receita: adicionar mostra aviso, entra em Remédios de hoje e tem Remover com confirmação", "Remédio adicionado: Creatina" in corpo and 'for="rem-creatina"' in corpo and "Remédios cadastrados por você" in corpo and "data-confirma" in corpo, corpo[:200])
 st, _, cab = postar("/habitos/remedios", {"dia": __import__("datetime").date.today().isoformat(), "r_creatina": "1"})
-st, corpo, _ = pedir("/habitos", ck)
+st, corpo, _ = pedir("/medicamentos", ck)
 confere("remédio tomado: salvar marca o remédio", "Remédios de hoje salvos: 1" in corpo and 'name="r_creatina" value="1" checked' in corpo, corpo[:200])
 postar("/habitos/remedio-adicionar", {"nome": ""})
 st, corpo, _ = pedir("/habitos", ck)
@@ -254,7 +254,7 @@ confere("convidado: não cria evento nem lembrete no Mac do dono", not _enviados
 st, _, cab = pedir("/hoje", ck)
 confere("rota antiga /hoje redireciona (301) para a atual /", st == 301 and cab.get("Location") == "/", (st, cab.get("Location")))
 for rota, esperado in (("/", "Como você está agora"), ("/semana", "Saúde: semana de"), ("/sono", "noites com dado"), ("/atividade", "Passos"), ("/recuperacao", "Recuperação"), ("/alertas", "Anomalias"),
-                       ("/coracao", "Frequência"), ("/treinos", "Treinos"), ("/registro-diario", "Registro diário"), ("/diario", "Valores por dia"), ("/dados", "Último dia com dado")):
+                       ("/coracao", "Frequência"), ("/oxigenio", "Oxigênio"), ("/medicamentos", "Medicamentos"), ("/diario", "Valores por dia"), ("/dados", "Último dia com dado")):
     st, corpo, cab = pedir(rota, ck)
     confere(f"página {rota}", st == 200 and esperado in corpo and "Pular para o conteúdo" in corpo, (st, corpo[:300]))
 st, corpo, cab = pedir("/", ck)

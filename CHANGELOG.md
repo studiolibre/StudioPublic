@@ -4,7 +4,7 @@ Registro dos recursos do StudioLibre, do mais recente ao mais antigo. Cada recur
 
 ## 2026-12-09
 
-- Studio Health (iPhone): nova seção Registro em Medidas, com os sintomas, o estado de ânimo e os medicamentos coletados do app Saúde; também disponível na leitura pela nuvem.
+- Studio Health (iPhone e web): nova subaba Medicamentos em Acompanhamento, que cruza as receitas do Prontuário com os remédios marcados e as doses coletadas do app Saúde, e reúne o registro de hoje; nova subaba Oxigênio em Medidas (Treinos passa a fazer parte de Atividade); nova subaba Atestados em Prontuário (encaminhamentos, atestados e laudos); os sintomas e o ânimo coletados aparecem em Hábitos. O estado das doses é escrito por extenso, como "sem registro".
 - Studio Health (iPhone): a permissão de leitura dos medicamentos passa a ter um botão próprio em Ajustes, Coleta, e deixa de abrir junto com as demais, o que podia travar o pedido de permissões.
 - Studio Health (iPhone): corrigido o fechamento inesperado do app ao abrir Ajustes depois da inclusão da leitura de medicamentos.
 - Studio Health (iPhone): a coleta passa a trazer os sintomas, o estado de ânimo, o ciclo e os medicamentos registrados no app Saúde, sem precisar de outro aplicativo. Para ativar, abra Ajustes, Coleta, Rever permissões do app Saúde e permita também esses itens.
