@@ -61,9 +61,9 @@ const __agora = (iso) => (iso ? new Date(iso) : new Date());
 const __acoes = {
   relatorio: (p, chave, dias, iso) => __r.responder(__db, p, chave, dias, __agora(iso)),
   resumo: (p, iso) => __a.montarResumo(new __r.Leitor(__db, p, __agora(iso))),
-  semana: async (p, iso) => {   // versão do aparelho: o que a semana mostra nos relatórios de leitura, sem o texto dos documentos
+  semana: async (p, iso) => {   // versão do aparelho: a semana em sono, atividade, oxigênio e recuperação (o estado atual fica em Hoje), sem o texto dos documentos
     const L = new __r.Leitor(__db, p, __agora(iso));
-    const partes = [await __r.relatorioEstadoAtual(L), await __r.relatorioSono(L, 7), await __r.relatorioAtividade(L, 7), await __r.relatorioOxigenio(L, 7), await __r.relatorioRecuperacao(L, 30)];
+    const partes = [await __r.relatorioSono(L, 7), await __r.relatorioAtividade(L, 7), await __r.relatorioOxigenio(L, 7), await __r.relatorioRecuperacao(L, 30)];
     return partes.map((t) => (t || "").trim()).filter(Boolean).join("\\n\\n");
   },
   avisoDia: async (p, iso) => {   // o que o aparelho avisa hoje: resumo (início do texto) e, se houver, o motivo do alerta
