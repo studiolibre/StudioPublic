@@ -170,5 +170,15 @@
       "O Studio Health guarda os seus dados de saúde também no aparelho e, se o servidor não responder, mostra no aparelho os relatórios (Hoje, Semana, Alertas, Sono e os demais) com os dados já coletados."
     ],
     "tipo": "recurso"
+  },
+  {
+    "id": 18,
+    "data": "2026-12-10",
+    "titulo": "Resumo e alertas calculados no aparelho",
+    "itens": [
+      "Os relatórios agora são lidos primeiro do aparelho, e o servidor só é consultado quando falta dado local.",
+      "O resumo do dia e o alerta de sinal fora do seu normal passam a ser avisados pelo próprio aparelho, entre 7h e 21h, uma vez por dia cada, mesmo sem o servidor."
+    ],
+    "tipo": "recurso"
   }
 ]

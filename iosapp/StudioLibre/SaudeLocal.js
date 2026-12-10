@@ -1343,7 +1343,22 @@ async function montarResumo(L, hoje = null) {
 // O resumo usa a duração do Python em "h min" (studio_saude_rotina._duracao), diferente da do relatório.
 function durResumo(min) { const m = Math.round(arredondar(min, 0)); return m >= 60 ? `${Math.floor(m / 60)} h ${String(m % 60).padStart(2, "0")} min` : `${m} min`; }
 
-return { esforcoRecente, alertaFc, analisar, relatorioAnomalias, montarResumo };
+// Início do aviso para a notificação: o texto até o fim de uma frase, no máximo n caracteres.
+function inicio(texto, n = 180) {
+  const t = String(texto).replace(/\s+/g, " ").trim();
+  if (t.length <= n) return t;
+  const c = t.slice(0, n), i = c.lastIndexOf(". ");
+  return i > n * 0.5 ? c.slice(0, i + 1) : c.trimEnd() + "...";
+}
+
+// O que justifica o alerta do dia: combinação de sinais ou sinal forte, ruim e não explicado em medidas de sistema do corpo. Texto vazio se nada justifica.
+const SISTEMA_ALERTA = { fc_repouso: 1, fc_madrugada: 1, fc_min: 1, fc_horas: 1, hrv: 1, resp: 1, spo2: 1, spo2_min: 1, "x:breathing_disturbances": 1, sono_total: 1, "x:body_temperature": 1 };
+function motivoAlerta(a) {
+  const fortes = a.achados.filter((x) => x.nivel === "forte" && x.ruim && x.chave in SISTEMA_ALERTA && !x.explicado);
+  return a.combos.length ? a.combos[0].texto : (fortes.length ? fortes[0].texto : "");
+}
+
+return { esforcoRecente, alertaFc, analisar, relatorioAnomalias, montarResumo, inicio, motivoAlerta };
 })();
 
 const __r = __mod.saude_relatorios, __d = __mod.saude_diaria, __h = __mod.saude_hae, __a = __mod.saude_anomalias;
@@ -1355,6 +1370,12 @@ const __acoes = {
     const L = new __r.Leitor(__db, p, __agora(iso));
     const partes = [await __r.relatorioEstadoAtual(L), await __r.relatorioSono(L, 7), await __r.relatorioAtividade(L, 7), await __r.relatorioOxigenio(L, 7), await __r.relatorioRecuperacao(L, 30)];
     return partes.map((t) => (t || "").trim()).filter(Boolean).join("\n\n");
+  },
+  avisoDia: async (p, iso) => {   // o que o aparelho avisa hoje: resumo (início do texto) e, se houver, o motivo do alerta
+    const L = new __r.Leitor(__db, p, __agora(iso));
+    const texto = await __a.montarResumo(L, L.hoje), motivo = __a.motivoAlerta(await __a.analisar(L, L.hoje));
+    const dados = (await L.ler("SELECT 1 AS x FROM saude_diaria WHERE pessoa = ? AND dia >= ? LIMIT 1", L.atras(2))).length > 0;
+    return { resumo: __a.inicio(texto), alerta: motivo ? __a.inicio(motivo) : null, hoje: L.hoje, dados };
   },
   anomalias: (p, iso) => __a.relatorioAnomalias(new __r.Leitor(__db, p, __agora(iso))),
   achados: async (p, iso) => { const r = await __a.analisar(new __r.Leitor(__db, p, __agora(iso))); return { achados: r.achados.length, combos: r.combos.map((c) => c.chave) }; },

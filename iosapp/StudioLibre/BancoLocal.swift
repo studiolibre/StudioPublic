@@ -38,9 +38,9 @@ final class BancoLocal: @unchecked Sendable {
 
     /// Primeira carga: traz do app Saúde o histórico recente só para o banco do aparelho (o servidor já recebe o que precisa pela coleta normal).
     func carregarHistorico() async {
-        let marca = "bancoLocalHistorico"
+        let marca = "bancoLocalHistorico400"
         if UserDefaults.standard.bool(forKey: marca) { return }
-        let dias = 120
+        let dias = 400
         guard let metricas = try? await Saude.compartilhado.metricas(dias: dias), !metricas.isEmpty else { return }
         var conteudo: [String: Any] = ["metrics": metricas, "workouts": (try? await Saude.compartilhado.treinos(dias: dias)) ?? []]
         for (chave, linhas) in await Saude.compartilhado.registrosDiarios(dias: dias) where !linhas.isEmpty { conteudo[chave] = linhas }
@@ -66,6 +66,15 @@ final class BancoLocal: @unchecked Sendable {
     /// Resumo do dia (o mesmo texto dos avisos do servidor), calculado no aparelho.
     func resumoDoDia() async throws -> String? {
         (try await rodar("resumo", [Self.pessoa, Self.agoraISO()])) as? String
+    }
+
+    struct AvisoDoDia { let resumo: String; let alerta: String?; let hoje: String; let dados: Bool }
+
+    /// O que o aparelho avisa hoje, calculado aqui: o início do resumo do dia e, se houver sinal forte, o motivo do alerta.
+    func avisoDoDia() async throws -> AvisoDoDia? {
+        guard let r = try await rodar("avisoDia", [Self.pessoa, Self.agoraISO()]) as? [String: Any],
+              let resumo = r["resumo"] as? String, let hoje = r["hoje"] as? String else { return nil }
+        return AvisoDoDia(resumo: resumo, alerta: r["alerta"] as? String, hoje: hoje, dados: (r["dados"] as? Bool) ?? false)
     }
 
     /// Quantos registros diários o aparelho já tem.

@@ -21,6 +21,29 @@ enum Avisos {
         try? await centro.add(UNNotificationRequest(identifier: "parado", content: conteudo, trigger: gatilho))
     }
 
+    /// Resumo do dia e alerta calculados no aparelho (uma vez por dia cada, entre 7h e 21h), depois de cada coleta. Funciona sem servidor.
+    static func avisosDoDia() async {
+        guard await Estado.compartilhado.avisos else { return }
+        let hora = Calendar.current.component(.hour, from: Date())
+        guard (7...21).contains(hora), let r = try? await BancoLocal.compartilhado.avisoDoDia(), r.dados else { return }
+        let padroes = UserDefaults.standard
+        if padroes.string(forKey: "avisoLocalResumo") != r.hoje {
+            padroes.set(r.hoje, forKey: "avisoLocalResumo")
+            await avisar(id: "resumoDia", titulo: "Saúde: resumo do dia", corpo: r.resumo, destino: "resumo")
+        }
+        if let motivo = r.alerta, padroes.string(forKey: "avisoLocalAlerta") != r.hoje {
+            padroes.set(r.hoje, forKey: "avisoLocalAlerta")
+            await avisar(id: "alertaDia", titulo: "Saúde: sinal fora do seu normal", corpo: motivo, destino: "alertas")
+        }
+    }
+
+    private static func avisar(id: String, titulo: String, corpo: String, destino: String) async {
+        let c = UNMutableNotificationContent()
+        c.title = titulo; c.body = corpo; c.sound = .default
+        c.userInfo = ["destino": destino]
+        try? await centro.add(UNNotificationRequest(identifier: id, content: c, trigger: nil))
+    }
+
     /// Texto em português para o erro de permissão do app Saúde (o texto técnico do sistema vem em inglês).
     static func explicarPermissao(_ motivo: String, notificacao: Bool = true) -> String? {
         let m = motivo.lowercased()

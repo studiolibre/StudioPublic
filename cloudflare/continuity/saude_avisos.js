@@ -2,7 +2,7 @@
 // Usa a porta em JS das anomalias (saude_anomalias.js) sobre o D1. Interruptor AVISOS_SAUDE: "fora" (só quando a sonda ao Mac falha e o último contato tem mais de AVISOS_FORA_MIN minutos),
 // "1" (sempre) ou "0" (desligado). O servidor do Mac continua sendo a fonte quando está no ar, para o mesmo aviso não vir duas vezes.
 import { Leitor, diaLocal } from "./saude_relatorios.js";
-import { analisar, montarResumo } from "./saude_anomalias.js";
+import { analisar, montarResumo, inicio, motivoAlerta } from "./saude_anomalias.js";
 
 const TOPICO = "io.studiolibre.studio";
 const HORA_RESUMO = 7, HORA_FIM = 21;   // horário local (-03:00): aviso só de dia
@@ -30,13 +30,7 @@ async function jwtApns(env) {
   return `${cab}.${corpo}.${b64url(await crypto.subtle.sign({ name: "ECDSA", hash: "SHA-256" }, chave, te.encode(`${cab}.${corpo}`)))}`;
 }
 
-// Início do aviso para a notificação: o texto até o fim de uma frase, no máximo n caracteres.
-export function inicio(texto, n = 180) {
-  const t = String(texto).replace(/\s+/g, " ").trim();
-  if (t.length <= n) return t;
-  const c = t.slice(0, n), i = c.lastIndexOf(". ");
-  return i > n * 0.5 ? c.slice(0, i + 1) : c.trimEnd() + "...";
-}
+export { inicio };
 
 // Envia a notificação a todos os aparelhos da pessoa. Devolve quantos aceitaram; tokens recusados pela Apple saem da lista.
 export async function enviarPush(env, pessoa, { titulo, corpo, destino, nivel = "active" }, buscar = fetch) {
@@ -85,8 +79,7 @@ export async function rodarAvisosSaude(env, agora = new Date(), buscar = fetch) 
       }
       if (!(await jaEnviado(env.SAUDE, pessoa, "alerta", hoje))) {
         const a = await analisar(L, hoje);
-        const fortes = a.achados.filter((x) => x.nivel === "forte" && x.ruim && x.chave in { fc_repouso: 1, fc_madrugada: 1, fc_min: 1, fc_horas: 1, hrv: 1, resp: 1, spo2: 1, spo2_min: 1, "x:breathing_disturbances": 1, sono_total: 1, "x:body_temperature": 1 } && !x.explicado);
-        const motivo = a.combos.length ? a.combos[0].texto : (fortes.length ? fortes[0].texto : "");
+        const motivo = motivoAlerta(a);
         if (motivo) {
           const e = await enviarPush(env, pessoa, { titulo: "Saúde: sinal fora do seu normal", corpo: inicio(motivo), destino: "alertas", nivel: "time-sensitive" }, buscar);
           r.alerta = e.aceitos;

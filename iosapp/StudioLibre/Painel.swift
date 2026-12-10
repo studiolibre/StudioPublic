@@ -197,14 +197,10 @@ enum Painel {
         return c
     }
 
-    /// Lê do servidor; se ele não responder, calcula no aparelho com os dados já coletados (mesmo texto).
+    /// Lê primeiro do banco do aparelho (mesmo texto do servidor, calculado aqui); só se o aparelho ainda não tiver dados suficientes pergunta ao servidor.
     static func buscar(_ chave: String, dias: Int = 30) async throws -> RelatorioApp {
-        do { return try await buscarNoServidor(chave, dias: dias) }
-        catch {
-            if let e = error as? ErroPainel, case .tokenRecusado = e { throw error }
-            if let local = try? await BancoLocal.compartilhado.relatorio(chave, dias: dias) { return local }
-            throw error
-        }
+        if let local = try? await BancoLocal.compartilhado.relatorio(chave, dias: dias) { return local }
+        return try await buscarNoServidor(chave, dias: dias)
     }
 
     static func buscarNoServidor(_ chave: String, dias: Int = 30) async throws -> RelatorioApp {

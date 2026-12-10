@@ -5,7 +5,7 @@ import vm from "node:vm";
 import zlib from "node:zlib";
 import { DatabaseSync } from "node:sqlite";
 import { responder } from "./continuity/saude_relatorios.js";
-import { montarResumo } from "./continuity/saude_anomalias.js";
+import { montarResumo, analisar, motivoAlerta, inicio } from "./continuity/saude_anomalias.js";
 import { Leitor } from "./continuity/saude_relatorios.js";
 import { ingerir as ingDiaria } from "./continuity/saude_diaria.js";
 import { ingerir as ingHae } from "./continuity/saude_hae.js";
@@ -49,6 +49,10 @@ for (const chave of ["hoje", "agora", "tendencias", "sono", "atividade", "oxigen
 const resEsp = await montarResumo(new Leitor(d1(s1), "dono", AGORA));
 const resGot = await rodar1("resumo", "dono", AGORA.toISOString());
 confere("resumo do dia igual ao Worker", resGot.ok === resEsp, `${resGot.ok}\n---\n${resEsp}`);
+
+const L0 = new Leitor(d1(s1), "dono", AGORA), m0 = motivoAlerta(await analisar(L0, L0.hoje));
+const av = await rodar1("avisoDia", "dono", AGORA.toISOString());
+confere("aviso do dia (resumo e alerta) igual ao Worker", av.ok && av.ok.resumo === inicio(await montarResumo(L0, L0.hoje)) && av.ok.alerta === (m0 ? inicio(m0) : null) && av.ok.hoje === L0.hoje, JSON.stringify(av));
 
 // 2) coleta: o mesmo corpo do app, gravado no SQLite pelo pacote e pelo Worker, dá as mesmas linhas
 const fxH = JSON.parse(ler("./fixtures_saude_hae.json")), fxD = JSON.parse(ler("./fixtures_saude_diaria.json"));

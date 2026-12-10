@@ -296,3 +296,18 @@ export async function montarResumo(L, hoje = null) {
 }
 // O resumo usa a duração do Python em "h min" (studio_saude_rotina._duracao), diferente da do relatório.
 function durResumo(min) { const m = Math.round(arredondar(min, 0)); return m >= 60 ? `${Math.floor(m / 60)} h ${String(m % 60).padStart(2, "0")} min` : `${m} min`; }
+
+// Início do aviso para a notificação: o texto até o fim de uma frase, no máximo n caracteres.
+export function inicio(texto, n = 180) {
+  const t = String(texto).replace(/\s+/g, " ").trim();
+  if (t.length <= n) return t;
+  const c = t.slice(0, n), i = c.lastIndexOf(". ");
+  return i > n * 0.5 ? c.slice(0, i + 1) : c.trimEnd() + "...";
+}
+
+// O que justifica o alerta do dia: combinação de sinais ou sinal forte, ruim e não explicado em medidas de sistema do corpo. Texto vazio se nada justifica.
+const SISTEMA_ALERTA = { fc_repouso: 1, fc_madrugada: 1, fc_min: 1, fc_horas: 1, hrv: 1, resp: 1, spo2: 1, spo2_min: 1, "x:breathing_disturbances": 1, sono_total: 1, "x:body_temperature": 1 };
+export function motivoAlerta(a) {
+  const fortes = a.achados.filter((x) => x.nivel === "forte" && x.ruim && x.chave in SISTEMA_ALERTA && !x.explicado);
+  return a.combos.length ? a.combos[0].texto : (fortes.length ? fortes[0].texto : "");
+}

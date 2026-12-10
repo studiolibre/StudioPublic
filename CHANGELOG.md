@@ -2,6 +2,10 @@
 
 Registro dos recursos do StudioLibre, do mais recente ao mais antigo. Cada recurso novo ganha um bloco "## AAAA-MM-DD - título" com itens iniciados por hífen, acima dos anteriores. As páginas do site são geradas deste arquivo.
 
+## 2026-12-10 - Studio Health: resumo e alertas calculados no aparelho
+- Os relatórios são lidos primeiro do banco do aparelho; o servidor só entra quando falta dado local.
+- O resumo do dia e o alerta de sinal fora do normal são avisados pelo aparelho, entre 7h e 21h, uma vez por dia cada.
+
 ## 2026-12-10 - Jackbridge: pausa e retomada do aspirador corrigidas
 - Pausar usa o pedido de pausa em vez de encerrar a limpeza; Continuar retoma de onde parou ou avisa e oferece uma limpeza nova.
 - Iniciar, Continuar e Pausar compartilham um botão, mantendo o foco do leitor de tela.
