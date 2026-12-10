@@ -558,5 +558,17 @@
       "O código de erro do aspirador aparece sem separador de milhar."
     ],
     "tipo": "correcao"
+  },
+  {
+    "id": 60,
+    "data": "2026-12-10",
+    "titulo": "Aspirador: pausa de verdade, retomada e erro só quando vale",
+    "itens": [
+      "Pausar agora pausa a limpeza em vez de encerrá-la, e Continuar a limpeza retoma de onde parou. Se o aspirador não retomar, o app avisa e oferece Iniciar limpeza nova.",
+      "Iniciar, Continuar e Pausar ficam no mesmo botão, e o foco do leitor de tela permanece nele.",
+      "O aviso de erro só aparece quando o aspirador está parado por um problema, não mais ao abrir a aba com o aparelho carregando.",
+      "Ao mapear, o app tenta de novo o modo de mapeamento depois de iniciar e só afirma que está mapeando se o aspirador confirmar."
+    ],
+    "tipo": "correcao"
   }
 ]

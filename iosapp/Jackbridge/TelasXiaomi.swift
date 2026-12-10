@@ -42,7 +42,7 @@ struct CartaoDoAspirador: View {
         Section(apelidos.nome("xiaomi-" + aspirador.ip, aspirador.nome)) {
             if miot {
                 Text(c.textoDoEstado).foregroundColor(Cor.texto).accessibilityAddTraits(.updatesFrequently)
-                if c.falha != 0 {
+                if c.falhaAtiva {
                     Text(verbatim: "O aspirador informou o erro \(c.falha). Libere o sensor ou a peça indicada; depois use Continuar a limpeza ou Voltar à base.").foregroundColor(Cor.erro)
                 }
                 ForEach(Xiaomi.ajustesDeLimpeza.filter { ["modo", "succao", "agua"].contains($0.id) && c.vale($0) }) { SeletorDeAjuste(c: c, aj: $0) }
@@ -65,11 +65,14 @@ struct CartaoDoAspirador: View {
                     }.accessibilityElement(children: .ignore).accessibilityLabel("Onde limpar").accessibilityValue(c.resumoDosComodos).accessibilityAddTraits(.isButton)
                 }
             }
-            if !miot || c.iniciarVisivel {
-                Button(miot ? c.rotuloDeIniciar : "Iniciar limpeza") { Task { if miot { await c.iniciar() } else { await xiaomi.executar(.iniciar, em: aspirador) } } }.botaoStudio(.principal).listRowBackground(Color.clear)
-            }
-            if !miot || c.pausarVisivel {
-                Button("Pausar") { Task { if miot { await c.pausar() } else { await xiaomi.executar(.pausar, em: aspirador) } } }.botaoStudio(.secundario).listRowBackground(Color.clear)
+            if miot {
+                // Um só botão para iniciar, continuar e pausar: o foco do leitor de tela não se perde quando o rótulo muda.
+                let pausa = c.pausarVisivel
+                Button(pausa ? "Pausar" : c.rotuloDeIniciar) { Task { if pausa { await c.pausar() } else { await c.iniciar() } } }
+                    .botaoStudio(pausa ? .secundario : .principal).listRowBackground(Color.clear).id("acaoPrincipal")
+            } else {
+                Button("Iniciar limpeza") { Task { await xiaomi.executar(.iniciar, em: aspirador) } }.botaoStudio(.principal).listRowBackground(Color.clear)
+                Button("Pausar") { Task { await xiaomi.executar(.pausar, em: aspirador) } }.botaoStudio(.secundario).listRowBackground(Color.clear)
             }
             if !miot || c.voltarVisivel {
                 Button("Voltar à base") { Task { if miot { await c.voltar() } else { await xiaomi.executar(.voltar, em: aspirador) } } }.botaoStudio(.secundario).listRowBackground(Color.clear)

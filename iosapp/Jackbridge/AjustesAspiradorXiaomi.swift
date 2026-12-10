@@ -187,10 +187,12 @@ final class ControleDoAspirador: ObservableObject {
     }
     /// Código de falha informado pelo aspirador (0 quando não há).
     var falha: Int { valores["2.2"] ?? 0 }
+    /// Erro que vale mostrar: parado fora da base, ou código baixo fora de carga. Códigos altos (2xxx) ficam guardados no aparelho depois de resolvidos e não são erro atual.
+    var falhaAtiva: Bool { falha != 0 && (([1, 2].contains(estado ?? -1)) || (falha < 1000 && ![4, 10].contains(estado ?? -1))) }
     var iniciarVisivel: Bool { !limpando }
     /// Limpeza interrompida: pausada, ou em espera fora da base com tempo e área já acumulados.
     var interrompida: Bool { estado == 2 || (estado == 1 && ((valores["7.22"] ?? 0) > 0 || (valores["7.23"] ?? 0) > 0)) }
-    var rotuloDeIniciar: String { interrompida ? "Continuar a limpeza" : "Iniciar limpeza" }
+    var rotuloDeIniciar: String { interrompida ? (retomadaFalhou ? "Iniciar limpeza nova" : "Continuar a limpeza") : "Iniciar limpeza" }
     var pausarVisivel: Bool { limpando || estado == 3 }
     /// Fora da base e parado (em espera, dormindo ou pausado) ou limpando: faz sentido mandar voltar.
     var voltarVisivel: Bool { limpando || [0, 1, 2].contains(estado ?? -1) }
@@ -222,15 +224,18 @@ final class ControleDoAspirador: ObservableObject {
         falhasSeguidas = 0
         let eraEmTrajeto = limpando || estado == 3   // limpando ou voltando à base
         for (k, v) in lidos { if !(v is String), let n = (v as? NSNumber)?.intValue { valores[k] = n } }
-        if falha != 0, falha != falhaAvisada {
+        if !falhaAtiva { falhaAvisada = 0 }
+        else if !carregou { falhaAvisada = falha }
+        else if falha != falhaAvisada {
             falhaAvisada = falha
             aviso("O aspirador informou o erro \(falha). Libere o sensor ou a peça indicada; depois use Continuar a limpeza ou Voltar à base.")
-        } else if falha == 0 { falhaAvisada = 0 }
+        }
         // Terminou o percurso (parado na base ou em espera): o mapa novo pode ter ficado pronto, então busca os cômodos de novo.
         if eraEmTrajeto, [0, 1, 4, 10].contains(estado ?? -1) {
             mapeando = false
             await carregarComodos()
         }
+        if limpando || [4, 10].contains(estado ?? -1) { retomadaFalhou = false }
         if let t = lidos["7.21"] as? String { idiomaDoMapa = t }
         if !naoPerturbeCarregado, let ativo = valores["12.1"], let h1 = valores["12.2"], let m1 = valores["12.3"], let h2 = valores["12.4"], let m2 = valores["12.5"] {
             let c = Calendar.current
@@ -279,38 +284,42 @@ final class ControleDoAspirador: ObservableObject {
         await atualizar()
     }
 
-    /// Pedido de pausa ou de início da limpeza pelo serviço de limpeza por cômodos (oper: 1 iniciar, 2 pausar); sem cômodos vale a casa toda.
-    private func operar(_ oper: Int) async {
-        _ = try? await xiaomi.executarAcaoMiot(aspirador, siid: 7, aiid: 3, entradas: [["piid": 24, "value": ""], ["piid": 25, "value": 0], ["piid": 26, "value": oper]])
+    /// Pausa (oper 2) ou início/retomada (oper 1) pelo serviço de limpeza por cômodos; sem cômodos vale a casa toda.
+    /// Devolve falso se o aspirador recusou o comando. A ação "parar limpeza" do serviço principal encerra a tarefa (vai a Em espera), por isso não serve de pausa.
+    private func operar(_ oper: Int) async -> Bool {
+        let ok = (try? await xiaomi.executarAcaoMiot(aspirador, siid: 7, aiid: 3, entradas: [["piid": 24, "value": ""], ["piid": 25, "value": 0], ["piid": 26, "value": oper]])) != nil
         try? await Task.sleep(nanoseconds: 2_500_000_000)
         await atualizar()
+        return ok
     }
+
+    /// Verdadeiro depois que o aspirador não retomou uma limpeza interrompida; o botão passa a oferecer uma limpeza nova.
+    @Published var retomadaFalhou = false
 
     func iniciar() async {
         let ids = comodos.map { $0.id }.filter { escolhidos.contains($0) }
-        let retomando = interrompida
-        let minutosAntes = valores["7.22"]
-        if ids.isEmpty { await xiaomi.executar(.iniciar, em: aspirador, dizer: !retomando) }
+        if interrompida, !retomadaFalhou, ids.isEmpty {
+            // Retoma de onde parou, sem usar o comando de iniciar (que recomeça a limpeza geral).
+            let ok = await operar(1)
+            if limpando { aviso("Limpeza retomada. \(textoDoEstado).") }
+            else {
+                retomadaFalhou = true
+                aviso(ok ? "O aspirador aceitou o comando, mas não retomou a limpeza anterior: \(textoDoEstado). Use Iniciar limpeza nova para começar do zero."
+                         : "O aspirador recusou o comando de retomar. Use Iniciar limpeza nova para começar do zero.")
+            }
+            return
+        }
+        retomadaFalhou = false
+        if ids.isEmpty { await xiaomi.executar(.iniciar, em: aspirador) }
         else if await xiaomi.limpar(comodos: ids, em: aspirador) { aviso("Limpeza iniciada: \(resumoDosComodos).") }
         await depoisDeAgir()
-        guard retomando, xiaomi.aviso.isEmpty else { return }
-        // Confere o que o aspirador fez: retomou de onde parou, começou do zero ou continua parado.
-        if !limpando { await operar(1) }
-        if limpando, let antes = minutosAntes, let agora = valores["7.22"] {
-            aviso(agora >= antes ? "Limpeza retomada. \(textoDoEstado)." : "O aspirador começou uma limpeza nova em vez de retomar a anterior. \(textoDoEstado).")
-        } else if limpando { aviso("Limpeza retomada. \(textoDoEstado).") }
-        else { aviso("O aspirador aceitou o comando, mas não retomou a limpeza: \(textoDoEstado).") }
     }
 
     func pausar() async {
-        await xiaomi.executar(.pausar, em: aspirador, dizer: false)
-        guard xiaomi.aviso.isEmpty else { await depoisDeAgir(); return }
-        try? await Task.sleep(nanoseconds: 2_500_000_000)
-        await atualizar()
-        if limpando { await operar(2) }   // a ação de parar não pausou: tenta o pedido de pausa
+        let ok = await operar(2)
         if estado == 2 { aviso("Limpeza pausada. Use Continuar a limpeza para retomar.") }
-        else if limpando { aviso("O aspirador aceitou o comando, mas continua limpando: \(textoDoEstado).") }
-        else { aviso("O aspirador parou, mas não ficou em pausa: \(textoDoEstado). Continuar pode começar uma limpeza nova.") }
+        else if limpando { aviso(ok ? "O aspirador aceitou a pausa, mas continua limpando: \(textoDoEstado)." : "O aspirador recusou o comando de pausa e continua limpando.") }
+        else { aviso("O aspirador não ficou em pausa: \(textoDoEstado).") }
     }
     func voltar() async { await xiaomi.executar(.voltar, em: aspirador); await depoisDeAgir() }
     func localizar() async {
@@ -343,7 +352,10 @@ final class ControleDoAspirador: ObservableObject {
 
     func mapear() async {
         guard await xiaomi.mapear(aspirador) else { await depoisDeAgir(); return }
-        try? await Task.sleep(nanoseconds: 4_000_000_000)
+        try? await Task.sleep(nanoseconds: 3_000_000_000)
+        // A ação de iniciar pode ter trocado o tipo de limpeza para geral; pede o modo de exploração de novo depois de iniciar.
+        if (await xiaomi.lerPropriedades(aspirador, [(2, 8)])["2.8"] as? NSNumber)?.intValue != 6 { _ = await xiaomi.gravar(aspirador, siid: 2, piid: 8, valor: 6) }
+        try? await Task.sleep(nanoseconds: 2_000_000_000)
         await atualizar()
         // Só diz que está mapeando se o aspirador confirmar (estado Mapeando ou construção de mapa ativa).
         mapeando = estado == 9 || valores["10.14"] == 1

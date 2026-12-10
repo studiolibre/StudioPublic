@@ -2,6 +2,12 @@
 
 Registro dos recursos do StudioLibre, do mais recente ao mais antigo. Cada recurso novo ganha um bloco "## AAAA-MM-DD - título" com itens iniciados por hífen, acima dos anteriores. As páginas do site são geradas deste arquivo.
 
+## 2026-12-10 - Jackbridge: pausa e retomada do aspirador corrigidas
+- Pausar usa o pedido de pausa em vez de encerrar a limpeza; Continuar retoma de onde parou ou avisa e oferece uma limpeza nova.
+- Iniciar, Continuar e Pausar compartilham um botão, mantendo o foco do leitor de tela.
+- O erro do aspirador só aparece com o aparelho parado por problema.
+- O mapeamento tenta o modo de exploração depois de iniciar e só é anunciado se confirmado.
+
 ## 2026-12-10 - Studio Health: relatórios também no aparelho
 - O app guarda os dados de saúde coletados também no próprio aparelho e, se o servidor não responder, mostra os relatórios calculados ali, com o mesmo texto do servidor.
 
