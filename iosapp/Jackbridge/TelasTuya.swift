@@ -229,6 +229,9 @@ struct SecaoDeLampadasTuya: View {
         } else if tuya.lampadas.isEmpty && google.lampadas.isEmpty && !casa.aparelhos.contains(where: { $0.tipo == .luz }) {
             Section { Text("Nenhuma lâmpada conectada.").foregroundColor(Cor.suave) }.grupoStudio()
         }
+        if !tuya.aviso.isEmpty {
+            Section("Aviso") { Text(tuya.aviso).foregroundColor(Cor.texto) }.grupoStudio()
+        }
         if tuya.lampadas.count > 1 {
             Section("Todas as lâmpadas") {
                 Button("Ligar todas") { tuya.ligarTodas(true) }.botaoStudio(.secundario)
@@ -306,6 +309,9 @@ struct DetalheDaLampadaTuya: View {
     var body: some View {
         List {
             if let l = lampada {
+                if !tuya.aviso.isEmpty {
+                    Section("Aviso") { Text(tuya.aviso).foregroundColor(Cor.texto) }.grupoStudio()
+                }
                 Section {
                     Text(l.nome).font(.title2.bold()).foregroundColor(Cor.texto).accessibilityAddTraits(.isHeader)
                     if editandoNome {
@@ -331,7 +337,7 @@ struct DetalheDaLampadaTuya: View {
                         }
                     }
                     if !l.online {
-                        Text("A Tuya informa que a lâmpada está sem conexão. Você ainda pode tentar ligar: o app tenta pela nuvem e pela rede Wi-Fi da casa.")
+                        Text("A Tuya informa que a lâmpada está sem conexão. Você ainda pode tentar ligar: o app tenta pela nuvem e pela rede Wi-Fi da casa. Se o comando não chegar, o motivo aparece no aviso no alto da tela.")
                             .font(.footnote).foregroundColor(Cor.suave)
                     } else if !l.nuvem && l.local {
                         Text("Sem a nuvem da Tuya. A lâmpada está sendo controlada pela rede Wi-Fi da casa.")
@@ -408,7 +414,7 @@ struct DetalheDaLampadaTuya: View {
         }
         .temaStudio()
         .navigationTitle("Lâmpada")
-        .onAppear { carregar() }
+        .onAppear { tuya.aviso = ""; carregar() }
         .confirmationDialog("Remover \(lampada?.nome ?? "lâmpada")?", isPresented: $removendo, titleVisibility: .visible) {
             Button("Remover lâmpada", role: .destructive) { if let l = lampada { tuya.remover(l) }; dismiss() }
             Button("Cancelar", role: .cancel) {}

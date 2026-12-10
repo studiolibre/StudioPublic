@@ -28,6 +28,7 @@ struct SecaoDeAspiradoresXiaomi: View {
                     Button("Remover aspirador", role: .destructive) { if let r = removendo { xiaomi.remover(r) }; removendo = nil }
                     Button("Cancelar", role: .cancel) { removendo = nil }
                 } message: { Text("O aspirador sai do Jackbridge e precisa ser adicionado de novo para voltar.") }
+                AjustesDoAspirador(aspirador: a)
             }
         }
     }

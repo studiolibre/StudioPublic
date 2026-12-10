@@ -2,6 +2,10 @@
 
 Registro dos recursos do StudioLibre, do mais recente ao mais antigo. Cada recurso novo ganha um bloco "## AAAA-MM-DD - título" com itens iniciados por hífen, acima dos anteriores. As páginas do site são geradas deste arquivo.
 
+## 2026-12-10 - Jackbridge: ajustes do aspirador e aviso nas lâmpadas
+- Aspirador Xiaomi: listas para escolher modo de limpeza, potência de sucção e quantidade de água.
+- Lâmpadas: o aviso de comando não entregue aparece na lista e na tela da lâmpada, com o resultado de cada caminho, e fica no histórico de conexão.
+
 ## 2026-12-10 - Jackbridge: Localizar no aspirador de modelo novo
 - O botão Localizar usa o sinal sonoro do aspirador nos modelos que não têm o comando antigo de localizar.
 

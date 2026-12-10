@@ -429,5 +429,23 @@
       "O botão Localizar agora usa o sinal sonoro do aspirador nos modelos que não têm o comando antigo de localizar."
     ],
     "tipo": "correcao"
+  },
+  {
+    "id": 47,
+    "data": "2026-12-10",
+    "titulo": "Aspirador: modo, sucção e água",
+    "itens": [
+      "Cada aspirador Xiaomi compatível ganha listas para escolher o modo de limpeza, a potência de sucção e a quantidade de água."
+    ],
+    "tipo": "recurso"
+  },
+  {
+    "id": 48,
+    "data": "2026-12-10",
+    "titulo": "Lâmpadas: aviso quando o comando não chega",
+    "itens": [
+      "Quando uma lâmpada não recebe o comando de ligar ou desligar, o app agora mostra e fala o motivo em cada caminho (nuvem e rede local) e guarda o registro no histórico de conexão."
+    ],
+    "tipo": "correcao"
   }
 ]

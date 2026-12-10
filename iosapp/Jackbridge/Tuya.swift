@@ -279,11 +279,18 @@ final class Tuya: NSObject, ObservableObject, ThingSmartActivatorDelegate, Thing
             d.publishDps(dps, success: { fim(nil) }, failure: { e in fim(e) })
         }
         let (primeiro, segundo) = local ? (pelaRede, padrao) : (padrao, pelaRede)
+        let nomes = local ? ("rede local", "nuvem") : ("nuvem", "rede local")
         primeiro { e1 in
             if e1 == nil { depois?(nil); return }
-            segundo { e2 in depois?(e2) }
+            segundo { e2 in
+                if let e2 { self.detalheDaFalha = "\(nomes.0): \(self.erro(e1)). \(nomes.1): \(self.erro(e2))." }
+                depois?(e2)
+            }
         }
     }
+
+    /// O que cada caminho respondeu no último comando que falhou; aparece no aviso e no histórico de conexão.
+    private var detalheDaFalha = ""
 
     private func opcoes(_ m: ThingSmartDeviceModel, _ codigo: String) -> [String] {
         (m.schemaArray?.first(where: { $0.code == codigo })?.property?.range as? [String]) ?? []
@@ -332,7 +339,12 @@ final class Tuya: NSObject, ObservableObject, ThingSmartActivatorDelegate, Thing
 
     private func fimDoComando(_ e: Error?) {
         if e == nil { atualizarLista(); return }
-        DispatchQueue.main.async { self.aviso = "A lâmpada não respondeu nem pela nuvem nem pela rede local. Confira se ela está energizada e no mesmo Wi-Fi do iPhone. \(self.erro(e))" }
+        let f = DateFormatter(); f.dateFormat = "dd/MM HH:mm:ss"
+        var linhas = historicoConexao
+        linhas.append("\(f.string(from: Date())) Comando não entregue. \(detalheDaFalha)")
+        UserDefaults.standard.set(Array(linhas.suffix(80)), forKey: chaveHistorico)
+        avisar("A lâmpada não respondeu nem pela nuvem nem pela rede local. Confira se ela está energizada e no mesmo Wi-Fi do iPhone. \(detalheDaFalha)")
+        atualizarLista()
     }
 
     private func comandar(_ l: LampadaTuya, _ codigos: [String], _ valor: Any) {
