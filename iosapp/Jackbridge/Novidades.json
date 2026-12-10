@@ -580,5 +580,15 @@
       "Em Informações técnicas, o histórico de comandos mostra cada botão tocado, o comando enviado, a resposta do aspirador e o estado real lido depois, com opção de copiar e apagar."
     ],
     "tipo": "correcao"
+  },
+  {
+    "id": 62,
+    "data": "2026-12-10",
+    "titulo": "Aspirador: mapeamento em etapas e mudanças vistas no histórico",
+    "itens": [
+      "Mapear a casa tenta, em ordem, os pedidos de mapa que o aspirador pode aceitar e para quando ele confirma que está mapeando; cada etapa fica no histórico.",
+      "O histórico passa a registrar também as mudanças de estado feitas por fora, como as do app da Xiaomi ou dos botões do aspirador."
+    ],
+    "tipo": "correcao"
   }
 ]

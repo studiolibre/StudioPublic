@@ -2,6 +2,10 @@
 
 Registro dos recursos do StudioLibre, do mais recente ao mais antigo. Cada recurso novo ganha um bloco "## AAAA-MM-DD - título" com itens iniciados por hífen, acima dos anteriores. As páginas do site são geradas deste arquivo.
 
+## 2026-12-10 - Jackbridge: mapeamento do aspirador em etapas e mudanças observadas no histórico
+- Mapear a casa tenta os pedidos de mapa em ordem, parando quando o aspirador confirma o mapeamento, e registra cada etapa no histórico.
+- O histórico registra as mudanças de estado feitas por fora do app.
+
 ## 2026-12-10 - Jackbridge: mapeamento do aspirador sem limpeza geral e histórico de comandos
 - Mapear a casa pede o mapa ao aspirador sem enviar o comando de iniciar limpeza e confere se ele começou a mapear.
 - Informações técnicas ganha o histórico de comandos: botão tocado, comando enviado, resposta e estado real do aspirador, com copiar e apagar.

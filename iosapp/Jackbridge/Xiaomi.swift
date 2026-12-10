@@ -129,7 +129,7 @@ enum Miio {
     }
 
     /// Envia um comando e devolve o texto JSON da resposta.
-    static func chamar(ip: String, tokenHex: String, metodo: String, parametros: Any) async throws -> [String: Any] {
+    static func chamar(ip: String, tokenHex: String, metodo: String, parametros: Any, segundos: Int = 3) async throws -> [String: Any] {
         try await Task.detached(priority: .userInitiated) { () -> [String: Any] in
             guard let token = dados(hex: tokenHex), token.count == 16 else { throw Falha.tokenInvalido }
             let s = abrir(segundos: 3)
@@ -148,7 +148,10 @@ enum Miio {
             for v in [id, carimbo] { cab.append(contentsOf: [UInt8(v >> 24), UInt8((v >> 16) & 0xFF), UInt8((v >> 8) & 0xFF), UInt8(v & 0xFF)]) }
             let soma = md5(cab + token + cifrado)
             enviar(s, ip, cab + soma + cifrado)
-            guard let (r2, _) = receber(s), r2.count > 32 else { throw Falha.semResposta }
+            // Cada espera dura 3 s; comandos que o aspirador demora a responder esperam mais algumas vezes.
+            var recebido: Data?
+            for _ in 0..<max(1, segundos / 3) { if let (r, _) = receber(s), r.count > 32 { recebido = r; break } }
+            guard let r2 = recebido else { throw Falha.semResposta }
             guard let aberto = aes(Data(r2.dropFirst(32)), chave: chave, iv: iv, cifrar: false) else { throw Falha.tokenInvalido }
             let limpo = Data(aberto.filter { $0 != 0 })
             guard let obj = try? JSONSerialization.jsonObject(with: limpo) as? [String: Any] else { throw Falha.resposta("resposta ilegível") }
