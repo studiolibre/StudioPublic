@@ -2,6 +2,9 @@
 
 Registro dos recursos do StudioLibre, do mais recente ao mais antigo. Cada recurso novo ganha um bloco "## AAAA-MM-DD - título" com itens iniciados por hífen, acima dos anteriores. As páginas do site são geradas deste arquivo.
 
+## 2026-12-10 - Jackbridge: Localizar no aspirador de modelo novo
+- O botão Localizar usa o sinal sonoro do aspirador nos modelos que não têm o comando antigo de localizar.
+
 ## 2026-12-09
 
 - Studio Jackbridge (iPhone): lâmpadas Tuya passam a ser controladas pela rede Wi-Fi da casa quando a nuvem cai, com histórico de conexão em Informações técnicas; a tela de adicionar se fecha ao concluir; aspiradores Xiaomi ganham informações técnicas com verificação do aparelho e teste de cada comando, e a procura automática do aspirador quando o endereço muda. Os testes de modos das lâmpadas saíram do app.

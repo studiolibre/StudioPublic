@@ -420,5 +420,14 @@
     ],
     "tipo": "correcao",
     "versao_base": "2.16.0"
+  },
+  {
+    "id": 46,
+    "data": "2026-12-10",
+    "titulo": "Aspirador: Localizar no modelo novo",
+    "itens": [
+      "O botão Localizar agora usa o sinal sonoro do aspirador nos modelos que não têm o comando antigo de localizar."
+    ],
+    "tipo": "correcao"
   }
 ]

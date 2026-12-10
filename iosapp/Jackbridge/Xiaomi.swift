@@ -339,7 +339,14 @@ final class Xiaomi: ObservableObject {
             let metodo = [Acao.iniciar: "app_start", .pausar: "app_pause", .voltar: "app_charge", .localizar: "find_me"][acao] ?? ""
             return try await Miio.chamar(ip: a.ip, tokenHex: t, metodo: metodo, parametros: [])
         }
-        let ids: (Int, Int) = { switch acao { case .iniciar: return (2, 1); case .pausar: return (2, 2); case .voltar: return (3, 1); case .localizar: return (7, 1) } }()
+        if acao == .localizar {
+            // Neste desenho miot não existe ação de localizar (o serviço 7, ação 1 é "zerar consumíveis" e nunca deve ser enviado):
+            // o aparelho emite o sinal sonoro ao ligar a propriedade "alarme" (serviço 4, propriedade 1).
+            let r = try await Miio.chamar(ip: a.ip, tokenHex: t, metodo: "set_properties", parametros: [["did": "0", "siid": 4, "piid": 1, "value": true]])
+            if let itens = r["result"] as? [[String: Any]], let c = itens.first?["code"] as? Int, c != 0 { throw Miio.Falha.resposta("código \(c)") }
+            return r
+        }
+        let ids: (Int, Int) = { switch acao { case .iniciar: return (2, 1); case .pausar: return (2, 2); case .voltar: return (3, 1); case .localizar: return (0, 0) } }()
         return try await Miio.chamar(ip: a.ip, tokenHex: t, metodo: "action", parametros: ["did": "0", "siid": ids.0, "aiid": ids.1, "in": [Any]()])
     }
 
