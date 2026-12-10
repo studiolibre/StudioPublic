@@ -95,6 +95,7 @@ extension Xiaomi {
     func mapear(_ a: AspiradorXiaomi) async -> Bool {
         do {
             _ = try await executarAcaoMiot(a, siid: 10, aiid: 11, entradas: [["piid": 14, "value": 1]])
+            _ = await gravar(a, siid: 2, piid: 8, valor: 6)   // tipo de limpeza "explorar e mapear"; se o modelo recusar, segue com a limpeza geral
             try await enviarAcao(.iniciar, em: a)
             return true
         } catch { aviso = descrever(error, a); UIAccessibility.post(notification: .announcement, argument: aviso); return false }
@@ -187,7 +188,9 @@ final class ControleDoAspirador: ObservableObject {
     /// Código de falha informado pelo aspirador (0 quando não há).
     var falha: Int { valores["2.2"] ?? 0 }
     var iniciarVisivel: Bool { !limpando }
-    var rotuloDeIniciar: String { estado == 2 ? "Continuar a limpeza" : "Iniciar limpeza" }
+    /// Limpeza interrompida: pausada, ou em espera fora da base com tempo e área já acumulados.
+    var interrompida: Bool { estado == 2 || (estado == 1 && ((valores["7.22"] ?? 0) > 0 || (valores["7.23"] ?? 0) > 0)) }
+    var rotuloDeIniciar: String { interrompida ? "Continuar a limpeza" : "Iniciar limpeza" }
     var pausarVisivel: Bool { limpando || estado == 3 }
     /// Fora da base e parado (em espera, dormindo ou pausado) ou limpando: faz sentido mandar voltar.
     var voltarVisivel: Bool { limpando || [0, 1, 2].contains(estado ?? -1) }
@@ -203,7 +206,7 @@ final class ControleDoAspirador: ObservableObject {
     }
 
     func atualizar(completo: Bool = false) async {
-        var ids: [(Int, Int)] = [(2, 1), (2, 2), (3, 1), (7, 22), (7, 23)]
+        var ids: [(Int, Int)] = [(2, 1), (2, 2), (3, 1), (7, 22), (7, 23), (10, 14)]
         if completo || !carregou {
             ids += [(4, 1), (4, 2), (10, 2), (10, 3), (7, 20), (7, 21), (12, 1), (12, 2), (12, 3), (12, 4), (12, 5)]
             ids += Xiaomi.ajustesDeLimpeza.map { ($0.siid, $0.piid) }
@@ -285,14 +288,14 @@ final class ControleDoAspirador: ObservableObject {
 
     func iniciar() async {
         let ids = comodos.map { $0.id }.filter { escolhidos.contains($0) }
-        let retomando = estado == 2
+        let retomando = interrompida
         let minutosAntes = valores["7.22"]
         if ids.isEmpty { await xiaomi.executar(.iniciar, em: aspirador, dizer: !retomando) }
         else if await xiaomi.limpar(comodos: ids, em: aspirador) { aviso("Limpeza iniciada: \(resumoDosComodos).") }
         await depoisDeAgir()
         guard retomando, xiaomi.aviso.isEmpty else { return }
         // Confere o que o aspirador fez: retomou de onde parou, começou do zero ou continua parado.
-        if estado == 2 { await operar(1) }
+        if !limpando { await operar(1) }
         if limpando, let antes = minutosAntes, let agora = valores["7.22"] {
             aviso(agora >= antes ? "Limpeza retomada. \(textoDoEstado)." : "O aspirador começou uma limpeza nova em vez de retomar a anterior. \(textoDoEstado).")
         } else if limpando { aviso("Limpeza retomada. \(textoDoEstado).") }
@@ -339,8 +342,18 @@ final class ControleDoAspirador: ObservableObject {
     }
 
     func mapear() async {
-        if await xiaomi.mapear(aspirador) { mapeando = true; aviso("Mapeamento iniciado. O aspirador vai percorrer a casa; quando voltar à base, os cômodos aparecem na escolha de onde limpar.") }
-        await depoisDeAgir()
+        guard await xiaomi.mapear(aspirador) else { await depoisDeAgir(); return }
+        try? await Task.sleep(nanoseconds: 4_000_000_000)
+        await atualizar()
+        // Só diz que está mapeando se o aspirador confirmar (estado Mapeando ou construção de mapa ativa).
+        mapeando = estado == 9 || valores["10.14"] == 1
+        if mapeando {
+            aviso("Mapeamento iniciado e confirmado pelo aspirador. Quando ele voltar à base, os cômodos aparecem na escolha de onde limpar.")
+        } else if limpando {
+            aviso("O aspirador iniciou uma limpeza da casa toda e não confirmou o modo de mapeamento. Se houver mapa novo, ele aparece quando o aspirador voltar à base.")
+        } else {
+            aviso("O aspirador aceitou o comando, mas não começou: \(textoDoEstado).")
+        }
     }
     func apagarMapa() async {
         guard let restam = await xiaomi.apagarMapas(aspirador) else { return }

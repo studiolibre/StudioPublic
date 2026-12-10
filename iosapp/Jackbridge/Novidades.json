@@ -547,5 +547,16 @@
       "Se o primeiro comando de pausa ou de retomada não surtir efeito, o app tenta um segundo método."
     ],
     "tipo": "correcao"
+  },
+  {
+    "id": 59,
+    "data": "2026-12-10",
+    "titulo": "Aspirador: retomar após espera, mapeamento confirmado e código de erro correto",
+    "itens": [
+      "Quando o aspirador para em espera no meio de uma limpeza, o botão passa a ser Continuar a limpeza e o app confere se ele retomou.",
+      "Ao mapear a casa, o app só diz que está mapeando se o aspirador confirmar; se ele iniciar uma limpeza geral, o aviso diz isso.",
+      "O código de erro do aspirador aparece sem separador de milhar."
+    ],
+    "tipo": "correcao"
   }
 ]

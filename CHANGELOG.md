@@ -2,6 +2,11 @@
 
 Registro dos recursos do StudioLibre, do mais recente ao mais antigo. Cada recurso novo ganha um bloco "## AAAA-MM-DD - título" com itens iniciados por hífen, acima dos anteriores. As páginas do site são geradas deste arquivo.
 
+## 2026-12-10 - Jackbridge: retomar após espera, mapeamento confirmado e código de erro correto
+- Com o aspirador em espera no meio de uma limpeza, o botão vira Continuar a limpeza e o app confere se retomou.
+- O mapeamento só é anunciado quando o aspirador o confirma; se iniciar uma limpeza geral, o aviso diz isso.
+- O código de erro aparece sem separador de milhar.
+
 ## 2026-12-10 - Jackbridge: pausar e continuar do aspirador conferidos
 - Depois de pausar ou continuar a limpeza, o app lê o estado do aspirador e informa se ficou em pausa, retomou ou começou uma limpeza nova.
 - Se o primeiro comando não tiver efeito, tenta um segundo método.
