@@ -1,6 +1,15 @@
 import SwiftUI
 import HomeKit
 
+/// Fecha a tela de adicionar e volta à aba principal do aparelho; nil quando a tela não foi aberta por "Adicionar".
+private struct FecharAdicaoKey: EnvironmentKey { static let defaultValue: (() -> Void)? = nil }
+extension EnvironmentValues {
+    var fecharAdicao: (() -> Void)? {
+        get { self[FecharAdicaoKey.self] }
+        set { self[FecharAdicaoKey.self] = newValue }
+    }
+}
+
 struct CasaView: View {
     @ObservedObject private var destino = DestinoCasa.compartilhado
 
@@ -135,6 +144,7 @@ private struct PaginaDaCasa: View {
 private struct PaginaAspiradores: View {
     @EnvironmentObject var casa: Casa
     @EnvironmentObject var xiaomi: Xiaomi
+    @State private var adicionando = false
 
     var body: some View {
         List {
@@ -148,8 +158,9 @@ private struct PaginaAspiradores: View {
         .temaStudio()
         .navigationTitle("Aspiradores")
         .toolbar {
-            BarraDoTopo { NavigationLink("Adicionar") { AdicionarAspiradorView() } }
+            BarraDoTopo { Button("Adicionar") { adicionando = true } }
         }
+        .navigationDestination(isPresented: $adicionando) { AdicionarAspiradorView().environment(\.fecharAdicao, { adicionando = false }) }
         .refreshable { await casa.reler() }
         .task { await casa.reler() }
     }
@@ -158,12 +169,13 @@ private struct PaginaAspiradores: View {
 /// Escolha de como adicionar um aspirador.
 private struct AdicionarAspiradorView: View {
     @EnvironmentObject var casa: Casa
+    @Environment(\.fecharAdicao) private var fechar
 
     var body: some View {
         List {
             Section("Escolha como adicionar") {
                 NavigationLink("Aspirador Xiaomi (rede Wi-Fi)") { AdicionarAspiradorXiaomiView() }
-                Button("Aspirador da Apple Casa (Matter e HomeKit)") { Task { await casa.adicionarAparelho() } }
+                Button("Aspirador da Apple Casa (Matter e HomeKit)") { Task { if await casa.adicionarAparelho() { fechar?() } } }
             }.grupoStudio()
         }
         .temaStudio()
@@ -175,6 +187,7 @@ private struct AdicionarAspiradorView: View {
 private struct PaginaLampadas: View {
     @EnvironmentObject var casa: Casa
     @EnvironmentObject var google: GoogleCasa
+    @State private var adicionando = false
 
     var body: some View {
         List {
@@ -186,8 +199,9 @@ private struct PaginaLampadas: View {
         .temaStudio()
         .navigationTitle("Lâmpadas")
         .toolbar {
-            BarraDoTopo { NavigationLink("Adicionar") { AdicionarLampadaView() } }
+            BarraDoTopo { Button("Adicionar") { adicionando = true } }
         }
+        .navigationDestination(isPresented: $adicionando) { AdicionarLampadaView().environment(\.fecharAdicao, { adicionando = false }) }
         .refreshable { await casa.reler(); await google.reler() }
         .task { await casa.reler() }
     }
@@ -196,12 +210,13 @@ private struct PaginaLampadas: View {
 /// Escolha de como adicionar uma lâmpada.
 private struct AdicionarLampadaView: View {
     @EnvironmentObject var casa: Casa
+    @Environment(\.fecharAdicao) private var fechar
 
     var body: some View {
         List {
             Section("Escolha como adicionar") {
                 NavigationLink("Lâmpada Wi-Fi (conta do Jackbridge)") { AdicionarLampadaTuyaView() }
-                Button("Lâmpada da Apple Casa (Matter e HomeKit)") { Task { await casa.adicionarAparelho() } }
+                Button("Lâmpada da Apple Casa (Matter e HomeKit)") { Task { if await casa.adicionarAparelho() { fechar?() } } }
             }.grupoStudio()
         }
         .temaStudio()
@@ -212,6 +227,7 @@ private struct AdicionarLampadaView: View {
 private struct PaginaTelevisao: View {
     @EnvironmentObject var tv: Televisao
     @ObservedObject private var apelidos = Apelidos.shared
+    @State private var adicionando = false
 
     var body: some View {
         List {
@@ -239,8 +255,9 @@ private struct PaginaTelevisao: View {
         .temaStudio()
         .navigationTitle("Televisão")
         .toolbar {
-            BarraDoTopo { NavigationLink("Adicionar") { AdicionarTVView() } }
+            BarraDoTopo { Button("Adicionar") { adicionando = true } }
         }
+        .navigationDestination(isPresented: $adicionando) { AdicionarTVView().environment(\.fecharAdicao, { adicionando = false }) }
         .refreshable { await tv.atualizarEstado() }
         .task { await tv.atualizarEstado() }
     }

@@ -11,6 +11,9 @@ struct LampadaTuya: Identifiable, Equatable {
     let id: String
     var nome: String
     var online: Bool
+    /// A lâmpada está ligada à nuvem da Tuya e/ou responde pela rede local (Wi-Fi da casa).
+    var nuvem = false
+    var local = false
     var ligada: Bool?
     var brilho: Int?
     /// "white" ou "colour"; nil quando a lâmpada não troca de modo.
@@ -36,6 +39,7 @@ struct LampadaTuya: Identifiable, Equatable {
     var resumo: String {
         var partes = [nome]
         if !online { partes.append("sem conexão"); return partes.joined(separator: ", ") }
+        if !nuvem && local { partes.append("só pela rede local") }
         if let l = ligada { partes.append(l ? "ligada" : "desligada") }
         if ligada == true {
             if let b = brilho { partes.append("brilho \(b) por cento") }
@@ -55,6 +59,8 @@ final class Tuya: NSObject, ObservableObject, ThingSmartActivatorDelegate, Thing
     @Published var pareando = false
     @Published var codigoEnviado = false
     @Published var statusPareamento = ""
+    /// Sobe a cada lâmpada adicionada com sucesso; as telas de adicionar observam para se fechar.
+    @Published var pareadas = 0
 
     private var home: ThingSmartHome?
     private var ativador: ThingSmartActivator?
@@ -194,7 +200,9 @@ final class Tuya: NSObject, ObservableObject, ThingSmartActivatorDelegate, Thing
         let lista = home?.deviceList ?? []
         DispatchQueue.main.async {
             self.lampadas = lista.map { m in
-                var l = LampadaTuya(id: m.devId, nome: m.name ?? "Lâmpada", online: m.isOnline, ligada: nil, brilho: nil)
+                var l = LampadaTuya(id: m.devId, nome: m.name ?? "Lâmpada", online: m.isOnline || m.isLocalOnline || m.isCloudOnline, ligada: nil, brilho: nil)
+                l.nuvem = m.isCloudOnline
+                l.local = m.isLocalOnline
                 let dps = m.dps ?? [:]
                 if let d = self.dpId(m, "switch_led") ?? self.dpId(m, "switch_1") { l.ligada = dps[d] as? Bool }
                 if let d = self.dpId(m, "bright_value_v2") ?? self.dpId(m, "bright_value"), let v = dps[d] as? Int {
@@ -233,7 +241,47 @@ final class Tuya: NSObject, ObservableObject, ThingSmartActivatorDelegate, Thing
                 }
                 return l
             }
+            self.anotarConexao(self.lampadas)
             AvisosCasa.conferir(fonte: "tuya", self.lampadas.map { Dispositivo(chave: "tuya-" + $0.id, nome: $0.nome, local: "Lâmpada Tuya", alcancavel: $0.online) })
+        }
+    }
+
+    // MARK: Conexão: nuvem e rede local
+
+    private var conexaoAnterior: [String: String] = [:]
+    private let chaveHistorico = "tuya.historicoConexao"
+
+    /// Linhas com a hora de cada mudança de conexão (nuvem e rede local) de cada lâmpada; ajudam a entender por que uma lâmpada caiu.
+    var historicoConexao: [String] { UserDefaults.standard.stringArray(forKey: chaveHistorico) ?? [] }
+
+    func apagarHistoricoConexao() { UserDefaults.standard.removeObject(forKey: chaveHistorico); objectWillChange.send() }
+
+    private func anotarConexao(_ lista: [LampadaTuya]) {
+        let f = DateFormatter(); f.dateFormat = "dd/MM HH:mm:ss"
+        var linhas = historicoConexao
+        for l in lista {
+            let agora = "nuvem \(l.nuvem ? "sim" : "não"), rede local \(l.local ? "sim" : "não")"
+            guard let antes = conexaoAnterior[l.id] else { conexaoAnterior[l.id] = agora; if !l.online { linhas.append("\(f.string(from: Date())) \(l.nome): ao abrir o app, \(agora)") }; continue }
+            if antes != agora { linhas.append("\(f.string(from: Date())) \(l.nome): era \(antes); agora \(agora)"); conexaoAnterior[l.id] = agora }
+        }
+        if linhas.count > 80 { linhas.removeFirst(linhas.count - 80) }
+        UserDefaults.standard.set(linhas, forKey: chaveHistorico)
+    }
+
+    /// Envia comandos pelo melhor caminho: pela rede local quando a lâmpada responde nela (funciona com a nuvem fora do ar) e, se falhar, pelo outro caminho.
+    private func publicarComFallback(_ id: String, _ dps: [String: Any], depois: ((Error?) -> Void)? = nil) {
+        guard let d = ThingSmartDevice(deviceId: id) else { depois?(nil); return }
+        let local = home?.deviceList.first(where: { $0.devId == id })?.isLocalOnline ?? false
+        let pelaRede: (@escaping (Error?) -> Void) -> Void = { fim in
+            d.publishDps(dps, communicationTypes: [NSNumber(value: 0)], success: { fim(nil) }, failure: { e in fim(e) })
+        }
+        let padrao: (@escaping (Error?) -> Void) -> Void = { fim in
+            d.publishDps(dps, success: { fim(nil) }, failure: { e in fim(e) })
+        }
+        let (primeiro, segundo) = local ? (pelaRede, padrao) : (padrao, pelaRede)
+        primeiro { e1 in
+            if e1 == nil { depois?(nil); return }
+            segundo { e2 in depois?(e2) }
         }
     }
 
@@ -244,7 +292,7 @@ final class Tuya: NSObject, ObservableObject, ThingSmartActivatorDelegate, Thing
     /// Tudo o que a lâmpada informa ao app: modelo, comandos aceitos, faixas e valores atuais. Para diagnóstico.
     func diagnostico(_ l: LampadaTuya) -> [String] {
         guard let m = home?.deviceList.first(where: { $0.devId == l.id }) else { return ["Lâmpada não encontrada na conta."] }
-        var linhas = ["Nome: \(m.name ?? "sem nome")", "Produto: \(m.productId ?? "desconhecido")", "Conexão: \(m.isOnline ? "ligada à rede" : "sem conexão")"]
+        var linhas = ["Nome: \(m.name ?? "sem nome")", "Produto: \(m.productId ?? "desconhecido")", "Conexão: \(m.isOnline ? "ligada" : "sem conexão")", "Nuvem da Tuya: \(m.isCloudOnline ? "conectada" : "sem conexão")", "Rede local: \(m.isLocalOnline ? "responde" : "não responde")", "Endereço na rede: \((m.ip ?? "").isEmpty ? "desconhecido" : m.ip!)"]
         let dps = m.dps ?? [:]
         let modos = opcoes(m, "work_mode")
         linhas.append(modos.isEmpty ? "Modos de funcionamento: não informa" : "Modos de funcionamento: " + modos.joined(separator: ", "))
@@ -279,21 +327,18 @@ final class Tuya: NSObject, ObservableObject, ThingSmartActivatorDelegate, Thing
     }
 
     private func comandarVarios(_ l: LampadaTuya, _ dps: [String: Any]) {
-        ThingSmartDevice(deviceId: l.id)?.publishDps(dps, success: { [weak self] in
-            self?.atualizarLista()
-        }, failure: { [weak self] e in
-            DispatchQueue.main.async { self?.aviso = self?.erro(e) ?? "" }
-        })
+        publicarComFallback(l.id, dps) { [weak self] e in self?.fimDoComando(e) }
+    }
+
+    private func fimDoComando(_ e: Error?) {
+        if e == nil { atualizarLista(); return }
+        DispatchQueue.main.async { self.aviso = "A lâmpada não respondeu nem pela nuvem nem pela rede local. Confira se ela está energizada e no mesmo Wi-Fi do iPhone. \(self.erro(e))" }
     }
 
     private func comandar(_ l: LampadaTuya, _ codigos: [String], _ valor: Any) {
         guard let m = home?.deviceList.first(where: { $0.devId == l.id }) else { return }
         guard let dp = codigos.compactMap({ dpId(m, $0) }).first else { aviso = "Este aparelho não aceita esse comando."; return }
-        ThingSmartDevice(deviceId: l.id)?.publishDps([dp: valor], success: { [weak self] in
-            self?.atualizarLista()
-        }, failure: { [weak self] e in
-            DispatchQueue.main.async { self?.aviso = self?.erro(e) ?? "" }
-        })
+        publicarComFallback(l.id, [dp: valor]) { [weak self] e in self?.fimDoComando(e) }
     }
 
     func ligar(_ l: LampadaTuya, _ ligada: Bool) { comandar(l, ["switch_led", "switch_1"], ligada) }
@@ -381,11 +426,7 @@ final class Tuya: NSObject, ObservableObject, ThingSmartActivatorDelegate, Thing
     }
 
     private func publicar(_ id: String, _ dps: [String: Any]) {
-        ThingSmartDevice(deviceId: id)?.publishDps(dps, success: { [weak self] in
-            self?.atualizarLista()
-        }, failure: { [weak self] e in
-            DispatchQueue.main.async { self?.aviso = self?.erro(e) ?? "" }
-        })
+        publicarComFallback(id, dps) { [weak self] e in self?.fimDoComando(e) }
     }
 
     // MARK: Dormir e acordar (rotinas da própria lâmpada)
@@ -575,15 +616,6 @@ final class Tuya: NSObject, ObservableObject, ThingSmartActivatorDelegate, Thing
     // MARK: Testes de modos sem formato confirmado
 
     /// Valores atuais por código de comando, para comparar antes e depois de um teste.
-    private func fotografia(_ m: ThingSmartDeviceModel) -> [String: String] {
-        var r: [String: String] = [:]
-        let dps = m.dps ?? [:]
-        for s in m.schemaArray ?? [] {
-            guard let c = s.code, let d = s.dpId, let v = dps[d] else { continue }
-            r[c] = "\(v)"
-        }
-        return r
-    }
 
     /// Número, direção e tipo do comando, como a lâmpada informa.
     func descricaoDoComando(_ id: String, _ codigo: String) -> String {
@@ -596,35 +628,6 @@ final class Tuya: NSObject, ObservableObject, ThingSmartActivatorDelegate, Thing
     }
 
     func aceitaComando(_ id: String, _ codigo: String) -> Bool { dpsDe(id).map { dpId($0.m, codigo) != nil } ?? false }
-
-    /// Envia um valor de teste e, três segundos depois, conta o que mudou na lâmpada.
-    func enviarTeste(_ id: String, codigo: String, valor: String, fim: @escaping (String) -> Void) {
-        guard let (m, _) = dpsDe(id), let d = dpId(m, codigo) else { fim("A lâmpada não informa o comando \(codigo)."); return }
-        let antes = fotografia(m)
-        ThingSmartDevice(deviceId: id)?.publishDps([d: valor], success: { [weak self] in
-            DispatchQueue.main.asyncAfter(deadline: .now() + 3) {
-                guard let self = self, let (m2, _) = self.dpsDe(id) else { fim("Aceito pela lâmpada, sem leitura depois."); return }
-                let depois = self.fotografia(m2)
-                let mudou = depois.sorted(by: { $0.key < $1.key }).filter { antes[$0.key] != $0.value }.map { "\($0.key): \(antes[$0.key] ?? "sem valor") para \($0.value)" }
-                let resumo = mudou.isEmpty ? "nenhum valor mudou em 3 segundos" : "mudou " + mudou.joined(separator: "; ")
-                fim("Aceito pela lâmpada; \(resumo); valor de \(codigo) agora: \(depois[codigo] ?? "sem valor").")
-            }
-        }, failure: { e in
-            DispatchQueue.main.async { fim("Recusado pela lâmpada: " + (e?.localizedDescription ?? "sem descrição do erro") + ".") }
-        })
-    }
-
-    /// Estado atual da lâmpada nos comandos principais, em uma linha.
-    func estadoResumido(_ id: String) -> String {
-        guard let (m, _) = dpsDe(id) else { return "sem leitura" }
-        let f = fotografia(m)
-        return ["switch_led", "work_mode", "bright_value", "temp_value", "colour_data", "countdown"].compactMap { c in f[c].map { "\(c)=\($0)" } }.joined(separator: " ")
-    }
-
-    func identificacao(_ id: String) -> String {
-        guard let (m, _) = dpsDe(id) else { return "lâmpada não encontrada" }
-        return "\(m.name ?? "sem nome"), produto \(m.productId ?? "desconhecido")"
-    }
 
     func renomear(_ l: LampadaTuya, _ nome: String) {
         let novo = nome.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -641,7 +644,7 @@ final class Tuya: NSObject, ObservableObject, ThingSmartActivatorDelegate, Thing
         guard let m = home?.deviceList.first(where: { $0.devId == id }), let dm = dpId(m, "music_data") else { return }
         let v = max(20, min(1000, intensidade * 10))
         let texto = String(format: "0%04x%04x%04x%04x%04x", matiz % 360, 1000, v, 0, 0)
-        ThingSmartDevice(deviceId: id)?.publishDps([dm: texto], success: nil, failure: nil)
+        publicarComFallback(id, [dm: texto])
     }
 
     func modoMusica(_ l: LampadaTuya, _ ativo: Bool) {
@@ -809,6 +812,7 @@ final class Tuya: NSObject, ObservableObject, ThingSmartActivatorDelegate, Thing
                 if let r = self.redePendente { Cofre.gravar("wifi.rede", r.0); Cofre.gravar("wifi.senha", r.1) }
                 self.statusPareamento = "Lâmpada \(m.name ?? "") adicionada."
                 self.home?.syncHomeDeviceList(success: { self.atualizarLista() }, failure: { _ in })
+                self.pareadas += 1
             } else {
                 let detalhe = error.map { "\(self.erro($0)) (código \(($0 as NSError).code))" } ?? "Confirme a rede de 2,4 GHz e a senha e tente de novo."
                 self.statusPareamento = "Não foi possível concluir o pareamento. " + detalhe + (self.etapaDoBluetooth.isEmpty ? "" : " Última informação: \(self.etapaDoBluetooth).")
@@ -879,6 +883,7 @@ final class Tuya: NSObject, ObservableObject, ThingSmartActivatorDelegate, Thing
                 if let r = self.redePendente { Cofre.gravar("wifi.rede", r.0); Cofre.gravar("wifi.senha", r.1) }
                 self.statusPareamento = "Lâmpada \(m.name ?? "") adicionada."
                 self.home?.syncHomeDeviceList(success: { self.atualizarLista() }, failure: { _ in })
+                self.pareadas += 1
             } else {
                 self.statusPareamento = "Não encontramos a lâmpada. Confirme a rede de 2,4 GHz, a senha e se a lâmpada pisca devagar."
             }

@@ -135,6 +135,8 @@ struct RedeDoPareamentoView: View {
 /// Parear uma lâmpada nova pela rede Wi-Fi de 2,4 GHz.
 struct AdicionarLampadaTuyaView: View {
     @EnvironmentObject var tuya: Tuya
+    @Environment(\.fecharAdicao) private var fechar
+    @Environment(\.dismiss) private var voltarUm
     @State private var rede = Cofre.ler("wifi.rede") ?? ""
     @State private var senha = Cofre.ler("wifi.senha") ?? ""
     @State private var mostrarSenha = false
@@ -203,6 +205,11 @@ struct AdicionarLampadaTuyaView: View {
                 .navigationTitle("Adicionar lâmpada")
                 .onAppear { rede = Cofre.ler("wifi.rede") ?? ""; senha = Cofre.ler("wifi.senha") ?? "" }
                 .onDisappear { detector.parar() }
+                .onChange(of: tuya.pareadas) { _ in
+                    detector.parar()
+                    UIAccessibility.post(notification: .announcement, argument: "Lâmpada adicionada. Voltando para as lâmpadas.")
+                    if let f = fechar { f() } else { voltarUm() }
+                }
             }
         }
     }
@@ -240,7 +247,7 @@ struct SecaoDeLampadasTuya: View {
                                 Text(resumoCurto(l)).font(.footnote).foregroundColor(Cor.suave)
                             }
                             Spacer()
-                            if l.online, let ligada = l.ligada {
+                            if let ligada = l.ligada {
                                 Button { tuya.ligar(l, !ligada) } label: {
                                     Image(systemName: "power").foregroundColor(ligada ? Cor.acento : Cor.suave)
                                 }.buttonStyle(.borderless)
@@ -250,12 +257,12 @@ struct SecaoDeLampadasTuya: View {
                         .accessibilityLabel(l.resumo)
                     }
                     .swipeActions(edge: .leading) {
-                        if l.online, let ligada = l.ligada {
+                        if let ligada = l.ligada {
                             Button(ligada ? "Desligar" : "Ligar") { tuya.ligar(l, !ligada) }.tint(Cor.acento)
                         }
                     }
                     .accessibilityAction(named: l.ligada == true ? "Desligar" : "Ligar") {
-                        if l.online, let ligada = l.ligada { tuya.ligar(l, !ligada) }
+                        if let ligada = l.ligada { tuya.ligar(l, !ligada) }
                     }
                 }
             }.grupoStudio()
@@ -265,8 +272,9 @@ struct SecaoDeLampadasTuya: View {
     private func resumoCurto(_ l: LampadaTuya) -> String {
         if !l.online { return "Sem conexão" }
         guard let ligada = l.ligada else { return "Estado desconhecido" }
-        if !ligada { return "Desligada" }
-        var partes = ["Ligada"]
+        let rede = (!l.nuvem && l.local) ? ", pela rede local" : ""
+        if !ligada { return "Desligada" + rede }
+        var partes = ["Ligada" + rede]
         if let b = l.brilho { partes.append("brilho \(b) por cento") }
         if let c = l.corTexto { partes.append(c) }
         return partes.joined(separator: ", ")
@@ -320,10 +328,13 @@ struct DetalheDaLampadaTuya: View {
                     if l.ligada != nil {
                         Toggle(isOn: Binding(get: { l.ligada ?? false }, set: { tuya.ligar(l, $0) })) {
                             Text(l.ligada == true ? "Ligada" : "Desligada").foregroundColor(Cor.texto)
-                        }.disabled(!l.online)
+                        }
                     }
                     if !l.online {
-                        Text("Sem conexão. Confira se a lâmpada está energizada e na rede Wi-Fi.")
+                        Text("A Tuya informa que a lâmpada está sem conexão. Você ainda pode tentar ligar: o app tenta pela nuvem e pela rede Wi-Fi da casa.")
+                            .font(.footnote).foregroundColor(Cor.suave)
+                    } else if !l.nuvem && l.local {
+                        Text("Sem a nuvem da Tuya. A lâmpada está sendo controlada pela rede Wi-Fi da casa.")
                             .font(.footnote).foregroundColor(Cor.suave)
                     }
                 }.grupoStudio()
@@ -386,7 +397,7 @@ struct DetalheDaLampadaTuya: View {
                     }.grupoStudio()
                 }
                 Section {
-                    NavigationLink("Diagnóstico da lâmpada") { DiagnosticoDaLampadaView(lampada: l) }
+                    NavigationLink("Informações técnicas") { DiagnosticoDaLampadaView(lampada: l) }
                 }.grupoStudio()
                 Section {
                     Button("Remover \(l.nome)") { removendo = true }.botaoStudio(.secundario)
@@ -459,7 +470,7 @@ struct DetalheDaLampadaTuya: View {
     }
 }
 
-/// Lista o que a lâmpada informa ao app (modelo, comandos, faixas e valores). Útil para saber o que ela aceita.
+/// Informações técnicas: o que a lâmpada informa ao app (modelo, conexão, comandos, faixas e valores) e o histórico de conexão.
 struct DiagnosticoDaLampadaView: View {
     @EnvironmentObject var tuya: Tuya
     let lampada: LampadaTuya
@@ -469,20 +480,25 @@ struct DiagnosticoDaLampadaView: View {
         let linhas = tuya.diagnostico(lampada)
         List {
             Section {
-                Button(copiado ? "Copiado" : "Copiar diagnóstico") {
+                Button(copiado ? "Copiado" : "Copiar informações") {
                     UIPasteboard.general.string = linhas.joined(separator: "\n")
                     copiado = true
                 }.botaoStudio(.secundario).listRowBackground(Color.clear)
             }
-            Section {
-                NavigationLink("Testes de modos") { TestesDeModosView(lampada: lampada) }
+            Section("Histórico de conexão") {
+                if tuya.historicoConexao.isEmpty {
+                    Text("Ainda não houve mudança de conexão. Quando uma lâmpada perder ou recuperar a nuvem ou a rede local, a hora fica registrada aqui.").foregroundColor(Cor.suave)
+                } else {
+                    ForEach(Array(tuya.historicoConexao.reversed().enumerated()), id: \.offset) { _, l in Text(l).foregroundColor(Cor.texto) }
+                    Button("Apagar histórico", role: .destructive) { tuya.apagarHistoricoConexao() }.botaoStudio(.secundario)
+                }
             }.grupoStudio()
             Section("O que a lâmpada informa") {
                 ForEach(Array(linhas.enumerated()), id: \.offset) { _, l in Text(l).foregroundColor(Cor.texto) }
             }.grupoStudio()
         }
         .temaStudio()
-        .navigationTitle("Diagnóstico")
+        .navigationTitle("Informações técnicas")
         .navigationBarTitleDisplayMode(.inline)
     }
 }

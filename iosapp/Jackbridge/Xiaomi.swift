@@ -117,6 +117,17 @@ enum Miio {
 
     enum Falha: Error { case semResposta, tokenInvalido, resposta(String) }
 
+    /// Primeiro contato: devolve o identificador do aparelho e o carimbo de tempo dele, ou nil se não responder.
+    static func cumprimentar(ip: String) async -> (id: UInt32, carimbo: UInt32)? {
+        await Task.detached(priority: .userInitiated) { () -> (id: UInt32, carimbo: UInt32)? in
+            let s = abrir(segundos: 3)
+            defer { close(s) }
+            enviar(s, ip, ola)
+            guard let (r, _) = receber(s), r.count >= 32, r[0] == 0x21, r[1] == 0x31 else { return nil }
+            return (inteiro(r, 8), inteiro(r, 12))
+        }.value
+    }
+
     /// Envia um comando e devolve o texto JSON da resposta.
     static func chamar(ip: String, tokenHex: String, metodo: String, parametros: Any) async throws -> [String: Any] {
         try await Task.detached(priority: .userInitiated) { () -> [String: Any] in
@@ -166,6 +177,7 @@ struct AspiradorXiaomi: Identifiable, Codable, Hashable {
     var ip: String
     var nome: String
     var protocolo: String = "miot"   // "miot" (modelos novos) ou "legado" (modelos com app_start)
+    var modelo: String?              // modelo informado pela conta Xiaomi, quando o aspirador veio dela
 }
 
 /// Aspiradores Xiaomi controlados pela rede Wi-Fi.
@@ -190,7 +202,7 @@ final class Xiaomi: ObservableObject {
         if let d = try? JSONEncoder().encode(aspiradores) { UserDefaults.standard.set(d, forKey: chaveLista) }
     }
 
-    private func token(_ a: AspiradorXiaomi) -> String { Cofre.ler("xiaomi.\(a.ip)") ?? "" }
+    func token(_ a: AspiradorXiaomi) -> String { Cofre.ler("xiaomi.\(a.ip)") ?? "" }
 
     private func anunciar(_ t: String) { UIAccessibility.post(notification: .announcement, argument: t) }
 
@@ -222,7 +234,7 @@ final class Xiaomi: ObservableObject {
     }
 
     /// Guarda o aspirador depois de conferir que o token abre a conversa com ele.
-    func adicionar(ip: String, nome: String, tokenHex: String) async -> Bool {
+    func adicionar(ip: String, nome: String, tokenHex: String, modelo: String? = nil) async -> Bool {
         aviso = ""
         let limpo = tokenHex.filter { $0.isHexDigit }
         guard limpo.count == 32 else { aviso = "O token tem 32 caracteres, de 0 a 9 e de A a F."; return false }
@@ -243,7 +255,7 @@ final class Xiaomi: ObservableObject {
         }
         Cofre.gravar("xiaomi.\(ip)", limpo)
         aspiradores.removeAll { $0.ip == ip }
-        aspiradores.append(AspiradorXiaomi(ip: ip, nome: nome.isEmpty ? "Aspirador Xiaomi" : nome, protocolo: proto))
+        aspiradores.append(AspiradorXiaomi(ip: ip, nome: nome.isEmpty ? "Aspirador Xiaomi" : nome, protocolo: proto, modelo: modelo))
         salvar()
         anunciar("Aspirador adicionado.")
         return true
@@ -276,7 +288,7 @@ final class Xiaomi: ObservableObject {
                 var candidatos = a.ip.isEmpty ? [] : [a.ip]
                 candidatos += locais.map { $0.ip }.filter { !candidatos.contains($0) }
                 for ip in candidatos {
-                    if await adicionar(ip: ip, nome: a.nome, tokenHex: a.token) { adicionados += 1; break }
+                    if await adicionar(ip: ip, nome: a.nome, tokenHex: a.token, modelo: a.modelo) { adicionados += 1; break }
                 }
             }
             XiaomiNuvem.esquecerVerificacao()
@@ -313,23 +325,65 @@ final class Xiaomi: ObservableObject {
         UserDefaults.standard.removeObject(forKey: "xiaomi.conta")
     }
 
-    enum Acao { case iniciar, pausar, voltar, localizar }
+    enum Acao: CaseIterable { case iniciar, pausar, voltar, localizar }
+
+    static func rotulo(_ a: Acao) -> String { [Acao.iniciar: "Iniciar limpeza", .pausar: "Pausar", .voltar: "Voltar à base", .localizar: "Localizar"][a] ?? "" }
+
+    /// Envia a ação pelo protocolo do aspirador e devolve a resposta bruta.
+    @discardableResult
+    func enviarAcao(_ acao: Acao, em a: AspiradorXiaomi) async throws -> [String: Any] {
+        let t = token(a)
+        if a.protocolo == "legado" {
+            let metodo = [Acao.iniciar: "app_start", .pausar: "app_pause", .voltar: "app_charge", .localizar: "find_me"][acao] ?? ""
+            return try await Miio.chamar(ip: a.ip, tokenHex: t, metodo: metodo, parametros: [])
+        }
+        let ids: (Int, Int) = { switch acao { case .iniciar: return (2, 1); case .pausar: return (2, 2); case .voltar: return (3, 1); case .localizar: return (7, 1) } }()
+        return try await Miio.chamar(ip: a.ip, tokenHex: t, metodo: "action", parametros: ["did": "0", "siid": ids.0, "aiid": ids.1, "in": [Any]()])
+    }
+
+    /// Explica o que de fato aconteceu, sem culpar a rede quando o aspirador respondeu.
+    func descrever(_ erro: Error, _ a: AspiradorXiaomi) -> String {
+        switch erro {
+        case Miio.Falha.semResposta:
+            return "\(a.nome) não respondeu na rede Wi-Fi. Ele pode estar desligado, em outra rede ou ter mudado de endereço. Veja as informações técnicas do aspirador."
+        case Miio.Falha.tokenInvalido:
+            return "O aspirador respondeu, mas a chave de acesso (token) não abre mais a conversa. Isso acontece quando ele é pareado de novo no app da Xiaomi. Conecte a conta Xiaomi de novo para buscar a chave nova."
+        case Miio.Falha.resposta(let m):
+            return "O aspirador respondeu, mas recusou o comando (\(m)). Este modelo pode usar outros comandos; veja as informações técnicas do aspirador."
+        default:
+            return "Não foi possível falar com \(a.nome). Veja as informações técnicas do aspirador."
+        }
+    }
+
+    /// Procura de novo na rede o aspirador que mudou de endereço: o aparelho que abre a conversa com o mesmo token é ele.
+    func redescobrir(_ a: AspiradorXiaomi) async -> AspiradorXiaomi? {
+        let t = token(a)
+        for achado in await Miio.procurar() where achado.ip != a.ip {
+            if (try? await Miio.chamar(ip: achado.ip, tokenHex: t, metodo: "miIO.info", parametros: [])) != nil {
+                var novo = a; novo.ip = achado.ip
+                Cofre.gravar("xiaomi.\(novo.ip)", t); Cofre.apagar("xiaomi.\(a.ip)")
+                if let i = aspiradores.firstIndex(where: { $0.ip == a.ip }) { aspiradores[i] = novo }
+                if let ap = Apelidos.shared.mapa["xiaomi-" + a.ip] { Apelidos.shared.definir("xiaomi-" + novo.ip, ap); Apelidos.shared.definir("xiaomi-" + a.ip, "") }
+                estado[a.ip] = nil
+                salvar()
+                return novo
+            }
+        }
+        return nil
+    }
 
     func executar(_ acao: Acao, em a: AspiradorXiaomi) async {
-        let t = token(a)
+        let dito = [Acao.iniciar: "Iniciando a limpeza.", .pausar: "Pausado.", .voltar: "Voltando à base.", .localizar: "Localizando."][acao] ?? ""
         do {
-            if a.protocolo == "legado" {
-                let metodo = [Acao.iniciar: "app_start", .pausar: "app_pause", .voltar: "app_charge", .localizar: "find_me"][acao] ?? ""
-                _ = try await Miio.chamar(ip: a.ip, tokenHex: t, metodo: metodo, parametros: [])
-            } else {
-                let ids: (Int, Int) = { switch acao { case .iniciar: return (2, 1); case .pausar: return (2, 2); case .voltar: return (3, 1); case .localizar: return (7, 1) } }()
-                _ = try await Miio.chamar(ip: a.ip, tokenHex: t, metodo: "action", parametros: ["did": "0", "siid": ids.0, "aiid": ids.1, "in": [Any]()])
-            }
-            let dito = [Acao.iniciar: "Iniciando a limpeza.", .pausar: "Pausado.", .voltar: "Voltando à base.", .localizar: "Localizando."][acao] ?? ""
-            aviso = ""
-            anunciar(dito)
+            try await enviarAcao(acao, em: a)
+            aviso = ""; anunciar(dito)
+        } catch Miio.Falha.semResposta {
+            if let novo = await redescobrir(a) {
+                do { try await enviarAcao(acao, em: novo); aviso = ""; anunciar("O endereço do aspirador mudou e foi atualizado. " + dito) }
+                catch { aviso = descrever(error, novo); anunciar(aviso) }
+            } else { aviso = descrever(Miio.Falha.semResposta, a); anunciar(aviso) }
         } catch {
-            aviso = "Não foi possível falar com \(a.nome). Confira se ele está ligado e na mesma rede Wi-Fi."
+            aviso = descrever(error, a)
             anunciar(aviso)
         }
     }

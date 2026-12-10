@@ -19,6 +19,7 @@ struct SecaoDeAspiradoresXiaomi: View {
                     Button("Pausar") { Task { await xiaomi.executar(.pausar, em: a) } }.botaoStudio(.secundario).listRowBackground(Color.clear)
                     Button("Voltar à base") { Task { await xiaomi.executar(.voltar, em: a) } }.botaoStudio(.secundario).listRowBackground(Color.clear)
                     Button("Localizar") { Task { await xiaomi.executar(.localizar, em: a) } }.botaoStudio(.secundario).listRowBackground(Color.clear)
+                    NavigationLink("Informações técnicas") { InformacoesTecnicasXiaomiView(aspirador: a) }
                     BotaoRenomear(id: "xiaomi-" + a.ip, original: a.nome)
                     Button("Remover aspirador", role: .destructive) { removendo = a }.botaoStudio(.secundario).listRowBackground(Color.clear)
                 }
@@ -35,7 +36,9 @@ struct SecaoDeAspiradoresXiaomi: View {
 /// Procura o aspirador na rede e pede o nome e o token.
 struct AdicionarAspiradorXiaomiView: View {
     @EnvironmentObject var xiaomi: Xiaomi
-    @Environment(\.dismiss) private var voltar
+    @Environment(\.dismiss) private var voltarUm
+    @Environment(\.fecharAdicao) private var fechar
+    private func voltar() { if let f = fechar { f() } else { voltarUm() } }
     @State private var ip = ""
     @State private var nome = ""
     @State private var token = ""
@@ -179,7 +182,9 @@ struct VerificacaoXiaomiWeb: UIViewRepresentable {
 /// Entrada na conta Xiaomi: busca e guarda o token dos aspiradores sem mostrá-lo.
 struct ContaXiaomiView: View {
     @EnvironmentObject var xiaomi: Xiaomi
-    @Environment(\.dismiss) private var voltar
+    @Environment(\.dismiss) private var voltarUm
+    @Environment(\.fecharAdicao) private var fechar
+    private func voltar() { if let f = fechar { f() } else { voltarUm() } }
     @State private var usuario = ""
     @State private var senha = ""
     @State private var verificando = false
@@ -217,7 +222,7 @@ struct ContaXiaomiView: View {
                 .botaoStudio(.principal).disabled(xiaomi.entrando || usuario.isEmpty || senha.isEmpty)
                 .listRowBackground(Color.clear)
             }.grupoStudio()
-            Section("Diagnóstico da entrada") {
+            Section("Informações técnicas da entrada") {
                 Button(copiado ? "Copiado" : "Copiar registro") {
                     registro = DiagnosticoXiaomi.texto
                     UIPasteboard.general.string = registro

@@ -3,7 +3,9 @@ import SwiftUI
 /// Adicionar a TV: procura na rede, ou lê o endereço da tela pela câmera.
 struct AdicionarTVView: View {
     @EnvironmentObject var tv: Televisao
-    @Environment(\.dismiss) private var voltar
+    @Environment(\.dismiss) private var voltarUm
+    @Environment(\.fecharAdicao) private var fechar
+    private func voltar() { if let f = fechar { f() } else { voltarUm() } }
     @State private var endereco = ""
 
     var body: some View {
