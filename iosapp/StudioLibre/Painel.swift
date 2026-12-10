@@ -21,7 +21,7 @@ enum Painel {
     typealias Secao = (chave: String, titulo: String)
     /// Abas e subabas, na mesma ordem do painel web (a chave é a da API do painel). Subabas ficam no topo de cada aba.
     static let resumo: [Secao] = [("hoje", "Hoje"), ("semana", "Semana"), ("tendencias", "Tendências")]
-    static let medidas: [Secao] = [("sono", "Sono"), ("recuperacao", "Recuperação"), ("atividade", "Atividade"), ("treinos", "Treinos"), ("coracao", "Coração")]
+    static let medidas: [Secao] = [("sono", "Sono"), ("recuperacao", "Recuperação"), ("atividade", "Atividade"), ("treinos", "Treinos"), ("coracao", "Coração"), ("registro", "Registro")]
     static let prontuario: [Secao] = [("exames", "Exames"), ("consultas", "Consultas"), ("receitas", "Receitas")]
 
     /// Entrada com a mesma senha e o mesmo código de seis dígitos do painel web. O servidor devolve um token de app, guardado no Keychain.

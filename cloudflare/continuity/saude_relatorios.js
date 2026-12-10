@@ -419,6 +419,7 @@ export const RELATORIOS = {
   recuperacao: ["Recuperação", (L, d) => relatorioRecuperacao(L, Math.max(d, 30))],
   coracao: ["Coração", (L, d) => relatorioFc(L, d)],
   treinos: ["Treinos", (L, d) => relatorioTreinos(L, d)],
+  registro: ["Registro diário", (L, d) => relatorioEventos(L, d)],
 };
 export async function relatorio(db, pessoa, chave, dias = 30, agora = new Date()) {
   const rel = RELATORIOS[chave];

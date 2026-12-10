@@ -139,5 +139,14 @@
       "A permissão dos medicamentos passa a ter um botão próprio em Ajustes, Coleta, e deixa de abrir sozinha junto com as demais, o que podia travar o pedido de permissões."
     ],
     "tipo": "correcao"
+  },
+  {
+    "id": 15,
+    "data": "2026-12-09",
+    "titulo": "Registro diário no app",
+    "itens": [
+      "Em Medidas, a nova seção Registro mostra os sintomas, o estado de ânimo e os medicamentos coletados do app Saúde."
+    ],
+    "tipo": "recurso"
   }
 ]
