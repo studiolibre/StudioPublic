@@ -54,5 +54,16 @@
       "Sugestões em tela própria, Ajustes dentro do menu Conta e avisos se a coleta falhar ou parar."
     ],
     "tipo": "recurso"
+  },
+  {
+    "id": 6,
+    "titulo": "Sugestões, metas, lembretes e primeiros passos",
+    "itens": [
+      "Cada sugestão ganha tela de detalhes com o porquê, a base, as datas e a opção Já marquei.",
+      "Metas diárias em Hábitos, que passam a valer no lugar do limite padrão.",
+      "Lembretes de remédio e de humor no aparelho, com Tomei e Adiar, funcionando sem internet.",
+      "Primeira abertura em dois passos: permissões de saúde e perfil."
+    ],
+    "tipo": "recurso"
   }
 ]

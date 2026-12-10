@@ -10,6 +10,10 @@ Registro dos recursos do StudioLibre, do mais recente ao mais antigo. Cada recur
 - Informações técnicas ganha a leitura do mapa guardado no aspirador e perde os botões de teste de comandos.
 - O reforço de sucção em tapetes é exibido como informação quando o aspirador não guarda a mudança.
 
+## 2026-12-10 - Studio Health Android: sugestões, metas e lembretes
+- Tela de detalhes das sugestões, metas diárias, lembretes locais de remédio e humor e primeiros passos em dois passos.
+- Kotlin 2.3 e redação dos resumos pela IA do aparelho, onde ele oferece.
+
 ## 2026-12-10 - Studio Health Android: abas, gráficos e documentos
 - Abas Resumo, Medidas, Acompanhamento e Prontuário, gráficos por medida, exames, documentos e Ajustes.
 - Aviso quando a coleta falha ou para.
