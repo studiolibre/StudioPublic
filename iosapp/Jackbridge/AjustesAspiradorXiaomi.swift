@@ -458,10 +458,15 @@ struct SeletorDeAjuste: View {
     var body: some View {
         let atual = c.valores[aj.chave]
         let todas = aj.opcoes + aj.extras.filter { $0.0 == atual }
+        if aj.id == "tapete" {
+            // O aspirador aceita a gravação (código 0) mas nunca guarda o valor: não oferece a troca.
+            Text("\(aj.titulo): \(todas.first { $0.0 == atual }?.1 ?? "sem informação"). Este aspirador não aceita a mudança pela rede local; altere no app da Xiaomi.").foregroundColor(Cor.texto)
+        } else {
         Picker(aj.titulo, selection: Binding(get: { atual ?? -1 }, set: { novo in Task { await c.definir(aj, novo) } })) {
             if let a = atual, !todas.contains(where: { $0.0 == a }) { Text("Valor \(a)").tag(a) }
             ForEach(todas, id: \.0) { Text($0.1).tag($0.0) }
         }.pickerStyle(.menu).foregroundColor(Cor.texto)
+        }
     }
 }
 

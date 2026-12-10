@@ -610,5 +610,15 @@
       "Ao gravar uma preferência, o app confere o aspirador uma segunda vez alguns segundos depois, e o histórico registra as duas leituras."
     ],
     "tipo": "correcao"
+  },
+  {
+    "id": 65,
+    "data": "2026-12-10",
+    "titulo": "Aspirador: leitura do mapa e reforço em tapetes informado",
+    "itens": [
+      "Informações técnicas ganha Explorar o mapa, uma leitura que mostra o que o aspirador informa do mapa guardado; os botões de teste de comandos saíram.",
+      "O reforço de sucção em tapetes passa a ser mostrado só como informação, porque este aspirador não guarda a mudança pela rede local."
+    ],
+    "tipo": "correcao"
   }
 ]

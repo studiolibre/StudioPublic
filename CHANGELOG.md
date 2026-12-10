@@ -1,6 +1,10 @@
 # Novidades
 
-Registro dos recursos do StudioLibre, do mais recente ao mais antigo. Cada recurso novo ganha um bloco "## 2026-12-10 - Studio Health Android: banco local, alertas e cópia automática
+Registro dos recursos do StudioLibre, do mais recente ao mais antigo. Cada recurso novo ganha um bloco "## 2026-12-10 - Jackbridge: leitura do mapa do aspirador
+- Informações técnicas ganha a leitura do mapa guardado no aspirador e perde os botões de teste de comandos.
+- O reforço de sucção em tapetes é exibido como informação quando o aspirador não guarda a mudança.
+
+## 2026-12-10 - Studio Health Android: banco local, alertas e cópia automática
 
 - Banco SQLite no aparelho com o mesmo motor de cálculo do iPhone (QuickJS), relatórios locais e subaba Alertas.
 - Avisos diários de resumo e de sinal fora do normal, e coleta periódica em segundo plano.

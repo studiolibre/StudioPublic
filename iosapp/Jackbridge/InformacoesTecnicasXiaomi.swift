@@ -104,12 +104,24 @@ extension Xiaomi {
         return l
     }
 
-    /// Envia uma ação e conta exatamente o que o aspirador respondeu.
-    func testar(_ acao: Acao, em a: AspiradorXiaomi) async -> String {
-        do {
-            let r = try await enviarAcao(acao, em: a)
-            return "\(Xiaomi.rotulo(acao)): o aspirador aceitou. Resposta: \(resumo(r["result"] ?? r))"
-        } catch { return "\(Xiaomi.rotulo(acao)): \(descrever(error, a))" }
+    /// Só leitura: pergunta ao aspirador o que ele informa do mapa guardado (lista de mapas, cômodos e trajeto), com espera longa.
+    func explorarMapa(_ a: AspiradorXiaomi) async -> [String] {
+        var l: [String] = []
+        let p = await lerPropriedades(a, [(10, 1), (10, 2), (10, 3), (10, 5), (10, 14), (10, 19)])
+        let nomes = [(10, 1, "lembrar estado"), (10, 2, "número do mapa atual"), (10, 3, "quantidade de mapas"), (10, 5, "trajeto atual"), (10, 14, "construção de mapa"), (10, 19, "mapa novo aguardando nome")]
+        for (s, i, n) in nomes { l.append("\(n): \(resumo(p["\(s).\(i)"]))") }
+        let mapa = (p["10.2"] as? NSNumber)?.intValue ?? 0
+        let pedidos: [(String, Int, [[String: Any]])] = [
+            ("lista de mapas", 1, []),
+            ("cômodos do mapa \(mapa)", 13, [["piid": 2, "value": mapa]]),
+            ("trajeto atual", 12, [["piid": 15, "value": 0], ["piid": 16, "value": 0]])]
+        for (nome, aiid, entradas) in pedidos {
+            do {
+                let r = try await executarAcaoMiot(a, siid: 10, aiid: aiid, entradas: entradas, segundos: 12)
+                l.append("\(nome) (ação 10.\(aiid)): \(resumo(r["result"] ?? r))")
+            } catch { l.append("\(nome) (ação 10.\(aiid)): \(error)") }
+        }
+        return l
     }
 }
 
@@ -117,7 +129,8 @@ struct InformacoesTecnicasXiaomiView: View {
     @EnvironmentObject var xiaomi: Xiaomi
     let aspirador: AspiradorXiaomi
     @State private var linhas: [String] = []
-    @State private var testes: [String] = []
+    @State private var mapaLinhas: [String] = []
+    @State private var lendoMapa = false
     @State private var lendo = false
     @State private var copiado = false
     @State private var copiouHistorico = false
@@ -133,18 +146,17 @@ struct InformacoesTecnicasXiaomiView: View {
                 }.botaoStudio(.principal).disabled(lendo).listRowBackground(Color.clear)
                 if !linhas.isEmpty {
                     Button(copiado ? "Copiado" : "Copiar informações") {
-                        UIPasteboard.general.string = (linhas + [""] + testes).joined(separator: "\n"); copiado = true
+                        UIPasteboard.general.string = (linhas + [""] + mapaLinhas).joined(separator: "\n"); copiado = true
                     }.botaoStudio(.secundario).listRowBackground(Color.clear)
                 }
             }
-            Section("Testar um comando") {
-                Text("Cada botão envia o comando de verdade e mostra a resposta do aspirador. Iniciar limpeza faz o aspirador começar a limpar.").foregroundColor(Cor.suave)
-                ForEach(Xiaomi.Acao.allCases, id: \.self) { acao in
-                    Button(Xiaomi.rotulo(acao)) {
-                        Task { let t = await xiaomi.testar(acao, em: aspirador); testes.append(t); UIAccessibility.post(notification: .announcement, argument: t) }
-                    }.botaoStudio(.secundario).listRowBackground(Color.clear)
-                }
-                ForEach(Array(testes.enumerated()), id: \.offset) { _, t in Text(t).foregroundColor(Cor.texto) }
+            Section("Mapa guardado no aspirador") {
+                Text("Só leitura: pergunta ao aspirador a lista de mapas, os cômodos e o trajeto. Não move o aspirador nem altera o mapa; a resposta pode levar até meio minuto.").foregroundColor(Cor.suave)
+                Button(lendoMapa ? "Lendo o mapa" : "Explorar o mapa") {
+                    lendoMapa = true
+                    Task { mapaLinhas = await xiaomi.explorarMapa(aspirador); lendoMapa = false; UIAccessibility.post(notification: .announcement, argument: "Leitura do mapa concluída.") }
+                }.botaoStudio(.secundario).disabled(lendoMapa).listRowBackground(Color.clear)
+                ForEach(Array(mapaLinhas.enumerated()), id: \.offset) { _, l in Text(l).foregroundColor(Cor.texto) }
             }.grupoStudio()
             Section("Histórico de comandos") {
                 if historico.linhas.isEmpty {
