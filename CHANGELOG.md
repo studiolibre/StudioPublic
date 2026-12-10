@@ -16,6 +16,7 @@ Registro dos recursos do StudioLibre, do mais recente ao mais antigo. Cada recur
 
 ## 2026-12-10 - Studio Health Android: sugestões, metas e lembretes
 - Tela de detalhes das sugestões, metas diárias, lembretes locais de remédio e humor e primeiros passos em dois passos.
+- Leitura do ciclo menstrual pelo Health Connect (fluxo, sangramento fora do período, muco cervical e teste de ovulação).
 - Kotlin 2.3 e redação dos resumos pela IA do aparelho, onde ele oferece.
 
 ## 2026-12-10 - Studio Health Android: abas, gráficos e documentos
