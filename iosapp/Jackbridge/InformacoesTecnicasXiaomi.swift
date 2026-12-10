@@ -25,6 +25,10 @@ extension Xiaomi {
         for _ in 0..<2 where contato == nil { try? await Task.sleep(nanoseconds: 1_000_000_000); contato = await Miio.cumprimentar(ip: a.ip) }
         var achadosNaRede: [String] = []
         if contato == nil { achadosNaRede = await Miio.procurar().map { $0.ip } }
+        if contato == nil && !achadosNaRede.contains(a.ip), let novo = await redescobrir(a) {
+            l.append("O aspirador mudou de endereço: de \(a.ip) para \(novo.ip). O Jackbridge atualizou o endereço sozinho. Rode a verificação de novo.")
+            return l
+        }
         if contato == nil && !achadosNaRede.contains(a.ip) {
             l.append("Sem resposta no endereço \(a.ip) depois de 3 tentativas. O aspirador não está acessível por este endereço: desligado, em outra rede, ou com endereço novo.")
             l.append("Procura na rede Wi-Fi atual: \(achadosNaRede.isEmpty ? "nenhum aparelho Xiaomi respondeu. Confira se o iPhone está no mesmo Wi-Fi e se o acesso à rede local está permitido para o Jackbridge" : "aparelhos Xiaomi em " + achadosNaRede.joined(separator: ", "))")

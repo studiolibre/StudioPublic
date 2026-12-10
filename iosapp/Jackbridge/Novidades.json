@@ -504,5 +504,14 @@
       "A verificação técnica tenta o contato três vezes antes de dizer que o aspirador não respondeu."
     ],
     "tipo": "correcao"
+  },
+  {
+    "id": 55,
+    "data": "2026-12-10",
+    "titulo": "Aspirador: endereço novo encontrado sozinho",
+    "itens": [
+      "Se o aspirador mudar de endereço na rede, o app o procura de novo e atualiza sozinho, também com a tela do aspirador aberta, sem a pessoa precisar fazer nada."
+    ],
+    "tipo": "correcao"
   }
 ]

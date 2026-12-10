@@ -140,6 +140,7 @@ final class ControleDoAspirador: ObservableObject {
     @Published var escolhidos: Set<Int> = []
     @Published var buscandoComodos = true
     @Published var resultado = ""
+    private var falhasSeguidas = 0
 
     init(_ a: AspiradorXiaomi, _ x: Xiaomi) { aspirador = a; xiaomi = x }
 
@@ -175,6 +176,13 @@ final class ControleDoAspirador: ObservableObject {
             ids += Xiaomi.pecasDoAspirador.map { ($0.siid, $0.piidVida) }
         }
         let lidos = await xiaomi.lerPropriedades(aspirador, ids)
+        if lidos.isEmpty {
+            // Sem resposta: o endereço pode ter mudado. Procura o aspirador de novo na rede (na 2ª falha seguida e depois a cada 4ª) e troca o endereço sozinho.
+            falhasSeguidas += 1
+            if falhasSeguidas == 2 || (falhasSeguidas > 2 && falhasSeguidas % 4 == 0) { _ = await xiaomi.redescobrir(aspirador) }
+            return
+        }
+        falhasSeguidas = 0
         for (k, v) in lidos { if !(v is String), let n = (v as? NSNumber)?.intValue { valores[k] = n } }
         if let t = lidos["14.2"] as? String { voz = t }
         carregou = true

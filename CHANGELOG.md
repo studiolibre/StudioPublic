@@ -6,6 +6,7 @@ Registro dos recursos do StudioLibre, do mais recente ao mais antigo. Cada recur
 - Modo, sucção, vazão de água e onde limpar na tela principal; botões de pausar, continuar e voltar à base só quando o estado pede.
 - Mapear a casa oferecido na própria tela quando não há mapa; demais ajustes em Mais ajustes.
 - Apagar mapas só aparece quando há mapa e confere o resultado; a verificação técnica tenta o contato três vezes.
+- O endereço do aspirador é reencontrado sozinho também com a tela aberta e na verificação técnica.
 - Novidades: a versão mostrada em cada entrada respeita o piso de versão.
 
 ## 2026-12-10 - Jackbridge: tela completa do aspirador Xiaomi
