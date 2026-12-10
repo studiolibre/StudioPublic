@@ -130,5 +130,14 @@
       "Corrigido o fechamento inesperado do app ao abrir Ajustes, causado pela leitura de medicamentos."
     ],
     "tipo": "correcao"
+  },
+  {
+    "id": 14,
+    "data": "2026-12-09",
+    "titulo": "Permissão dos medicamentos",
+    "itens": [
+      "A permissão dos medicamentos passa a ter um botão próprio em Ajustes, Coleta, e deixa de abrir sozinha junto com as demais, o que podia travar o pedido de permissões."
+    ],
+    "tipo": "correcao"
   }
 ]

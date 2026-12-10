@@ -72,6 +72,14 @@ struct DadosView: View {
                         }
                     }
                 }.botaoStudio(.secundario)
+                if #available(iOS 26.0, *) {
+                    Button("Permitir leitura dos medicamentos") {
+                        Task {
+                            do { try await Saude.compartilhado.pedirPermissaoMedicamentos(); aviso = nil }
+                            catch { aviso = (error as? LocalizedError)?.errorDescription ?? error.localizedDescription }
+                        }
+                    }.botaoStudio(.secundario)
+                }
                 Toggle("Coletar automaticamente em segundo plano", isOn: Binding(
                     get: { estado.envioAutomatico },
                     set: { ligar in

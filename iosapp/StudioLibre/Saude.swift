@@ -86,10 +86,13 @@ final class Saude {
     func pedirPermissao() async throws {
         guard disponivel else { throw ErroStudio.semSaude }
         try await loja.requestAuthorization(toShare: [], read: tiposLeitura)
-        if #available(iOS 26.0, *) {
-            // Medicamentos: o app Saúde pede a permissão medicamento por medicamento.
-            try? await loja.requestPerObjectReadAuthorization(for: HKObjectType.userAnnotatedMedicationType(), predicate: nil)
-        }
+    }
+
+    /// Medicamentos (iOS 26): o app Saúde mostra a lista e a pessoa escolhe quais o Studio Health pode ler. Só roda por pedido explícito, nunca junto do pedido comum.
+    @available(iOS 26.0, *)
+    func pedirPermissaoMedicamentos() async throws {
+        guard disponivel else { throw ErroStudio.semSaude }
+        try await loja.requestPerObjectReadAuthorization(for: HKObjectType.userAnnotatedMedicationType(), predicate: nil)
     }
 
     // MARK: Segundo plano
