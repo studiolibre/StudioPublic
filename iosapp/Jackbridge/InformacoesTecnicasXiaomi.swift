@@ -11,12 +11,6 @@ extension Xiaomi {
         return "\(v)"
     }
 
-    private func baixar(_ endereco: String) async -> Data? {
-        guard let u = URL(string: endereco) else { return nil }
-        var req = URLRequest(url: u); req.timeoutInterval = 20
-        return try? await URLSession.shared.data(for: req).0
-    }
-
     /// Passo a passo da conversa com o aspirador e o que ele informa. Nada aqui altera o aparelho.
     func informacoesTecnicas(_ a: AspiradorXiaomi) async -> [String] {
         var l: [String] = []
@@ -74,30 +68,18 @@ extension Xiaomi {
         l.append("4. Resumo")
         l.append(legadoAceito ? "Este modelo aceita os comandos legados (app_start, app_pause, app_charge, find_me)." : "Este modelo não aceitou o formato legado; os comandos precisam seguir a descrição miot abaixo.")
         l.append("")
-        l.append("5. Recursos do modelo (descrição pública miot)")
-        guard !modelo.isEmpty else { l.append("Modelo desconhecido; não foi possível buscar a descrição de recursos."); return l }
-        guard let lista = await baixar("https://miot-spec.org/miot-spec-v2/instances?status=released"),
-              let obj = try? JSONSerialization.jsonObject(with: lista) as? [String: Any],
-              let instancias = obj["instances"] as? [[String: Any]] else { l.append("Não foi possível consultar o catálogo de recursos (sem internet ou serviço fora do ar)."); return l }
-        let candidatas = instancias.filter { ($0["model"] as? String) == modelo }
-        guard let escolhida = candidatas.max(by: { (($0["version"] as? Int) ?? 0) < (($1["version"] as? Int) ?? 0) }), let urn = escolhida["type"] as? String,
-              let ficha = await baixar("https://miot-spec.org/miot-spec-v2/instance?type=" + (urn.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) ?? urn)),
-              let spec = try? JSONSerialization.jsonObject(with: ficha) as? [String: Any],
-              let servicos = spec["services"] as? [[String: Any]] else {
-            l.append("O catálogo público não traz a descrição do modelo \(modelo).")
-            return l
-        }
-        l.append("Modelo \(modelo), \(spec["description"] as? String ?? "sem descrição").")
-        for s in servicos {
-            l.append("Serviço \(s["iid"] ?? "?"): \(s["description"] as? String ?? s["type"] as? String ?? "")")
-            for p in (s["properties"] as? [[String: Any]]) ?? [] {
-                let acesso = ((p["access"] as? [String]) ?? []).map { ["read": "leitura", "write": "escrita", "notify": "aviso"][$0] ?? $0 }.joined(separator: ", ")
-                l.append("  Propriedade \(p["iid"] ?? "?"): \(p["description"] as? String ?? ""), \(acesso)")
-            }
-            for ac in (s["actions"] as? [[String: Any]]) ?? [] {
-                l.append("  Ação \(ac["iid"] ?? "?"): \(ac["description"] as? String ?? "")")
+        l.append("5. Recursos miot encontrados no aparelho (varredura local, sem consultar a internet)")
+        if modelo.isEmpty == false { l.append("Modelo: \(modelo)") }
+        var achou = 0
+        for siid in 1...9 {
+            let pedidos: [[String: Any]] = (1...12).map { ["did": "0", "siid": siid, "piid": $0] }
+            guard let r = try? await Miio.chamar(ip: a.ip, tokenHex: t, metodo: "get_properties", parametros: pedidos), let itens = r["result"] as? [[String: Any]] else { continue }
+            for i in itens where (i["code"] as? Int) == 0 {
+                achou += 1
+                l.append("  Serviço \(siid), propriedade \(i["piid"] ?? "?"): valor \(resumo(i["value"]))")
             }
         }
+        l.append(achou == 0 ? "Nenhuma propriedade miot respondeu. Este modelo usa os comandos legados listados acima." : "\(achou) propriedades de leitura responderam. Elas mostram o que dá para ler e, em muitos casos, controlar: estado, bateria, modo de sucção, água, filtros e escovas.")
         return l
     }
 

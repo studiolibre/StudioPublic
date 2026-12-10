@@ -4,6 +4,7 @@ Registro dos recursos do StudioLibre, do mais recente ao mais antigo. Cada recur
 
 ## 2026-12-09
 
+- Studio Jackbridge (iPhone): lâmpadas Tuya passam a ser controladas pela rede Wi-Fi da casa quando a nuvem cai, com histórico de conexão em Informações técnicas; a tela de adicionar se fecha ao concluir; aspiradores Xiaomi ganham informações técnicas com verificação do aparelho e teste de cada comando, e a procura automática do aspirador quando o endereço muda. Os testes de modos das lâmpadas saíram do app.
 - Studio Health (iPhone e web): Medicamentos passa a mostrar cada remédio uma só vez, juntando a receita do Prontuário, o que foi marcado e as doses do app Saúde; novo botão Adicionar para medicamento, suplemento ou procedimento, com nome, dose e frequência. No iPhone, as sugestões de acompanhamento saem da subaba e ficam num botão abaixo do título, em todas as abas.
 - Studio Health (iPhone e web): nova subaba Medicamentos em Acompanhamento, que cruza as receitas do Prontuário com os remédios marcados e as doses coletadas do app Saúde, e reúne o registro de hoje; nova subaba Oxigênio em Medidas (Treinos passa a fazer parte de Atividade); nova subaba Atestados em Prontuário (encaminhamentos, atestados e laudos); os sintomas e o ânimo coletados aparecem em Hábitos. O estado das doses é escrito por extenso, como "sem registro".
 - Studio Health (iPhone): a permissão de leitura dos medicamentos passa a ter um botão próprio em Ajustes, Coleta, e deixa de abrir junto com as demais, o que podia travar o pedido de permissões.
