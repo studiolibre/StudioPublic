@@ -2,6 +2,10 @@
 
 Registro dos recursos do StudioLibre, do mais recente ao mais antigo. Cada recurso novo ganha um bloco "## AAAA-MM-DD - título" com itens iniciados por hífen, acima dos anteriores. As páginas do site são geradas deste arquivo.
 
+## 2026-12-10 - Jackbridge: mapeamento do aspirador sem limpeza geral e histórico de comandos
+- Mapear a casa pede o mapa ao aspirador sem enviar o comando de iniciar limpeza e confere se ele começou a mapear.
+- Informações técnicas ganha o histórico de comandos: botão tocado, comando enviado, resposta e estado real do aspirador, com copiar e apagar.
+
 ## 2026-12-10 - Studio Health: resumo e alertas calculados no aparelho
 - Os relatórios são lidos primeiro do banco do aparelho; o servidor só entra quando falta dado local.
 - O resumo do dia e o alerta de sinal fora do normal são avisados pelo aparelho, entre 7h e 21h, uma vez por dia cada.

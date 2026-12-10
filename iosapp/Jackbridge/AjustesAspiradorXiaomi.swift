@@ -17,6 +17,29 @@ struct ComodoXiaomi: Identifiable, Hashable {
     let nome: String
 }
 
+/// Histórico dos botões tocados, dos comandos enviados, das respostas do aspirador e do estado real lido depois; fica guardado no iPhone.
+@MainActor
+final class HistoricoXiaomi: ObservableObject {
+    static let shared = HistoricoXiaomi()
+    @Published private(set) var linhas: [String]
+    private let chave = "jackbridge.historicoAspirador"
+    private init() { linhas = UserDefaults.standard.stringArray(forKey: chave) ?? [] }
+    func registrar(_ texto: String) {
+        let f = DateFormatter(); f.dateFormat = "dd/MM HH:mm:ss"
+        linhas.append("\(f.string(from: Date())) \(texto)")
+        if linhas.count > 400 { linhas.removeFirst(linhas.count - 400) }
+        UserDefaults.standard.set(linhas, forKey: chave)
+    }
+    func apagar() { linhas = []; UserDefaults.standard.removeObject(forKey: chave) }
+    /// Texto curto de um valor de resposta, para caber numa linha do histórico.
+    static func compacto(_ v: Any?) -> String {
+        guard let v = v else { return "sem conteúdo" }
+        let t: String
+        if JSONSerialization.isValidJSONObject(v), let d = try? JSONSerialization.data(withJSONObject: v), let s = String(data: d, encoding: .utf8) { t = s } else { t = "\(v)" }
+        return t.count > 220 ? String(t.prefix(220)) + "…" : t
+    }
+}
+
 extension Xiaomi {
     /// Valores conforme a descrição pública do modelo (Xiaomi Robot Vacuum S20).
     static let ajustesDeLimpeza: [OpcaoDeAjuste] = [
@@ -58,14 +81,18 @@ extension Xiaomi {
         do {
             let r = try await Miio.chamar(ip: a.ip, tokenHex: token(a), metodo: "set_properties",
                                           parametros: [["did": "0", "siid": siid, "piid": piid, "value": valor]])
+            HistoricoXiaomi.shared.registrar("Comando: gravar \(siid).\(piid) = \(valor). Resposta: \(HistoricoXiaomi.compacto(r["result"]))")
             if let itens = r["result"] as? [[String: Any]], let c = itens.first?["code"] as? Int, c != 0 { throw Miio.Falha.resposta("código \(c)") }
             return true
-        } catch { aviso = descrever(error, a); UIAccessibility.post(notification: .announcement, argument: aviso); return false }
+        } catch { HistoricoXiaomi.shared.registrar("Comando: gravar \(siid).\(piid) falhou: \(error)"); aviso = descrever(error, a); UIAccessibility.post(notification: .announcement, argument: aviso); return false }
     }
 
     /// Envia uma ação miot com entradas "piid → valor" e devolve a resposta; lança se o aparelho recusar.
     func executarAcaoMiot(_ a: AspiradorXiaomi, siid: Int, aiid: Int, entradas: [[String: Any]]) async throws -> [String: Any] {
-        let r = try await Miio.chamar(ip: a.ip, tokenHex: token(a), metodo: "action", parametros: ["did": "0", "siid": siid, "aiid": aiid, "in": entradas])
+        let r: [String: Any]
+        do { r = try await Miio.chamar(ip: a.ip, tokenHex: token(a), metodo: "action", parametros: ["did": "0", "siid": siid, "aiid": aiid, "in": entradas]) }
+        catch { HistoricoXiaomi.shared.registrar("Comando: ação \(siid).\(aiid) entradas \(HistoricoXiaomi.compacto(entradas)) falhou: \(error)"); throw error }
+        HistoricoXiaomi.shared.registrar("Comando: ação \(siid).\(aiid) entradas \(HistoricoXiaomi.compacto(entradas)). Resposta: \(HistoricoXiaomi.compacto(r["result"]))")
         if let res = r["result"] as? [String: Any], let c = res["code"] as? Int, c != 0 { throw Miio.Falha.resposta("código \(c)") }
         return r
     }
@@ -91,12 +118,10 @@ extension Xiaomi {
         }
     }
 
-    /// Pede um mapa novo (ele passa a valer na próxima limpeza completa) e inicia a limpeza para o aspirador percorrer a casa.
+    /// Pede ao aspirador que construa um mapa novo. Não envia o comando de iniciar limpeza: ele cancela o modo de mapeamento.
     func mapear(_ a: AspiradorXiaomi) async -> Bool {
         do {
             _ = try await executarAcaoMiot(a, siid: 10, aiid: 11, entradas: [["piid": 14, "value": 1]])
-            _ = await gravar(a, siid: 2, piid: 8, valor: 6)   // tipo de limpeza "explorar e mapear"; se o modelo recusar, segue com a limpeza geral
-            try await enviarAcao(.iniciar, em: a)
             return true
         } catch { aviso = descrever(error, a); UIAccessibility.post(notification: .announcement, argument: aviso); return false }
     }
@@ -208,7 +233,7 @@ final class ControleDoAspirador: ObservableObject {
     }
 
     func atualizar(completo: Bool = false) async {
-        var ids: [(Int, Int)] = [(2, 1), (2, 2), (3, 1), (7, 22), (7, 23), (10, 14)]
+        var ids: [(Int, Int)] = [(2, 1), (2, 2), (3, 1), (7, 22), (7, 23), (10, 14), (2, 8)]
         if completo || !carregou {
             ids += [(4, 1), (4, 2), (10, 2), (10, 3), (7, 20), (7, 21), (12, 1), (12, 2), (12, 3), (12, 4), (12, 5)]
             ids += Xiaomi.ajustesDeLimpeza.map { ($0.siid, $0.piid) }
@@ -262,6 +287,7 @@ final class ControleDoAspirador: ObservableObject {
 
     /// Grava o ajuste e confere lendo de volta no aspirador; se ele aceitou mas não guardou, mostra o valor real em vez do escolhido.
     func definir(_ aj: OpcaoDeAjuste, _ novo: Int) async {
+        HistoricoXiaomi.shared.registrar("Botão: \(aj.titulo) para \(novo)")
         let antes = valores[aj.chave]
         valores[aj.chave] = novo
         let todas = aj.opcoes + aj.extras
@@ -282,6 +308,17 @@ final class ControleDoAspirador: ObservableObject {
     private func depoisDeAgir() async {
         try? await Task.sleep(nanoseconds: 2_500_000_000)
         await atualizar()
+        registrarEstado()
+    }
+
+    /// Anota no histórico o que o aspirador informa de fato neste momento.
+    func registrarEstado() {
+        let v = valores
+        HistoricoXiaomi.shared.registrar("Estado real: \(textoDoEstado); estado \(v["2.1"].map(String.init) ?? "?"), erro \(v["2.2"].map(String.init) ?? "?"), tipo de limpeza \(v["2.8"].map(String.init) ?? "?"), construção de mapa \(v["10.14"].map(String.init) ?? "?")")
+    }
+    func botao(_ nome: String) {
+        HistoricoXiaomi.shared.registrar("Botão: \(nome)")
+        registrarEstado()
     }
 
     /// Pausa (oper 2) ou início/retomada (oper 1) pelo serviço de limpeza por cômodos; sem cômodos vale a casa toda.
@@ -290,6 +327,7 @@ final class ControleDoAspirador: ObservableObject {
         let ok = (try? await xiaomi.executarAcaoMiot(aspirador, siid: 7, aiid: 3, entradas: [["piid": 24, "value": ""], ["piid": 25, "value": 0], ["piid": 26, "value": oper]])) != nil
         try? await Task.sleep(nanoseconds: 2_500_000_000)
         await atualizar()
+        registrarEstado()
         return ok
     }
 
@@ -297,6 +335,7 @@ final class ControleDoAspirador: ObservableObject {
     @Published var retomadaFalhou = false
 
     func iniciar() async {
+        botao(rotuloDeIniciar)
         let ids = comodos.map { $0.id }.filter { escolhidos.contains($0) }
         if interrompida, !retomadaFalhou, ids.isEmpty {
             // Retoma de onde parou, sem usar o comando de iniciar (que recomeça a limpeza geral).
@@ -316,12 +355,13 @@ final class ControleDoAspirador: ObservableObject {
     }
 
     func pausar() async {
+        botao("Pausar")
         let ok = await operar(2)
         if estado == 2 { aviso("Limpeza pausada. Use Continuar a limpeza para retomar.") }
         else if limpando { aviso(ok ? "O aspirador aceitou a pausa, mas continua limpando: \(textoDoEstado)." : "O aspirador recusou o comando de pausa e continua limpando.") }
         else { aviso("O aspirador não ficou em pausa: \(textoDoEstado).") }
     }
-    func voltar() async { await xiaomi.executar(.voltar, em: aspirador); await depoisDeAgir() }
+    func voltar() async { botao("Voltar à base"); await xiaomi.executar(.voltar, em: aspirador); await depoisDeAgir() }
     func localizar() async {
         await xiaomi.executar(.localizar, em: aspirador)
         // Desliga o alarme depois de alguns segundos para o sinal não ficar preso.
@@ -351,20 +391,24 @@ final class ControleDoAspirador: ObservableObject {
     }
 
     func mapear() async {
+        botao("Mapear a casa")
         guard await xiaomi.mapear(aspirador) else { await depoisDeAgir(); return }
-        try? await Task.sleep(nanoseconds: 3_000_000_000)
-        // A ação de iniciar pode ter trocado o tipo de limpeza para geral; pede o modo de exploração de novo depois de iniciar.
-        if (await xiaomi.lerPropriedades(aspirador, [(2, 8)])["2.8"] as? NSNumber)?.intValue != 6 { _ = await xiaomi.gravar(aspirador, siid: 2, piid: 8, valor: 6) }
-        try? await Task.sleep(nanoseconds: 2_000_000_000)
-        await atualizar()
-        // Só diz que está mapeando se o aspirador confirmar (estado Mapeando ou construção de mapa ativa).
-        mapeando = estado == 9 || valores["10.14"] == 1
+        try? await Task.sleep(nanoseconds: 4_000_000_000)
+        await atualizar(); registrarEstado()
+        func confirmado() -> Bool { estado == 9 || valores["10.14"] == 1 }
+        if !confirmado() {
+            // Segundo pedido de construção de mapa (versão II); sem iniciar limpeza.
+            _ = try? await xiaomi.executarAcaoMiot(aspirador, siid: 10, aiid: 17, entradas: [["piid": 14, "value": 1]])
+            try? await Task.sleep(nanoseconds: 4_000_000_000)
+            await atualizar(); registrarEstado()
+        }
+        mapeando = confirmado()
         if mapeando {
             aviso("Mapeamento iniciado e confirmado pelo aspirador. Quando ele voltar à base, os cômodos aparecem na escolha de onde limpar.")
         } else if limpando {
-            aviso("O aspirador iniciou uma limpeza da casa toda e não confirmou o modo de mapeamento. Se houver mapa novo, ele aparece quando o aspirador voltar à base.")
+            aviso("O aspirador está limpando, mas não confirmou o modo de mapeamento: \(textoDoEstado). Veja o histórico em Informações técnicas.")
         } else {
-            aviso("O aspirador aceitou o comando, mas não começou: \(textoDoEstado).")
+            aviso("O aspirador aceitou o pedido de mapa, mas não começou a mapear: \(textoDoEstado). Veja o histórico em Informações técnicas.")
         }
     }
     func apagarMapa() async {
@@ -378,7 +422,7 @@ final class ControleDoAspirador: ObservableObject {
         if ok { aviso("Cômodo renomeado para \(nome)."); await carregarComodos() }
         return ok
     }
-    func aviso(_ t: String) { resultado = t; UIAccessibility.post(notification: .announcement, argument: t) }
+    func aviso(_ t: String) { HistoricoXiaomi.shared.registrar("Aviso ao usuário: \(t)"); resultado = t; UIAccessibility.post(notification: .announcement, argument: t) }
 }
 
 /// Lista suspensa de um ajuste de limpeza.

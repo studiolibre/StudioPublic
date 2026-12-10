@@ -120,6 +120,9 @@ struct InformacoesTecnicasXiaomiView: View {
     @State private var testes: [String] = []
     @State private var lendo = false
     @State private var copiado = false
+    @State private var copiouHistorico = false
+    @State private var confirmandoApagar = false
+    @ObservedObject private var historico = HistoricoXiaomi.shared
 
     var body: some View {
         List {
@@ -143,6 +146,17 @@ struct InformacoesTecnicasXiaomiView: View {
                 }
                 ForEach(Array(testes.enumerated()), id: \.offset) { _, t in Text(t).foregroundColor(Cor.texto) }
             }.grupoStudio()
+            Section("Histórico de comandos") {
+                if historico.linhas.isEmpty {
+                    Text("Ainda não há registros. Cada botão tocado, comando enviado, resposta do aspirador e estado real lido depois aparece aqui, do mais recente ao mais antigo.").foregroundColor(Cor.suave)
+                } else {
+                    Button(copiouHistorico ? "Copiado" : "Copiar histórico") {
+                        UIPasteboard.general.string = historico.linhas.joined(separator: "\n"); copiouHistorico = true
+                    }.botaoStudio(.secundario).listRowBackground(Color.clear)
+                    Button("Apagar histórico", role: .destructive) { confirmandoApagar = true }.botaoStudio(.secundario).listRowBackground(Color.clear)
+                    ForEach(Array(historico.linhas.suffix(80).reversed().enumerated()), id: \.offset) { _, l in Text(l).foregroundColor(Cor.texto) }
+                }
+            }.grupoStudio()
             if !linhas.isEmpty {
                 Section("O que o aspirador informa") {
                     ForEach(Array(linhas.enumerated()), id: \.offset) { _, l in
@@ -150,6 +164,10 @@ struct InformacoesTecnicasXiaomiView: View {
                     }
                 }.grupoStudio()
             }
+        }
+        .confirmationDialog("Apagar o histórico de comandos? Os registros não podem ser recuperados.", isPresented: $confirmandoApagar, titleVisibility: .visible) {
+            Button("Apagar", role: .destructive) { historico.apagar(); copiouHistorico = false }
+            Button("Cancelar", role: .cancel) {}
         }
         .temaStudio()
         .navigationTitle("Informações técnicas")

@@ -570,5 +570,15 @@
       "Ao mapear, o app tenta de novo o modo de mapeamento depois de iniciar e só afirma que está mapeando se o aspirador confirmar."
     ],
     "tipo": "correcao"
+  },
+  {
+    "id": 61,
+    "data": "2026-12-10",
+    "titulo": "Aspirador: mapeamento sem limpeza geral e histórico de comandos",
+    "itens": [
+      "Ao mapear a casa, o app não envia mais o comando de iniciar limpeza, que cancelava o mapeamento; ele pede o mapa e confere se o aspirador começou a mapear.",
+      "Em Informações técnicas, o histórico de comandos mostra cada botão tocado, o comando enviado, a resposta do aspirador e o estado real lido depois, com opção de copiar e apagar."
+    ],
+    "tipo": "correcao"
   }
 ]

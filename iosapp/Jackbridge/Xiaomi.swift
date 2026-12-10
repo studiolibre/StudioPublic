@@ -347,7 +347,11 @@ final class Xiaomi: ObservableObject {
             return r
         }
         let ids: (Int, Int) = { switch acao { case .iniciar: return (2, 1); case .pausar: return (2, 2); case .voltar: return (3, 1); case .localizar: return (0, 0) } }()
-        return try await Miio.chamar(ip: a.ip, tokenHex: t, metodo: "action", parametros: ["did": "0", "siid": ids.0, "aiid": ids.1, "in": [Any]()])
+        do {
+            let r = try await Miio.chamar(ip: a.ip, tokenHex: t, metodo: "action", parametros: ["did": "0", "siid": ids.0, "aiid": ids.1, "in": [Any]()])
+            HistoricoXiaomi.shared.registrar("Comando: ação \(ids.0).\(ids.1) (\(Xiaomi.rotulo(acao))). Resposta: \(HistoricoXiaomi.compacto(r["result"]))")
+            return r
+        } catch { HistoricoXiaomi.shared.registrar("Comando: ação \(ids.0).\(ids.1) (\(Xiaomi.rotulo(acao))) falhou: \(error)"); throw error }
     }
 
     /// Explica o que de fato aconteceu, sem culpar a rede quando o aspirador respondeu.
