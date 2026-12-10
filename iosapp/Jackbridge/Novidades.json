@@ -410,5 +410,14 @@
       "Os testes de modos das lâmpadas saíram do app."
     ],
     "tipo": "recurso"
+  },
+  {
+    "id": 45,
+    "data": "2026-12-10",
+    "titulo": "Aspirador: aviso só depois de procurar na rede",
+    "itens": [
+      "Antes de avisar que um aspirador Xiaomi deixou de responder, o app o procura de novo na rede e atualiza o endereço se ele mudou."
+    ],
+    "tipo": "correcao"
   }
 ]

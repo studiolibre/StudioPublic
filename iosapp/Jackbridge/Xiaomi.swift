@@ -216,6 +216,8 @@ final class Xiaomi: ObservableObject {
                 _ = try await Miio.chamar(ip: a.ip, tokenHex: token(a), metodo: legado ? "get_status" : "get_properties",
                                           parametros: legado ? [] : [["did": "0", "siid": 2, "piid": 1]])
             } catch Miio.Falha.semResposta {
+                // Pode só ter mudado de endereço: procura de novo na rede antes de dar o aspirador como fora do ar.
+                if let novo = await redescobrir(a) { lista.append(Dispositivo(chave: "xiaomi-" + novo.ip, nome: novo.nome, local: "Aspirador Xiaomi", alcancavel: true)); continue }
                 responde = false
             } catch {
                 responde = true   // respondeu, ainda que com erro: está na rede
