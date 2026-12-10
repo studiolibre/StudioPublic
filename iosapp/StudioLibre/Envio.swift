@@ -47,7 +47,7 @@ enum Envio {
             if !avisosRelogio.isEmpty { conteudo["heartRateNotifications"] = avisosRelogio }
             // O banco do aparelho recebe a mesma coleta antes do envio: os relatórios locais funcionam com o servidor fora do ar.
             try? await BancoLocal.compartilhado.ingerir(["data": conteudo])
-            Task.detached(priority: .utility) { await BancoLocal.compartilhado.carregarHistorico(); await Avisos.avisosDoDia() }
+            Task.detached(priority: .utility) { await BancoLocal.compartilhado.carregarHistorico(); await Avisos.avisosDoDia(); await Copia.fazerSeDevida() }
             let corpo = try JSONSerialization.data(withJSONObject: ["data": conteudo])
             var pedido = URLRequest(url: url, timeoutInterval: 30)
             pedido.httpMethod = "POST"

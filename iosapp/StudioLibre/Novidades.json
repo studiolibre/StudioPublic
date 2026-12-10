@@ -180,5 +180,15 @@
       "O resumo do dia e o alerta de sinal fora do seu normal passam a ser avisados pelo próprio aparelho, entre 7h e 21h, uma vez por dia cada, mesmo sem o servidor."
     ],
     "tipo": "recurso"
+  },
+  {
+    "id": 19,
+    "data": "2026-12-10",
+    "titulo": "Cópia de segurança dos seus dados",
+    "itens": [
+      "Em Ajustes, Dados, você escolhe uma pasta do app Arquivos (iCloud Drive, Google Drive ou outra) e uma senha; o app guarda ali, uma vez por dia, uma cópia cifrada dos seus dados de saúde.",
+      "Também é possível restaurar a cópia neste ou em outro aparelho, com a mesma senha."
+    ],
+    "tipo": "recurso"
   }
 ]

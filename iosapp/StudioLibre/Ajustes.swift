@@ -89,6 +89,7 @@ struct DadosView: View {
                     .disabled(!estado.conectado || !estado.permissaoPedida)
             }.grupoStudio()
             SecaoPermissoes()
+            SecaoCopia()
             if let aviso = aviso { Section("Alerta") { Text(aviso).foregroundColor(Cor.erro) }.grupoStudio() }
             Section("Hoje neste aparelho") {
                 if linhas.isEmpty {

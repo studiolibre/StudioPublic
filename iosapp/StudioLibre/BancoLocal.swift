@@ -87,6 +87,44 @@ final class BancoLocal: @unchecked Sendable {
         }
     }
 
+    // MARK: cópia de segurança
+
+    /// Grava um retrato consistente do banco num arquivo SQLite (VACUUM INTO), para cifrar e guardar fora do aparelho.
+    func exportar(para url: URL) async throws {
+        try await withCheckedThrowingContinuation { (c: CheckedContinuation<Void, Error>) in
+            fila.async {
+                do {
+                    try self.abrirSePreciso()
+                    try? FileManager.default.removeItem(at: url)
+                    try self.executar("VACUUM INTO ?", [url.path])
+                    c.resume()
+                } catch { c.resume(throwing: error) }
+            }
+        }
+    }
+
+    /// Troca o banco do aparelho pelo de uma cópia (já decifrada). Confere que é um banco do Studio Health antes de trocar.
+    func restaurar(de url: URL) async throws {
+        try await withCheckedThrowingContinuation { (c: CheckedContinuation<Void, Error>) in
+            fila.async {
+                do {
+                    var teste: OpaquePointer?
+                    guard sqlite3_open_v2(url.path, &teste, SQLITE_OPEN_READONLY, nil) == SQLITE_OK, let t = teste else { sqlite3_close(teste); throw Erro.abrir("a cópia não abre") }
+                    var st: OpaquePointer?
+                    let ok = sqlite3_prepare_v2(t, "SELECT COUNT(*) FROM saude_diaria", -1, &st, nil) == SQLITE_OK
+                    sqlite3_finalize(st); sqlite3_close(t)
+                    guard ok else { throw Erro.abrir("a cópia não é do Studio Health") }
+                    if let atual = self.banco { sqlite3_close(atual); self.banco = nil }
+                    let base = try FileManager.default.url(for: .applicationSupportDirectory, in: .userDomainMask, appropriateFor: nil, create: true)
+                    for ext in ["", "-wal", "-shm"] { try? FileManager.default.removeItem(at: base.appendingPathComponent("saude.sqlite" + ext)) }
+                    try FileManager.default.copyItem(at: url, to: base.appendingPathComponent("saude.sqlite"))
+                    try self.abrirSePreciso()
+                    c.resume()
+                } catch { c.resume(throwing: error) }
+            }
+        }
+    }
+
     // MARK: motor
 
     private func rodar(_ acao: String, _ args: [Any]) async throws -> Any? {
