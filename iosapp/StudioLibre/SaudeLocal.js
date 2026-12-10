@@ -1351,6 +1351,11 @@ const __agora = (iso) => (iso ? new Date(iso) : new Date());
 const __acoes = {
   relatorio: (p, chave, dias, iso) => __r.responder(__db, p, chave, dias, __agora(iso)),
   resumo: (p, iso) => __a.montarResumo(new __r.Leitor(__db, p, __agora(iso))),
+  semana: async (p, iso) => {   // versão do aparelho: o que a semana mostra nos relatórios de leitura, sem o texto dos documentos
+    const L = new __r.Leitor(__db, p, __agora(iso));
+    const partes = [await __r.relatorioEstadoAtual(L), await __r.relatorioSono(L, 7), await __r.relatorioAtividade(L, 7), await __r.relatorioOxigenio(L, 7), await __r.relatorioRecuperacao(L, 30)];
+    return partes.map((t) => (t || "").trim()).filter(Boolean).join("\n\n");
+  },
   anomalias: (p, iso) => __a.relatorioAnomalias(new __r.Leitor(__db, p, __agora(iso))),
   achados: async (p, iso) => { const r = await __a.analisar(new __r.Leitor(__db, p, __agora(iso))); return { achados: r.achados.length, combos: r.combos.map((c) => c.chave) }; },
   ingerir: async (p, payload, iso) => { if (typeof payload === "string") payload = JSON.parse(payload); return { diaria: await __d.ingerir(__db, p, payload, __agora(iso)), hae: await __h.ingerir(__db, p, payload, __agora(iso)) }; },

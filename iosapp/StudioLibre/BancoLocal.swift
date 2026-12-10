@@ -49,10 +49,18 @@ final class BancoLocal: @unchecked Sendable {
 
     /// Relatório de leitura, com o mesmo texto do servidor. `nil` quando ainda não há dados locais suficientes.
     func relatorio(_ chave: String, dias: Int = 30) async throws -> RelatorioApp? {
-        guard let r = try await rodar("relatorio", [Self.pessoa, chave, dias, Self.agoraISO()]) as? [String: Any],
-              let titulo = r["titulo"] as? String, let texto = r["texto"] as? String else { return nil }
-        if texto.hasPrefix("Ainda não há dados suficientes") { return nil }
-        return RelatorioApp(titulo: titulo, texto: texto, gerado: r["gerado"] as? String)
+        if await totalDiario() == 0 { await carregarHistorico() }
+        let agora = Self.agoraISO()
+        switch chave {
+        case "alertas", "semana":
+            guard let texto = (try await rodar(chave == "alertas" ? "anomalias" : "semana", [Self.pessoa, agora])) as? String, !texto.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return nil }
+            return RelatorioApp(titulo: chave == "alertas" ? "Alertas" : "Semana", texto: texto, gerado: nil)
+        default:
+            guard let r = try await rodar("relatorio", [Self.pessoa, chave, dias, agora]) as? [String: Any],
+                  let titulo = r["titulo"] as? String, let texto = r["texto"] as? String else { return nil }
+            if texto.hasPrefix("Ainda não há dados suficientes") { return nil }
+            return RelatorioApp(titulo: titulo, texto: texto, gerado: r["gerado"] as? String)
+        }
     }
 
     /// Resumo do dia (o mesmo texto dos avisos do servidor), calculado no aparelho.

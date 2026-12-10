@@ -167,7 +167,7 @@
     "data": "2026-12-10",
     "titulo": "Relatórios também no aparelho",
     "itens": [
-      "O Studio Health passa a guardar os seus dados de saúde também no aparelho e, se o servidor não responder, mostra os relatórios calculados aqui, com o mesmo texto."
+      "O Studio Health guarda os seus dados de saúde também no aparelho e, se o servidor não responder, mostra no aparelho os relatórios (Hoje, Semana, Alertas, Sono e os demais) com os dados já coletados."
     ],
     "tipo": "recurso"
   }
