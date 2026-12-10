@@ -57,7 +57,7 @@ struct CartaoDoAspirador: View {
                             Button("Mapear a casa") { confirmandoMapa = true }.botaoStudio(.secundario).listRowBackground(Color.clear)
                         }
                     } else {
-                        Text("O aspirador não informou cômodos neste mapa. A limpeza é da casa toda.").foregroundColor(Cor.suave)
+                        Text("O aspirador não informou cômodos neste mapa. A limpeza é da casa toda. Para atualizar o mapa, apagar mapas ou mapear de novo, abra Mais ajustes.").foregroundColor(Cor.suave)
                     }
                 } else if !c.comodos.isEmpty {
                     NavigationLink { EscolherComodosView(c: c) } label: {

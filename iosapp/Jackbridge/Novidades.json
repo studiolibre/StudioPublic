@@ -590,5 +590,15 @@
       "O histórico passa a registrar também as mudanças de estado feitas por fora, como as do app da Xiaomi ou dos botões do aspirador."
     ],
     "tipo": "correcao"
+  },
+  {
+    "id": 63,
+    "data": "2026-12-10",
+    "titulo": "Aspirador: lista de cômodos com mais tempo de espera e gestão do mapa à vista",
+    "itens": [
+      "A busca dos cômodos do mapa espera mais pela resposta do aspirador.",
+      "Apagar os mapas do aspirador fica sempre disponível em Mais ajustes, e a tela principal aponta para lá quando não há cômodos."
+    ],
+    "tipo": "correcao"
   }
 ]

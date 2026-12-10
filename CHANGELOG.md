@@ -2,6 +2,10 @@
 
 Registro dos recursos do StudioLibre, do mais recente ao mais antigo. Cada recurso novo ganha um bloco "## AAAA-MM-DD - título" com itens iniciados por hífen, acima dos anteriores. As páginas do site são geradas deste arquivo.
 
+## 2026-12-10 - Jackbridge: cômodos do aspirador com mais tempo de espera e gestão do mapa à vista
+- A busca de cômodos espera mais pela resposta do aspirador.
+- Apagar mapas fica sempre disponível em Mais ajustes e a tela principal indica onde gerenciar o mapa.
+
 ## 2026-12-10 - Jackbridge: mapeamento do aspirador em etapas e mudanças observadas no histórico
 - Mapear a casa tenta os pedidos de mapa em ordem, parando quando o aspirador confirma o mapeamento, e registra cada etapa no histórico.
 - O histórico registra as mudanças de estado feitas por fora do app.

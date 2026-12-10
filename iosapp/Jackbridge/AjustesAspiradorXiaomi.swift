@@ -100,7 +100,7 @@ extension Xiaomi {
     /// Cômodos do mapa atual, como o aspirador os informa; nil quando ele não informa nenhum.
     func comodos(_ a: AspiradorXiaomi) async -> [ComodoXiaomi]? {
         let mapa = inteiro(await lerPropriedades(a, [(10, 2)])["10.2"]) ?? 0
-        guard let r = try? await executarAcaoMiot(a, siid: 10, aiid: 13, entradas: [["piid": 2, "value": mapa]]) else { return nil }
+        guard let r = try? await executarAcaoMiot(a, siid: 10, aiid: 13, entradas: [["piid": 2, "value": mapa]], segundos: 12) else { return nil }
         let achados = Xiaomi.interpretarComodos(r["result"] as Any)
         return achados.isEmpty ? nil : achados
     }
@@ -530,7 +530,7 @@ struct AspiradorXiaomiView: View {
                 Text("Mapas guardados no aspirador: \(c.valores["10.3"] ?? 0)").foregroundColor(Cor.texto)
                 if c.mapeando || c.estado == 9 { Text("Mapeando a casa neste momento.").foregroundColor(Cor.suave).accessibilityAddTraits(.updatesFrequently) }
                 else { Button("Mapear a casa") { confirmandoMapa = true }.botaoStudio(.secundario).disabled(c.limpando).listRowBackground(Color.clear) }
-                if (c.valores["10.3"] ?? 0) > 0 {
+                if true {
                     Button("Apagar os mapas do aspirador", role: .destructive) { confirmandoApagar = true }.botaoStudio(.secundario).listRowBackground(Color.clear)
                 }
             }.grupoStudio()
