@@ -209,7 +209,7 @@ final class Tuya: NSObject, ObservableObject, ThingSmartActivatorDelegate, Thing
     func sincronizarEstados(_ ids: [String]? = nil) {
         let alvo = ids ?? (home?.deviceList.map(\.devId) ?? [])
         for id in alvo {
-            ThingSmartDevice(deviceId: id)?.syncWithCloud({ [weak self] in self?.atualizarLista() },
+            ThingSmartDevice(deviceId: id)?.sync(cloud: { [weak self] in self?.atualizarLista() },
                                                           failure: { [weak self] _ in self?.atualizarLista() })
         }
     }
