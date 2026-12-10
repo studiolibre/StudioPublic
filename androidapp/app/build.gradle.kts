@@ -4,6 +4,8 @@ plugins {
     id("org.jetbrains.kotlin.plugin.compose")
 }
 
+kotlin { compilerOptions { jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17) } }
+
 android {
     namespace = "io.studiolibre.app"
     compileSdk = 34
@@ -43,7 +45,6 @@ android {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
-    kotlinOptions { jvmTarget = "17" }
     buildFeatures { compose = true }
     // O histórico de novidades (Novidades.json, na raiz do projeto Android) vai dentro do pacote, para o app mostrá-lo em Conta.
     sourceSets.getByName("main").assets.srcDir(layout.buildDirectory.dir("generated/novidades"))
