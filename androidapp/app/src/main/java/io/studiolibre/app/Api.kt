@@ -57,6 +57,7 @@ object Painel {
                 (codigo == 400 || codigo == 502) && (json.has("motivo") || json.has("texto")) ->
                     throw ErroPainel(codigo, json.optString("motivo", json.optString("texto")))
                 codigo !in 200..299 -> throw ErroPainel(codigo, "O servidor não respondeu como esperado (código $codigo). Tente de novo mais tarde.")
+                else -> Unit
             }
             json
         } finally { con.disconnect() }
@@ -146,7 +147,7 @@ object Painel {
     }
 
     /** Envia um exame, receita ou encaminhamento (PDF ou imagem, até 25 MB) ao prontuário. */
-    suspend fun adicionarDocumento(c: Context, dados: ByteArray, nome: String) = withContext(Dispatchers.IO) {
+    suspend fun adicionarDocumento(c: Context, dados: ByteArray, nome: String): Unit = withContext(Dispatchers.IO) {
         if (dados.size > 25 * 1024 * 1024) throw ErroPainel(413, "O arquivo passa de 25 MB. Escolha um arquivo menor.")
         val con = URL("$ENDERECO/api/app/v1/documento").openConnection() as HttpURLConnection
         try {
@@ -165,6 +166,7 @@ object Painel {
                 codigo == 413 -> throw ErroPainel(413, "O arquivo passa de 25 MB. Escolha um arquivo menor.")
                 codigo == 400 && motivo.isNotEmpty() -> throw ErroPainel(400, motivo)
                 codigo !in 200..299 -> throw ErroPainel(codigo, "O servidor não respondeu como esperado (código $codigo). Tente de novo mais tarde.")
+                else -> Unit
             }
         } finally { con.disconnect() }
     }
