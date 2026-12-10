@@ -29,9 +29,12 @@ class MainActivity : ComponentActivity() {
     private fun receber(i: Intent?) {
         when (i?.getStringExtra("destino")) {
             "resumo" -> Destino.aba = 0
-            "alertas" -> { Destino.subaba = "Alertas"; Destino.aba = 1 }
-            "sugestoes", "documentos" -> Destino.aba = 1
-            "agenda" -> Destino.aba = 2
+            "alertas" -> { Destino.subaba = "Alertas"; Destino.aba = 2 }
+            "agenda" -> { Destino.subaba = "Agenda"; Destino.aba = 2 }
+            "habitos" -> { Destino.subaba = "Hábitos"; Destino.aba = 2 }
+            "sugestoes" -> { Destino.sugestoes = true; Destino.aba = 2 }
+            "documentos" -> Destino.aba = 3
+            "ajustes" -> Destino.tela = "ajustes"
         }
         val d = i?.data ?: return
         if (d.scheme == "studiolibre" && d.host == "entrada") d.getQueryParameter("codigo")?.takeIf { it.isNotEmpty() }?.let { Entrada.codigo = it }

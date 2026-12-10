@@ -11,19 +11,35 @@ import java.time.LocalDate
 
 @Composable
 fun AcompanhamentoTela() {
-    val c = contexto(); val carga = rememberCarga()
+    val c = contexto()
     var ciclo by remember { mutableStateOf(false) }
-    LaunchedEffect(Unit) { try { ciclo = Painel.perfil(c).optBoolean("ciclo_ativo") } catch (_: Exception) { } }
-    val abas = listOf("Sugestões", "Alertas", "Hábitos") + if (ciclo) listOf("Ciclo") else emptyList()
+    var abertas by remember { mutableStateOf<Int?>(null) }
+    LaunchedEffect(Unit) {
+        try { ciclo = Painel.perfil(c).optBoolean("ciclo_ativo") } catch (_: Exception) { }
+        try { abertas = Painel.sugestoes(c).optJSONArray("sugestoes")?.length() } catch (_: Exception) { }
+    }
+    val abas = listOf("Alertas", "Agenda", "Hábitos", "Medicamentos") + if (ciclo) listOf("Ciclo") else emptyList()
     var i by remember { mutableStateOf(0) }
     LaunchedEffect(Destino.subaba) { Destino.subaba?.let { s -> abas.indexOf(s).takeIf { it >= 0 }?.let { i = it }; Destino.subaba = null } }
+    if (Destino.sugestoes) {
+        androidx.activity.compose.BackHandler { Destino.sugestoes = false }
+        Pagina {
+            Titulo("Sugestões")
+            Sugestoes()
+            Botao("Voltar para Acompanhamento", secundario = true) { Destino.sugestoes = false }
+        }
+        return
+    }
     Pagina {
         Titulo("Acompanhamento")
+        Botao(when (abertas) { null -> "Ver sugestões"; 0 -> "Nenhuma sugestão de acompanhamento aguarda você. Ver sugestões"; 1 -> "1 sugestão de acompanhamento aguarda você. Ver sugestões"
+            else -> "$abertas sugestões de acompanhamento aguardam você. Ver sugestões" }, secundario = true) { Destino.sugestoes = true }
         Subabas(abas, i) { i = it }
         when (abas.getOrNull(i)) {
-            "Sugestões" -> Sugestoes()
-            "Alertas" -> Alertas()
+            "Alertas" -> RelatorioSecao("alertas", "Alertas")
+            "Agenda" -> AgendaConteudo()
             "Hábitos" -> Habitos()
+            "Medicamentos" -> Medicamentos()
             "Ciclo" -> Ciclo()
         }
     }
@@ -69,35 +85,17 @@ fun Habitos() {
     var humor by remember { mutableStateOf<JSONObject?>(null) }
     var alimentos by remember { mutableStateOf<JSONObject?>(null) }
     var sintomas by remember { mutableStateOf<JSONObject?>(null) }
-    var remedios by remember { mutableStateOf<JSONObject?>(null) }
     var alerta by remember { mutableStateOf<String?>(null) }
-    var novoRemedio by remember { mutableStateOf("") }
     var sintomaOutro by remember { mutableStateOf("") }
     var intensidade by remember { mutableStateOf(2) }
     suspend fun tudo() {
-        carga.dados = Painel.habitos(c); humor = Painel.humor(c); alimentos = Painel.alimentacao(c); sintomas = Painel.sintomas(c); remedios = Painel.remedios(c)
+        carga.dados = Painel.habitos(c); humor = Painel.humor(c); alimentos = Painel.alimentacao(c); sintomas = Painel.sintomas(c)
     }
     LaunchedEffect(Unit) { try { tudo() } catch (e: Exception) { carga.erro = e.message } }
     fun acao(texto: String, f: suspend () -> Unit) = escopo.launch { try { f(); carga.aviso = texto; carga.erro = null; tudo() } catch (e: Exception) { carga.erro = e.message } }
     Mensagens(carga)
     carga.dados?.optJSONArray("andamento")?.objetos()?.takeIf { it.isNotEmpty() }?.let { l ->
         Grupo("Em andamento") { l.forEach { a -> Text("${a.optString("titulo")}: ${a.optString("situacao")}. ${a.optString("texto")}") } }
-    }
-    remedios?.let { r ->
-        Grupo("Remédios de hoje") {
-            val lista = r.optJSONArray("remedios")?.objetos().orEmpty()
-            if (lista.isEmpty()) Text("Nenhum remédio cadastrado. Receitas lidas e remédios adicionados por você aparecem aqui.")
-            lista.forEach { m ->
-                Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
-                    Checkbox(m.optBoolean("tomado"), { v -> acao(if (v) "Remédio marcado como tomado." else "Marca removida.") { Painel.marcarRemedio(c, m.optString("chave"), v) } })
-                    Text(m.optString("nome") + m.optString("detalhe").let { if (it.isEmpty()) "" else ", $it" } + m.optString("tomado_texto").let { if (it.isEmpty()) "" else ", $it" }, Modifier.weight(1f))
-                    if (m.optBoolean("tomado")) TextButton(onClick = { acao("Remédio registrado de novo.") { Painel.marcarRemedio(c, m.optString("chave"), true) } }) { Text("Tomei de novo") }
-                    if (m.optString("origem") == "manual") TextButton(onClick = { acao("Remédio removido.") { Painel.removerRemedio(c, m.optInt("id")) } }) { Text("Remover") }
-                }
-            }
-            OutlinedTextField(novoRemedio, { novoRemedio = it }, label = { Text("Adicionar remédio sem receita") }, singleLine = true, modifier = Modifier.fillMaxWidth())
-            Botao("Adicionar remédio", ativo = novoRemedio.isNotBlank()) { acao("Remédio adicionado.") { Painel.adicionarRemedio(c, novoRemedio.trim()); novoRemedio = "" } }
-        }
     }
     sintomas?.let { s ->
         Grupo("Registrar sintoma") {
@@ -179,11 +177,29 @@ fun Ciclo() {
     }
 }
 
-/** Sinais fora do normal, calculados no aparelho (o servidor só é consultado se faltar dado local). */
 @Composable
-fun Alertas() {
-    val c = contexto(); val carga = rememberCarga()
-    LaunchedEffect(Unit) { carga.carregar { Painel.relatorioPrimeiro(c, "alertas") } }
+fun Medicamentos() {
+    val c = contexto(); val carga = rememberCarga(); val escopo = rememberCoroutineScope()
+    var remedios by remember { mutableStateOf<JSONObject?>(null) }
+    var novoRemedio by remember { mutableStateOf("") }
+    suspend fun tudo() { remedios = Painel.remedios(c) }
+    LaunchedEffect(Unit) { try { tudo() } catch (e: Exception) { carga.erro = e.message } }
+    fun acao(texto: String, f: suspend () -> Unit) = escopo.launch { try { f(); carga.aviso = texto; carga.erro = null; tudo() } catch (e: Exception) { carga.erro = e.message } }
     Mensagens(carga)
-    carga.dados?.let { d -> Grupo(d.optString("titulo", "Alertas")) { Text(d.optString("texto")) } }
+    remedios?.let { r ->
+        Grupo("Remédios de hoje") {
+            val lista = r.optJSONArray("remedios")?.objetos().orEmpty()
+            if (lista.isEmpty()) Text("Nenhum remédio cadastrado. Receitas lidas e remédios adicionados por você aparecem aqui.")
+            lista.forEach { m ->
+                Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                    Checkbox(m.optBoolean("tomado"), { v -> acao(if (v) "Remédio marcado como tomado." else "Marca removida.") { Painel.marcarRemedio(c, m.optString("chave"), v) } })
+                    Text(m.optString("nome") + m.optString("detalhe").let { if (it.isEmpty()) "" else ", $it" } + m.optString("tomado_texto").let { if (it.isEmpty()) "" else ", $it" }, Modifier.weight(1f))
+                    if (m.optBoolean("tomado")) TextButton(onClick = { acao("Remédio registrado de novo.") { Painel.marcarRemedio(c, m.optString("chave"), true) } }) { Text("Tomei de novo") }
+                    if (m.optString("origem") == "manual") TextButton(onClick = { acao("Remédio removido.") { Painel.removerRemedio(c, m.optInt("id")) } }) { Text("Remover") }
+                }
+            }
+            OutlinedTextField(novoRemedio, { novoRemedio = it }, label = { Text("Adicionar remédio sem receita") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+            Botao("Adicionar remédio", ativo = novoRemedio.isNotBlank()) { acao("Remédio adicionado.") { Painel.adicionarRemedio(c, novoRemedio.trim()); novoRemedio = "" } }
+        }
+    }
 }

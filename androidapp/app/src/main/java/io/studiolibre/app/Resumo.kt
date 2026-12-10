@@ -4,28 +4,6 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import kotlinx.coroutines.launch
 
-private val SECOES = listOf("hoje" to "Hoje", "semana" to "Semana", "tendencias" to "Tendências", "sono" to "Sono", "recuperacao" to "Recuperação",
-    "atividade" to "Atividade", "treinos" to "Treinos", "coracao" to "Coração", "exames" to "Exames", "consultas" to "Consultas", "receitas" to "Receitas")
-
-@Composable
-fun ResumoTela() {
-    val c = contexto(); val carga = rememberCarga()
-    var i by remember { mutableStateOf(0) }
-    LaunchedEffect(i) { carga.dados = null; carga.carregar { Painel.relatorioPrimeiro(c, SECOES[i].first) } }
-    Pagina {
-        Titulo("Resumo")
-        Subabas(SECOES.map { it.second }, i) { i = it }
-        Mensagens(carga)
-        carga.dados?.let { d ->
-            Grupo(d.optString("titulo", SECOES[i].second)) { Text(d.optString("texto")) }
-            val gerado = d.optString("gerado")
-            if (gerado.isNotEmpty()) Text("Gerado em $gerado", color = MaterialTheme.colorScheme.onSurfaceVariant)
-        }
-        ColetaGrupo()
-        CopiaGrupo()
-    }
-}
-
 /** Pede a permissão do Health Connect e coleta. Mostra o guia Xiaomi quando não há dados. */
 @Composable
 fun ColetaGrupo() {

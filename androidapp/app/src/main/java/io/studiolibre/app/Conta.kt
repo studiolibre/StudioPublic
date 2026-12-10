@@ -12,11 +12,10 @@ import java.time.format.DateTimeFormatter
 import java.util.Locale
 
 @Composable
-fun AgendaTela() {
+fun AgendaConteudo() {
     val c = contexto(); val carga = rememberCarga()
     LaunchedEffect(Unit) { carga.carregar { Painel.agenda(c) } }
-    Pagina {
-        Titulo("Agenda")
+    run {
         Mensagens(carga)
         val itens = carga.dados?.optJSONArray("itens")?.objetos().orEmpty()
         if (carga.dados != null && itens.isEmpty()) Text("Nada agendado. Consultas e exames aceitos nas sugestões aparecem aqui.")
@@ -60,7 +59,7 @@ fun PerguntarTela() {
 
 /** Conta: quem é a pessoa e o papel; Notificações, Perfil, Novidades e Ajuda. Sair do aparelho pede confirmação. */
 @Composable
-fun ContaTela(aoSair: () -> Unit, aoAbrirAba: (Int) -> Unit = {}) {
+fun ContaTela(aoSair: () -> Unit, aoAbrirAjustes: () -> Unit = {}, aoAbrirAba: (Int) -> Unit = {}) {
     val c = contexto(); val escopo = rememberCoroutineScope(); val carga = rememberCarga()
     var tela by remember { mutableStateOf("menu") }
     var confirmarSaida by remember { mutableStateOf(false) }
@@ -82,6 +81,7 @@ fun ContaTela(aoSair: () -> Unit, aoAbrirAba: (Int) -> Unit = {}) {
                 Text("Papel: " + if (d.optString("papel") == "dono") "Dono" else "Convidado", color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
+        Botao("Ajustes", secundario = true, aoClicar = aoAbrirAjustes)
         Botao("Notificações", secundario = true) { tela = "notificacoes" }
         Botao("Perfil", secundario = true) { tela = "perfil" }
         Botao("Novidades", secundario = true) { tela = "novidades" }
@@ -115,8 +115,12 @@ fun NotificacoesTela(aoVoltar: () -> Unit, aoAbrirAba: (Int) -> Unit) {
             Grupo(a.optString("titulo")) {
                 a.optString("texto").takeIf { it.isNotEmpty() }?.let { Text(it) }
                 Text(quandoPorExtenso(a.optString("quando")), color = MaterialTheme.colorScheme.onSurfaceVariant)
-                val aba = when (a.optString("destino")) { "resumo" -> 0; "alertas", "sugestoes", "documentos" -> 1; "agenda" -> 2; else -> -1 }
-                if (aba >= 0) Botao("Abrir", secundario = true) { if (a.optString("destino") == "alertas") Destino.subaba = "Alertas"; aoAbrirAba(aba) }
+                val destino = a.optString("destino")
+                val aba = when (destino) { "resumo" -> 0; "alertas", "sugestoes", "agenda", "habitos" -> 2; "documentos" -> 3; else -> -1 }
+                if (aba >= 0) Botao("Abrir", secundario = true) {
+                    when (destino) { "alertas" -> Destino.subaba = "Alertas"; "agenda" -> Destino.subaba = "Agenda"; "habitos" -> Destino.subaba = "Hábitos"; "sugestoes" -> Destino.sugestoes = true }
+                    aoAbrirAba(aba)
+                }
             }
         }
         Botao("Voltar para Conta", secundario = true, aoClicar = aoVoltar)

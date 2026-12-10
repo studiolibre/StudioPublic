@@ -132,6 +132,53 @@ object Painel {
     suspend fun removerFluxo(c: Context, dia: String) = chamar(c, "ciclo", JSONObject().put("acao", "remover").put("dia", dia))
     suspend fun agenda(c: Context) = chamar(c, "agenda")
     suspend fun concluirAgenda(c: Context, chave: String) = chamar(c, "agenda", JSONObject().put("acao", "concluir").put("chave", chave))
+    suspend fun serie(c: Context, metrica: String, dias: Int = 30) = chamar(c, "serie?metrica=" + java.net.URLEncoder.encode(metrica, "UTF-8") + "&dias=$dias")
+    suspend fun noite(c: Context) = chamar(c, "noite")
+    suspend fun categoriasExames(c: Context) = chamar(c, "categorias")
+    suspend fun conferencia(c: Context) = chamar(c, "conferir")
+    suspend fun decidir(c: Context, id: Int, acao: String, dia: String = "", sem: List<Int> = emptyList(), item: Int = 0, campos: Map<String, String> = emptyMap()): JSONObject {
+        val corpo = JSONObject().put("id", id).put("acao", acao).put("dia", dia).put("sem", JSONArray(sem)).put("item", item)
+            .put("campos", JSONObject().also { o -> campos.forEach { (k, v) -> o.put(k, v) } })
+        return try { chamar(c, "conferir", corpo, 60_000) } catch (e: ErroPainel) {
+            // Servidor ocupado ou rede instável: uma segunda tentativa, que o servidor trata sem duplicar.
+            if (e.codigo in listOf(502, 503, 504)) { kotlinx.coroutines.delay(2000); chamar(c, "conferir", corpo, 60_000) } else throw e
+        }
+    }
+
+    /** Envia um exame, receita ou encaminhamento (PDF ou imagem, até 25 MB) ao prontuário. */
+    suspend fun adicionarDocumento(c: Context, dados: ByteArray, nome: String) = withContext(Dispatchers.IO) {
+        if (dados.size > 25 * 1024 * 1024) throw ErroPainel(413, "O arquivo passa de 25 MB. Escolha um arquivo menor.")
+        val con = URL("$ENDERECO/api/app/v1/documento").openConnection() as HttpURLConnection
+        try {
+            con.connectTimeout = 120_000; con.readTimeout = 120_000
+            con.requestMethod = "POST"; con.doOutput = true
+            con.setRequestProperty("Authorization", "Bearer " + exigir(c))
+            con.setRequestProperty("Content-Type", "application/octet-stream")
+            con.setRequestProperty("X-Studio-Nome", java.net.URLEncoder.encode(nome, "UTF-8").replace("+", "%20"))
+            con.outputStream.use { it.write(dados) }
+            val codigo = con.responseCode
+            val texto = (if (codigo in 200..299) con.inputStream else con.errorStream)?.bufferedReader()?.use { it.readText() } ?: ""
+            val motivo = try { JSONObject(texto).optString("motivo") } catch (_: Exception) { "" }
+            when {
+                codigo == 401 -> { Sessao.limpar(c); throw ErroPainel(401, "O servidor não reconheceu este aparelho. Entre de novo.") }
+                codigo == 403 -> throw ErroPainel(403, "Adicionar documentos ainda não está disponível para a sua conta.")
+                codigo == 413 -> throw ErroPainel(413, "O arquivo passa de 25 MB. Escolha um arquivo menor.")
+                codigo == 400 && motivo.isNotEmpty() -> throw ErroPainel(400, motivo)
+                codigo !in 200..299 -> throw ErroPainel(codigo, "O servidor não respondeu como esperado (código $codigo). Tente de novo mais tarde.")
+            }
+        } finally { con.disconnect() }
+    }
+
+    /** Baixa o arquivo original que o servidor guardou. */
+    suspend fun original(c: Context, id: Int): ByteArray = withContext(Dispatchers.IO) {
+        val con = URL("$ENDERECO/api/app/v1/original?id=$id").openConnection() as HttpURLConnection
+        try {
+            con.connectTimeout = 60_000; con.readTimeout = 60_000
+            con.setRequestProperty("Authorization", "Bearer " + exigir(c))
+            if (con.responseCode !in 200..299) throw ErroPainel(con.responseCode, "Não consegui baixar o original. Ele pode não estar mais guardado; tente de novo.")
+            con.inputStream.use { it.readBytes() }
+        } finally { con.disconnect() }
+    }
     suspend fun historicoPerguntas(c: Context) = chamar(c, "perguntar")
     suspend fun perguntar(c: Context, texto: String) = chamar(c, "perguntar", JSONObject().put("pergunta", texto))
     suspend fun coletar(c: Context, dados: JSONObject) = chamar(c, "coletar", JSONObject().put("data", dados), 60_000)

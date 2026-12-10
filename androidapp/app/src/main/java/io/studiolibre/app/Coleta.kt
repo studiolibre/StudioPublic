@@ -160,6 +160,7 @@ object Coleta {
         val dados = ler(c, 3)
         if (dados.getJSONArray("metrics").length() == 0) return "Não há dados de saúde para coletar. Confira se o app da sua pulseira ou relógio está sincronizando com o Health Connect."
         BancoLocal.ingerir(c, dados)
+        Avisos.registrarSucesso(c)
         if (silencioso) return "Dados coletados."
         return try { Painel.coletar(c, dados); "Dados coletados." } catch (_: Exception) { "Dados coletados e guardados neste aparelho." }
     }

@@ -16,6 +16,11 @@ object Avisos {
     private const val CANAL = "saude"
     private const val PREFS = "avisos"
 
+    fun ligados(c: Context) = c.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean("ligados", true)
+    fun ligar(c: Context, v: Boolean) { c.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putBoolean("ligados", v).apply() }
+    fun avisarFalha(c: Context) = c.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean("falha", true)
+    fun avisarFalha(c: Context, v: Boolean) { c.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putBoolean("falha", v).apply() }
+
     private fun canal(c: Context) {
         if (Build.VERSION.SDK_INT >= 26) {
             val m = c.getSystemService(NotificationManager::class.java)
@@ -34,6 +39,7 @@ object Avisos {
 
     /** Avisa o que ainda não foi avisado hoje. Sem a permissão de notificações do sistema, nada aparece. */
     suspend fun avisosDoDia(c: Context) {
+        if (!ligados(c)) return
         val h = LocalDateTime.now().hour
         if (h < 7 || h >= 21) return
         val a = BancoLocal.avisoDoDia(c) ?: return
@@ -44,6 +50,28 @@ object Avisos {
         if (!a.alerta.isNullOrBlank() && p.getString("alerta", "") != a.hoje) {
             notificar(c, 2, "Saúde: sinal fora do seu normal", a.alerta, "alertas"); p.edit().putString("alerta", a.hoje).apply()
         }
+    }
+
+    fun registrarSucesso(c: Context) { c.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putLong("sucesso", System.currentTimeMillis()).apply() }
+
+    /** Falha na coleta em segundo plano: no máximo um aviso a cada 6 horas. */
+    fun avisarFalhaDeColeta(c: Context, motivo: String) {
+        if (!ligados(c) || !avisarFalha(c)) return
+        val p = c.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        if (System.currentTimeMillis() - p.getLong("falhaEm", 0) < 6L * 3600_000) return
+        p.edit().putLong("falhaEm", System.currentTimeMillis()).apply()
+        notificar(c, 3, "Saúde: a coleta falhou", motivo, "ajustes")
+    }
+
+    /** Coleta parada: nenhuma coleta bem-sucedida nas últimas 24 horas (no máximo um aviso por dia). */
+    fun verificarParada(c: Context) {
+        if (!ligados(c) || !avisarFalha(c)) return
+        val p = c.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        val ultimo = p.getLong("sucesso", 0)
+        if (ultimo == 0L || System.currentTimeMillis() - ultimo < 24L * 3600_000) return
+        if (System.currentTimeMillis() - p.getLong("paradaEm", 0) < 24L * 3600_000) return
+        p.edit().putLong("paradaEm", System.currentTimeMillis()).apply()
+        notificar(c, 4, "Saúde: coleta parada", "Nenhum dado de saúde foi coletado nas últimas 24 horas. Abra o Studio Health para conferir.", "ajustes")
     }
 
     fun agendar(c: Context) {
@@ -57,7 +85,11 @@ class ColetaWorker(c: Context, p: WorkerParameters) : CoroutineWorker(c, p) {
     override suspend fun doWork(): Result {
         val c = applicationContext
         BancoLocal.iniciar(c)
-        try { Coleta.sincronizar(c, silencioso = true) } catch (_: Exception) { }
+        try {
+            val r = Coleta.sincronizar(c, silencioso = true)
+            if (r == "Dados coletados.") Avisos.registrarSucesso(c)
+        } catch (e: Exception) { Avisos.avisarFalhaDeColeta(c, "A coleta em segundo plano falhou. Abra o Studio Health e use Coletar agora.") }
+        try { Avisos.verificarParada(c) } catch (_: Exception) { }
         try { Copia.fazerSeDevida(c) } catch (_: Exception) { }
         try { Avisos.avisosDoDia(c) } catch (_: Exception) { }
         return Result.success()

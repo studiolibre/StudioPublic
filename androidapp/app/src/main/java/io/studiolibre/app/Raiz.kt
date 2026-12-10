@@ -13,7 +13,7 @@ import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
 
 /** Abas de baixo, no máximo 5 posições, como no iPhone: Resumo, Acompanhamento, Documentos, Avisos e Conta. */
-private val ABAS = listOf("Resumo", "Acompanhar", "Agenda", "Perguntar", "Conta")
+private val ABAS = listOf("Resumo", "Medidas", "Acompanhamento", "Prontuário")
 
 @Composable
 fun Raiz() {
@@ -28,6 +28,9 @@ fun Raiz() {
 object Destino {
     var aba by mutableStateOf<Int?>(null)
     var subaba by mutableStateOf<String?>(null)
+    var tela by mutableStateOf<String?>(null)
+    var sugestoes by mutableStateOf(false)
+    var sugestaoId by mutableStateOf<Int?>(null)
 }
 
 /** Código de uso único que o navegador devolve ao app (studiolibre://entrada?codigo=...) depois da aprovação no autenticador. */
@@ -59,25 +62,42 @@ fun Entrar(aoEntrar: () -> Unit) {
     }
 }
 
+@OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
 @Composable
 fun Principal(aoSair: () -> Unit) {
     var aba by remember { mutableStateOf(0) }
+    var tela by remember { mutableStateOf("principal") }
     val c = contexto()
-    LaunchedEffect(Destino.aba) { Destino.aba?.let { aba = it; Destino.aba = null } }
+    LaunchedEffect(Destino.aba) { Destino.aba?.let { aba = it; tela = "principal"; Destino.aba = null } }
+    LaunchedEffect(Destino.tela) { Destino.tela?.let { tela = it; Destino.tela = null } }
     // Aparelho novo: se o Android devolveu a cópia de segurança e o banco está vazio, restaura sozinho.
     LaunchedEffect(Unit) { try { Copia.restaurarSeAparelhoNovo(c) } catch (_: Exception) { } }
-    Scaffold(bottomBar = {
-        NavigationBar {
-            ABAS.forEachIndexed { i, t -> NavigationBarItem(selected = aba == i, onClick = { aba = i }, icon = {}, label = { Text(t) }, alwaysShowLabel = true) }
-        }
-    }) { p ->
+    androidx.activity.compose.BackHandler(enabled = tela != "principal") { tela = if (tela == "ajustes") "conta" else "principal" }
+    Scaffold(
+        topBar = {
+            TopAppBar(
+                title = { Text(if (tela == "principal") ABAS[aba] else "") },
+                navigationIcon = { TextButton(onClick = { tela = if (tela == "conta") "principal" else "conta" }) { Text(if (tela == "conta") "Voltar" else "Conta") } },
+                actions = { TextButton(onClick = { tela = if (tela == "perguntar") "principal" else "perguntar" }) { Text(if (tela == "perguntar") "Voltar" else "Perguntar") } },
+            )
+        },
+        bottomBar = {
+            if (tela == "principal") NavigationBar {
+                ABAS.forEachIndexed { i, t -> NavigationBarItem(selected = aba == i, onClick = { aba = i }, icon = {}, label = { Text(t) }, alwaysShowLabel = true) }
+            }
+        },
+    ) { p ->
         Box(Modifier.padding(p)) {
-            when (aba) {
-                0 -> ResumoTela()
-                1 -> AcompanhamentoTela()
-                2 -> AgendaTela()
-                3 -> PerguntarTela()
-                else -> ContaTela(aoSair) { aba = it }
+            when (tela) {
+                "conta" -> ContaTela(aoSair, aoAbrirAjustes = { tela = "ajustes" }) { aba = it; tela = "principal" }
+                "ajustes" -> AjustesTela { tela = "conta" }
+                "perguntar" -> PerguntarTela()
+                else -> when (aba) {
+                    0 -> GrupoTela("Resumo", SECOES_RESUMO)
+                    1 -> GrupoTela("Medidas", SECOES_MEDIDAS)
+                    2 -> AcompanhamentoTela()
+                    else -> ProntuarioTela()
+                }
             }
         }
     }

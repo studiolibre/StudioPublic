@@ -6,3 +6,4 @@
 - Trabalhar em develop; `main` só avança com o sim explícito do usuário e só depois de terminada uma feature completa. A develop dos dois repositórios (StudioPublic e StudioPrivate) é atualizada junto quando a mudança toca os dois, e a `main` dos dois avança juntos, com o sim explícito (decisão do usuário em 08/12/2026).
 - Rode `./rodar_testes.sh` (e `../StudioPrivate/rodar_privado.sh` se mexer em interface) antes de enviar.
 - Segredos vêm do .env, nunca colados. Resposta final curta, em português, em texto corrido e listas numeradas simples, dizendo o que não foi testado.
+- Toda mudança no app do iPhone vale também para o Android na mesma entrega (regras completas no repositório privado).
