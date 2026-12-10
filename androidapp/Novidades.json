@@ -43,5 +43,16 @@
       "Coleta em segundo plano e histórico maior, quando você autoriza no Health Connect."
     ],
     "tipo": "recurso"
+  },
+  {
+    "id": 5,
+    "titulo": "Novas abas, gráficos e documentos",
+    "itens": [
+      "Quatro abas na parte de baixo: Resumo, Medidas, Acompanhamento e Prontuário, como no iPhone.",
+      "Medidas com Sono, Recuperação, Atividade, Treinos, Coração e Oxigênio, com a noite de sono e gráficos.",
+      "Prontuário com Exames, Consultas, Receitas, Atestados e Documentos: escaneie ou escolha arquivos, confira e guarde.",
+      "Sugestões em tela própria, Ajustes dentro do menu Conta e avisos se a coleta falhar ou parar."
+    ],
+    "tipo": "recurso"
   }
 ]

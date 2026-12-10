@@ -4,6 +4,10 @@ Registro dos recursos do StudioLibre, do mais recente ao mais antigo. Cada recur
 - Informações técnicas ganha a leitura do mapa guardado no aspirador e perde os botões de teste de comandos.
 - O reforço de sucção em tapetes é exibido como informação quando o aspirador não guarda a mudança.
 
+## 2026-12-10 - Studio Health Android: abas, gráficos e documentos
+- Abas Resumo, Medidas, Acompanhamento e Prontuário, gráficos por medida, exames, documentos e Ajustes.
+- Aviso quando a coleta falha ou para.
+
 ## 2026-12-10 - Studio Health Android: banco local, alertas e cópia automática
 
 - Banco SQLite no aparelho com o mesmo motor de cálculo do iPhone (QuickJS), relatórios locais e subaba Alertas.
