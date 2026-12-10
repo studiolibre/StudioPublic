@@ -52,12 +52,13 @@ def opcoes(hoje: date = None) -> list:
         if not k or k in vistos:
             continue
         vistos.add(k)
-        saida.append({"chave": k, "nome": r["medicamento"].strip(), "origem": "receita", "detalhe": f"receita de {_br(r['dia'])}", "id": 0})
-    for m in _ler("SELECT id, nome, chave FROM remedios_manuais ORDER BY nome"):
+        saida.append({"chave": k, "nome": r["medicamento"].strip(), "origem": "receita", "detalhe": f"receita de {_br(r['dia'])}", "id": 0, "tipo": "medicamento"})
+    for m in _ler("SELECT id, nome, chave, tipo, dose, frequencia FROM remedios_manuais ORDER BY nome"):
         if m["chave"] in vistos:
             continue
         vistos.add(m["chave"])
-        saida.append({"chave": m["chave"], "nome": m["nome"], "origem": "manual", "detalhe": "cadastrado por você, sem receita", "id": m["id"]})
+        partes = [x for x in ((TIPOS.get(m["tipo"] or "medicamento", "Medicamento")).lower() + ", sem receita", m["dose"], m["frequencia"]) if x]
+        saida.append({"chave": m["chave"], "nome": m["nome"], "origem": "manual", "detalhe": ", ".join(partes), "id": m["id"], "tipo": m["tipo"] or "medicamento"})
     tomados = {r["chave"] for r in _ler("SELECT chave FROM remedios_tomados WHERE dia = ?", (hoje.isoformat(),))}
     doses = {}
     for r in _ler("SELECT chave, hora FROM remedios_doses WHERE dia = ? ORDER BY id", (hoje.isoformat(),)):
@@ -79,25 +80,35 @@ def texto_horas(horas: list) -> str:
     return "tomado às " + (h[0] if len(h) == 1 else ", ".join(h[:-1]) + " e " + h[-1])
 
 
-def adicionar(nome: str) -> dict:
-    """Cadastra à mão um remédio sem receita; ele entra nas opções e no acompanhamento na hora."""
+TIPOS = {"medicamento": "Medicamento", "suplemento": "Suplemento", "procedimento": "Procedimento"}
+
+
+def adicionar(nome: str, tipo: str = "medicamento", dose: str = "", frequencia: str = "") -> dict:
+    """Cadastra à mão um medicamento, suplemento ou procedimento sem receita (cada procedimento é um item próprio); entra nas opções na hora."""
     nome = re.sub(r"\s+", " ", str(nome or "")).strip()
+    tipo = str(tipo or "medicamento").strip().lower()
+    dose = re.sub(r"\s+", " ", str(dose or "")).strip()
+    frequencia = re.sub(r"\s+", " ", str(frequencia or "")).strip()
     if not nome:
-        raise ErroRemedios("Informe o nome do remédio.")
-    if len(nome) > MAX_NOME or re.search(r"[<>{}]", nome):
-        raise ErroRemedios("Informe só o nome do remédio, com até 80 letras.")
+        raise ErroRemedios("Informe o nome.")
+    if tipo not in TIPOS:
+        raise ErroRemedios("Escolha o tipo: medicamento, suplemento ou procedimento.")
+    if len(nome) > MAX_NOME or re.search(r"[<>{}]", nome + dose + frequencia):
+        raise ErroRemedios("Informe só o nome, com até 80 letras, sem símbolos.")
+    if len(dose) > 40 or len(frequencia) > 60:
+        raise ErroRemedios("A dose aceita até 40 letras e a frequência até 60.")
     k = _chave(nome)
     if not k:
-        raise ErroRemedios("Informe o nome do remédio.")
+        raise ErroRemedios("Informe o nome.")
     if any(o["chave"] == k for o in opcoes()):
-        raise ErroRemedios("Esse remédio já está na lista.")
+        raise ErroRemedios("Esse item já está na lista.")
     con = banco.conectar()
     try:
-        con.execute("INSERT INTO remedios_manuais (nome, chave, criado) VALUES (?,?,?)", (nome, k, datetime.now().isoformat(timespec="seconds")))
+        con.execute("INSERT INTO remedios_manuais (nome, chave, criado, tipo, dose, frequencia) VALUES (?,?,?,?,?,?)", (nome, k, datetime.now().isoformat(timespec="seconds"), tipo, dose, frequencia))
         con.commit()
     finally:
         con.close()
-    return {"nome": nome, "chave": k}
+    return {"nome": nome, "chave": k, "tipo": tipo}
 
 
 def remover(mid) -> None:
@@ -206,61 +217,81 @@ def resumo_para_modelo(hoje: date = None) -> list:
     return [{"remedio": o["nome"], "origem": o["origem"], "dias_com_tomada_em_14": len(t.get(o["chave"], ()))} for o in opcoes(hoje)]
 
 
-def _primeiro(chave: str) -> str:
-    return (chave or "").split("-")[0]
+_SAIS = {"cloridrato", "hemifumarato", "fumarato", "oxalato", "sulfato", "maleato", "succinato", "tartarato", "besilato", "bromidrato", "mesilato", "acetato", "citrato", "sodico", "potassica", "calcica", "comprimido", "capsula"}
 
 
-def relatorio_medicamentos(dias: int = 30, hoje: date = None) -> str:
-    """Cruza as receitas confirmadas com o que a pessoa registrou (à mão ou coletado do app Saúde): só fatos, sem dose e sem orientação sobre o remédio."""
+def _tokens(nome: str) -> set:
+    """Palavras que identificam a substância, sem sal, sem sinais e sem as palavras de ligação (o parêntese do nome comercial conta)."""
+    n = unicodedata.normalize("NFKD", nome or "").encode("ascii", "ignore").decode().lower()
+    return {t for t in re.split(r"[^a-z0-9]+", n) if len(t) >= 5 and t not in _SAIS}
+
+
+def _mesmo(a: set, b: set) -> bool:
+    return any(x == y or (len(x) >= 7 and len(y) >= 7 and x[:7] == y[:7]) for x in a for y in b)
+
+
+def lista_completa(dias: int = 30, hoje: date = None) -> list:
+    """Uma entrada por medicamento, suplemento ou procedimento, juntando a receita do Prontuário, o que a pessoa marca e o que veio do app Saúde.
+    Cada item traz: chave, nome, tipo, origem (receita, manual ou saude), id, detalhe, tomado, doses, tomado_texto, saude (contagens), resumo (frase). Só fatos, sem dose sugerida."""
     hoje = hoje or date.today()
     dias = max(7, min(int(dias), 365))
     de = (hoje - timedelta(days=dias)).isoformat()
+    ops = opcoes(hoje)
     receitas = {}
     for r in _ler("SELECT medicamento, dia, validade FROM receitas ORDER BY dia DESC, id DESC"):
         receitas.setdefault(_chave(r["medicamento"]), r)
-    manuais = {m["chave"]: m["nome"] for m in _ler("SELECT nome, chave FROM remedios_manuais")}
     feitas = tomadas_por_dia(de)
-    coletadas = {}
     try:
         eventos = _ler("SELECT titulo, dia, texto FROM saude_eventos WHERE tipo = 'medicamento' AND dia >= ? ORDER BY inicio", (de,))
     except Exception:  # noqa: BLE001 - banco sem a tabela de eventos
         eventos = []
+    coletadas = {}
     for e in eventos:
         t = (e["texto"] or "").strip().lower()
-        estado = "sem registro" if ("interagido" in t or "registrad" in t) else ("ignorada" if t.startswith("ignorad") else "tomada" if t.startswith("tomad") else "outro")
-        d = coletadas.setdefault(_chave(e["titulo"]), {"nome": e["titulo"], "tomada": 0, "ignorada": 0, "sem registro": 0, "outro": 0, "ultima": ""})
+        estado = "sem_registro" if ("interagido" in t or "registrad" in t) else ("ignoradas" if t.startswith("ignorad") else "tomadas" if t.startswith("tomad") else "outras")
+        d = coletadas.setdefault(_chave(e["titulo"]), {"nome": e["titulo"], "tokens": _tokens(e["titulo"]), "tomadas": 0, "ignoradas": 0, "sem_registro": 0, "outras": 0, "ultima": ""})
         d[estado] += 1
-        if estado == "tomada":
+        if estado == "tomadas":
             d["ultima"] = max(d["ultima"], e["dia"])
-    out, vistos_col = [], set()
-    nomes = {k: r["medicamento"].strip() for k, r in receitas.items()}
-    for k, n in manuais.items():
-        nomes.setdefault(k, n)
-    for k, nome in nomes.items():
+    usadas = set()
+    saida = []
+    for o in ops:
+        item = dict(o)
+        item.setdefault("tipo", "medicamento")
+        r = receitas.get(o["chave"])
+        c = next((x for k, x in coletadas.items() if k not in usadas and _mesmo(x["tokens"], _tokens(o["nome"]))), None)
+        if c:
+            usadas.add(_chave(c["nome"]))
         partes = []
-        r = receitas.get(k)
         if r:
             v = r["validade"]
             partes.append(f"receita de {_br(r['dia'])}" + (f", validade {_br(v)}" + (" (vencida)" if v < hoje.isoformat() else "") if v else ""))
         else:
-            partes.append("sem receita no Prontuário (cadastrado por você)")
-        c = next((x for kk, x in coletadas.items() if kk == k or (_primeiro(kk) and _primeiro(kk) == _primeiro(k))), None)
-        if c:
-            vistos_col.add(_chave(c["nome"]))
-        n_dias = len(feitas.get(k, set()))
+            partes.append(o["detalhe"])
+        n_dias = len(feitas.get(o["chave"], set()))
         if n_dias:
             partes.append(f"{n_dias} dia(s) marcados por você nos últimos {dias} dias")
-        if c and (c["tomada"] or c["ignorada"]):
-            partes.append(f"no app Saúde: {c['tomada']} dose(s) tomada(s), {c['ignorada']} ignorada(s)" + (f", a última em {_br(c['ultima'])}" if c["ultima"] else ""))
-        elif c and c["sem registro"]:
-            partes.append(f"no app Saúde: {c['sem registro']} dose(s) previstas sem registro")
-        if not n_dias and not (c and (c["tomada"] or c["ignorada"])):
+        if c and (c["tomadas"] or c["ignoradas"]):
+            partes.append(f"app Saúde: {c['tomadas']} tomada(s), {c['ignoradas']} ignorada(s)" + (f", a última em {_br(c['ultima'])}" if c["ultima"] else ""))
+        elif c and c["sem_registro"]:
+            partes.append(f"app Saúde: {c['sem_registro']} dose(s) previstas sem registro")
+        if not n_dias and not (c and (c["tomadas"] or c["ignoradas"])):
             partes.append("nenhuma dose registrada no período")
-        out.append(f"{nome}: " + "; ".join(partes) + ".")
-    for kk, c in coletadas.items():
-        if kk in vistos_col or any(_primeiro(kk) == _primeiro(k) for k in nomes):
+        item["saude"] = {k: c[k] for k in ("tomadas", "ignoradas", "sem_registro", "ultima")} if c else None
+        item["resumo"] = "; ".join(partes)
+        saida.append(item)
+    for k, c in coletadas.items():
+        if k in usadas:
             continue
-        out.append(f"{c['nome']}: no app Saúde ({c['tomada']} tomada(s), {c['ignorada']} ignorada(s), {c['sem registro']} sem registro), sem receita no Prontuário.")
-    if not out:
+        saida.append({"chave": "saude-" + k, "nome": c["nome"], "origem": "saude", "tipo": "medicamento", "id": 0, "tomado": False, "doses": 0, "tomado_texto": "", "horas": [], "ultima_dose": "",
+                      "detalhe": "só no app Saúde, sem receita no Prontuário", "saude": {x: c[x] for x in ("tomadas", "ignoradas", "sem_registro", "ultima")},
+                      "resumo": f"só no app Saúde, sem receita no Prontuário; {c['tomadas']} tomada(s), {c['ignoradas']} ignorada(s), {c['sem_registro']} sem registro"})
+    return saida
+
+
+def relatorio_medicamentos(dias: int = 30, hoje: date = None) -> str:
+    """Texto do cruzamento, uma linha por item (receita, registros marcados e doses do app Saúde juntos)."""
+    itens = lista_completa(dias, hoje)
+    if not itens:
         return ""
-    return f"Medicamentos nos últimos {dias} dias, cruzando as receitas do Prontuário com o que você registrou:\n" + "\n".join(out)
+    return f"Medicamentos nos últimos {max(7, min(int(dias), 365))} dias, com a receita, o que você marcou e o que veio do app Saúde:\n" + "\n".join(f"{i['nome']}: {i['resumo']}." for i in itens)

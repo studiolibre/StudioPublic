@@ -67,6 +67,7 @@ final class Estado: ObservableObject {
     @Published var destino: String?
     /// Sugestão que o toque na notificação pediu para abrir direto (id); a lista de sugestões a abre e limpa o valor.
     @Published var sugestaoParaAbrir: Int?
+    @Published var mostrarSugestoes = false
     @Published var erro: String?
     @Published var enviando = false
     @Published var permissaoPedida: Bool { didSet { padroes.set(permissaoPedida, forKey: "permissaoPedida") } }

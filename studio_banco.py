@@ -606,6 +606,9 @@ def iniciar() -> None:
             for tabela, coluna in (("receitas", "quantidade"), ("encaminhamentos", "cid"), ("laudos", "achados"), ("sugestoes_saude", "compromisso"), ("sugestoes_saude", "acao")):     # bancos criados antes destas colunas
                 if coluna not in [r[1] for r in con.execute(f"PRAGMA table_info({tabela})")]:
                     con.execute(f"ALTER TABLE {tabela} ADD COLUMN {coluna} TEXT NOT NULL DEFAULT ''")
+            for coluna in ("tipo", "dose", "frequencia"):     # remédio cadastrado à mão: tipo, dose e frequência
+                if coluna not in [r[1] for r in con.execute("PRAGMA table_info(remedios_manuais)")]:
+                    con.execute(f"ALTER TABLE remedios_manuais ADD COLUMN {coluna} TEXT NOT NULL DEFAULT ''")
             if "lembrete" not in [r[1] for r in con.execute("PRAGMA table_info(triagem)")]:   # bancos criados antes desta coluna
                 con.execute("ALTER TABLE triagem ADD COLUMN lembrete INTEGER NOT NULL DEFAULT 1")
             con.commit()

@@ -7,7 +7,7 @@ struct AjustesView: View {
     private let titulos = ["Dados", "Avisos", "Lembretes"]
 
     var body: some View {
-        SubabasView(titulos: titulos, atual: $atual) { i in
+        SubabasView(titulos: titulos, comSugestoes: false, atual: $atual) { i in
             switch i {
             case 0: DadosView()
             case 1: AvisosView()

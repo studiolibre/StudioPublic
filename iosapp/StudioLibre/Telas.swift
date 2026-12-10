@@ -15,15 +15,15 @@ struct RaizView: View {
     private func abrirDestino() {
         guard let d = estado.destino else { return }
         if d.hasPrefix("sugestao:"), let id = Int(d.dropFirst("sugestao:".count)) {
-            estado.sugestaoParaAbrir = id; subAcompanhamento = 1; aba = 2; estado.destino = nil
+            estado.sugestaoParaAbrir = id; estado.mostrarSugestoes = true; estado.destino = nil
             return
         }
         switch d {
         case "resumo": aba = 0
         case "alertas": subAcompanhamento = 0; aba = 2
-        case "sugestoes": subAcompanhamento = 1; aba = 2
-        case "agenda": subAcompanhamento = 2; aba = 2
-        case "habitos": subAcompanhamento = 3; aba = 2
+        case "sugestoes": estado.mostrarSugestoes = true
+        case "agenda": subAcompanhamento = 1; aba = 2
+        case "habitos": subAcompanhamento = 2; aba = 2
         case "documentos": subProntuario = Painel.prontuario.count; aba = 3
         default: break
         }
@@ -36,26 +36,22 @@ struct RaizView: View {
 
     private var abas: some View {
         TabView(selection: $aba) {
-            NavigationStack {
-                VStack(spacing: 0) {
-                    if estado.sugestoesAbertas > 0 {
-                        // Destaque das sugestões: quem não abre a subaba também as vê ao abrir o app.
-                        Button(estado.sugestoesAbertas == 1 ? "1 sugestão de acompanhamento aguarda você. Ver sugestões" : "\(estado.sugestoesAbertas) sugestões de acompanhamento aguardam você. Ver sugestões") {
-                            subAcompanhamento = 1; aba = 2
-                        }
-                        .botaoStudio(.principal).padding(.horizontal).padding(.vertical, 8)
-                    }
-                    GrupoView(titulo: "Resumo", secoes: Painel.resumo)
-                }
-            }
+            NavigationStack { GrupoView(titulo: "Resumo", secoes: Painel.resumo) }
             .tabItem { Label("Resumo", systemImage: "house") }.tag(0)
             NavigationStack { GrupoView(titulo: "Medidas", secoes: Painel.medidas) }
                 .tabItem { Label("Medidas", systemImage: "chart.line.uptrend.xyaxis") }.tag(1)
             NavigationStack { AcompanhamentoView(atual: $subAcompanhamento) }
                 .tabItem { Label("Acompanhamento", systemImage: "bell") }.tag(2)
-                .badge(estado.sugestoesAbertas)
             NavigationStack { ProntuarioView(atual: $subProntuario) }
                 .tabItem { Label("Prontuário", systemImage: "doc.text") }.tag(3)
+        }
+        .sheet(isPresented: $estado.mostrarSugestoes) {
+            NavigationStack {
+                SugestoesView()
+                    .navigationTitle("Sugestões")
+                    .navigationBarTitleDisplayMode(.inline)
+                    .toolbar { ToolbarItem(placement: .navigationBarTrailing) { Button("Fechar") { estado.mostrarSugestoes = false } } }
+            }.environmentObject(estado).tint(Cor.acento)
         }
         .fullScreenCover(isPresented: Binding(get: { !estado.primeirosPassosConcluidos }, set: { _ in })) { PrimeirosPassosView().environmentObject(estado).tint(Cor.acento) }
         .novidadesAoAbrir(ativo: estado.primeirosPassosConcluidos)
@@ -82,17 +78,28 @@ struct RaizView: View {
 /// Subabas no topo, no seletor segmentado do sistema (a leitura de nome, seleção e posição é do próprio iOS).
 struct SubabasView<Conteudo: View>: View {
     let titulos: [String]
+    var comSugestoes = true
     @Binding var atual: Int
     let conteudo: (Int) -> Conteudo
 
-    init(titulos: [String], atual: Binding<Int>, @ViewBuilder conteudo: @escaping (Int) -> Conteudo) {
+    init(titulos: [String], comSugestoes: Bool = true, atual: Binding<Int>, @ViewBuilder conteudo: @escaping (Int) -> Conteudo) {
         self.titulos = titulos
+        self.comSugestoes = comSugestoes
         self._atual = atual
         self.conteudo = conteudo
     }
 
+    @EnvironmentObject private var estado: Estado
+
     var body: some View {
         VStack(spacing: 0) {
+            // As sugestões atendem o app todo: o aviso fica logo abaixo do título, acima das subabas, em toda aba.
+            if comSugestoes { Button(estado.sugestoesAbertas == 0 ? "Nenhuma sugestão de acompanhamento aguarda você. Ver sugestões"
+                   : estado.sugestoesAbertas == 1 ? "1 sugestão de acompanhamento aguarda você. Ver sugestões"
+                   : "\(estado.sugestoesAbertas) sugestões de acompanhamento aguardam você. Ver sugestões") {
+                estado.mostrarSugestoes = true
+            }
+            .botaoStudio(estado.sugestoesAbertas == 0 ? .secundario : .principal).padding(.horizontal).padding(.top, 8) }
             if titulos.count > 1 {
                 // Seletor segmentado do sistema: o VoiceOver já lê nome, "selecionado" e a posição por conta própria.
                 SeletorSegmentado(titulos: titulos, atual: $atual)

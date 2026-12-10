@@ -151,5 +151,15 @@
       "Os sintomas e o estado de ânimo coletados do app Saúde aparecem em Hábitos, e o estado dos medicamentos passa a ser escrito por extenso, como \"sem registro\"."
     ],
     "tipo": "recurso"
+  },
+  {
+    "id": 16,
+    "data": "2026-12-09",
+    "titulo": "Medicamentos juntos e sugestões em toda aba",
+    "itens": [
+      "Medicamentos: cada remédio aparece uma só vez, juntando a receita do Prontuário, o que você marca e as doses do app Saúde; o botão Adicionar abre o tipo (medicamento, suplemento ou procedimento), o nome, a dose e a frequência.",
+      "As sugestões de acompanhamento saem da subaba e ficam num botão logo abaixo do título, acima das subabas, em todas as abas."
+    ],
+    "tipo": "recurso"
   }
 ]

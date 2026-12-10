@@ -666,25 +666,32 @@ def pg_medicamentos(q: dict) -> tuple:
     csrf = (q.get("_csrf") or [""])[0]
     hoje = date.today()
     dias = dias_de(q, 30)
-    cruz = remedios.relatorio_medicamentos(dias, hoje)
-    corpo = seletor("/medicamentos", dias, 30) + (secao("Receitas e registros", cruz) if cruz else
-                                                   "<p>Ainda não há medicamentos para cruzar. Envie uma receita em Prontuário ou cadastre o remédio abaixo; os registros do app Saúde entram sozinhos depois da coleta.</p>")
-    ops = remedios.opcoes(hoje)
-    if ops:
-        cks = "".join(f'<p><input type="checkbox" id="rem-{e(o["chave"])}" name="r_{e(o["chave"])}" value="1"{" checked" if o["tomado"] else ""}>'
-                      f'<label for="rem-{e(o["chave"])}">{e(o["nome"])} ({e(o["detalhe"])}){e(", " + o["tomado_texto"] if o["tomado_texto"] else "")}</label></p>' for o in ops)
-        corpo += design.forms.group("Remédios de hoje", _form("/habitos/remedios", csrf, cks, "Salvar remédios de hoje", {"dia": hoje.isoformat()}, "Remédios de hoje"))
-        outras = "".join(f'<li>{e(o["nome"])} ' + design.botao_post("/habitos/remedio-dose", "Tomei de novo", csrf, {"chave": o["chave"]}) + "</li>" for o in ops if o["doses"])
-        if outras:
-            corpo += design.forms.group("Remédio tomado mais de uma vez hoje", f"<ul>{outras}</ul>")
+    itens = remedios.lista_completa(dias, hoje)
+    corpo = seletor("/medicamentos", dias, 30)
+    if itens:
+        lis = "".join(f'<li><strong>{e(i["nome"])}</strong> ({e(remedios.TIPOS.get(i.get("tipo", "medicamento"), "Medicamento"))}): {e(i["resumo"])}.</li>' for i in itens)
+        corpo += design.forms.group("Seus itens", f"<ul>{lis}</ul>")
     else:
-        corpo += design.forms.group("Remédios de hoje", "<p>Ainda não há remédios para marcar. Os remédios das suas receitas aparecem aqui sozinhos; para um remédio sem receita, use Adicionar remédio sem receita.</p>")
-    corpo += design.forms.group("Adicionar remédio sem receita", _form("/habitos/remedio-adicionar", csrf, '<p><label for="remedio-nome">Nome do remédio</label><input type="text" id="remedio-nome" name="nome" maxlength="80" autocomplete="off"></p>',
-                                                                        "Adicionar remédio", {}, "Adicionar remédio sem receita"))
-    manuais = [o for o in ops if o["origem"] == "manual"]
+        corpo += "<p>Ainda não há itens. Envie uma receita em Prontuário, use Adicionar ou aguarde a coleta do app Saúde.</p>"
+    marcaveis = [o for o in itens if o["origem"] in ("receita", "manual")]
+    if marcaveis:
+        cks = "".join(f'<p><input type="checkbox" id="rem-{e(o["chave"])}" name="r_{e(o["chave"])}" value="1"{" checked" if o["tomado"] else ""}>'
+                      f'<label for="rem-{e(o["chave"])}">{e(o["nome"])}{e(", " + o["tomado_texto"] if o["tomado_texto"] else "")}</label></p>' for o in marcaveis)
+        corpo += design.forms.group("Remédios de hoje", _form("/habitos/remedios", csrf, cks, "Salvar remédios de hoje", {"dia": hoje.isoformat()}, "Remédios de hoje"))
+        outras = "".join(f'<li>{e(o["nome"])} ' + design.botao_post("/habitos/remedio-dose", "Tomei de novo", csrf, {"chave": o["chave"]}) + "</li>" for o in marcaveis if o["doses"])
+        if outras:
+            corpo += design.forms.group("Tomado mais de uma vez hoje", f"<ul>{outras}</ul>")
+    opts = "".join(f'<option value="{k}">{e(v)}</option>' for k, v in remedios.TIPOS.items())
+    campos = ('<p><label for="item-tipo">Tipo</label><select id="item-tipo" name="tipo">' + opts + '</select></p>'
+              '<p><label for="item-nome">Nome</label><input type="text" id="item-nome" name="nome" maxlength="80" autocomplete="off"></p>'
+              '<p><label for="item-dose">Dose</label><input type="text" id="item-dose" name="dose" maxlength="40" autocomplete="off"></p>'
+              '<p><label for="item-frequencia">Frequência</label><input type="text" id="item-frequencia" name="frequencia" maxlength="60" autocomplete="off"></p>')
+    corpo += ('<details id="adicionar-item"><summary>Adicionar medicamento, suplemento ou procedimento</summary>'
+              + _form("/habitos/remedio-adicionar", csrf, campos, "Adicionar", {}, "Novo item") + "</details>")
+    manuais = [o for o in itens if o["origem"] == "manual"]
     if manuais:
         rm = "".join(f'<li>{e(o["nome"])} ' + design.botao_post("/habitos/remedio-remover", "Remover", csrf, {"id": str(o["id"])}, confirmar=f"Remover {o['nome']} da lista? Os registros de tomada dele também são apagados.") + "</li>" for o in manuais)
-        corpo += design.forms.group("Remédios cadastrados por você", f"<ul>{rm}</ul>")
+        corpo += design.forms.group("Itens cadastrados por você", f"<ul>{rm}</ul>")
     return "Medicamentos", corpo + AVISO_HTML
 
 
@@ -735,8 +742,8 @@ def acao_clinica(rota: str, c: dict, dono: bool) -> tuple:
             hoje_ = next((o for o in remedios.opcoes() if o["chave"] == r["chave"]), {})
             return "/medicamentos", ("ok", f"Registrado: {r['nome']} {hoje_.get('tomado_texto', 'tomado')}.")
         if rota == "/habitos/remedio-adicionar":
-            r = remedios.adicionar(c.get("nome", ""))
-            return "/medicamentos", ("ok", f"Remédio adicionado: {r['nome']}. Ele já aparece em Remédios de hoje.")
+            r = remedios.adicionar(c.get("nome", ""), c.get("tipo", "medicamento"), c.get("dose", ""), c.get("frequencia", ""))
+            return "/medicamentos", ("ok", f"{remedios.TIPOS[r['tipo']]} adicionado: {r['nome']}. Ele já aparece em Remédios de hoje.")
         if rota == "/habitos/remedio-remover":
             remedios.remover(c.get("id", ""))
             return "/medicamentos", ("ok", "Remédio removido da lista.")
@@ -1174,7 +1181,7 @@ class Painel(nuvem.ManipuladorBase):
                                      "dias": list(lembretes.DIAS_SEMANA)})
                     return
                 if chave == "remedios":
-                    self._json(200, {"ok": True, "dia": date.today().isoformat(), "remedios": [{k: o[k] for k in ("chave", "nome", "origem", "detalhe", "id", "tomado")} for o in remedios.opcoes()]})
+                    self._json(200, {"ok": True, "dia": date.today().isoformat(), "remedios": [{k: o.get(k, "") for k in ("chave", "nome", "origem", "detalhe", "id", "tomado", "tipo", "doses", "tomado_texto", "resumo")} for o in remedios.lista_completa()]})
                     return
                 if chave == "alimentacao":
                     hoje_ = date.today().isoformat()
@@ -1489,7 +1496,7 @@ class Painel(nuvem.ManipuladorBase):
                 elif quem == "remedios":
                     acao_ = str(dado.get("acao", "marcar"))
                     if acao_ == "adicionar":
-                        r = remedios.adicionar(str(dado.get("nome", "")))
+                        r = remedios.adicionar(str(dado.get("nome", "")), str(dado.get("tipo", "medicamento")), str(dado.get("dose", "")), str(dado.get("frequencia", "")))
                     elif acao_ == "remover":
                         remedios.remover(dado.get("id"))
                         r = {}
