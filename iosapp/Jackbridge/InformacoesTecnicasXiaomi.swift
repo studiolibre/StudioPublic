@@ -71,15 +71,27 @@ extension Xiaomi {
         l.append("5. Recursos miot encontrados no aparelho (varredura local, sem consultar a internet)")
         if modelo.isEmpty == false { l.append("Modelo: \(modelo)") }
         var achou = 0
-        for siid in 1...9 {
-            let pedidos: [[String: Any]] = (1...12).map { ["did": "0", "siid": siid, "piid": $0] }
-            guard let r = try? await Miio.chamar(ip: a.ip, tokenHex: t, metodo: "get_properties", parametros: pedidos), let itens = r["result"] as? [[String: Any]] else { continue }
-            for i in itens where (i["code"] as? Int) == 0 {
-                achou += 1
-                l.append("  Serviço \(siid), propriedade \(i["piid"] ?? "?"): valor \(resumo(i["value"]))")
+        for siid in 1...18 {
+            let ultimo = siid == 7 ? 60 : 24
+            var inicio = 1
+            while inicio <= ultimo {
+                let pedidos: [[String: Any]] = (inicio..<min(inicio + 12, ultimo + 1)).map { ["did": "0", "siid": siid, "piid": $0] }
+                inicio += 12
+                guard let r = try? await Miio.chamar(ip: a.ip, tokenHex: t, metodo: "get_properties", parametros: pedidos), let itens = r["result"] as? [[String: Any]] else { continue }
+                for i in itens where (i["code"] as? Int) == 0 {
+                    achou += 1
+                    l.append("  Serviço \(siid), propriedade \(i["piid"] ?? "?"): valor \(resumo(i["value"]))")
+                }
             }
         }
         l.append(achou == 0 ? "Nenhuma propriedade miot respondeu. Este modelo usa os comandos legados listados acima." : "\(achou) propriedades de leitura responderam. Elas mostram o que dá para ler e, em muitos casos, controlar: estado, bateria, modo de sucção, água, filtros e escovas.")
+        l.append("")
+        l.append("6. Cômodos do mapa atual (leitura)")
+        if let r = try? await executarAcaoMiot(a, siid: 10, aiid: 13, entradas: [["piid": 2, "value": 0]]) {
+            let achados = Xiaomi.interpretarComodos(r["result"] as Any)
+            l.append("Resposta: \(resumo(r["result"]))")
+            l.append(achados.isEmpty ? "Nenhum cômodo reconhecido nessa resposta." : "Cômodos reconhecidos: " + achados.map { "\($0.id) (\($0.nome))" }.joined(separator: ", "))
+        } else { l.append("O aspirador não respondeu à lista de cômodos.") }
         return l
     }
 

@@ -456,5 +456,14 @@
       "O histórico de conexão agora é individual: cada lâmpada mostra só o dela, e o botão Copiar informações inclui esse histórico."
     ],
     "tipo": "correcao"
+  },
+  {
+    "id": 50,
+    "data": "2026-12-10",
+    "titulo": "Aspirador: tela completa de ajustes",
+    "itens": [
+      "Nova tela Ajustes, cômodos e peças em cada aspirador Xiaomi compatível: situação e bateria, modo de limpeza, sucção (silenciosa, normal ou turbo), vazão de água (baixa, média ou alta), trajeto do pano, reforço em tapetes, limpar duas vezes, volume, limpeza só dos cômodos escolhidos e desgaste de filtro, escovas e pano."
+    ],
+    "tipo": "recurso"
   }
 ]

@@ -19,6 +19,7 @@ struct SecaoDeAspiradoresXiaomi: View {
                     Button("Pausar") { Task { await xiaomi.executar(.pausar, em: a) } }.botaoStudio(.secundario).listRowBackground(Color.clear)
                     Button("Voltar à base") { Task { await xiaomi.executar(.voltar, em: a) } }.botaoStudio(.secundario).listRowBackground(Color.clear)
                     Button("Localizar") { Task { await xiaomi.executar(.localizar, em: a) } }.botaoStudio(.secundario).listRowBackground(Color.clear)
+                    if a.protocolo != "legado" { NavigationLink("Ajustes, cômodos e peças") { AspiradorXiaomiView(aspirador: a) } }
                     NavigationLink("Informações técnicas") { InformacoesTecnicasXiaomiView(aspirador: a) }
                     BotaoRenomear(id: "xiaomi-" + a.ip, original: a.nome)
                     Button("Remover aspirador", role: .destructive) { removendo = a }.botaoStudio(.secundario).listRowBackground(Color.clear)
@@ -28,7 +29,6 @@ struct SecaoDeAspiradoresXiaomi: View {
                     Button("Remover aspirador", role: .destructive) { if let r = removendo { xiaomi.remover(r) }; removendo = nil }
                     Button("Cancelar", role: .cancel) { removendo = nil }
                 } message: { Text("O aspirador sai do Jackbridge e precisa ser adicionado de novo para voltar.") }
-                AjustesDoAspirador(aspirador: a)
             }
         }
     }

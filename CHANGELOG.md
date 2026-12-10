@@ -2,6 +2,12 @@
 
 Registro dos recursos do StudioLibre, do mais recente ao mais antigo. Cada recurso novo ganha um bloco "## AAAA-MM-DD - título" com itens iniciados por hífen, acima dos anteriores. As páginas do site são geradas deste arquivo.
 
+## 2026-12-10 - Jackbridge: tela completa do aspirador Xiaomi
+- Situação e bateria, modo de limpeza, sucção, vazão de água, trajeto do pano, reforço em tapetes, limpar duas vezes e volume, todos em listas suspensas.
+- Limpeza só dos cômodos escolhidos, com a lista de cômodos informada pelo aspirador.
+- Desgaste de filtro, escovas e pano em porcentagem.
+- As informações técnicas passam a varrer todos os serviços miot e a lista de cômodos.
+
 ## 2026-12-10 - Jackbridge: ajustes do aspirador e aviso nas lâmpadas
 - Aspirador Xiaomi: listas para escolher modo de limpeza, potência de sucção e quantidade de água.
 - Lâmpadas: o histórico de conexão é individual e entra no texto copiado das informações técnicas.
