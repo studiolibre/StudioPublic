@@ -14,8 +14,9 @@ Registro dos recursos do StudioLibre, do mais recente ao mais antigo. Cada recur
 - Mapear a casa pede o mapa ao aspirador sem enviar o comando de iniciar limpeza e confere se ele começou a mapear.
 - Informações técnicas ganha o histórico de comandos: botão tocado, comando enviado, resposta e estado real do aspirador, com copiar e apagar.
 
-## 2026-12-10 - Studio Health: cópia de segurança cifrada
-- Em Ajustes, Dados: escolha de uma pasta do app Arquivos e de uma senha; uma cópia cifrada dos dados de saúde é gravada ali uma vez por dia, e pode ser restaurada com a mesma senha.
+## 2026-12-10 - Studio Health: cópia automática no iCloud
+- A cópia de segurança dos dados de saúde passa a ser gravada uma vez por dia na área própria do app no iCloud do usuário, sem senha e sem escolha de pasta.
+- Em Ajustes, Dados: última cópia, chave para desligar e restauração do iCloud, inclusive em aparelho novo.
 
 ## 2026-12-10 - Studio Health: resumo e alertas calculados no aparelho
 - Os relatórios são lidos primeiro do banco do aparelho; o servidor só entra quando falta dado local.

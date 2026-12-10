@@ -190,5 +190,15 @@
       "Também é possível restaurar a cópia neste ou em outro aparelho, com a mesma senha."
     ],
     "tipo": "recurso"
+  },
+  {
+    "id": 20,
+    "data": "2026-12-10",
+    "titulo": "Cópia automática no iCloud",
+    "itens": [
+      "A cópia de segurança dos seus dados de saúde agora é automática: o app a guarda uma vez por dia na área própria dele no seu iCloud, sem senha e sem escolher pasta.",
+      "Em Ajustes, Dados, você vê a data da última cópia, pode desligar a cópia e restaurar do iCloud, inclusive em um aparelho novo."
+    ],
+    "tipo": "recurso"
   }
 ]

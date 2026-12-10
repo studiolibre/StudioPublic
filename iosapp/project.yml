@@ -49,6 +49,12 @@ targets:
         com.apple.developer.healthkit.background-delivery: true
         com.apple.developer.associated-domains:
           - webcredentials:health.studiolibre.io
+        com.apple.developer.icloud-container-identifiers:
+          - iCloud.io.studiolibre.studio
+        com.apple.developer.icloud-services:
+          - CloudDocuments
+        com.apple.developer.ubiquity-container-identifiers:
+          - iCloud.io.studiolibre.studio
         keychain-access-groups:
           - $(AppIdentifierPrefix)io.studiolibre.studio
     settings:
