@@ -1,6 +1,7 @@
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
+    id("org.jetbrains.kotlin.plugin.compose")
 }
 
 android {
@@ -46,7 +47,6 @@ android {
     buildFeatures { compose = true }
     // O histórico de novidades (Novidades.json, na raiz do projeto Android) vai dentro do pacote, para o app mostrá-lo em Conta.
     sourceSets.getByName("main").assets.srcDir(layout.buildDirectory.dir("generated/novidades"))
-    composeOptions { kotlinCompilerExtensionVersion = "1.5.14" }
 }
 
 dependencies {
@@ -60,6 +60,7 @@ dependencies {
     implementation("app.cash.quickjs:quickjs-android:0.9.2")
     implementation("com.google.android.gms:play-services-mlkit-document-scanner:16.0.0-beta1")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.8.1")
+    implementation("com.google.mlkit:genai-prompt:1.0.0-beta5")
 }
 
 val copiarNovidades by tasks.registering(Copy::class) {

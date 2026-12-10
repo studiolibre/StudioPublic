@@ -1,6 +1,12 @@
 package io.studiolibre.app
 
 import android.content.Context
+import com.google.mlkit.genai.common.FeatureStatus
+import com.google.mlkit.genai.prompt.Generation
+import com.google.mlkit.genai.prompt.GenerativeModel
+import com.google.mlkit.genai.prompt.TextPart
+import com.google.mlkit.genai.prompt.generateContentRequest
+import com.google.mlkit.genai.prompt.SystemInstruction
 
 /**
  * Redação opcional dos resumos de gráficos pela IA do próprio aparelho (Gemini Nano, pelo ML Kit GenAI). Os recursos de IA de Xiaomi
@@ -9,10 +15,13 @@ import android.content.Context
  */
 object Redator {
     private const val PREFS = "redator"
+    private var modelo: GenerativeModel? = null
     private val guardados = HashMap<String, String>()
 
-    /** O aparelho tem uma IA própria pronta para uso (ainda não habilitada nesta versão do app). */
-    suspend fun disponivel(): Boolean = false
+    private fun modeloOuNulo(): GenerativeModel? = try { modelo ?: Generation.getClient().also { modelo = it } } catch (_: Throwable) { null }
+
+    /** O aparelho tem o Gemini Nano pronto para uso. */
+    suspend fun disponivel(): Boolean = try { modeloOuNulo()?.checkStatus() == FeatureStatus.AVAILABLE } catch (_: Throwable) { false }
 
     fun ligado(c: Context) = c.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean("ligado", false)
     fun ligar(c: Context, v: Boolean) { c.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putBoolean("ligado", v).apply() }
@@ -22,7 +31,14 @@ object Redator {
 
     suspend fun redigir(c: Context, resumo: String): String? {
         if (!ligado(c)) return null
-        return guardados[resumo]
+        guardados[resumo]?.let { return it }
+        val m = modeloOuNulo() ?: return null
+        return try {
+            if (m.checkStatus() != FeatureStatus.AVAILABLE) return null
+            val r = m.generateContent(generateContentRequest(SystemInstruction(INSTRUCOES), TextPart(resumo)) { temperature = 0.2f })
+            val texto = r.candidates.firstOrNull()?.text?.trim().orEmpty()
+            if (texto.isEmpty() || !numerosConferem(texto, resumo)) null else { guardados[resumo] = texto; texto }
+        } catch (_: Throwable) { null }
     }
 
     /** Todo número do texto redigido precisa existir no resumo original ("7,5" e "7.5" contam como o mesmo, "03" e "3" também). */
