@@ -152,6 +152,7 @@ final class ControleDoAspirador: ObservableObject {
     /// Verdadeiro entre pedir o mapeamento e o aspirador terminar o percurso; a tela usa para dizer que está mapeando.
     @Published var mapeando = false
     private var falhasSeguidas = 0
+    private var falhaAvisada = 0
     private var alarmeConferido = false
     @Published var idiomaDoMapa = ""
     @Published var naoPerturbeCarregado = false
@@ -170,9 +171,21 @@ final class ControleDoAspirador: ObservableObject {
     var textoDoEstado: String {
         guard let e = estado else { return "Sem informação do aspirador" }
         let nome = Xiaomi.estadosDoAspirador[e] ?? "código \(e)"
-        if let b = valores["3.1"] { return "\(nome), bateria \(b) por cento" }
-        return nome
+        var partes = [nome]
+        if let b = valores["3.1"] { partes.append("bateria \(b) por cento") }
+        // Tempo e área da limpeza em andamento (ou pausada), como o app da Xiaomi mostra.
+        if [2, 3, 5, 6, 7, 9].contains(e), let m = valores["7.22"], let area = valores["7.23"], m > 0 || area > 0 {
+            partes.append("tempo de limpeza \(ControleDoAspirador.duracao(m))")
+            partes.append("\(area) metros quadrados")
+        }
+        return partes.joined(separator: ", ")
     }
+    /// Duração em horas e minutos no formato do StudioLibre: 45min e 1h05min.
+    static func duracao(_ minutos: Int) -> String {
+        minutos < 60 ? "\(minutos)min" : "\(minutos / 60)h" + String(format: "%02d", minutos % 60) + "min"
+    }
+    /// Código de falha informado pelo aspirador (0 quando não há).
+    var falha: Int { valores["2.2"] ?? 0 }
     var iniciarVisivel: Bool { !limpando }
     var rotuloDeIniciar: String { estado == 2 ? "Continuar a limpeza" : "Iniciar limpeza" }
     var pausarVisivel: Bool { limpando || estado == 3 }
@@ -190,7 +203,7 @@ final class ControleDoAspirador: ObservableObject {
     }
 
     func atualizar(completo: Bool = false) async {
-        var ids: [(Int, Int)] = [(2, 1), (3, 1)]
+        var ids: [(Int, Int)] = [(2, 1), (2, 2), (3, 1), (7, 22), (7, 23)]
         if completo || !carregou {
             ids += [(4, 1), (4, 2), (10, 2), (10, 3), (7, 20), (7, 21), (12, 1), (12, 2), (12, 3), (12, 4), (12, 5)]
             ids += Xiaomi.ajustesDeLimpeza.map { ($0.siid, $0.piid) }
@@ -206,6 +219,10 @@ final class ControleDoAspirador: ObservableObject {
         falhasSeguidas = 0
         let eraEmTrajeto = limpando || estado == 3   // limpando ou voltando à base
         for (k, v) in lidos { if !(v is String), let n = (v as? NSNumber)?.intValue { valores[k] = n } }
+        if falha != 0, falha != falhaAvisada {
+            falhaAvisada = falha
+            aviso("O aspirador informou o erro \(falha). Libere o sensor ou a peça indicada; depois use Continuar a limpeza ou Voltar à base.")
+        } else if falha == 0 { falhaAvisada = 0 }
         // Terminou o percurso (parado na base ou em espera): o mapa novo pode ter ficado pronto, então busca os cômodos de novo.
         if eraEmTrajeto, [0, 1, 4, 10].contains(estado ?? -1) {
             mapeando = false

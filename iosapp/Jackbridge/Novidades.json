@@ -529,11 +529,12 @@
   {
     "id": 57,
     "data": "2026-12-10",
-    "titulo": "Aspirador: ajustes conferidos e aviso de mapeamento",
+    "titulo": "Aspirador: ajustes conferidos, mapeamento, tempo, área e erros",
     "itens": [
       "Ao mudar um ajuste, como o reforço de sucção em tapetes, o app confere com o aspirador e diz se foi guardado; se o aspirador não guardou, a tela volta ao valor real.",
       "Mais ajustes mostra os valores atuais do aspirador ao abrir.",
-      "Durante o mapeamento a tela diz que a casa está sendo mapeada, em vez de avisar que não há mapa; ao terminar, os cômodos aparecem sozinhos."
+      "Durante o mapeamento a tela diz que a casa está sendo mapeada, em vez de avisar que não há mapa; ao terminar, os cômodos aparecem sozinhos.",
+      "Na tela do aspirador aparecem o tempo de limpeza e a área percorrida, e os erros informados pelo aparelho, como sensor bloqueado, com o aviso falado."
     ],
     "tipo": "correcao"
   }

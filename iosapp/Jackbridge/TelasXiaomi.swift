@@ -42,6 +42,9 @@ struct CartaoDoAspirador: View {
         Section(apelidos.nome("xiaomi-" + aspirador.ip, aspirador.nome)) {
             if miot {
                 Text(c.textoDoEstado).foregroundColor(Cor.texto).accessibilityAddTraits(.updatesFrequently)
+                if c.falha != 0 {
+                    Text("O aspirador informou o erro \(c.falha). Libere o sensor ou a peça indicada; depois use Continuar a limpeza ou Voltar à base.").foregroundColor(Cor.erro)
+                }
                 ForEach(Xiaomi.ajustesDeLimpeza.filter { ["modo", "succao", "agua"].contains($0.id) && c.vale($0) }) { SeletorDeAjuste(c: c, aj: $0) }
                 if c.comodos.isEmpty && !c.buscandoComodos {
                     if c.mapeando || c.estado == 9 {

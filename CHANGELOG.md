@@ -5,6 +5,7 @@ Registro dos recursos do StudioLibre, do mais recente ao mais antigo. Cada recur
 ## 2026-12-10 - Jackbridge: ajustes do aspirador conferidos e aviso de mapeamento
 - Cada ajuste gravado é conferido lendo o valor de volta no aspirador; se ele não guardou, a tela mostra o valor real e avisa.
 - Mais ajustes lê os valores atuais ao abrir.
+- Tempo de limpeza, área percorrida e erros informados pelo aparelho aparecem na tela principal, com aviso falado do erro.
 - A tela diz quando o aspirador está mapeando ou limpando sem mapa, em vez de oferecer o mapeamento; ao terminar, os cômodos são buscados de novo.
 
 ## 2026-12-10 - Jackbridge: relógio, não perturbe e idioma do mapa do aspirador
