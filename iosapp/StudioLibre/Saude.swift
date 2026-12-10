@@ -67,11 +67,11 @@ final class Saude {
         for id in [HKCategoryTypeIdentifier.highHeartRateEvent, .lowHeartRateEvent, .irregularHeartRhythmEvent] {
             if let t = HKObjectType.categoryType(forIdentifier: id) { s.insert(t) }
         }
-        // Registro diário do app Saúde: sintomas, estado de ânimo (iOS 18), ciclo e medicamentos (iOS 26, com permissão por item).
+        // Registro diário do app Saúde: sintomas, estado de ânimo (iOS 18) e ciclo.
         for (id, _) in Saude.sintomasLidos { if let c = HKObjectType.categoryType(forIdentifier: id) { s.insert(c) } }
         for (id, _) in Saude.cicloLido { if let c = HKObjectType.categoryType(forIdentifier: id) { s.insert(c) } }
         if #available(iOS 18.0, *) { s.insert(HKObjectType.stateOfMindType()) }
-        if #available(iOS 26.0, *) { s.insert(HKObjectType.medicationDoseEventType()) }
+        // Medicamentos (iOS 26) pedem permissão por item e não podem entrar na lista comum de leitura: o sistema recusa e o app fecha.
         // Ficha de saúde do aparelho: sexo biológico, nascimento e tipo sanguíneo (usados no Perfil de saúde).
         for c in [HKCharacteristicTypeIdentifier.biologicalSex, .dateOfBirth, .bloodType] { if let t = HKObjectType.characteristicType(forIdentifier: c) { s.insert(t) } }
         return s

@@ -4,6 +4,7 @@ Registro dos recursos do StudioLibre, do mais recente ao mais antigo. Cada recur
 
 ## 2026-12-09
 
+- Studio Health (iPhone): corrigido o fechamento inesperado do app ao abrir Ajustes depois da inclusão da leitura de medicamentos.
 - Studio Health (iPhone): a coleta passa a trazer os sintomas, o estado de ânimo, o ciclo e os medicamentos registrados no app Saúde, sem precisar de outro aplicativo. Para ativar, abra Ajustes, Coleta, Rever permissões do app Saúde e permita também esses itens.
 - Studio Health: os relatórios de Hoje, Tendências, Sono, Atividade, Recuperação, Coração e Treinos e o widget passam a poder ser calculados na nuvem, com os mesmos textos e regras do servidor principal, e a responder mesmo com o servidor fora do ar.
 - Studio Health: eletrocardiogramas, treinos, avisos do relógio e eventos recebidos na coleta passam a ser gravados na hora e também guardados na nuvem; se a gravação falhar, a coleta informa o erro em vez de parecer concluída.

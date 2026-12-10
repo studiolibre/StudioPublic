@@ -121,5 +121,14 @@
       "Para ativar, abra Ajustes, Coleta, Rever permissões do app Saúde e permita também esses itens; nos medicamentos, o app Saúde pede a permissão medicamento por medicamento (iOS 26)."
     ],
     "tipo": "recurso"
+  },
+  {
+    "id": 13,
+    "data": "2026-12-09",
+    "titulo": "Correção ao abrir Ajustes",
+    "itens": [
+      "Corrigido o fechamento inesperado do app ao abrir Ajustes, causado pela leitura de medicamentos."
+    ],
+    "tipo": "correcao"
   }
 ]
