@@ -292,7 +292,16 @@ final class ControleDoAspirador: ObservableObject {
         func nome(_ v: Int) -> String { todas.first { $0.0 == v }?.1 ?? "valor \(v)" }
         guard await xiaomi.gravar(aspirador, siid: aj.siid, piid: aj.piid, valor: novo) else { valores[aj.chave] = antes; return }
         try? await Task.sleep(nanoseconds: 1_000_000_000)
-        let lido = (await xiaomi.lerPropriedades(aspirador, [(aj.siid, aj.piid)])[aj.chave] as? NSNumber)?.intValue
+        func ler() async -> Int? { (await xiaomi.lerPropriedades(aspirador, [(aj.siid, aj.piid)])[aj.chave] as? NSNumber)?.intValue }
+        var lido = await ler()
+        HistoricoXiaomi.shared.registrar("Conferência 1 s depois: \(aj.chave) lido \(lido.map(String.init) ?? "sem resposta"), esperado \(novo)")
+        if let l = lido, l != novo {
+            // Alguns ajustes demoram a valer; confere de novo depois de alguns segundos antes de dizer que não foi guardado.
+            try? await Task.sleep(nanoseconds: 5_000_000_000)
+            lido = await ler()
+            HistoricoXiaomi.shared.registrar("Conferência 6 s depois: \(aj.chave) lido \(lido.map(String.init) ?? "sem resposta"), esperado \(novo)")
+            if let pacote = (await xiaomi.lerPropriedades(aspirador, [(7, 45)])["7.45"] as? String) { HistoricoXiaomi.shared.registrar("Pacote de ajustes 7.45: \(pacote)") }
+        }
         if let l = lido, l != novo {
             valores[aj.chave] = l
             aviso("O aspirador aceitou o comando, mas não guardou: \(aj.titulo) continua em \(nome(l)).")
@@ -483,6 +492,10 @@ struct EscolherComodosView: View {
 /// Mais ajustes de um aspirador: trajeto do pano, tapetes, volume, localizar, mapa, nomes dos cômodos e desgaste das peças.
 struct AspiradorXiaomiView: View {
     @ObservedObject var c: ControleDoAspirador
+    let aspirador: AspiradorXiaomi
+    @EnvironmentObject var xiaomi: Xiaomi
+    @Environment(\.dismiss) private var dismiss
+    @State private var confirmandoRemover = false
     @State private var confirmandoMapa = false
     @State private var confirmandoApagar = false
     @State private var comodoParaRenomear = -1
@@ -556,7 +569,15 @@ struct AspiradorXiaomiView: View {
                     }
                 }.grupoStudio()
             }
+            Section("Este aspirador") {
+                BotaoRenomear(id: "xiaomi-" + aspirador.ip, original: aspirador.nome)
+                Button("Remover aspirador", role: .destructive) { confirmandoRemover = true }.botaoStudio(.secundario).listRowBackground(Color.clear)
+            }.grupoStudio()
         }
+        .confirmationDialog("Remover \(aspirador.nome)?", isPresented: $confirmandoRemover, titleVisibility: .visible) {
+            Button("Remover aspirador", role: .destructive) { xiaomi.remover(aspirador); dismiss() }
+            Button("Cancelar", role: .cancel) {}
+        } message: { Text("O aspirador sai do Jackbridge e precisa ser adicionado de novo para voltar.") }
         .temaStudio()
         .task { await c.atualizar(completo: true) }
         .mapearEApagar(c: c, confirmandoMapa: $confirmandoMapa, confirmandoApagar: $confirmandoApagar)

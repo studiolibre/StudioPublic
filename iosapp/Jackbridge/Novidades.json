@@ -600,5 +600,15 @@
       "Apagar os mapas do aspirador fica sempre disponível em Mais ajustes, e a tela principal aponta para lá quando não há cômodos."
     ],
     "tipo": "correcao"
+  },
+  {
+    "id": 64,
+    "data": "2026-12-10",
+    "titulo": "Aspirador: renomear e remover em Mais ajustes e conferência dos ajustes mais paciente",
+    "itens": [
+      "Renomear e Remover aspirador passam para Mais ajustes, como nas lâmpadas.",
+      "Ao gravar uma preferência, o app confere o aspirador uma segunda vez alguns segundos depois, e o histórico registra as duas leituras."
+    ],
+    "tipo": "correcao"
   }
 ]

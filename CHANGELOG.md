@@ -2,6 +2,10 @@
 
 Registro dos recursos do StudioLibre, do mais recente ao mais antigo. Cada recurso novo ganha um bloco "## AAAA-MM-DD - título" com itens iniciados por hífen, acima dos anteriores. As páginas do site são geradas deste arquivo.
 
+## 2026-12-10 - Jackbridge: renomear e remover aspirador em Mais ajustes
+- Renomear e Remover aspirador ficam em Mais ajustes.
+- A conferência de uma preferência gravada é repetida depois de alguns segundos e registrada no histórico.
+
 ## 2026-12-10 - Jackbridge: cômodos do aspirador com mais tempo de espera e gestão do mapa à vista
 - A busca de cômodos espera mais pela resposta do aspirador.
 - Apagar mapas fica sempre disponível em Mais ajustes e a tela principal indica onde gerenciar o mapa.

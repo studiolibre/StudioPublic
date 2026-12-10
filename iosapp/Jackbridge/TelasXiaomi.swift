@@ -77,11 +77,13 @@ struct CartaoDoAspirador: View {
             if !miot || c.voltarVisivel {
                 Button("Voltar à base") { Task { if miot { await c.voltar() } else { await xiaomi.executar(.voltar, em: aspirador) } } }.botaoStudio(.secundario).listRowBackground(Color.clear)
             }
-            if miot { NavigationLink("Mais ajustes") { AspiradorXiaomiView(c: c) } }
+            if miot { NavigationLink("Mais ajustes") { AspiradorXiaomiView(c: c, aspirador: aspirador) } }
             else { Button("Localizar") { Task { await xiaomi.executar(.localizar, em: aspirador) } }.botaoStudio(.secundario).listRowBackground(Color.clear) }
             NavigationLink("Informações técnicas") { InformacoesTecnicasXiaomiView(aspirador: aspirador) }
-            BotaoRenomear(id: "xiaomi-" + aspirador.ip, original: aspirador.nome)
-            Button("Remover aspirador", role: .destructive) { remover(aspirador) }.botaoStudio(.secundario).listRowBackground(Color.clear)
+            if !miot {
+                BotaoRenomear(id: "xiaomi-" + aspirador.ip, original: aspirador.nome)
+                Button("Remover aspirador", role: .destructive) { remover(aspirador) }.botaoStudio(.secundario).listRowBackground(Color.clear)
+            }
         }
         .grupoStudio()
         .mapearEApagar(c: c, confirmandoMapa: $confirmandoMapa, confirmandoApagar: $confirmandoApagar)
