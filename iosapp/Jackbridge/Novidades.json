@@ -620,5 +620,17 @@
       "O reforço de sucção em tapetes passa a ser mostrado só como informação, porque este aspirador não guarda a mudança pela rede local."
     ],
     "tipo": "correcao"
+  },
+  {
+    "id": 66,
+    "data": "2026-12-10",
+    "titulo": "Lâmpadas: lista mais enxuta e adição de lâmpada refeita",
+    "itens": [
+      "A aba Lâmpadas perdeu os títulos extras: Ligar todas e Desligar todas ficam lado a lado e as lâmpadas aparecem em seguida, as ligadas primeiro e cada grupo em ordem alfabética.",
+      "Em Adicionar lâmpada, a rede vem antes da câmera, a situação da luz é repetida a cada 5 segundos e o novo botão Desligar a voz fica ao lado de Desligar o tom; os dois nunca ficam desligados juntos.",
+      "Ao encontrar a lâmpada, o app volta para a lista de lâmpadas.",
+      "A lâmpada recém-adicionada passa a mostrar o estado, o brilho e a cor reais, e o brilho de 1 por cento deixa de aparecer como 5 por cento."
+    ],
+    "tipo": "recurso"
   }
 ]

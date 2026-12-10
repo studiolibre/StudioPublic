@@ -185,6 +185,7 @@ private struct AdicionarAspiradorView: View {
 
 /// Lâmpadas: as pareadas pela conta do Jackbridge e as da Apple Casa.
 private struct PaginaLampadas: View {
+    @EnvironmentObject var tuya: Tuya
     @EnvironmentObject var casa: Casa
     @EnvironmentObject var google: GoogleCasa
     @State private var adicionando = false
@@ -202,8 +203,8 @@ private struct PaginaLampadas: View {
             BarraDoTopo { Button("Adicionar") { adicionando = true } }
         }
         .navigationDestination(isPresented: $adicionando) { AdicionarLampadaView().environment(\.fecharAdicao, { adicionando = false }) }
-        .refreshable { await casa.reler(); await google.reler() }
-        .task { await casa.reler() }
+        .refreshable { tuya.sincronizarEstados(); await casa.reler(); await google.reler() }
+        .task { tuya.sincronizarEstados(); await casa.reler() }
     }
 }
 
@@ -211,16 +212,24 @@ private struct PaginaLampadas: View {
 private struct AdicionarLampadaView: View {
     @EnvironmentObject var casa: Casa
     @Environment(\.fecharAdicao) private var fechar
+    @State private var pareando = false
 
     var body: some View {
         List {
-            Section("Escolha como adicionar") {
-                NavigationLink("Lâmpada Wi-Fi (conta do Jackbridge)") { AdicionarLampadaTuyaView() }
+            Section {
+                Button("Lâmpada Wi-Fi (conta do Jackbridge)") { pareando = true }
                 Button("Lâmpada da Apple Casa (Matter e HomeKit)") { Task { if await casa.adicionarAparelho() { fechar?() } } }
             }.grupoStudio()
         }
         .temaStudio()
         .navigationTitle("Adicionar lâmpada")
+        .navigationDestination(isPresented: $pareando) {
+            // Ao achar a lâmpada, fecha as duas telas em sequência e volta à lista de lâmpadas.
+            AdicionarLampadaTuyaView().environment(\.fecharAdicao, {
+                pareando = false
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.45) { fechar?() }
+            })
+        }
     }
 }
 

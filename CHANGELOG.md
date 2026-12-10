@@ -1,6 +1,12 @@
 # Novidades
 
-Registro dos recursos do StudioLibre, do mais recente ao mais antigo. Cada recurso novo ganha um bloco "## 2026-12-10 - Jackbridge: leitura do mapa do aspirador
+Registro dos recursos do StudioLibre, do mais recente ao mais antigo. Cada recurso novo ganha um bloco "## 2026-12-10 - Jackbridge: lâmpadas com lista enxuta e adição refeita
+- Lâmpadas sem títulos extras, com Ligar todas e Desligar todas na mesma linha e a lista com as ligadas primeiro, em ordem alfabética.
+- Adicionar lâmpada com a rede antes da câmera, situação da luz repetida a cada 5 segundos e botão para desligar a voz, sem permitir tom e voz desligados juntos.
+- Ao encontrar a lâmpada, o app volta para a lista de lâmpadas.
+- A lâmpada nova passa a ser relida até informar o estado, o brilho e a cor reais; o brilho de 1 por cento deixa de aparecer como 5 por cento.
+
+## 2026-12-10 - Jackbridge: leitura do mapa do aspirador
 - Informações técnicas ganha a leitura do mapa guardado no aspirador e perde os botões de teste de comandos.
 - O reforço de sucção em tapetes é exibido como informação quando o aspirador não guarda a mudança.
 

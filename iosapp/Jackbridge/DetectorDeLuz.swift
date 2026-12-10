@@ -20,6 +20,8 @@ final class DetectorDeLuz: NSObject, ObservableObject {
     @Published private(set) var rodando = false
     @Published private(set) var semPermissao = false
     @Published var tomLigado = true
+    /// Voz do leitor de tela: anuncia a situação da luz. Tom e voz nunca ficam desligados juntos.
+    @Published var vozLigada = true
     /// Quando falso, a câmera mede mas não fala (os testes de modos falam por conta própria).
     var anunciar = true
 
@@ -61,7 +63,7 @@ final class DetectorDeLuz: NSObject, ObservableObject {
         DispatchQueue.global().async { s.startRunning() }
         rodando = true
         if tomLigado { tom = TomDeBrilho(); tom?.iniciar() }
-        if anunciar { UIAccessibility.post(notification: .announcement, argument: SituacaoDaLuz.procurando.rawValue) }
+        if anunciar && vozLigada { UIAccessibility.post(notification: .announcement, argument: SituacaoDaLuz.procurando.rawValue) }
     }
 
     func parar() {
@@ -134,6 +136,8 @@ final class DetectorDeLuz: NSObject, ObservableObject {
         return t + "."
     }
 
+    func alternarVoz() { vozLigada.toggle() }
+
     func alternarTom() {
         tomLigado.toggle()
         if !tomLigado { tom?.parar(); tom = nil } else if rodando { tom = TomDeBrilho(); tom?.iniciar() }
@@ -179,11 +183,11 @@ final class DetectorDeLuz: NSObject, ObservableObject {
         if nova != situacao && t - desde >= 0.35 {
             situacao = nova
             ultimoAviso = t
-            if anunciar { UIAccessibility.post(notification: .announcement, argument: nova.rawValue) }
-        } else if situacao != .procurando && t - ultimoAviso >= 3 {
-            // Repete a situação a cada 3 segundos, para quem não vê a luz acompanhar sem esperar uma mudança.
+            if anunciar && vozLigada { UIAccessibility.post(notification: .announcement, argument: nova.rawValue) }
+        } else if situacao != .procurando && t - ultimoAviso >= 5 {
+            // Repete a situação a cada 5 segundos, para quem não vê a luz acompanhar sem esperar uma mudança.
             ultimoAviso = t
-            if anunciar { UIAccessibility.post(notification: .announcement, argument: situacao.rawValue) }
+            if anunciar && vozLigada { UIAccessibility.post(notification: .announcement, argument: situacao.rawValue) }
         }
     }
 }

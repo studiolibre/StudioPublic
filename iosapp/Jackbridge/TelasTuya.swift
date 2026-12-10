@@ -142,6 +142,23 @@ struct AdicionarLampadaTuyaView: View {
     @State private var mostrarSenha = false
     @StateObject private var detector = DetectorDeLuz()
 
+    /// Tom e voz não podem ficar desligados juntos: sem os dois, a câmera não diria nada.
+    private func pedirTom() {
+        if detector.tomLigado && !detector.vozLigada {
+            UIAccessibility.post(notification: .announcement, argument: "Ligue a voz antes de desligar o tom. Os dois não podem ficar desligados ao mesmo tempo.")
+            return
+        }
+        detector.alternarTom()
+    }
+
+    private func pedirVoz() {
+        if detector.vozLigada && !detector.tomLigado {
+            UIAccessibility.post(notification: .announcement, argument: "Ligue o tom antes de desligar a voz. Os dois não podem ficar desligados ao mesmo tempo.")
+            return
+        }
+        detector.alternarVoz()
+    }
+
     var body: some View {
         Group {
             if !tuya.logado {
@@ -155,26 +172,11 @@ struct AdicionarLampadaTuyaView: View {
                 .navigationTitle("Adicionar lâmpada")
             } else {
                 List {
-                    Section("Preparar a lâmpada") {
+                    Section {
                         Text("Acenda a lâmpada e ligue e desligue o interruptor três vezes seguidas até ela piscar. Para parear por Bluetooth, qualquer piscada serve. Para a rede da lâmpada, repita as três vezes até ela piscar devagar, uma vez a cada 2 segundos. Deixe-a perto do iPhone.")
                             .foregroundColor(Cor.suave)
                     }.grupoStudio()
-                    Section("Luz da lâmpada") {
-                        Button(detector.rodando ? "Desligar a câmera" : "Ligar a câmera para ouvir a luz") {
-                            if detector.rodando { detector.parar() } else { Task { await detector.iniciar() } }
-                        }.botaoStudio(.secundario)
-                        if detector.rodando {
-                            Text("Aponte a câmera de trás para a lâmpada, a uns 50 centímetros. O app diz: luz apagada, piscando rápido, piscando devagar ou luz acesa. O tom fica mais agudo quanto mais forte a luz.")
-                                .foregroundColor(Cor.suave)
-                            Text(detector.situacao.rawValue).font(.title3).foregroundColor(Cor.texto)
-                                .accessibilityAddTraits(.updatesFrequently)
-                            Button(detector.tomLigado ? "Desligar o tom" : "Ligar o tom") { detector.alternarTom() }.botaoStudio(.secundario)
-                        }
-                        if detector.semPermissao {
-                            Text("Sem permissão da câmera. Permita o acesso em Ajustes do iPhone, Privacidade e Segurança, Câmera.").foregroundColor(Cor.suave)
-                        }
-                    }.grupoStudio()
-                    Section("Rede Wi-Fi") {
+                    Section {
                         if rede.isEmpty || senha.isEmpty {
                             Text("Defina a rede Wi-Fi de 2,4 GHz que a lâmpada vai usar.").foregroundColor(Cor.suave)
                             NavigationLink("Definir rede") { RedeDoPareamentoView() }
@@ -185,7 +187,25 @@ struct AdicionarLampadaTuyaView: View {
                             NavigationLink("Alterar rede") { RedeDoPareamentoView() }
                         }
                     }.grupoStudio()
-                    Section("Pareamento") {
+                    Section {
+                        Button(detector.rodando ? "Desligar a câmera" : "Ligar a câmera para ouvir a luz") {
+                            if detector.rodando { detector.parar() } else { Task { await detector.iniciar() } }
+                        }.botaoStudio(.secundario)
+                        if detector.rodando {
+                            Text("Aponte a câmera de trás para a lâmpada, a uns 50 centímetros. O app diz: luz apagada, piscando rápido, piscando devagar ou luz acesa. O tom fica mais agudo quanto mais forte a luz.")
+                                .foregroundColor(Cor.suave)
+                            Text(detector.situacao.rawValue).font(.title3).foregroundColor(Cor.texto)
+                                .accessibilityAddTraits(.updatesFrequently)
+                            HStack(spacing: 12) {
+                                Button(detector.tomLigado ? "Desligar o tom" : "Ligar o tom") { pedirTom() }.botaoStudio(.secundario)
+                                Button(detector.vozLigada ? "Desligar a voz" : "Ligar a voz") { pedirVoz() }.botaoStudio(.secundario)
+                            }
+                        }
+                        if detector.semPermissao {
+                            Text("Sem permissão da câmera. Permita o acesso em Ajustes do iPhone, Privacidade e Segurança, Câmera.").foregroundColor(Cor.suave)
+                        }
+                    }.grupoStudio()
+                    Section {
                         if tuya.pareando {
                             HStack { ProgressView(); Text("Procurando a lâmpada, até 2 minutos.").foregroundColor(Cor.texto) }
                                 .accessibilityElement(children: .combine)
@@ -233,14 +253,16 @@ struct SecaoDeLampadasTuya: View {
             Section("Aviso") { Text(tuya.aviso).foregroundColor(Cor.texto) }.grupoStudio()
         }
         if tuya.lampadas.count > 1 {
-            Section("Todas as lâmpadas") {
-                Button("Ligar todas") { tuya.ligarTodas(true) }.botaoStudio(.secundario)
-                Button("Desligar todas") { tuya.ligarTodas(false) }.botaoStudio(.secundario)
+            Section {
+                HStack(spacing: 12) {
+                    Button("Ligar todas") { tuya.ligarTodas(true) }.botaoStudio(.secundario)
+                    Button("Desligar todas") { tuya.ligarTodas(false) }.botaoStudio(.secundario)
+                }
             }.grupoStudio()
         }
         if !tuya.lampadas.isEmpty {
-            Section("Lâmpadas Wi-Fi") {
-                ForEach(tuya.lampadas) { l in
+            Section {
+                ForEach(tuya.lampadasOrdenadas) { l in
                     NavigationLink {
                         DetalheDaLampadaTuya(id: l.id)
                     } label: {
@@ -370,10 +392,10 @@ struct DetalheDaLampadaTuya: View {
                         }
                         if l.brilho != nil {
                             AjusteDeslizante(titulo: "Brilho", valor: "\(Int(brilho)) por cento") { passo in
-                                brilho = Double(min(max(Int(brilho) + passo * 10, 10), 100))
+                                brilho = Double(min(max(Int(brilho) + passo * 10, 1), 100))
                                 envioBrilho?.cancel()
                                 let alvo = Int(brilho)
-                                envioBrilho = Task { try? await Task.sleep(nanoseconds: 400_000_000); if !Task.isCancelled { tuya.definirBrilho(l, alvo) } }
+                                envioBrilho = Task { try? await Task.sleep(nanoseconds: 400_000_000); if !Task.isCancelled { tuya.definirBrilho(l, alvo); envioBrilho = nil } }
                             }
                         }
                     }.grupoStudio()
@@ -414,7 +436,10 @@ struct DetalheDaLampadaTuya: View {
         }
         .temaStudio()
         .navigationTitle("Lâmpada")
-        .onAppear { tuya.aviso = ""; carregar() }
+        .onAppear { tuya.aviso = ""; carregar(); tuya.sincronizarEstados([id]) }
+        .onChange(of: lampada?.brilho) { _ in if envioBrilho == nil { carregar() } }
+        .onChange(of: lampada?.matiz) { _ in if envioMatiz == nil { carregar() } }
+        .onChange(of: lampada?.temperatura) { _ in if envioTemperatura == nil { carregar() } }
         .confirmationDialog("Remover \(lampada?.nome ?? "lâmpada")?", isPresented: $removendo, titleVisibility: .visible) {
             Button("Remover lâmpada", role: .destructive) { if let l = lampada { tuya.remover(l) }; dismiss() }
             Button("Cancelar", role: .cancel) {}
@@ -453,12 +478,12 @@ struct DetalheDaLampadaTuya: View {
 
     private func enviarCor(_ l: LampadaTuya, _ matiz: Int, _ saturacao: Int) {
         envioMatiz?.cancel()
-        envioMatiz = Task { try? await Task.sleep(nanoseconds: 400_000_000); if !Task.isCancelled { tuya.definirCor(l, matiz: matiz, saturacao: saturacao) } }
+        envioMatiz = Task { try? await Task.sleep(nanoseconds: 400_000_000); if !Task.isCancelled { tuya.definirCor(l, matiz: matiz, saturacao: saturacao); envioMatiz = nil } }
     }
 
     private func enviarTemperatura(_ l: LampadaTuya, _ t: Int) {
         envioTemperatura?.cancel()
-        envioTemperatura = Task { try? await Task.sleep(nanoseconds: 400_000_000); if !Task.isCancelled { tuya.definirTemperatura(l, t) } }
+        envioTemperatura = Task { try? await Task.sleep(nanoseconds: 400_000_000); if !Task.isCancelled { tuya.definirTemperatura(l, t); envioTemperatura = nil } }
     }
 
     private func salvarNome(_ l: LampadaTuya) {
@@ -470,7 +495,7 @@ struct DetalheDaLampadaTuya: View {
     private func carregar() {
         guard let l = lampada else { return }
         novoNome = l.nome
-        if let b = l.brilho { brilho = Double(max(b, 5)) }
+        if let b = l.brilho { brilho = Double(b) }
         if let m = l.matiz { matiz = Double(m) }
         if let t = l.temperatura { temperatura = Double(t) }
     }

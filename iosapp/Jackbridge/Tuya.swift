@@ -196,6 +196,33 @@ final class Tuya: NSObject, ObservableObject, ThingSmartActivatorDelegate, Thing
         atualizarLista()
     }
 
+    /// Lâmpadas em ordem: as ligadas primeiro e, dentro de cada grupo, por nome. Se todas têm o mesmo estado, fica só a ordem alfabética.
+    var lampadasOrdenadas: [LampadaTuya] {
+        lampadas.sorted { a, b in
+            let la = a.ligada == true, lb = b.ligada == true
+            if la != lb { return la }
+            return a.nome.localizedCaseInsensitiveCompare(b.nome) == .orderedAscending
+        }
+    }
+
+    /// Pede à nuvem o estado real de cada lâmpada. Uma lâmpada recém-pareada chega com valores de fábrica até informar o que está acontecendo.
+    func sincronizarEstados(_ ids: [String]? = nil) {
+        let alvo = ids ?? (home?.deviceList.map(\.devId) ?? [])
+        for id in alvo {
+            ThingSmartDevice(deviceId: id)?.syncWithCloud({ [weak self] in self?.atualizarLista() },
+                                                          failure: { [weak self] _ in self?.atualizarLista() })
+        }
+    }
+
+    /// Depois do pareamento, relê a lista e o estado de cada lâmpada em intervalos, até ela informar o brilho e a cor reais.
+    private func acompanharLampadaNova() {
+        for s in [1.0, 3, 6, 10, 20] {
+            DispatchQueue.main.asyncAfter(deadline: .now() + s) { [weak self] in
+                self?.home?.syncHomeDeviceList(success: { self?.sincronizarEstados() }, failure: { _ in self?.sincronizarEstados() })
+            }
+        }
+    }
+
     func atualizarLista() {
         let lista = home?.deviceList ?? []
         DispatchQueue.main.async {
@@ -839,6 +866,7 @@ final class Tuya: NSObject, ObservableObject, ThingSmartActivatorDelegate, Thing
                 self.statusPareamento = "Lâmpada \(m.name ?? "") adicionada."
                 self.home?.syncHomeDeviceList(success: { self.atualizarLista() }, failure: { _ in })
                 self.pareadas += 1
+                self.acompanharLampadaNova()
             } else {
                 let detalhe = error.map { "\(self.erro($0)) (código \(($0 as NSError).code))" } ?? "Confirme a rede de 2,4 GHz e a senha e tente de novo."
                 self.statusPareamento = "Não foi possível concluir o pareamento. " + detalhe + (self.etapaDoBluetooth.isEmpty ? "" : " Última informação: \(self.etapaDoBluetooth).")
@@ -910,6 +938,7 @@ final class Tuya: NSObject, ObservableObject, ThingSmartActivatorDelegate, Thing
                 self.statusPareamento = "Lâmpada \(m.name ?? "") adicionada."
                 self.home?.syncHomeDeviceList(success: { self.atualizarLista() }, failure: { _ in })
                 self.pareadas += 1
+                self.acompanharLampadaNova()
             } else {
                 self.statusPareamento = "Não encontramos a lâmpada. Confirme a rede de 2,4 GHz, a senha e se a lâmpada pisca devagar."
             }
