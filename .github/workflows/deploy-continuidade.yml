@@ -49,6 +49,7 @@ jobs:
           node --no-warnings cloudflare/teste_saude_hae.mjs
           node --no-warnings cloudflare/teste_saude_relatorios.mjs
           node --no-warnings cloudflare/teste_saude_anomalias.mjs
+          node --no-warnings cloudflare/teste_saude_avisos.mjs
       - name: Conferir os limites de gasto (regra do projeto)
         env:
           TOKEN: ${{ secrets.STUDIO_CF_LEITURA_TOKEN || secrets.HEIMDALL_CF_LEITURA_TOKEN }}
@@ -86,4 +87,4 @@ jobs:
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_DEPLOY_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-        run: npx --yes wrangler deploy --config wrangler.jsonc --var CONTINUIDADE:${{ steps.interruptor.outputs.valor }}
+        run: npx --yes wrangler deploy --config wrangler.jsonc --keep-vars --var CONTINUIDADE:${{ steps.interruptor.outputs.valor }}

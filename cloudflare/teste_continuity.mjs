@@ -9,6 +9,7 @@ fs.writeFileSync(path.join(dir, "worker.mjs"), fonte);
 fs.writeFileSync(path.join(dir, "saude_diaria.js"), fs.readFileSync(new URL("./continuity/saude_diaria.js", import.meta.url), "utf8"));
 fs.writeFileSync(path.join(dir, "saude_hae.js"), fs.readFileSync(new URL("./continuity/saude_hae.js", import.meta.url), "utf8"));
 fs.writeFileSync(path.join(dir, "saude_relatorios.js"), fs.readFileSync(new URL("./continuity/saude_relatorios.js", import.meta.url), "utf8"));
+for (const f of ["saude_anomalias.js", "saude_avisos.js"]) fs.writeFileSync(path.join(dir, f), fs.readFileSync(new URL("./continuity/" + f, import.meta.url), "utf8"));
 fs.writeFileSync(path.join(dir, "package.json"), '{"type":"module"}');
 const W = await import(path.join(dir, "worker.mjs"));
 let falhas = 0;
@@ -341,6 +342,27 @@ confere("avisos: sem token explica o que falta", (await W.avisosCloudflare({}, r
   confere("Mac no ar e SAUDE_LEITURA=0: a resposta é a do Mac", (await r.text()) === "do mac");
   r = await W.default.fetch(leitura("sono"), { ...E, SAUDE_LEITURA: "1" }, ctx); j = await r.json();
   confere("SAUDE_LEITURA=1: a nuvem responde primeiro, mesmo com o Mac no ar", j.ok && r.headers.get("X-Studio-Fonte") === "nuvem");
+  // Fase 3c: registro do aparelho para notificações (a nuvem guarda o token e repassa ao Mac) e cron dos avisos.
+  const gravadosAp = [];
+  const dbAp = { prepare(sql) { return { sql, a: [], bind(...x) { this.a = x; return this; }, async all() { return { results: [] }; }, async run() { gravadosAp.push([sql.slice(0, 30), ...this.a]); return {}; } }; }, async batch() { return []; } };
+  const EA = { ...E, SAUDE: dbAp };
+  const aparelho = (t, corpoAp) => new Request("https://health.x.tech/api/app/v1/aparelho", { method: "POST", headers: { Authorization: "Bearer " + t, "Content-Type": "application/json" }, body: JSON.stringify(corpoAp) });
+  const tokenPush = "c".repeat(64);
+  macLanca = false; W.reiniciarMemoria();
+  r = await W.default.fetch(aparelho(tk, { token: tokenPush }), EA, ctx);
+  confere("aparelho: Mac no ar responde por si e a nuvem guarda o token", (await r.text()) === "do mac" && gravadosAp.some((g) => g[0].startsWith("INSERT INTO aparelhos") && g[1] === "ana" && g[2] === tokenPush));
+  gravadosAp.length = 0; macLanca = true; W.reiniciarMemoria();
+  r = await W.default.fetch(aparelho(tk, { token: tokenPush }), EA, ctx); j = await r.json();
+  confere("aparelho: Mac fora, a nuvem responde ok e guarda o token", r.status === 200 && j.ok && j.nuvem === true && gravadosAp.some((g) => g[0].startsWith("INSERT INTO aparelhos")));
+  gravadosAp.length = 0;
+  await W.default.fetch(aparelho(tkC, { token: tokenPush }), EA, ctx);
+  await W.default.fetch(aparelho("sa_" + "z".repeat(40), { token: tokenPush }), EA, ctx);
+  confere("aparelho: token de Controls ou desconhecido não registra", !gravadosAp.length);
+  confere("avisos pela nuvem: AVISOS_SAUDE=0 e SAUDE_D1=0 não rodam", (await W.avisosSaudeDaNuvem({ ...EA, AVISOS_SAUDE: "0" })) === null && (await W.avisosSaudeDaNuvem({ ...EA, SAUDE_D1: "0" })) === null);
+  macLanca = false; W.reiniciarMemoria();
+  confere("avisos pela nuvem: com o Mac no ar (modo fora) não rodam", (await W.avisosSaudeDaNuvem(EA)) === null);
+  macLanca = true; W.reiniciarMemoria();
+  confere("avisos pela nuvem: com o Mac fora rodam", (await W.avisosSaudeDaNuvem(EA, new Date("2026-12-14T15:00:00Z"))) !== null);
   // Migração do histórico: protegida por senha, grava em lotes e valida a pessoa.
   const horasD1 = new Map(), diaria2 = new Map();
   const db2 = { prepare(sql) { return { sql, a: [], bind(...x) { this.a = x; return this; } }; },

@@ -22,8 +22,19 @@ privado() {
   rm -rf .privado/pacote && mkdir -p .privado && cp -r "$origem/pacote" .privado/pacote
 }
 
+apns() {
+  # Avisos do Health pela nuvem: a chave do serviço de notificações da Apple (a mesma do servidor) vai como segredo; os identificadores, como variáveis no deploy.
+  APNS_KEYID="$(lerenv STUDIO_APNS_KEY_ID)"; APNS_TEAMID="$(lerenv STUDIO_APNS_TEAM_ID)"
+  APNS_ARQ="$(lerenv STUDIO_APNS_KEY_FILE)"; APNS_ARQ="${APNS_ARQ/#\~/$HOME}"
+  [ -n "$APNS_KEYID" ] && [ -n "$APNS_TEAMID" ] && [ -f "$APNS_ARQ" ]
+}
+var_apns() { apns && echo "--var APNS_KEY_ID:$APNS_KEYID --var APNS_TEAM_ID:$APNS_TEAMID"; }
+
 segredos() {
   local n v enviados=0
+  if apns; then
+    if wr secret put APNS_KEY --config "$CONFIG" < "$APNS_ARQ" >/dev/null 2>"${TMPDIR:-/tmp}/heimdall-wrangler.err"; then echo "enviado: APNS_KEY"; enviados=$((enviados+1)); else echo "Não consegui gravar APNS_KEY (os avisos de saúde pela nuvem ficam desligados)."; fi
+  else echo "pulado (faltam STUDIO_APNS_KEY_ID, STUDIO_APNS_TEAM_ID ou o arquivo da chave no .env): APNS_KEY"; fi
   for n in $NOMES; do
     v="$(lerenv "$n")"
     [ -n "$v" ] || { echo "pulado (não está no .env): $n"; continue; }
@@ -50,8 +61,8 @@ trava() {
 
 case "$1" in
   segredos) logado || exit 1; segredos ;;
-  implantar) trava || exit 1; logado || exit 1; privado || exit 1; wr deploy --config "$CONFIG" && segredos ;;   # primeiro o Worker (os segredos só podem ser gravados em um Worker que já existe)
-  desligar) logado || exit 1; privado || exit 1; wr deploy --config "$CONFIG" --var CONTINUIDADE:0 ;;
-  ligar) trava || exit 1; logado || exit 1; privado || exit 1; wr deploy --config "$CONFIG" --var CONTINUIDADE:1 ;;
+  implantar) trava || exit 1; logado || exit 1; privado || exit 1; wr deploy --config "$CONFIG" $(var_apns) && segredos ;;   # primeiro o Worker (os segredos só podem ser gravados em um Worker que já existe)
+  desligar) logado || exit 1; privado || exit 1; wr deploy --config "$CONFIG" --var CONTINUIDADE:0 $(var_apns) ;;
+  ligar) trava || exit 1; logado || exit 1; privado || exit 1; wr deploy --config "$CONFIG" --var CONTINUIDADE:1 $(var_apns) ;;
   *) sed -n 2,8p "$0"; exit 2 ;;
 esac

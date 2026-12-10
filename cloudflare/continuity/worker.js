@@ -12,6 +12,7 @@ import { DurableObject } from "cloudflare:workers";
 import { ingerir as ingerirSaude, migrar as migrarSaude } from "./saude_diaria.js";
 import { ingerir as ingerirHae, migrar as migrarHae } from "./saude_hae.js";
 import { CHAVES_NUVEM, responder as responderSaude } from "./saude_relatorios.js";
+import { registrarAparelho, rodarAvisosSaude, nuvemAssume } from "./saude_avisos.js";
 
 const FALHAS_DO_MAC = new Set([502, 503, 504, 520, 521, 522, 523, 524, 525, 526, 530]);   // o que a Cloudflare devolve com o túnel fora
 const ESPERA_MAC_MS = 4000;          // quanto esperar o Mac antes de considerar que caiu
@@ -321,6 +322,25 @@ export async function lerSaudeNuvem(request, env, url) {
   } catch (e) { console.log("leitura de saúde na nuvem: " + String(e.message || e).slice(0, 160)); return null; }
 }
 
+// Registro do aparelho para notificações: a nuvem guarda o token (para os avisos com o Mac fora) e repassa ao Mac; sem resposta do Mac, a nuvem responde por ele.
+const ROTA_APARELHO = "/api/app/v1/aparelho";
+export async function aparelhoComNuvem(request, env) {
+  const corpo = await request.clone().text();
+  try {
+    const m = (request.headers.get("Authorization") || "").match(/^Bearer\s+(sa_[A-Za-z0-9_-]{20,})$/);
+    const reg = m && env.SAUDE ? await dono(env).tokenSaude(await sha256hex(m[1])) : null;
+    if (reg && corpo.length <= 4096) await registrarAparelho(env.SAUDE, String(reg.pessoa || "dono"), JSON.parse(corpo));
+  } catch (e) { console.log("aparelho na nuvem: " + String(e.message || e).slice(0, 160)); }
+  if (Date.now() >= foraAte) {
+    try {
+      const r = await fetch(new Request(request.url, { method: "POST", headers: { "content-type": request.headers.get("content-type") || "application/json", authorization: request.headers.get("authorization") || "" }, body: corpo }), { signal: AbortSignal.timeout(ESPERA_MAC_MS) });
+      if (!FALHAS_DO_MAC.has(r.status)) return r;
+    } catch (e) { /* sem resposta: o Mac está fora */ }
+    foraAte = Date.now() + PAUSA_SONDA_MS;
+  }
+  return new Response(JSON.stringify({ ok: true, nuvem: true }), { status: 200, headers: { "Content-Type": "application/json", "Cache-Control": "no-store" } });
+}
+
 // Coleta do app: repassa ao Mac; se ele não responde, guarda o envio e responde 202 (o app o considera entregue, o Mac valida o token ao receber).
 export async function coletaComFila(request, env, ctx, marcarFora) {
   const corpo = await request.clone().text();
@@ -339,6 +359,19 @@ export async function coletaComFila(request, env, ctx, marcarFora) {
   try { guardado = await dono(env).enfileirar(h, corpo); } catch (e) { motivo = "A fila de envio não respondeu: " + String(e.message || e).slice(0, 160); }
   if (!guardado) return paginaIndisponivel(motivo);
   return new Response(JSON.stringify({ ok: true, enfileirado: true, ...(gravados !== null ? { nuvem: gravados } : {}) }), { status: 202, headers: { "Content-Type": "application/json", "Cache-Control": "no-store" } });
+}
+
+// Cron: com o Mac fora (sonda falhou e sem contato recente), a nuvem envia o resumo do dia e o alerta de saúde pelo app.
+export async function avisosSaudeDaNuvem(env, agora = new Date()) {
+  if (env.SAUDE_D1 !== "1" || !env.SAUDE || String(env.AVISOS_SAUDE || "fora") === "0") return null;
+  try {
+    let falhou = false;
+    if (String(env.AVISOS_SAUDE || "fora") === "fora") {
+      try { falhou = FALHAS_DO_MAC.has((await fetch(new Request(`https://${env.COLETA_HOST}/`, { method: "HEAD" }), { signal: AbortSignal.timeout(ESPERA_MAC_MS) })).status); } catch (e) { falhou = true; }
+    }
+    if (!nuvemAssume(env, falhou, (await estadoNuvem(env)).contato, agora)) return null;
+    return await rodarAvisosSaude(env, agora, env.BUSCAR || fetch);
+  } catch (e) { console.log("avisos de saúde da nuvem: " + String(e.message || e).slice(0, 160)); return null; }
 }
 
 export async function viaContainer(original, env, ctx) {
@@ -401,6 +434,7 @@ export default {
     }
     if (ePainel && request.method === "POST") return fetch(request);   // o resto é do Controls do Mac
     if (eDados && request.method === "POST" && url.pathname === ROTA_COLETA && tokenDeApp(request) && !request.headers.get("X-Studio-Reenvio")) return coletaComFila(request, env, ctx, () => { foraAte = Date.now() + PAUSA_SONDA_MS; });
+    if (eDados && request.method === "POST" && url.pathname === ROTA_APARELHO && tokenDeApp(request)) return aparelhoComNuvem(request, env);
     if (eDados && env.SAUDE_LEITURA === "1") { const r = await lerSaudeNuvem(request, env, url); if (r) return r; }   // a nuvem responde primeiro
     if (!ePainel || request.method === "GET" || request.method === "HEAD") {
       if (Date.now() >= foraAte) {
@@ -434,6 +468,7 @@ export default {
   // Cron (5 em 5 minutos): reenvia ao Mac o que ficou na fila da coleta.
   async scheduled(event, env, ctx) {
     if (env.CONTINUIDADE !== "1") return;
+    ctx.waitUntil(avisosSaudeDaNuvem(env));
     ctx.waitUntil(dono(env).esvaziar().then((n) => { if (n) console.log(`fila da coleta: ${n} envio(s) entregue(s) ao Mac`); }).catch((e) => console.log("fila da coleta: falha ao esvaziar: " + String(e.message || e))));
   },
 };
