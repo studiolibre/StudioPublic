@@ -99,10 +99,19 @@ extension Xiaomi {
         } catch { aviso = descrever(error, a); UIAccessibility.post(notification: .announcement, argument: aviso); return false }
     }
 
-    /// Apaga todos os mapas guardados no aspirador.
-    func apagarMapas(_ a: AspiradorXiaomi) async -> Bool {
-        do { _ = try await executarAcaoMiot(a, siid: 10, aiid: 10, entradas: []); return true }
-        catch { aviso = descrever(error, a); UIAccessibility.post(notification: .announcement, argument: aviso); return false }
+    /// Pede ao aspirador para apagar os mapas e confere quantos restam; devolve nil se o aspirador recusou os dois comandos.
+    func apagarMapas(_ a: AspiradorXiaomi) async -> Int? {
+        func restantes() async -> Int? { (await lerPropriedades(a, [(10, 3)])["10.3"] as? NSNumber)?.intValue }
+        var aceitou = false
+        for aiid in [10, 16] {
+            if (try? await executarAcaoMiot(a, siid: 10, aiid: aiid, entradas: [])) != nil {
+                aceitou = true
+                try? await Task.sleep(nanoseconds: 2_000_000_000)
+                if let n = await restantes(), n == 0 { return 0 }
+            }
+        }
+        guard aceitou else { aviso = "O aspirador recusou o comando de apagar mapas."; UIAccessibility.post(notification: .announcement, argument: aviso); return nil }
+        return await restantes() ?? 0
     }
 
     func renomear(comodo id: Int, mapa: Int, nome: String, em a: AspiradorXiaomi) async -> Bool {
@@ -207,7 +216,10 @@ final class ControleDoAspirador: ObservableObject {
         await depoisDeAgir()
     }
     func apagarMapa() async {
-        if await xiaomi.apagarMapas(aspirador) { comodos = []; escolhidos = []; aviso("Mapa apagado."); await atualizar(completo: true) }
+        guard let restam = await xiaomi.apagarMapas(aspirador) else { return }
+        if restam == 0 { comodos = []; escolhidos = []; aviso("Mapas apagados.") }
+        else { aviso("O aspirador aceitou o comando, mas ainda guarda \(restam) mapa\(restam == 1 ? "" : "s"). Este modelo não permite apagar mapas pela rede local.") }
+        await atualizar(completo: true)
     }
     func renomear(_ id: Int, _ nome: String) async -> Bool {
         let ok = await xiaomi.renomear(comodo: id, mapa: valores["10.2"] ?? 0, nome: nome, em: aspirador)
@@ -279,9 +291,11 @@ struct AspiradorXiaomiView: View {
                 if !c.voz.isEmpty { Text("Voz instalada: \(c.voz)").foregroundColor(Cor.texto) }
             }.grupoStudio()
             Section("Mapa da casa") {
-                if let n = c.valores["10.3"] { Text("Mapas guardados no aspirador: \(n)").foregroundColor(Cor.texto) }
+                Text("Mapas guardados no aspirador: \(c.valores["10.3"] ?? 0)").foregroundColor(Cor.texto)
                 Button("Mapear a casa") { confirmandoMapa = true }.botaoStudio(.secundario).listRowBackground(Color.clear)
-                Button("Apagar o mapa", role: .destructive) { confirmandoApagar = true }.botaoStudio(.secundario).listRowBackground(Color.clear)
+                if (c.valores["10.3"] ?? 0) > 0 {
+                    Button("Apagar os mapas do aspirador", role: .destructive) { confirmandoApagar = true }.botaoStudio(.secundario).listRowBackground(Color.clear)
+                }
             }.grupoStudio()
             if !c.comodos.isEmpty {
                 Section("Renomear cômodo") {
@@ -318,8 +332,8 @@ extension View {
                 Button("Mapear a casa") { Task { await c.mapear() } }
                 Button("Cancelar", role: .cancel) {}
             } message: { Text("O aspirador começa a limpar e percorre a casa para criar o mapa. Deixe as portas abertas e o chão livre de fios e objetos.") }
-            .confirmationDialog("Apagar o mapa do aspirador?", isPresented: confirmandoApagar, titleVisibility: .visible) {
-                Button("Apagar o mapa", role: .destructive) { Task { await c.apagarMapa() } }
+            .confirmationDialog("Apagar os mapas do aspirador?", isPresented: confirmandoApagar, titleVisibility: .visible) {
+                Button("Apagar os mapas", role: .destructive) { Task { await c.apagarMapa() } }
                 Button("Cancelar", role: .cancel) {}
             } message: { Text("Todos os mapas e cômodos guardados no aspirador serão apagados, e será preciso mapear a casa de novo.") }
     }

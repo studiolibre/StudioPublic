@@ -494,5 +494,15 @@
       "A lista de novidades passa a mostrar a versão correta de cada entrada."
     ],
     "tipo": "correcao"
+  },
+  {
+    "id": 54,
+    "data": "2026-12-10",
+    "titulo": "Aspirador: apagar mapas com conferência",
+    "itens": [
+      "Apagar os mapas só aparece quando o aspirador guarda algum e, depois do comando, o app confere quantos mapas restam e diz o resultado real.",
+      "A verificação técnica tenta o contato três vezes antes de dizer que o aspirador não respondeu."
+    ],
+    "tipo": "correcao"
   }
 ]

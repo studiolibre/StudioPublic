@@ -21,13 +21,18 @@ extension Xiaomi {
         l.append("Chave de acesso (token) guardada: \(token(a).count == 32 ? "sim" : "não")")
         l.append("")
         l.append("1. Contato com o aspirador")
-        guard let oi = await Miio.cumprimentar(ip: a.ip) else {
-            l.append("Sem resposta no endereço \(a.ip). O aspirador não está acessível por este endereço: desligado, em outra rede, ou com endereço novo.")
-            let achados = await Miio.procurar()
-            l.append("Procura na rede Wi-Fi atual: \(achados.isEmpty ? "nenhum aparelho Xiaomi respondeu. Confira se o iPhone está no mesmo Wi-Fi e se o acesso à rede local está permitido para o Jackbridge" : "aparelhos Xiaomi em " + achados.map { $0.ip }.joined(separator: ", "))")
+        var contato = await Miio.cumprimentar(ip: a.ip)
+        for _ in 0..<2 where contato == nil { try? await Task.sleep(nanoseconds: 1_000_000_000); contato = await Miio.cumprimentar(ip: a.ip) }
+        var achadosNaRede: [String] = []
+        if contato == nil { achadosNaRede = await Miio.procurar().map { $0.ip } }
+        if contato == nil && !achadosNaRede.contains(a.ip) {
+            l.append("Sem resposta no endereço \(a.ip) depois de 3 tentativas. O aspirador não está acessível por este endereço: desligado, em outra rede, ou com endereço novo.")
+            l.append("Procura na rede Wi-Fi atual: \(achadosNaRede.isEmpty ? "nenhum aparelho Xiaomi respondeu. Confira se o iPhone está no mesmo Wi-Fi e se o acesso à rede local está permitido para o Jackbridge" : "aparelhos Xiaomi em " + achadosNaRede.joined(separator: ", "))")
             return l
         }
-        l.append("Respondeu. Identificador \(String(oi.id, radix: 16)), tempo ligado \(oi.carimbo) segundos.")
+        let oi = contato ?? (id: 0, carimbo: 0)
+        if contato == nil { l.append("O contato direto não respondeu, mas a procura na rede encontrou o aspirador neste endereço. Seguindo com a verificação.") }
+        if contato != nil { l.append("Respondeu. Identificador \(String(oi.id, radix: 16)), tempo ligado \(oi.carimbo) segundos.") }
         l.append("")
         l.append("2. Chave de acesso e informações do aparelho")
         let t = token(a)
