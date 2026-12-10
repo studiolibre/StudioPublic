@@ -109,6 +109,10 @@ object Painel {
     suspend fun agirSugestao(c: Context, id: Int, acao: String, data: String = "", hora: String = "") =
         chamar(c, "sugestoes", JSONObject().put("id", id).put("acao", acao).put("data", data).put("hora", hora))
     suspend fun habitos(c: Context) = chamar(c, "habitos")
+    suspend fun lembretes(c: Context) = chamar(c, "lembretes")
+    suspend fun salvarLembrete(c: Context, l: JSONObject) =
+        chamar(c, "lembretes", JSONObject().put("tipo", l.optString("tipo")).put("alvo", l.optString("alvo")).put("ativo", l.optBoolean("ativo"))
+            .put("horarios", l.optJSONArray("horarios") ?: JSONArray()).put("dias", l.optString("dias")).put("mostrar_nome", l.optBoolean("mostrar_nome")))
     suspend fun definirMeta(c: Context, metrica: String, valor: Double?) =
         chamar(c, "metas", JSONObject().put("metrica", metrica).put("valor", valor ?: ""))
     suspend fun alimentacao(c: Context) = chamar(c, "alimentacao")

@@ -48,35 +48,69 @@ fun AcompanhamentoTela() {
 @Composable
 fun Sugestoes() {
     val c = contexto(); val escopo = rememberCoroutineScope(); val carga = rememberCarga()
-    var aberta by remember { mutableStateOf<Int?>(null) }
+    var aberta by remember { mutableStateOf<Int?>(Destino.sugestaoId) }
+    var recusando by remember { mutableStateOf<JSONObject?>(null) }
     LaunchedEffect(Unit) { carga.carregar { Painel.sugestoes(c) } }
     Mensagens(carga)
+    suspend fun aceitar(id: Int, data: String, hora: String) {
+        try {
+            val r = Painel.agirSugestao(c, id, "aceitar", data, hora)
+            r.optJSONObject("criar")?.let { Agendador.criar(c, it); Painel.agirSugestao(c, id, "concluir") }
+            carga.aviso = "Sugestão aceita."; carga.erro = null; carga.dados = Painel.sugestoes(c)
+        } catch (e: Exception) { carga.erro = e.message }
+    }
     val lista = carga.dados?.optJSONArray("sugestoes")?.objetos().orEmpty()
-    if (carga.dados != null && lista.isEmpty()) Text("Sem sugestões agora. Elas aparecem quando o Studio Health encontra algo a acompanhar nos seus documentos e medidas.")
+    if (carga.dados != null && lista.isEmpty()) Text("Nenhuma sugestão aberta. Quando os seus documentos indicarem um acompanhamento, como uma consulta de retorno ou um exame periódico, a sugestão aparece aqui para você aceitar, adiar ou recusar.")
     lista.forEach { s ->
         val id = s.optInt("id")
         Grupo(s.optString("titulo")) {
-            Text("Sugerido em ${s.optString("sugerido")}", color = MaterialTheme.colorScheme.onSurfaceVariant)
             TextButton(onClick = { aberta = if (aberta == id) null else id }) { Text(if (aberta == id) "Fechar detalhes" else "Abrir detalhes") }
             if (aberta == id) {
+                Text("Por quê e para quê", style = MaterialTheme.typography.titleSmall)
                 Text(s.optString("motivo"))
-                s.optString("contexto").takeIf { it.isNotEmpty() }?.let { Text("Nasceu de: $it") }
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Botao("Aceitar") {
-                        escopo.launch {
-                            try {
-                                val r = Painel.agirSugestao(c, id, "aceitar", LocalDate.now().toString())
-                                r.optJSONObject("criar")?.let { Agendador.criar(c, it); Painel.agirSugestao(c, id, "concluir") }
-                                carga.aviso = "Sugestão aceita."; carga.dados = Painel.sugestoes(c)
-                            } catch (e: Exception) { carga.erro = e.message }
-                        }
-                    }
-                    Botao("Adiar 14 dias", secundario = true) { carga.agir("Sugestão adiada por 14 dias.", { Painel.agirSugestao(c, id, "adiar") }) { Painel.sugestoes(c) } }
-                    Botao("Recusar", secundario = true) { carga.agir("Sugestão recusada.", { Painel.agirSugestao(c, id, "recusar") }) { Painel.sugestoes(c) } }
+                s.optString("contexto").takeIf { it.isNotEmpty() }?.let { Text("Com base em", style = MaterialTheme.typography.titleSmall); Text(it) }
+                Text("Quando", style = MaterialTheme.typography.titleSmall)
+                s.optString("sugerido").takeIf { it.isNotEmpty() }?.let { Text("Sugerido em ${dataBR(it)}") }
+                s.optString("compromisso").takeIf { it.isNotEmpty() }?.let { Text("Compromisso em ${dataBR(it)}") }
+                Botao(if (s.optString("destino") == "evento") "Aceitar e criar evento" else "Aceitar e criar lembrete") { escopo.launch { aceitar(id, "", "") } }
+                if (s.optBoolean("pede_data")) {
+                    var marcando by remember { mutableStateOf(false) }
+                    Botao("Já marquei", secundario = true) { marcando = true }
+                    if (marcando) DataMarcada(s.optString("titulo"), aoCancelar = { marcando = false }) { d, h -> marcando = false; escopo.launch { aceitar(id, d, h) } }
                 }
+                Botao("Adiar 14 dias", secundario = true) { carga.agir("Sugestão adiada por 14 dias.", { Painel.agirSugestao(c, id, "adiar") }) { Painel.sugestoes(c) } }
+                Botao("Recusar", secundario = true) { recusando = s }
             }
         }
     }
+    recusando?.let { s ->
+        AlertDialog(onDismissRequest = { recusando = null },
+            title = { Text("Recusar esta sugestão?") }, text = { Text("${s.optString("titulo")}. Ela não será mostrada de novo.") },
+            confirmButton = { TextButton(onClick = { val id = s.optInt("id"); recusando = null
+                carga.agir("Sugestão recusada.", { Painel.agirSugestao(c, id, "recusar") }) { Painel.sugestoes(c) } }) { Text("Recusar") } },
+            dismissButton = { TextButton(onClick = { recusando = null }) { Text("Cancelar") } })
+    }
+}
+
+/** Data (e horário opcional) de um compromisso que a pessoa já marcou, pelos seletores do sistema. */
+@Composable
+fun DataMarcada(titulo: String, aoCancelar: () -> Unit, aoConfirmar: (String, String) -> Unit) {
+    val c = contexto()
+    var dia by remember { mutableStateOf(LocalDate.now()) }
+    var hora by remember { mutableStateOf<String?>(null) }
+    AlertDialog(onDismissRequest = aoCancelar, title = { Text(titulo) },
+        text = { Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text("Quando está marcado")
+            Botao("Data: ${dataBR(dia.toString())}", secundario = true) {
+                android.app.DatePickerDialog(c, { _, a, m, d -> dia = LocalDate.of(a, m + 1, d) }, dia.year, dia.monthValue - 1, dia.dayOfMonth).show()
+            }
+            Botao(hora?.let { "Horário: $it" } ?: "Informar o horário", secundario = true) {
+                android.app.TimePickerDialog(c, { _, h, m -> hora = "%02d:%02d".format(h, m) }, 9, 0, true).show()
+            }
+            if (hora != null) TextButton(onClick = { hora = null }) { Text("Sem horário") }
+        } },
+        confirmButton = { TextButton(onClick = { aoConfirmar(dia.toString(), hora ?: "") }) { Text("Criar evento no calendário") } },
+        dismissButton = { TextButton(onClick = aoCancelar) { Text("Cancelar") } })
 }
 
 @Composable
@@ -94,6 +128,23 @@ fun Habitos() {
     LaunchedEffect(Unit) { try { tudo() } catch (e: Exception) { carga.erro = e.message } }
     fun acao(texto: String, f: suspend () -> Unit) = escopo.launch { try { f(); carga.aviso = texto; carga.erro = null; tudo() } catch (e: Exception) { carga.erro = e.message } }
     Mensagens(carga)
+    carga.dados?.optJSONArray("metas")?.objetos()?.takeIf { it.isNotEmpty() }?.let { l ->
+        Grupo("Metas") {
+            Text("Defina quanto quer alcançar por dia. Zero significa sem meta; as sugestões de hábito passam a usar a sua meta.")
+            l.forEach { m ->
+                val passo = m.optDouble("passo", 1.0); val max = m.optDouble("maximo", 100.0)
+                val atual = if (m.isNull("meta")) 0.0 else m.optDouble("meta")
+                fun gravar(v: Double) = acao("Meta atualizada.") { Painel.definirMeta(c, m.optString("chave"), if (v <= 0.0) null else v) }
+                fun fmt(v: Double) = if (v % 1.0 == 0.0) v.toInt().toString() else v.toString()
+                Text(if (atual <= 0.0) "${m.optString("rotulo")}: sem meta" else "${m.optString("rotulo")}: ${fmt(atual)} ${m.optString("unidade")}")
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Botao("Diminuir meta de ${m.optString("rotulo")}", ativo = atual > 0.0, secundario = true) { gravar((atual - passo).coerceAtLeast(0.0)) }
+                    Botao("Aumentar meta de ${m.optString("rotulo")}", ativo = atual < max, secundario = true) { gravar((atual + passo).coerceAtMost(max)) }
+                }
+                m.optString("progresso").takeIf { it.isNotEmpty() }?.let { Text(it, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+            }
+        }
+    }
     carga.dados?.optJSONArray("andamento")?.objetos()?.takeIf { it.isNotEmpty() }?.let { l ->
         Grupo("Em andamento") { l.forEach { a -> Text("${a.optString("titulo")}: ${a.optString("situacao")}. ${a.optString("texto")}") } }
     }

@@ -92,6 +92,7 @@ class ColetaWorker(c: Context, p: WorkerParameters) : CoroutineWorker(c, p) {
         try { Avisos.verificarParada(c) } catch (_: Exception) { }
         try { Copia.fazerSeDevida(c) } catch (_: Exception) { }
         try { Avisos.avisosDoDia(c) } catch (_: Exception) { }
+        try { Lembretes.reagendar(c) } catch (_: Exception) { }
         return Result.success()
     }
 }

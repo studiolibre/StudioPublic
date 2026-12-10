@@ -19,6 +19,8 @@ fun LinhaChave(texto: String, valor: Boolean, aoMudar: (Boolean) -> Unit) {
 @Composable
 fun AjustesTela(aoVoltar: () -> Unit) {
     val c = contexto()
+    var lembretes by remember { mutableStateOf(false) }
+    if (lembretes) { LembretesTela { lembretes = false }; return }
     var dias by remember { mutableStateOf<Int?>(null) }
     var avisos by remember { mutableStateOf(Avisos.ligados(c)) }
     var falha by remember { mutableStateOf(Avisos.avisarFalha(c)) }
@@ -31,6 +33,7 @@ fun AjustesTela(aoVoltar: () -> Unit) {
     Pagina {
         Titulo("Ajustes")
         ColetaGrupo()
+        Grupo("Lembretes") { Text("Lembretes de remédio e de humor, com horários e dias da semana."); Botao("Abrir lembretes", secundario = true) { lembretes = true } }
         Grupo("Avisos do Studio Health") {
             LinhaChave("Receber os avisos do Studio Health neste aparelho", avisos) { avisos = it; Avisos.ligar(c, it) }
             LinhaChave("Avisar se a coleta falhar ou parar", falha) { falha = it; Avisos.avisarFalha(c, it) }

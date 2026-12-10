@@ -20,7 +20,7 @@ fun Raiz() {
     val c = contexto()
     var logado by remember { mutableStateOf(Sessao.token(c) != null) }
     Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
-        if (!logado) Entrar { logado = true } else Principal { logado = false }
+        if (!logado) Entrar { logado = true } else Primeiros { Principal { logado = false } }
     }
 }
 
@@ -72,6 +72,7 @@ fun Principal(aoSair: () -> Unit) {
     LaunchedEffect(Destino.tela) { Destino.tela?.let { tela = it; Destino.tela = null } }
     // Aparelho novo: se o Android devolveu a cópia de segurança e o banco está vazio, restaura sozinho.
     LaunchedEffect(Unit) { try { Copia.restaurarSeAparelhoNovo(c) } catch (_: Exception) { } }
+    LaunchedEffect(Unit) { try { Lembretes.reagendar(c) } catch (_: Exception) { } }
     androidx.activity.compose.BackHandler(enabled = tela != "principal") { tela = if (tela == "ajustes") "conta" else "principal" }
     Scaffold(
         topBar = {
@@ -100,5 +101,28 @@ fun Principal(aoSair: () -> Unit) {
                 }
             }
         }
+    }
+}
+
+/** Primeira abertura: dois passos, permissões de saúde e perfil (as permissões vêm antes porque o perfil usa a ficha de saúde do aparelho). */
+@Composable
+fun Primeiros(conteudo: @Composable () -> Unit) {
+    val c = contexto()
+    val prefs = c.getSharedPreferences("primeiros", android.content.Context.MODE_PRIVATE)
+    var passo by remember { mutableStateOf(if (prefs.getBoolean("feito", false)) 0 else 1) }
+    fun concluir() { prefs.edit().putBoolean("feito", true).apply(); passo = 0 }
+    when (passo) {
+        1 -> Pagina {
+            Titulo("Primeiros passos, 1 de 2: permissões")
+            Text("Autorize a leitura dos dados de saúde do aparelho. Você pode mudar isso depois, em Ajustes.")
+            ColetaGrupo()
+            Botao("Continuar") { passo = 2 }
+            Botao("Agora não", secundario = true) { concluir() }
+        }
+        2 -> Column {
+            Box(Modifier.weight(1f)) { PerfilTela(aoVoltar = { concluir() }) }
+            Text("Primeiros passos, 2 de 2: perfil. Use Voltar ao terminar.", Modifier.padding(16.dp))
+        }
+        else -> conteudo()
     }
 }
