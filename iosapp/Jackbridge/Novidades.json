@@ -465,5 +465,14 @@
       "Nova tela Ajustes, cômodos e peças em cada aspirador Xiaomi compatível: situação e bateria, modo de limpeza, sucção (silenciosa, normal ou turbo), vazão de água (baixa, média ou alta), trajeto do pano, reforço em tapetes, limpar duas vezes, volume, limpeza só dos cômodos escolhidos e desgaste de filtro, escovas e pano."
     ],
     "tipo": "recurso"
+  },
+  {
+    "id": 51,
+    "data": "2026-12-10",
+    "titulo": "Aspirador: mapear a casa e renomear cômodos",
+    "itens": [
+      "Na tela do aspirador, o botão Mapear a casa pede um mapa novo e inicia a limpeza para o aspirador percorrer a casa; também é possível renomear cômodos e apagar o mapa, com confirmação."
+    ],
+    "tipo": "recurso"
   }
 ]

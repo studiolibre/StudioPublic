@@ -90,6 +90,26 @@ extension Xiaomi {
         }
     }
 
+    /// Pede um mapa novo (ele passa a valer na próxima limpeza completa) e inicia a limpeza para o aspirador percorrer a casa.
+    func mapear(_ a: AspiradorXiaomi) async -> Bool {
+        do {
+            _ = try await executarAcaoMiot(a, siid: 10, aiid: 11, entradas: [["piid": 14, "value": 1]])
+            try await enviarAcao(.iniciar, em: a)
+            return true
+        } catch { aviso = descrever(error, a); UIAccessibility.post(notification: .announcement, argument: aviso); return false }
+    }
+
+    /// Apaga todos os mapas guardados no aspirador.
+    func apagarMapas(_ a: AspiradorXiaomi) async -> Bool {
+        do { _ = try await executarAcaoMiot(a, siid: 10, aiid: 10, entradas: []); return true }
+        catch { aviso = descrever(error, a); UIAccessibility.post(notification: .announcement, argument: aviso); return false }
+    }
+
+    func renomear(comodo id: Int, mapa: Int, nome: String, em a: AspiradorXiaomi) async -> Bool {
+        do { _ = try await executarAcaoMiot(a, siid: 10, aiid: 7, entradas: [["piid": 6, "value": mapa], ["piid": 9, "value": id], ["piid": 10, "value": nome]]); return true }
+        catch { aviso = descrever(error, a); UIAccessibility.post(notification: .announcement, argument: aviso); return false }
+    }
+
     /// Inicia a limpeza só dos cômodos escolhidos (serviço de limpeza, ação "selecionar cômodos").
     func limpar(comodos ids: [Int], em a: AspiradorXiaomi) async -> Bool {
         do {
@@ -110,6 +130,10 @@ struct AspiradorXiaomiView: View {
     @State private var escolhidos: Set<Int> = []
     @State private var buscandoComodos = true
     @State private var resultado = ""
+    @State private var confirmandoMapa = false
+    @State private var confirmandoApagar = false
+    @State private var comodoParaRenomear = -1
+    @State private var novoNome = ""
 
     var body: some View {
         List {
@@ -143,6 +167,30 @@ struct AspiradorXiaomiView: View {
                     }.botaoStudio(.principal).disabled(escolhidos.isEmpty).listRowBackground(Color.clear)
                 }
             }.grupoStudio()
+            if !comodos.isEmpty {
+                Section("Renomear cômodo") {
+                    Picker("Escolha um cômodo", selection: $comodoParaRenomear) {
+                        Text("Nenhum").tag(-1)
+                        ForEach(comodos) { Text($0.nome).tag($0.id) }
+                    }.pickerStyle(.menu).foregroundColor(Cor.texto)
+                    TextField("Novo nome do cômodo", text: $novoNome).textInputAutocapitalization(.sentences)
+                    Button("Renomear") {
+                        let nome = novoNome.trimmingCharacters(in: .whitespacesAndNewlines)
+                        Task {
+                            if await xiaomi.renomear(comodo: comodoParaRenomear, mapa: valores["10.2"] ?? 0, nome: nome, em: aspirador) {
+                                resultado = "Cômodo renomeado para \(nome)."; UIAccessibility.post(notification: .announcement, argument: resultado)
+                                novoNome = ""; comodoParaRenomear = -1
+                                comodos = (await xiaomi.comodos(aspirador)) ?? comodos
+                            }
+                        }
+                    }.botaoStudio(.secundario).disabled(comodoParaRenomear < 0 || novoNome.trimmingCharacters(in: .whitespaces).isEmpty).listRowBackground(Color.clear)
+                }.grupoStudio()
+            }
+            Section("Mapa da casa") {
+                if let n = valores["10.3"] { Text("Mapas guardados no aspirador: \(n)").foregroundColor(Cor.texto) }
+                Button("Mapear a casa") { confirmandoMapa = true }.botaoStudio(.secundario).listRowBackground(Color.clear)
+                Button("Apagar o mapa", role: .destructive) { confirmandoApagar = true }.botaoStudio(.secundario).listRowBackground(Color.clear)
+            }.grupoStudio()
             if Xiaomi.pecasDoAspirador.contains(where: { valores["\($0.siid).\($0.piidVida)"] != nil }) {
                 Section("Desgaste das peças") {
                     ForEach(Xiaomi.pecasDoAspirador.filter { valores["\($0.siid).\($0.piidVida)"] != nil }, id: \.siid) { p in
@@ -152,11 +200,23 @@ struct AspiradorXiaomiView: View {
             }
         }
         .temaStudio()
+        .confirmationDialog("Mapear a casa?", isPresented: $confirmandoMapa, titleVisibility: .visible) {
+            Button("Mapear a casa") {
+                Task { if await xiaomi.mapear(aspirador) { resultado = "Mapeamento iniciado. O aspirador vai percorrer a casa; quando terminar e voltar à base, os cômodos aparecem aqui."; UIAccessibility.post(notification: .announcement, argument: resultado) } }
+            }
+            Button("Cancelar", role: .cancel) {}
+        } message: { Text("O aspirador começa a limpar e percorre a casa para criar o mapa. Deixe as portas abertas e o chão livre de fios e objetos.") }
+        .confirmationDialog("Apagar o mapa do aspirador?", isPresented: $confirmandoApagar, titleVisibility: .visible) {
+            Button("Apagar o mapa", role: .destructive) {
+                Task { if await xiaomi.apagarMapas(aspirador) { comodos = []; resultado = "Mapa apagado." ; UIAccessibility.post(notification: .announcement, argument: resultado) } }
+            }
+            Button("Cancelar", role: .cancel) {}
+        } message: { Text("Todos os mapas e cômodos guardados no aspirador serão apagados, e será preciso mapear a casa de novo.") }
         .navigationTitle(aspirador.nome)
         .navigationBarTitleDisplayMode(.inline)
         .task {
             guard !carregou else { return }
-            var ids: [(Int, Int)] = [(2, 1), (3, 1), (4, 2)]
+            var ids: [(Int, Int)] = [(2, 1), (3, 1), (4, 2), (10, 2), (10, 3)]
             ids += Xiaomi.ajustesDeLimpeza.map { ($0.siid, $0.piid) }
             ids += Xiaomi.pecasDoAspirador.map { ($0.siid, $0.piidVida) }
             ids.append((14, 2))

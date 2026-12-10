@@ -5,6 +5,7 @@ Registro dos recursos do StudioLibre, do mais recente ao mais antigo. Cada recur
 ## 2026-12-10 - Jackbridge: tela completa do aspirador Xiaomi
 - Situação e bateria, modo de limpeza, sucção, vazão de água, trajeto do pano, reforço em tapetes, limpar duas vezes e volume, todos em listas suspensas.
 - Limpeza só dos cômodos escolhidos, com a lista de cômodos informada pelo aspirador.
+- Mapear a casa, renomear cômodos e apagar o mapa, com confirmação.
 - Desgaste de filtro, escovas e pano em porcentagem.
 - As informações técnicas passam a varrer todos os serviços miot e a lista de cômodos.
 
