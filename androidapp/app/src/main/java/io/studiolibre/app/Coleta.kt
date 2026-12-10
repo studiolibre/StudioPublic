@@ -30,7 +30,11 @@ object Coleta {
         WeightRecord::class, BloodGlucoseRecord::class, BloodPressureRecord::class, BodyTemperatureRecord::class,
         SleepSessionRecord::class, ExerciseSessionRecord::class,
     )
-    val permissoes: Set<String> = tipos.map { HealthPermission.getReadPermission(it) }.toSet()
+    /** Registro do ciclo menstrual: lido só se a pessoa autorizar; o Health Connect não tem sintomas nem estado de ânimo. */
+    val tiposCiclo: List<KClass<out Record>> = listOf(
+        MenstruationFlowRecord::class, IntermenstrualBleedingRecord::class, CervicalMucusRecord::class, OvulationTestRecord::class,
+    )
+    val permissoes: Set<String> = (tipos + tiposCiclo).map { HealthPermission.getReadPermission(it) }.toSet()
 
     /** Permissões extras: histórico além de 30 dias e leitura em segundo plano. Pedidas à parte, porque nem toda versão do Health Connect as oferece. */
     val extras: Set<String> = setOf("android.permission.health.READ_HEALTH_DATA_HISTORY", "android.permission.health.READ_HEALTH_DATA_IN_BACKGROUND")
@@ -136,7 +140,38 @@ object Coleta {
             treinos.put(JSONObject().put("name", nomeDoTreino(t.exerciseType)).put("start", data(t.startTime)).put("end", data(t.endTime))
                 .put("duration", Duration.between(t.startTime, t.endTime).seconds))
         }
-        return JSONObject().put("metrics", metricas).put("workouts", treinos)
+        val saida = JSONObject().put("metrics", metricas).put("workouts", treinos)
+        val ciclo = lerCiclo(cli, de)
+        if (ciclo.length() > 0) saida.put("cycleTracking", ciclo)
+        return saida
+    }
+
+    /** Fluxo, sangramento fora do período, muco cervical e teste de ovulação, no formato do Health Auto Export. Cada tipo é lido sozinho: sem permissão, fica de fora. */
+    private suspend fun lerCiclo(cli: HealthConnectClient, de: Instant): JSONArray {
+        val saida = JSONArray()
+        fun add(nome: String, quando: Instant, valor: String) { saida.put(JSONObject().put("name", nome).put("start", data(quando)).put("value", valor)) }
+        try {
+            ler(cli, MenstruationFlowRecord::class, de).forEach {
+                val v = when (it.flow) { MenstruationFlowRecord.FLOW_LIGHT -> "Leve"; MenstruationFlowRecord.FLOW_MEDIUM -> "Médio"; MenstruationFlowRecord.FLOW_HEAVY -> "Intenso"; else -> "Não especificado" }
+                add("Fluxo menstrual", it.time, v)
+            }
+        } catch (_: Exception) { }
+        try { ler(cli, IntermenstrualBleedingRecord::class, de).forEach { add("Sangramento fora do período", it.time, "Não especificado") } } catch (_: Exception) { }
+        try {
+            ler(cli, CervicalMucusRecord::class, de).forEach {
+                val v = when (it.appearance) { CervicalMucusRecord.APPEARANCE_DRY -> "Seco"; CervicalMucusRecord.APPEARANCE_STICKY -> "Pegajoso"; CervicalMucusRecord.APPEARANCE_CREAMY -> "Cremoso"
+                    CervicalMucusRecord.APPEARANCE_WATERY -> "Aquoso"; CervicalMucusRecord.APPEARANCE_EGG_WHITE -> "Clara de ovo"; else -> "" }
+                if (v.isNotEmpty()) add("Muco cervical", it.time, v)
+            }
+        } catch (_: Exception) { }
+        try {
+            ler(cli, OvulationTestRecord::class, de).forEach {
+                val v = when (it.result) { OvulationTestRecord.RESULT_NEGATIVE -> "Negativo"; OvulationTestRecord.RESULT_POSITIVE, OvulationTestRecord.RESULT_HIGH -> "Pico de hormônio luteinizante"
+                    OvulationTestRecord.RESULT_INCONCLUSIVE -> "Indeterminado"; else -> "" }
+                if (v.isNotEmpty()) add("Teste de ovulação", it.time, v)
+            }
+        } catch (_: Exception) { }
+        return saida
     }
 
     private fun nomeDoTreino(tipo: Int): String = when (tipo) {
