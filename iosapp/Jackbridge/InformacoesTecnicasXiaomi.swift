@@ -131,6 +131,11 @@ struct InformacoesTecnicasXiaomiView: View {
     @State private var linhas: [String] = []
     @State private var mapaLinhas: [String] = []
     @State private var lendoMapa = false
+    @State private var nuvemLinhas: [String] = []
+    @State private var lendoNuvem = false
+    @State private var usuarioNuvem = ""
+    @State private var senhaNuvem = ""
+    @State private var copiouNuvem = false
     @State private var lendo = false
     @State private var copiado = false
     @State private var copiouHistorico = false
@@ -146,7 +151,7 @@ struct InformacoesTecnicasXiaomiView: View {
                 }.botaoStudio(.principal).disabled(lendo).listRowBackground(Color.clear)
                 if !linhas.isEmpty {
                     Button(copiado ? "Copiado" : "Copiar informações") {
-                        UIPasteboard.general.string = (linhas + [""] + mapaLinhas).joined(separator: "\n"); copiado = true
+                        UIPasteboard.general.string = (linhas + [""] + mapaLinhas + [""] + nuvemLinhas).joined(separator: "\n"); copiado = true
                     }.botaoStudio(.secundario).listRowBackground(Color.clear)
                 }
             }
@@ -156,7 +161,31 @@ struct InformacoesTecnicasXiaomiView: View {
                     lendoMapa = true
                     Task { mapaLinhas = await xiaomi.explorarMapa(aspirador); lendoMapa = false; UIAccessibility.post(notification: .announcement, argument: "Leitura do mapa concluída.") }
                 }.botaoStudio(.secundario).disabled(lendoMapa).listRowBackground(Color.clear)
+                if !mapaLinhas.isEmpty {
+                    Button("Copiar leitura do mapa") { UIPasteboard.general.string = mapaLinhas.joined(separator: "\n") }.botaoStudio(.secundario).listRowBackground(Color.clear)
+                }
                 ForEach(Array(mapaLinhas.enumerated()), id: \.offset) { _, l in Text(l).foregroundColor(Cor.texto) }
+            }.grupoStudio()
+            Section("Mapa pela nuvem da Xiaomi") {
+                Text("Só leitura: entra na sua conta Xiaomi uma vez e pergunta à nuvem se ela entrega o mapa e os cômodos. A senha não é guardada e o aspirador não se move.").foregroundColor(Cor.suave)
+                TextField("E-mail ou número da conta Xiaomi", text: $usuarioNuvem)
+                    .textContentType(.username).textInputAutocapitalization(.never).autocorrectionDisabled()
+                SecureField("Senha da conta Xiaomi", text: $senhaNuvem).textContentType(.password)
+                Button(lendoNuvem ? "Consultando a nuvem" : "Explorar a nuvem") {
+                    lendoNuvem = true; copiouNuvem = false
+                    let u = usuarioNuvem, s = senhaNuvem
+                    Task {
+                        nuvemLinhas = await XiaomiNuvem.explorarMapa(usuario: u, senha: s, ip: aspirador.ip)
+                        senhaNuvem = ""; lendoNuvem = false
+                        UIAccessibility.post(notification: .announcement, argument: "Consulta à nuvem concluída.")
+                    }
+                }.botaoStudio(.secundario).disabled(lendoNuvem || usuarioNuvem.isEmpty || senhaNuvem.isEmpty).listRowBackground(Color.clear)
+                if !nuvemLinhas.isEmpty {
+                    Button(copiouNuvem ? "Copiado" : "Copiar resultado da nuvem") {
+                        UIPasteboard.general.string = nuvemLinhas.joined(separator: "\n"); copiouNuvem = true
+                    }.botaoStudio(.secundario).listRowBackground(Color.clear)
+                }
+                ForEach(Array(nuvemLinhas.enumerated()), id: \.offset) { _, l in Text(l).foregroundColor(Cor.texto) }
             }.grupoStudio()
             Section("Histórico de comandos") {
                 if historico.linhas.isEmpty {

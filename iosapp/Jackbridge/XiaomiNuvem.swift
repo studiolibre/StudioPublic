@@ -192,13 +192,14 @@ enum XiaomiNuvem {
 
     // MARK: Lista de aparelhos
 
-    private static func aparelhos(_ s: Sessao, regiao: String) async throws -> [Aparelho] {
-        let host = (regiao == "cn" ? "" : "\(regiao).") + "api.io.mi.com"
-        let caminho = "/home/device_list"
-        let url = URL(string: "https://\(host)/app\(caminho)")!
+    private static func hostDa(_ regiao: String) -> String { (regiao == "cn" ? "" : "\(regiao).") + "api.io.mi.com" }
+
+    /// Pedido assinado e cifrado à nuvem da Xiaomi; devolve a resposta já aberta.
+    private static func pedir(_ s: Sessao, regiao: String, caminho: String, dados: String) async throws -> [String: Any]? {
+        let url = URL(string: "https://\(hostDa(regiao))/app\(caminho)")!
         let nonce = gerarNonce()
         let nonceAssinado = assinar(ssecurity: s.ssecurity, nonce: nonce)
-        var campos: [(String, String)] = [("data", #"{"getVirtualModel":true,"getHuamiDevices":1,"get_split_device":false,"support_smart_home":true}"#)]
+        var campos: [(String, String)] = [("data", dados)]
         campos.append(("rc4_hash__", assinaturaCifrada(caminho: caminho, campos: campos, nonceAssinado: nonceAssinado)))
         campos = campos.map { ($0.0, cifrarRC4(chave: nonceAssinado, texto: Data($0.1.utf8))) }
         campos.append(("signature", assinaturaCifrada(caminho: caminho, campos: campos, nonceAssinado: nonceAssinado)))
@@ -216,18 +217,88 @@ enum XiaomiNuvem {
         }
         let cfg = URLSessionConfiguration.ephemeral
         cfg.httpShouldSetCookies = false
-        let (dados, resp) = try await URLSession(configuration: cfg).data(for: pedido)
+        pedido.timeoutInterval = 30
+        let (dadosResp, resp) = try await URLSession(configuration: cfg).data(for: pedido)
         if (resp as? HTTPURLResponse)?.statusCode == 403 { throw Falha.sessao }
-        guard let cifrado = Data(base64Encoded: String(decoding: dados, as: UTF8.self).trimmingCharacters(in: .whitespacesAndNewlines)),
+        guard let cifrado = Data(base64Encoded: String(decoding: dadosResp, as: UTF8.self).trimmingCharacters(in: .whitespacesAndNewlines)),
               let chave = Data(base64Encoded: nonceAssinado) else { throw Falha.rede }
         let aberto = rc4(chave: chave, dados: cifrado)
-        guard let raiz = (try? JSONSerialization.jsonObject(with: aberto)) as? [String: Any],
-              let resultado = raiz["result"] as? [String: Any], let lista = resultado["list"] as? [[String: Any]] else { return [] }
+        return (try? JSONSerialization.jsonObject(with: aberto)) as? [String: Any]
+    }
+
+    private static func listaBruta(_ s: Sessao, regiao: String) async throws -> [[String: Any]] {
+        let raiz = try await pedir(s, regiao: regiao, caminho: "/home/device_list",
+                                   dados: #"{"getVirtualModel":true,"getHuamiDevices":1,"get_split_device":false,"support_smart_home":true}"#)
+        return ((raiz?["result"] as? [String: Any])?["list"] as? [[String: Any]]) ?? []
+    }
+
+    private static func aparelhos(_ s: Sessao, regiao: String) async throws -> [Aparelho] {
+        let lista = try await listaBruta(s, regiao: regiao)
         return lista.compactMap { d in
             guard let token = d["token"] as? String, token.count == 32 else { return nil }
             return Aparelho(nome: (d["name"] as? String) ?? "Aparelho Xiaomi", modelo: (d["model"] as? String) ?? "",
                             token: token, ip: (d["localip"] as? String) ?? "", did: "\(d["did"] ?? "")")
         }
+    }
+
+    // MARK: Exploração do mapa pela nuvem (só leitura)
+
+    private static func curto(_ x: Any?, _ limite: Int = 500) -> String {
+        guard let x else { return "sem resposta" }
+        let t: String
+        if let d = try? JSONSerialization.data(withJSONObject: x, options: [.fragmentsAllowed]) { t = String(decoding: d, as: UTF8.self) } else { t = "\(x)" }
+        return t.count > limite ? String(t.prefix(limite)) + "… (cortado)" : t
+    }
+
+    /// Só leitura: entra na conta uma vez, localiza o aspirador pelo endereço na rede e pergunta à nuvem o que ela guarda do mapa.
+    /// Nada é gravado, a senha não é guardada e o aspirador não recebe comando de movimento.
+    static func explorarMapa(usuario: String, senha: String, ip: String) async -> [String] {
+        var l: [String] = []
+        let sessao: Sessao
+        do { sessao = try await entrar(usuario: usuario, senha: senha) }
+        catch let f as Falha {
+            switch f {
+            case .credenciais: return ["A Xiaomi não aceitou o e-mail ou a senha."]
+            case .verificacao: return ["A Xiaomi pediu uma verificação de segurança. Conclua a verificação pelo fluxo de Adicionar aspirador e tente de novo."]
+            case .captcha: return ["A Xiaomi pediu confirmação de que você não é um robô. Tente de novo mais tarde."]
+            case .recusada(let c): return ["A Xiaomi recusou a entrada (\(c))."]
+            case .rede: return ["Sem resposta da Xiaomi. Confira a internet e tente de novo."]
+            case .sessao: return ["A Xiaomi não entregou a sessão de acesso."]
+            }
+        } catch { return ["Não foi possível entrar na conta: \(error)."] }
+        l.append("Entrada na conta concluída.")
+        var regiaoAchada: String?
+        var did = ""
+        var aparelho: [String: Any] = [:]
+        for r in regioes {
+            guard let lista = try? await listaBruta(sessao, regiao: r) else { continue }
+            if let d = lista.first(where: { ($0["localip"] as? String) == ip }) ?? lista.first(where: { (($0["model"] as? String) ?? "").contains("vacuum") }) {
+                regiaoAchada = r; did = "\(d["did"] ?? "")"; aparelho = d; break
+            }
+        }
+        guard let regiao = regiaoAchada else { return l + ["O aspirador não apareceu na lista da conta em nenhuma região."] }
+        l.append("Aspirador na região \(regiao). Modelo \(aparelho["model"] ?? "?"), \((aparelho["isOnline"] as? Bool) == true ? "online na nuvem" : "sem conexão com a nuvem").")
+        l.append("Campos que a nuvem guarda do aparelho: " + aparelho.keys.filter { !["token", "mac", "bssid", "ssid", "localip"].contains($0) }.sorted().joined(separator: ", "))
+        if let extra = aparelho["extra"] as? [String: Any] { l.append("Campos extras: " + extra.keys.sorted().joined(separator: ", ")) }
+        func ler(_ rotulo: String, _ caminho: String, _ dados: [String: Any]) async -> [String: Any]? {
+            guard let d = try? JSONSerialization.data(withJSONObject: dados), let texto = String(data: d, encoding: .utf8) else { return nil }
+            do {
+                let r = try await pedir(sessao, regiao: regiao, caminho: caminho, dados: texto)
+                l.append("\(rotulo): \(curto(r))")
+                return r
+            } catch { l.append("\(rotulo): falhou (\(error))"); return nil }
+        }
+        _ = await ler("propriedades do mapa na nuvem", "/miotspec/prop/get",
+                      ["params": [["did": did, "siid": 10, "piid": 2], ["did": did, "siid": 10, "piid": 3], ["did": did, "siid": 10, "piid": 14]]])
+        let lista = await ler("lista de mapas pela nuvem (ação 10.1)", "/miotspec/action", ["params": ["did": did, "siid": 10, "aiid": 1, "in": []]])
+        var mapa = 0
+        let texto = curto(lista, 4000)
+        if let m = texto.range(of: #"id\\?":(\d{6,})"#, options: .regularExpression) {
+            mapa = Int(texto[m].filter(\.isNumber)) ?? 0
+        }
+        _ = await ler("cômodos do mapa \(mapa) pela nuvem (ação 10.13)", "/miotspec/action", ["params": ["did": did, "siid": 10, "aiid": 13, "in": [mapa]]])
+        _ = await ler("trajeto atual pela nuvem (ação 10.12)", "/miotspec/action", ["params": ["did": did, "siid": 10, "aiid": 12, "in": [0, 0]]])
+        return l
     }
 
     // MARK: Criptografia do protocolo da nuvem Xiaomi

@@ -1,6 +1,10 @@
 # Novidades
 
-Registro dos recursos do StudioLibre, do mais recente ao mais antigo. Cada recurso novo ganha um bloco "## 2026-12-10 - Jackbridge: lâmpadas com lista enxuta e adição refeita
+Registro dos recursos do StudioLibre, do mais recente ao mais antigo. Cada recurso novo ganha um bloco "## 2026-12-10 - Jackbridge: consulta ao mapa pela conta Xiaomi
+- Informações técnicas ganha a leitura do que a conta Xiaomi guarda do mapa e dos cômodos, sem guardar a senha.
+- As leituras do mapa e da nuvem ganham botão para copiar o resultado.
+
+## 2026-12-10 - Jackbridge: lâmpadas com lista enxuta e adição refeita
 - Lâmpadas sem títulos extras, com Ligar todas e Desligar todas na mesma linha e a lista com as ligadas primeiro, em ordem alfabética.
 - Adicionar lâmpada com a rede antes da câmera, situação da luz repetida a cada 5 segundos e botão para desligar a voz, sem permitir tom e voz desligados juntos.
 - Ao encontrar a lâmpada, o app volta para a lista de lâmpadas.

@@ -632,5 +632,15 @@
       "A lâmpada recém-adicionada passa a mostrar o estado, o brilho e a cor reais, e o brilho de 1 por cento deixa de aparecer como 5 por cento."
     ],
     "tipo": "recurso"
+  },
+  {
+    "id": 67,
+    "data": "2026-12-10",
+    "titulo": "Aspirador: consulta ao mapa pela conta Xiaomi",
+    "itens": [
+      "Informações técnicas ganha Explorar a nuvem, uma leitura que mostra o que a conta Xiaomi guarda do mapa e dos cômodos; a senha é usada uma vez e não fica guardada.",
+      "As leituras do mapa e da nuvem agora têm botão para copiar o resultado."
+    ],
+    "tipo": "correcao"
   }
 ]
