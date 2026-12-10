@@ -2,6 +2,9 @@
 
 Registro dos recursos do StudioLibre, do mais recente ao mais antigo. Cada recurso novo ganha um bloco "## AAAA-MM-DD - título" com itens iniciados por hífen, acima dos anteriores. As páginas do site são geradas deste arquivo.
 
+## 2026-12-10 - Studio Health: relatórios também no aparelho
+- O app guarda os dados de saúde coletados também no próprio aparelho e, se o servidor não responder, mostra os relatórios calculados ali, com o mesmo texto do servidor.
+
 ## 2026-12-10 - Jackbridge: retomar após espera, mapeamento confirmado e código de erro correto
 - Com o aspirador em espera no meio de uma limpeza, o botão vira Continuar a limpeza e o app confere se retomou.
 - O mapeamento só é anunciado quando o aspirador o confirma; se iniciar uma limpeza geral, o aviso diz isso.

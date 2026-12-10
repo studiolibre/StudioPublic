@@ -45,6 +45,9 @@ enum Envio {
             for (chave, linhas) in registros where !linhas.isEmpty { conteudo[chave] = linhas }
             if !ecgs.isEmpty { conteudo["ecg"] = ecgs }
             if !avisosRelogio.isEmpty { conteudo["heartRateNotifications"] = avisosRelogio }
+            // O banco do aparelho recebe a mesma coleta antes do envio: os relatórios locais funcionam com o servidor fora do ar.
+            try? await BancoLocal.compartilhado.ingerir(["data": conteudo])
+            Task.detached(priority: .utility) { await BancoLocal.compartilhado.carregarHistorico() }
             let corpo = try JSONSerialization.data(withJSONObject: ["data": conteudo])
             var pedido = URLRequest(url: url, timeoutInterval: 30)
             pedido.httpMethod = "POST"

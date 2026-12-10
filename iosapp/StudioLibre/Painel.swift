@@ -197,7 +197,17 @@ enum Painel {
         return c
     }
 
+    /// Lê do servidor; se ele não responder, calcula no aparelho com os dados já coletados (mesmo texto).
     static func buscar(_ chave: String, dias: Int = 30) async throws -> RelatorioApp {
+        do { return try await buscarNoServidor(chave, dias: dias) }
+        catch {
+            if let e = error as? ErroPainel, case .tokenRecusado = e { throw error }
+            if let local = try? await BancoLocal.compartilhado.relatorio(chave, dias: dias) { return local }
+            throw error
+        }
+    }
+
+    static func buscarNoServidor(_ chave: String, dias: Int = 30) async throws -> RelatorioApp {
         let estado = await Estado.compartilhado
         guard let token = await estado.tokenPainel else { throw ErroPainel.semToken }
         guard var partes = URLComponents(string: Estado.enderecoPainelPadrao + "/api/app/v1/" + chave) else { throw ErroPainel.formato }

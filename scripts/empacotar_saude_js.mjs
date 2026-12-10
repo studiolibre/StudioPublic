@@ -1,0 +1,86 @@
+// Empacota os módulos JS da saúde (cloudflare/continuity/saude_*.js) num único script comum, sem import/export,
+// para rodar no JavaScriptCore do iPhone (e no Android), com o mesmo código do Worker.
+// Saída: iosapp/StudioLibre/SaudeLocal.js e iosapp/StudioLibre/SaudeLocal.sql. Use --conferir para só acusar defasagem.
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+const raiz = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const dirJs = path.join(raiz, "cloudflare/continuity");
+const saida = path.join(raiz, "iosapp/StudioLibre");
+const MODULOS = ["saude_diaria", "saude_relatorios", "saude_hae", "saude_anomalias"];
+
+function converter(nome) {
+  let src = fs.readFileSync(path.join(dirJs, nome + ".js"), "utf8");
+  const exportados = [];
+  src = src.replace(/^import\s*\{([^}]*)\}\s*from\s*"\.\/(\w+)\.js";?\s*$/gm, (_, nomes, mod) => `const {${nomes.split(",").map((n) => n.trim().replace(/\s+as\s+/, ": ")).filter(Boolean).join(", ")}} = __mod.${mod};`);
+  src = src.replace(/^export\s+((?:async\s+)?(?:function\*?|class|const|let|var))\s+(\w+)/gm, (_, tipo, n) => { exportados.push(n); return `${tipo} ${n}`; });
+  if (/^export\s/m.test(src) || /^import\s/m.test(src)) throw new Error(`${nome}: import/export fora do padrão`);
+  if (nome === "saude_hae") {   // a compressão do ECG é nativa no aparelho
+    const alvo = /const cs = new Blob\(\[buf\.buffer\]\)[^\n]*\n\s*return new Uint8Array\(await new Response\(cs\)\.arrayBuffer\(\)\);/;
+    if (!alvo.test(src)) throw new Error("saude_hae: trecho de compressão não encontrado");
+    src = src.replace(alvo, "return __zlib(buf);");
+  }
+  return `__mod.${nome} = (() => {\n${src}\nreturn { ${exportados.join(", ")} };\n})();\n`;
+}
+
+const PROLOGO = `// Gerado por scripts/empacotar_saude_js.mjs: não edite. Mesmo código do Worker de continuidade.
+"use strict";
+const __mod = {};
+const __B64 = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+function __b64(bytes) {
+  let s = "";
+  for (let i = 0; i < bytes.length; i += 3) {
+    const a = bytes[i], b = bytes[i + 1], c = bytes[i + 2];
+    s += __B64[a >> 2] + __B64[((a & 3) << 4) | ((b ?? 0) >> 4)] + (b === undefined ? "=" : __B64[((b & 15) << 2) | ((c ?? 0) >> 6)]) + (c === undefined ? "=" : __B64[c & 63]);
+  }
+  return s;
+}
+function __zlib(int16) {   // inteiros de 16 bits little-endian, comprimidos em zlib pelo aparelho
+  const bytes = new Uint8Array(int16.length * 2);
+  for (let i = 0; i < int16.length; i++) { bytes[2 * i] = int16[i] & 255; bytes[2 * i + 1] = (int16[i] >> 8) & 255; }
+  return { b64: __nativo.zlib(__b64(bytes)) };
+}
+const __conv = (v) => (v instanceof Uint8Array ? { b64: __b64(v) } : v === undefined ? null : v);
+const __db = {
+  prepare(sql) {
+    return {
+      sql, params: [],
+      bind(...p) { this.params = p.map(__conv); return this; },
+      async all() { return { results: JSON.parse(__nativo.consultar(this.sql, JSON.stringify(this.params))) }; },
+      async run() { __nativo.executar(this.sql, JSON.stringify(this.params)); return { success: true }; },
+    };
+  },
+  async batch(cmds) { __nativo.lote(JSON.stringify(cmds.map((c) => [c.sql, c.params]))); return []; },
+};
+`;
+
+const EPILOGO = `
+const __r = __mod.saude_relatorios, __d = __mod.saude_diaria, __h = __mod.saude_hae, __a = __mod.saude_anomalias;
+const __agora = (iso) => (iso ? new Date(iso) : new Date());
+const __acoes = {
+  relatorio: (p, chave, dias, iso) => __r.responder(__db, p, chave, dias, __agora(iso)),
+  resumo: (p, iso) => __a.montarResumo(new __r.Leitor(__db, p, __agora(iso))),
+  anomalias: (p, iso) => __a.relatorioAnomalias(new __r.Leitor(__db, p, __agora(iso))),
+  achados: async (p, iso) => { const r = await __a.analisar(new __r.Leitor(__db, p, __agora(iso))); return { achados: r.achados.length, combos: r.combos.map((c) => c.chave) }; },
+  ingerir: async (p, payload, iso) => { if (typeof payload === "string") payload = JSON.parse(payload); return { diaria: await __d.ingerir(__db, p, payload, __agora(iso)), hae: await __h.ingerir(__db, p, payload, __agora(iso)) }; },
+};
+// Devolve o resultado em __resultado (JSON), porque o JavaScriptCore não espera promessas sozinho.
+function studioRodar(acao, ...args) {
+  globalThis.__resultado = null;
+  Promise.resolve().then(() => __acoes[acao](...args)).then(
+    (v) => { globalThis.__resultado = JSON.stringify({ ok: v === undefined ? null : v }); },
+    (e) => { globalThis.__resultado = JSON.stringify({ erro: String((e && e.message) || e) }); });
+}
+`;
+
+const js = PROLOGO + MODULOS.map(converter).join("\n") + EPILOGO;
+const sql = ["0001_saude.sql", "0002_saude_hae.sql"].map((m) => fs.readFileSync(path.join(dirJs, "migrations", m), "utf8")).join("\n");
+const alvos = [[path.join(saida, "SaudeLocal.js"), js], [path.join(saida, "SaudeLocal.sql"), sql]];
+if (process.argv.includes("--conferir")) {
+  const velhos = alvos.filter(([f, c]) => !fs.existsSync(f) || fs.readFileSync(f, "utf8") !== c);
+  if (velhos.length) { console.error("Defasado: rode node scripts/empacotar_saude_js.mjs\n" + velhos.map(([f]) => " " + path.relative(raiz, f)).join("\n")); process.exit(1); }
+  console.log("Empacotamento em dia."); process.exit(0);
+}
+for (const [f, c] of alvos) fs.writeFileSync(f, c);
+console.log("Gerado:", alvos.map(([f]) => path.relative(raiz, f)).join(", "));

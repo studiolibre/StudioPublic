@@ -161,5 +161,14 @@
       "As sugestões de acompanhamento saem da subaba e ficam num botão logo abaixo do título, acima das subabas, em todas as abas."
     ],
     "tipo": "recurso"
+  },
+  {
+    "id": 17,
+    "data": "2026-12-10",
+    "titulo": "Relatórios também no aparelho",
+    "itens": [
+      "O Studio Health passa a guardar os seus dados de saúde também no aparelho e, se o servidor não responder, mostra os relatórios calculados aqui, com o mesmo texto."
+    ],
+    "tipo": "recurso"
   }
 ]
