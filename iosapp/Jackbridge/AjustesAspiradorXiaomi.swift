@@ -149,6 +149,8 @@ final class ControleDoAspirador: ObservableObject {
     @Published var escolhidos: Set<Int> = []
     @Published var buscandoComodos = true
     @Published var resultado = ""
+    /// Verdadeiro entre pedir o mapeamento e o aspirador terminar o percurso; a tela usa para dizer que está mapeando.
+    @Published var mapeando = false
     private var falhasSeguidas = 0
     private var alarmeConferido = false
     @Published var idiomaDoMapa = ""
@@ -202,7 +204,13 @@ final class ControleDoAspirador: ObservableObject {
             return
         }
         falhasSeguidas = 0
+        let eraEmTrajeto = limpando || estado == 3   // limpando ou voltando à base
         for (k, v) in lidos { if !(v is String), let n = (v as? NSNumber)?.intValue { valores[k] = n } }
+        // Terminou o percurso (parado na base ou em espera): o mapa novo pode ter ficado pronto, então busca os cômodos de novo.
+        if eraEmTrajeto, [0, 1, 4, 10].contains(estado ?? -1) {
+            mapeando = false
+            await carregarComodos()
+        }
         if let t = lidos["7.21"] as? String { idiomaDoMapa = t }
         if !naoPerturbeCarregado, let ativo = valores["12.1"], let h1 = valores["12.2"], let m1 = valores["12.3"], let h2 = valores["12.4"], let m2 = valores["12.5"] {
             let c = Calendar.current
@@ -227,13 +235,23 @@ final class ControleDoAspirador: ObservableObject {
         buscandoComodos = false
     }
 
+    /// Grava o ajuste e confere lendo de volta no aspirador; se ele aceitou mas não guardou, mostra o valor real em vez do escolhido.
     func definir(_ aj: OpcaoDeAjuste, _ novo: Int) async {
         let antes = valores[aj.chave]
         valores[aj.chave] = novo
-        if await xiaomi.gravar(aspirador, siid: aj.siid, piid: aj.piid, valor: novo) {
-            let todas = aj.opcoes + aj.extras
-            UIAccessibility.post(notification: .announcement, argument: "\(aj.titulo): \(todas.first { $0.0 == novo }?.1 ?? "")")
-        } else { valores[aj.chave] = antes }
+        let todas = aj.opcoes + aj.extras
+        func nome(_ v: Int) -> String { todas.first { $0.0 == v }?.1 ?? "valor \(v)" }
+        guard await xiaomi.gravar(aspirador, siid: aj.siid, piid: aj.piid, valor: novo) else { valores[aj.chave] = antes; return }
+        try? await Task.sleep(nanoseconds: 1_000_000_000)
+        let lido = (await xiaomi.lerPropriedades(aspirador, [(aj.siid, aj.piid)])[aj.chave] as? NSNumber)?.intValue
+        if let l = lido, l != novo {
+            valores[aj.chave] = l
+            aviso("O aspirador aceitou o comando, mas não guardou: \(aj.titulo) continua em \(nome(l)).")
+        } else if lido != nil {
+            aviso("\(aj.titulo): \(nome(novo)), confirmado pelo aspirador.")
+        } else {
+            aviso("\(aj.titulo): \(nome(novo)) enviado, mas o aspirador não respondeu à conferência.")
+        }
     }
 
     private func depoisDeAgir() async {
@@ -278,7 +296,7 @@ final class ControleDoAspirador: ObservableObject {
     }
 
     func mapear() async {
-        if await xiaomi.mapear(aspirador) { aviso("Mapeamento iniciado. O aspirador vai percorrer a casa; quando voltar à base, os cômodos aparecem na escolha de onde limpar.") }
+        if await xiaomi.mapear(aspirador) { mapeando = true; aviso("Mapeamento iniciado. O aspirador vai percorrer a casa; quando voltar à base, os cômodos aparecem na escolha de onde limpar.") }
         await depoisDeAgir()
     }
     func apagarMapa() async {
@@ -382,7 +400,8 @@ struct AspiradorXiaomiView: View {
             }.grupoStudio()
             Section("Mapa da casa") {
                 Text("Mapas guardados no aspirador: \(c.valores["10.3"] ?? 0)").foregroundColor(Cor.texto)
-                Button("Mapear a casa") { confirmandoMapa = true }.botaoStudio(.secundario).listRowBackground(Color.clear)
+                if c.mapeando || c.estado == 9 { Text("Mapeando a casa neste momento.").foregroundColor(Cor.suave).accessibilityAddTraits(.updatesFrequently) }
+                else { Button("Mapear a casa") { confirmandoMapa = true }.botaoStudio(.secundario).disabled(c.limpando).listRowBackground(Color.clear) }
                 if (c.valores["10.3"] ?? 0) > 0 {
                     Button("Apagar os mapas do aspirador", role: .destructive) { confirmandoApagar = true }.botaoStudio(.secundario).listRowBackground(Color.clear)
                 }
@@ -411,6 +430,7 @@ struct AspiradorXiaomiView: View {
             }
         }
         .temaStudio()
+        .task { await c.atualizar(completo: true) }
         .mapearEApagar(c: c, confirmandoMapa: $confirmandoMapa, confirmandoApagar: $confirmandoApagar)
         .navigationTitle("Mais ajustes")
         .navigationBarTitleDisplayMode(.inline)

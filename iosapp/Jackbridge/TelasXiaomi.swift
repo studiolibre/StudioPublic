@@ -44,9 +44,15 @@ struct CartaoDoAspirador: View {
                 Text(c.textoDoEstado).foregroundColor(Cor.texto).accessibilityAddTraits(.updatesFrequently)
                 ForEach(Xiaomi.ajustesDeLimpeza.filter { ["modo", "succao", "agua"].contains($0.id) && c.vale($0) }) { SeletorDeAjuste(c: c, aj: $0) }
                 if c.comodos.isEmpty && !c.buscandoComodos {
-                    if (c.valores["10.3"] ?? 0) == 0 {
-                        Text("Ainda não há mapa. Mapeie a casa para poder escolher cômodos; enquanto isso a limpeza é da casa toda.").foregroundColor(Cor.suave)
-                        Button("Mapear a casa") { confirmandoMapa = true }.botaoStudio(.secundario).listRowBackground(Color.clear)
+                    if c.mapeando || c.estado == 9 {
+                        Text("Mapeando a casa. Quando o aspirador voltar à base, os cômodos aparecem aqui.").foregroundColor(Cor.suave).accessibilityAddTraits(.updatesFrequently)
+                    } else if (c.valores["10.3"] ?? 0) == 0 {
+                        if c.limpando {
+                            Text("Limpando a casa toda. Ainda não há mapa; para criar um, mapeie a casa com o aspirador parado na base.").foregroundColor(Cor.suave)
+                        } else {
+                            Text("Ainda não há mapa. Mapeie a casa para poder escolher cômodos; enquanto isso a limpeza é da casa toda.").foregroundColor(Cor.suave)
+                            Button("Mapear a casa") { confirmandoMapa = true }.botaoStudio(.secundario).listRowBackground(Color.clear)
+                        }
                     } else {
                         Text("O aspirador não informou cômodos neste mapa. A limpeza é da casa toda.").foregroundColor(Cor.suave)
                     }
