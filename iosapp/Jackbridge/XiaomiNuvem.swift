@@ -1,5 +1,6 @@
 import Foundation
 import CryptoKit
+import CommonCrypto
 
 /// Entrada na conta Xiaomi para obter o token dos aspiradores. Só o e-mail e a senha digitados são usados, uma vez;
 /// a senha nunca é guardada. O token vai para o Keychain e depois disso o controle é local, sem nuvem.
@@ -293,7 +294,7 @@ enum XiaomiNuvem {
         l.append("Campos que a nuvem guarda do aparelho: " + aparelho.keys.filter { !["token", "mac", "bssid", "ssid", "localip"].contains($0) }.sorted().joined(separator: ", "))
         if let extra = aparelho["extra"] as? [String: Any] { l.append("Campos extras: " + extra.keys.sorted().joined(separator: ", ")) }
         func ler(_ rotulo: String, _ caminho: String, _ dados: [String: Any]) async -> [String: Any]? {
-            guard let d = try? JSONSerialization.data(withJSONObject: dados), let texto = String(data: d, encoding: .utf8) else { return nil }
+            guard let d = try? JSONSerialization.data(withJSONObject: dados, options: [.withoutEscapingSlashes]), let texto = String(data: d, encoding: .utf8) else { return nil }
             do {
                 let r = try await pedir(sessao, regiao: regiao, caminho: caminho, dados: texto)
                 l.append("\(rotulo): \(curto(r))")
@@ -312,39 +313,80 @@ enum XiaomiNuvem {
         _ = await ler("trajeto atual pela nuvem (ação 10.12)", "/miotspec/action", ["params": ["did": did, "siid": 10, "aiid": 12, "in": [0, 0]]])
         // Cômodos com o parâmetro no formato de propriedade (piid 2 = número do mapa), como outros projetos usam.
         _ = await ler("cômodos do mapa \(mapa) (ação 10.13, parâmetro com piid)", "/miotspec/action", ["params": ["did": did, "siid": 10, "aiid": 13, "in": [["piid": 2, "value": mapa]]]])
-        // Arquivo do mapa: pede ao aspirador que envie o mapa à nuvem (ação 10.2, não altera o mapa) e lê as propriedades de apoio.
-        _ = await ler("propriedades de envio do mapa (10.4, 10.6, 10.7, 10.8)", "/miotspec/prop/get",
-                      ["params": [["did": did, "siid": 10, "piid": 4], ["did": did, "siid": 10, "piid": 6], ["did": did, "siid": 10, "piid": 7], ["did": did, "siid": 10, "piid": 8]]])
-        var nomes: [String] = []
-        var carimbo = ""
-        for formato in [[["piid": 6, "value": mapa]] as [[String: Any]], [mapa] as [Any]] {
+        // Arquivo do mapa: pede ao aspirador que envie o mapa à nuvem (ação 10.2, não altera o mapa); depois pede o endereço do arquivo
+        // (nome usuário/aparelho/posição, nos dois caminhos que a Xiaomi usa) e baixa só para conferir o conteúdo.
+        for formato in [[mapa] as [Any], [["piid": 6, "value": mapa]] as [Any]] {
             let r = await ler("envio do mapa à nuvem (ação 10.2)", "/miotspec/action", ["params": ["did": did, "siid": 10, "aiid": 2, "in": formato]])
-            if let out = ((r?["result"] as? [String: Any])?["out"]) as? [Any], !out.isEmpty {
-                for x in out { if let t = x as? String, !t.isEmpty { nomes.append(t) } }
-                if out.count >= 3 { carimbo = "\(out[2])" }
-                break
-            }
+            if let out = ((r?["result"] as? [String: Any])?["out"]) as? [Any], !out.isEmpty { break }
         }
         try? await Task.sleep(nanoseconds: 4_000_000_000)
-        let u = sessao.userId, modelo = "\(aparelho["model"] ?? "")"
-        if !carimbo.isEmpty {
-            nomes += ["\(u)/\(did)/\(mapa)_\(carimbo)", "\(u)/\(did)/\(carimbo)", "\(did)/\(mapa)_\(carimbo)", "\(did)/\(carimbo)",
-                      "\(u)/\(did)/\(mapa)/\(carimbo)", "\(did)/\(mapa)/\(carimbo)", "\(u)/\(did)/\(mapa)\(carimbo)"]
-        }
-        nomes += ["\(modelo)/\(u)/\(did)/\(mapa)", "\(u)/\(did)/\(mapa)/\(mapa)", "\(u)/\(mapa)", "\(mapa)", "\(u)/\(did)/\(mapa)", "\(did)/\(mapa)"]
-        for nome in nomes {
-            let r = await ler("arquivo do mapa (\(nome.replacingOccurrences(of: sessao.userId, with: "uid").replacingOccurrences(of: did, with: "did")))", "/home/getmapfileurl", ["obj_name": nome])
-            var enderecoTexto = ""
-            if let r, let res = r["result"] as? [String: Any], let u = res["url"] as? String { enderecoTexto = u }
-            if !enderecoTexto.isEmpty, let url = URL(string: enderecoTexto) {
-                do {
-                    let (dados, resp) = try await URLSession.shared.data(from: url)
-                    let cod = (resp as? HTTPURLResponse)?.statusCode ?? 0
-                    let inicio = dados.prefix(16).map { String(format: "%02x", $0) }.joined()
-                    l.append("arquivo baixado: código \(cod), \(dados.count) bytes, início em hexadecimal \(inicio)")
-                } catch { l.append("download do arquivo do mapa falhou (\(error.localizedDescription))") }
-                break
+        let usuario = sessao.userId, modelo = "\(aparelho["model"] ?? "")"
+        var baixado: Data?
+        busca: for caminho in ["/v2/home/get_interim_file_url_pro", "/v2/home/get_interim_file_url"] {
+            for posicao in ["0", "1"] {
+                let r = await ler("endereço do arquivo do mapa (\(caminho.hasSuffix("pro") ? "pro" : "simples"), posição \(posicao))", caminho, ["obj_name": "\(usuario)/\(did)/\(posicao)"])
+                if let r, let res = r["result"] as? [String: Any], let u = res["url"] as? String, let url = URL(string: u) {
+                    do {
+                        let (dados, resp) = try await URLSession.shared.data(from: url)
+                        let cod = (resp as? HTTPURLResponse)?.statusCode ?? 0
+                        let inicio = dados.prefix(16).map { String(format: "%02x", $0) }.joined()
+                        l.append("arquivo baixado: código \(cod), \(dados.count) bytes, início em hexadecimal \(inicio)")
+                        if cod == 200 && !dados.isEmpty { baixado = dados; break busca }
+                    } catch { l.append("download do arquivo do mapa falhou (\(error.localizedDescription))") }
+                }
             }
+        }
+        if let b = baixado { l += descreverMapa(b, modelo: modelo, did: did) }
+        return l
+    }
+
+    /// Abre o arquivo do mapa (envelope versão 2: AES-CBC com chave derivada do modelo e do aparelho, depois zlib) e descreve só a estrutura.
+    private static func descreverMapa(_ bruto: Data, modelo: String, did: String) -> [String] {
+        var l: [String] = []
+        var cifrado: Data?
+        if let j = (try? JSONSerialization.jsonObject(with: bruto)) as? [String: Any] {
+            l.append("arquivo é JSON com campos: " + j.keys.sorted().joined(separator: ", ") + "; versão \(j["version"] ?? "?")")
+            if let b64 = j["data"] as? String { cifrado = Data(base64Encoded: b64) }
+        } else if let b64 = Data(base64Encoded: String(decoding: bruto, as: UTF8.self).trimmingCharacters(in: .whitespacesAndNewlines)) {
+            l.append("arquivo é texto em base64 (\(b64.count) bytes)"); cifrado = b64
+        } else { l.append("arquivo em formato binário sem envelope; não decifrado") }
+        guard let c = cifrado else { return l }
+        let chaveModelo = Data(modelo.suffix(16).utf8)
+        let iv = Data("ABCDEF1234123412".utf8)
+        func aes(_ chave: Data, _ dados: Data, cifrar: Bool) -> Data? {
+            let capacidade = dados.count + 32
+            var saida = Data(count: capacidade)
+            var n = 0
+            let r = saida.withUnsafeMutableBytes { sp in dados.withUnsafeBytes { dp in chave.withUnsafeBytes { kp in iv.withUnsafeBytes { ip in
+                CCCrypt(CCOperation(cifrar ? kCCEncrypt : kCCDecrypt), CCAlgorithm(kCCAlgorithmAES), CCOptions(kCCOptionPKCS7Padding),
+                        kp.baseAddress, chave.count, ip.baseAddress, dp.baseAddress, dados.count, sp.baseAddress, capacidade, &n) } } } }
+            guard r == kCCSuccess else { return nil }
+            return saida.prefix(n)
+        }
+        guard chaveModelo.count == 16, let intermediaria = aes(chaveModelo, chaveModelo + Data(did.utf8), cifrar: true) else { l.append("não foi possível derivar a chave"); return l }
+        let chave = Data(Insecure.MD5.hash(data: intermediaria))
+        guard let claro = aes(chave, c, cifrar: false) else { l.append("não decifrou com a chave derivada do modelo (preenchimento inválido)"); return l }
+        l.append("decifrado: \(claro.count) bytes")
+        let miolo = Data(claro.dropFirst(2).dropLast(4))
+        let aberto = try? (miolo as NSData).decompressed(using: .zlib)
+        guard claro.count > 6, let ns = aberto else {
+            l.append("não descompactou; início em hexadecimal " + claro.prefix(16).map { String(format: "%02x", $0) }.joined()); return l
+        }
+        let plano = Data(referencing: ns)
+        l.append("descompactado: \(plano.count) bytes")
+        if let obj = (try? JSONSerialization.jsonObject(with: plano)) as? [String: Any] {
+            l.append("estrutura do mapa (JSON), campos de topo:")
+            for k in obj.keys.sorted() {
+                let v = obj[k]
+                let resumo: String
+                if let a = v as? [Any] { resumo = "lista com \(a.count) itens" }
+                else if let d = v as? [String: Any] { resumo = "objeto com campos " + d.keys.sorted().prefix(12).joined(separator: ", ") }
+                else if let t = v as? String { resumo = "texto de \(t.count) caracteres" }
+                else { resumo = "valor \(v ?? "vazio")" }
+                l.append("  \(k): \(resumo)")
+            }
+        } else {
+            l.append("não é JSON; início em hexadecimal " + plano.prefix(24).map { String(format: "%02x", $0) }.joined())
         }
         return l
     }

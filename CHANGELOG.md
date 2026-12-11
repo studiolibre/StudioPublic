@@ -8,6 +8,9 @@ Registro dos recursos do StudioLibre, do mais recente ao mais antigo. Cada recur
 ## 2026-12-11 - Health: registros da pessoa no próprio aparelho
 - Remédios, humor, sintomas, alimentação, ciclo, metas, lembretes e perfil são gravados e calculados no aparelho (iPhone e Android), com o mesmo resultado do servidor, e entram na cópia de segurança.
 
+## 2026-12-11 - Jackbridge: consulta do mapa lê o arquivo do mapa
+- A consulta de diagnóstico usa o endereço correto do arquivo do mapa na nuvem e descreve a estrutura dele.
+
 ## 2026-12-11 - Jackbridge: consulta do mapa testa mais nomes do arquivo
 - A consulta de diagnóstico testa mais formas de localizar o arquivo do mapa na nuvem.
 
