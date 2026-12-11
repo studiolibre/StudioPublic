@@ -47,6 +47,11 @@ Registro dos recursos do StudioLibre, do mais recente ao mais antigo. Cada recur
 ## 2026-12-11 - Health: registros da pessoa no próprio aparelho
 - Remédios, humor, sintomas, alimentação, ciclo, metas, lembretes e perfil são gravados e calculados no aparelho (iPhone e Android), com o mesmo resultado do servidor, e entram na cópia de segurança.
 
+## 2026-12-11 - Jackbridge: abre mesmo sem o servidor
+- O app abre sempre, com a conta guardada no aparelho, e controla a casa mesmo quando o servidor da conta não responde.
+- A Conta mostra o aviso de servidor indisponível e o botão Tentar de novo, que informa o resultado.
+- A primeira abertura ganha o botão Usar sem entrar.
+
 ## 2026-12-11 - Jackbridge: consulta do mapa descreve os detalhes
 - A consulta de diagnóstico descreve tamanho, cômodos, base e posição do aspirador no mapa.
 

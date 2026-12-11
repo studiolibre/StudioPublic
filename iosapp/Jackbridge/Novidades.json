@@ -723,5 +723,16 @@
       "A consulta ao mapa descreve o tamanho, os cômodos, a base e a posição do aspirador."
     ],
     "tipo": "correcao"
+  },
+  {
+    "id": 77,
+    "data": "2026-12-11",
+    "titulo": "O Jackbridge abre mesmo sem o servidor",
+    "itens": [
+      "O app abre sempre e controla a casa mesmo quando o servidor da conta não responde.",
+      "Quando o servidor não responde, a Conta mostra o aviso e o botão Tentar de novo, que informa o resultado.",
+      "Novo botão Usar sem entrar na primeira abertura."
+    ],
+    "tipo": "recurso"
   }
 ]

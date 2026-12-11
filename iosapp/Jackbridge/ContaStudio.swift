@@ -21,7 +21,7 @@ enum ErroStudio: LocalizedError {
     }
 }
 
-struct ContaStudio: Decodable {
+struct ContaStudio: Codable {
     let nome: String
     let email: String
     let papel: String
@@ -61,6 +61,10 @@ final class SessaoStudio: ObservableObject {
     @Published var conta: ContaStudio?
     @Published var entrando = false
     @Published var aviso = ""
+    /// O servidor da conta não respondeu: o controle da casa segue normal, só perfil, avisos e ajuda esperam.
+    @Published var semServidor = false
+    @Published var semConta = Cofre.ler("jackbridge.semConta") == "1"
+    private static let chaveCache = "conta_studio"
     private var ponte: (ASWebAuthenticationSession, ApresentadorWeb)?
 
     var token: String? { Cofre.ler(Self.chaveToken) }
@@ -99,12 +103,49 @@ final class SessaoStudio: ObservableObject {
         }
     }
 
-    func carregarConta() async throws { conta = try await buscar("conta") }
+    func carregarConta() async throws {
+        let c: ContaStudio = try await buscar("conta")
+        conta = c
+        semServidor = false
+        if let d = try? JSONEncoder().encode(c), let t = String(data: d, encoding: .utf8) { Cofre.gravar(Self.chaveCache, t) }
+    }
+
+    /// Abre o app com a última conta conhecida, sem esperar o servidor.
+    func abrirComContaGuardada() {
+        guard conta == nil else { return }
+        if let t = Cofre.ler(Self.chaveCache), let c = try? JSONDecoder().decode(ContaStudio.self, from: Data(t.utf8)) { conta = c }
+        else { conta = ContaStudio(nome: "", email: "", papel: "convidado") }
+    }
+
+    /// Confere a conta no servidor em segundo plano; só uma sessão recusada leva de volta à entrada.
+    func atualizarConta() async -> Bool {
+        do { try await carregarConta(); aviso = ""; return true }
+        catch ErroStudio.sessaoExpirada { return false }
+        catch { semServidor = true; return false }
+    }
+
+    func usarSemConta() {
+        semConta = true
+        Cofre.gravar("jackbridge.semConta", "1")
+    }
+
+    /// Do uso sem conta para a tela de entrada.
+    func sairDoModoSemConta() async {
+        Cofre.apagar("jackbridge.semConta")
+        semConta = false
+        conta = nil
+        objectWillChange.send()
+    }
 
     func sair() async {
         _ = try? await pedir("POST", "sair")
         Cofre.apagar(Self.chaveToken)
+        Cofre.apagar(Self.chaveCache)
+        Cofre.apagar("jackbridge.semConta")
+        semConta = false
+        semServidor = false
         conta = nil
+        objectWillChange.send()
     }
 
     func buscar<T: Decodable>(_ rota: String) async throws -> T {
@@ -143,7 +184,7 @@ final class SessaoStudio: ObservableObject {
         switch c {
         case 200..<300: return dados
         case 401:
-            if comToken { Cofre.apagar(Self.chaveToken); conta = nil; throw ErroStudio.sessaoExpirada }
+            if comToken { Cofre.apagar(Self.chaveToken); Cofre.apagar(Self.chaveCache); conta = nil; aviso = "A sessão deste aparelho terminou. Entre de novo."; objectWillChange.send(); throw ErroStudio.sessaoExpirada }
             throw ErroStudio.entradaRecusada
         case 400:
             if let j = try? JSONSerialization.jsonObject(with: dados) as? [String: Any], let m = j["motivo"] as? String, !m.isEmpty { throw ErroStudio.mensagem(m) }
@@ -157,47 +198,35 @@ final class SessaoStudio: ObservableObject {
 
 private func textoDoErro(_ e: Error) -> String { (e as? LocalizedError)?.errorDescription ?? "Sem conexão com o servidor. Tente de novo." }
 
-/// Sem sessão: entrada pela conta Microsoft. Com sessão: o app.
+/// O app abre sempre: com a conta guardada no aparelho, ou sem conta. O servidor só entra em perfil, avisos e ajuda.
 struct RaizStudioView: View {
     @EnvironmentObject var sessao: SessaoStudio
 
     var body: some View {
         Group {
-            if sessao.conta != nil {
+            if sessao.conta != nil || sessao.temToken || sessao.semConta {
                 CasaView()
-            } else if sessao.temToken {
-                NavigationStack {
-                    List {
-                        Section {
-                            if sessao.aviso.isEmpty {
-                                ProgressView("Carregando").accessibilityLabel("Carregando, aguarde")
-                            } else {
-                                Text(sessao.aviso).foregroundColor(Cor.erro)
-                                Button("Tentar de novo") { Task { await recarregar() } }.botaoStudio(.principal)
-                                Button("Sair deste aparelho") { Task { await sessao.sair() } }.botaoStudio(.destrutivo)
-                            }
-                        }.grupoStudio()
-                    }.temaStudio().navigationTitle("Studio Jackbridge")
-                }
             } else {
                 NavigationStack {
                     List {
                         Section {
-                            Text("Entre com a sua conta Microsoft, a mesma dos outros apps do StudioLibre. A confirmação é feita no autenticador.")
+                            Text("Entre com a sua conta Microsoft, a mesma dos outros apps do StudioLibre, para usar perfil, notificações e ajuda. A confirmação é feita no autenticador. O controle dos aparelhos da casa funciona sem entrar.")
                                 .foregroundColor(Cor.suave)
                             Button("Entrar") { Task { await sessao.entrar() } }.botaoStudio(.principal).disabled(sessao.entrando)
                             if sessao.entrando { ProgressView("Entrando").accessibilityLabel("Entrando, aguarde") }
+                            Button("Usar sem entrar") { sessao.usarSemConta() }.botaoStudio(.secundario)
                             if !sessao.aviso.isEmpty { Text(sessao.aviso).foregroundColor(Cor.erro).accessibilityAddTraits(.isStaticText) }
                         }.grupoStudio()
                     }.temaStudio().navigationTitle("Studio Jackbridge")
                 }
             }
         }
-        .task { if sessao.temToken && sessao.conta == nil { await recarregar() } }
-    }
-
-    private func recarregar() async {
-        do { try await sessao.carregarConta(); sessao.aviso = "" } catch { sessao.aviso = textoDoErro(error) }
+        .task {
+            if sessao.temToken && sessao.conta == nil {
+                sessao.abrirComContaGuardada()
+                _ = await sessao.atualizarConta()
+            }
+        }
     }
 }
 

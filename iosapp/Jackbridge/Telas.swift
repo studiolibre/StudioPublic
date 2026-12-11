@@ -40,16 +40,41 @@ private struct BarraDoTopo<Adicionar: View>: ToolbarContent {
 private struct ContaView: View {
     @EnvironmentObject var sessao: SessaoStudio
     @State private var confirmando = false
+    @State private var tentando = false
+    @State private var resultado = ""
+
+    private var identificada: Bool { !(sessao.conta?.nome.isEmpty ?? true) || !(sessao.conta?.email.isEmpty ?? true) }
 
     var body: some View {
         List {
-            Section("Conectado como") {
-                if let c = sessao.conta {
+            if sessao.semServidor {
+                Section("Servidor") {
+                    Text("O servidor da conta não respondeu. O controle da casa continua funcionando; perfil, notificações e ajuda voltam quando ele responder.")
+                    Button(tentando ? "Tentando, aguarde" : "Tentar de novo") {
+                        Task {
+                            tentando = true; resultado = ""
+                            falar("Tentando de novo, aguarde.")
+                            let ok = await sessao.atualizarConta()
+                            tentando = false
+                            resultado = ok ? "Conectado ao servidor." : (sessao.semServidor ? "O servidor ainda não respondeu. Tente de novo em alguns minutos." : "A sessão terminou. Entre de novo.")
+                            falar(resultado)
+                        }
+                    }.botaoStudio(.principal).disabled(tentando)
+                    if !resultado.isEmpty { Text(resultado).foregroundColor(Cor.suave) }
+                }.grupoStudio()
+            }
+            if identificada, let c = sessao.conta {
+                Section("Conectado como") {
                     if !c.nome.isEmpty { Text(c.nome) }
                     if !c.email.isEmpty { Text(c.email).foregroundColor(Cor.suave) }
                     Text("Papel: \(c.papel == "dono" ? "Dono" : "Convidado")").foregroundColor(Cor.suave)
-                }
-            }.grupoStudio()
+                }.grupoStudio()
+            } else if !sessao.temToken {
+                Section("Conta") {
+                    Text("Você está usando o Jackbridge sem entrar. Entre para ter perfil, notificações e ajuda.").foregroundColor(Cor.suave)
+                    Button("Entrar") { Task { await sessao.sairDoModoSemConta() } }.botaoStudio(.principal)
+                }.grupoStudio()
+            }
             Section {
                 NavigationLink("Notificações") { NotificacoesView() }
                 NavigationLink("Perfil") { PerfilView() }
@@ -57,9 +82,11 @@ private struct ContaView: View {
                 NavigationLink("Ajustes") { AjustesView() }
                 NavigationLink("Ajuda") { AjudaView() }
             }.grupoStudio()
-            Section("Este aparelho") {
-                Button("Sair deste aparelho") { confirmando = true }.botaoStudio(.destrutivo)
-            }.grupoStudio()
+            if sessao.temToken {
+                Section("Este aparelho") {
+                    Button("Sair deste aparelho") { confirmando = true }.botaoStudio(.destrutivo)
+                }.grupoStudio()
+            }
         }
         .temaStudio()
         .navigationTitle("Conta")
