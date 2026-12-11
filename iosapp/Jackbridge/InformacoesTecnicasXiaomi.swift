@@ -165,7 +165,7 @@ struct InformacoesTecnicasXiaomiView: View {
                 ForEach(Array(mapaLinhas.enumerated()), id: \.offset) { _, l in Text(l).foregroundColor(Cor.texto) }
             }.grupoStudio()
             Section("Mapa pela nuvem da Xiaomi") {
-                Text("Só leitura: pergunta à nuvem da Xiaomi se ela entrega o mapa e os cômodos. Usa a entrada feita em Entrar na conta Xiaomi, sem guardar a senha. Entre na conta e volte aqui sem fechar o app. O aspirador não se move.").foregroundColor(Cor.suave)
+                Text("Só leitura: pergunta à nuvem da Xiaomi se ela entrega o mapa e os cômodos. Usa a entrada guardada com segurança neste iPhone, sem guardar a senha. Se ainda não houver entrada ou ela tiver expirado, use Entrar na conta Xiaomi uma vez. O aspirador não se move.").foregroundColor(Cor.suave)
                 NavigationLink("Entrar na conta Xiaomi") { ContaXiaomiView() }
                 Button(lendoNuvem ? "Consultando a nuvem" : "Explorar a nuvem") {
                     lendoNuvem = true; copiouNuvem = false

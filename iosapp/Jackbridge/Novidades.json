@@ -660,5 +660,14 @@
       "A consulta ao mapa pela conta Xiaomi passa a usar a entrada feita em Entrar na conta Xiaomi, sem pedir a senha nem a verificação de novo."
     ],
     "tipo": "correcao"
+  },
+  {
+    "id": 70,
+    "data": "2026-12-10",
+    "titulo": "Conta Xiaomi: entrada guardada no iPhone",
+    "itens": [
+      "A entrada na conta Xiaomi fica guardada com segurança no iPhone para a consulta do mapa, sem pedir a conta de novo a cada uso. A senha continua sem ser guardada, e desconectar a conta apaga a entrada."
+    ],
+    "tipo": "correcao"
   }
 ]

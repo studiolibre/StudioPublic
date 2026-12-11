@@ -49,14 +49,25 @@ enum XiaomiNuvem {
 
     // MARK: Entrada
 
-    private struct Sessao {
+    private struct Sessao: Codable {
         let userId: String
         let servico: String
         let ssecurity: String
     }
 
-    /// Sessão da última entrada, só na memória do app (nunca gravada). Serve à consulta do mapa sem pedir a senha de novo.
-    private static var ultimaSessao: Sessao?
+    /// Sessão da última entrada, guardada no Keychain deste aparelho (a senha nunca é guardada). Serve à consulta do mapa sem entrar de novo.
+    private static var ultimaSessao: Sessao? {
+        get {
+            guard let t = Cofre.ler("xiaomi.sessao"), let d = t.data(using: .utf8) else { return nil }
+            return try? JSONDecoder().decode(Sessao.self, from: d)
+        }
+        set {
+            if let n = newValue, let d = try? JSONEncoder().encode(n) { Cofre.gravar("xiaomi.sessao", String(decoding: d, as: UTF8.self)) }
+            else { Cofre.apagar("xiaomi.sessao") }
+        }
+    }
+    /// Esquece a sessão guardada (ao desconectar a conta).
+    static func esquecerSessao() { ultimaSessao = nil }
     static var temSessao: Bool { ultimaSessao != nil }
 
     /// Dados da primeira resposta da Xiaomi, usados quando a verificação de segurança termina na janela do app.
@@ -259,9 +270,9 @@ enum XiaomiNuvem {
     /// Nada é gravado, a senha não é guardada e o aspirador não recebe comando de movimento.
     static func explorarMapa(ip: String) async -> [String] {
         var l: [String] = []
-        guard let sessao = ultimaSessao else { return ["Não há entrada na conta Xiaomi nesta abertura do app. Entre na conta pelo botão acima e tente de novo."] }
+        guard let sessao = ultimaSessao else { return ["Não há entrada guardada na conta Xiaomi. Entre na conta pelo botão acima e tente de novo."] }
         var expirou = false
-        l.append("Usando a entrada na conta feita há pouco.")
+        l.append("Usando a entrada guardada na conta.")
         var regiaoAchada: String?
         var did = ""
         var aparelho: [String: Any] = [:]
@@ -275,7 +286,7 @@ enum XiaomiNuvem {
         }
         guard let regiao = regiaoAchada else {
             ultimaSessao = expirou ? nil : ultimaSessao
-            return l + [expirou ? "A Xiaomi recusou a sessão, que expirou. Entre na conta de novo e tente outra vez." : "O aspirador não apareceu na lista da conta em nenhuma região."]
+            return l + [expirou ? "A Xiaomi recusou a entrada guardada, que expirou. Entre na conta de novo e tente outra vez." : "O aspirador não apareceu na lista da conta em nenhuma região."]
         }
         l.append("Aspirador na região \(regiao). Modelo \(aparelho["model"] ?? "?"), \((aparelho["isOnline"] as? Bool) == true ? "online na nuvem" : "sem conexão com a nuvem").")
         l.append("Campos que a nuvem guarda do aparelho: " + aparelho.keys.filter { !["token", "mac", "bssid", "ssid", "localip"].contains($0) }.sorted().joined(separator: ", "))

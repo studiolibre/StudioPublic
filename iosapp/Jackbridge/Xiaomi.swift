@@ -327,6 +327,7 @@ final class Xiaomi: ObservableObject {
 
     func sairDaConta() {
         conta = ""
+        XiaomiNuvem.esquecerSessao()
         UserDefaults.standard.removeObject(forKey: "xiaomi.conta")
     }
 
