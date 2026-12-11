@@ -37,8 +37,9 @@ def erra(f, *a, **k):
 banco.iniciar()
 r = rem.adicionar("Vitamina D")
 chave = r["chave"]
-confere("lista tem humor e o remédio, ambos desligados", {(i["tipo"], i["ativo"]) for i in lem.listar()} == {("humor", False), ("remedio", False)})
-confere("recusa tipo, horário, remédio e ligar sem horário", erra(lem.definir, "agua") and erra(lem.definir, "humor", "", True, ["25:00"]) and erra(lem.definir, "remedio", "naoexiste", True, ["08:00"]) and erra(lem.definir, "humor", "", True, []))
+confere("lista tem humor e o remédio, ambos desligados", {(i["tipo"], i["ativo"]) for i in lem.listar()} == {("humor", False), ("remedio", False), ("agua", False), ("frutas", False), ("legumes", False)})
+confere("ciclo e pré-natal só aparecem para quem tem no perfil, e a recusa vale para os demais", erra(lem.definir, "ciclo", "", True, ["09:00"]) and erra(lem.definir, "prenatal", "", True, ["09:00"]))
+confere("recusa tipo, horário, remédio e ligar sem horário", erra(lem.definir, "naoexiste") and erra(lem.definir, "humor", "", True, ["25:00"]) and erra(lem.definir, "remedio", "naoexiste", True, ["08:00"]) and erra(lem.definir, "humor", "", True, []))
 confere("limite de horários por dia", erra(lem.definir, "humor", "", True, ["06:00", "07:00", "08:00", "09:00", "10:00", "11:00"]))
 lem.definir("humor", "", True, ["20:00", "08:00", "14:00"], "0123456")
 lem.definir("remedio", chave, True, ["08:30"], "0123456", mostrar_nome=True)

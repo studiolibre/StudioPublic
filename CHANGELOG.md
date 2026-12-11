@@ -37,6 +37,10 @@ Registro dos recursos do StudioLibre, do mais recente ao mais antigo. Cada recur
 ## 2026-12-11 - Jackbridge: mapa e cômodos do aspirador
 
 - Em Aspiradores, o item Mapa e cômodos lê o mapa guardado pelo aspirador (pela conta Xiaomi) e descreve, em texto, cada cômodo com tamanho e posição em relação à base de carga. Cada cômodo pode ser renomeado, com confirmação; o nome fica guardado no iPhone e é enviado ao aspirador, e uma cópia do mapa é guardada antes da troca.
+## 2026-12-11 - Health: mais lembretes e eventos
+
+- Lembretes de água, frutas e legumes; lembrete do ciclo menstrual (com o ciclo ativo no perfil) e de pré-natal (fase gestante). Eventos no Calendário para o fim do afastamento de um atestado e para o início previsto do ciclo. Iguais no iPhone, no Android, no Worker e no servidor.
+
 ## 2026-12-11 - Health: Reforço de lembrete
 
 - Chave por lembrete (cada remédio, o humor), desligada por padrão e com aviso ao ligar: o lembrete exige a resposta Já tomei ou Lembrar em 5 minutos; o aviso só volta após 5 minutos se a pessoa pedir. iPhone: aviso de urgência e janela ao abrir o app. Android: janela sobre outros apps (permissão de sobreposição) e aviso em tela cheia.

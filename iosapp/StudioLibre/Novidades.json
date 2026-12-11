@@ -376,5 +376,15 @@
       "Novo no editor de cada lembrete (Ajustes, Lembretes): a chave Reforçar este lembrete, desligada por padrão. Ligada, uma janela exige a resposta Já tomei (ou Já registrei) ou Lembrar em 5 minutos, e o aviso só volta depois de 5 minutos se você pedir."
     ],
     "tipo": "recurso"
+  },
+  {
+    "id": 39,
+    "data": "2026-12-11",
+    "titulo": "Mais lembretes e eventos",
+    "itens": [
+      "Novos lembretes em Ajustes, Lembretes: água, frutas e legumes. Com o ciclo menstrual ativo no perfil aparece o lembrete do ciclo, e para gestantes o de pré-natal.",
+      "A agenda sugere eventos no Calendário para o fim do afastamento de um atestado e para o início previsto do ciclo menstrual."
+    ],
+    "tipo": "recurso"
   }
 ]

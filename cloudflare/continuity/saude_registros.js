@@ -413,7 +413,15 @@ function textoProgresso(x) {
 }
 
 // ------------------------------------------------------------------------------------------------ lembretes
-const TIPOS_LEMB = { remedio: { rotulo: "Remédio", por_alvo: true, contagem: false, maximo: 6 }, humor: { rotulo: "Humor", por_alvo: false, contagem: true, maximo: 3 } };
+const TIPOS_LEMB = {
+  remedio: { rotulo: "Remédio", por_alvo: true, contagem: false, maximo: 6 }, humor: { rotulo: "Humor", por_alvo: false, contagem: true, maximo: 3 },
+  agua: { rotulo: "Água", por_alvo: false, contagem: false, maximo: 12 }, frutas: { rotulo: "Frutas", por_alvo: false, contagem: false, maximo: 4 },
+  legumes: { rotulo: "Legumes", por_alvo: false, contagem: false, maximo: 4 },
+  ciclo: { rotulo: "Ciclo menstrual", por_alvo: false, contagem: false, maximo: 2, so: "ciclo" },
+  prenatal: { rotulo: "Pré-natal", por_alvo: false, contagem: false, maximo: 2, so: "gestante" },
+};
+// Tipos que dependem do perfil (ciclo menstrual ativo; fase gestante) só aparecem para quem os tem.
+const tipoServe = (info, pf) => !info.so || (info.so === "ciclo" ? cicloAtivo(pf) : pf.fase === "gestante");
 const DIAS_SEMANA = ["segunda", "terça", "quarta", "quinta", "sexta", "sábado", "domingo"];
 const HORA = /^([01]\d|2[0-3]):([0-5]\d)$/;
 const ORDEM_DIAS = { segunda: 0, "2a": 0, terca: 1, "3a": 1, quarta: 2, "4a": 2, quinta: 3, "5a": 3, sexta: 4, "6a": 4, sabado: 5, domingo: 6 };
@@ -448,6 +456,7 @@ async function sugestaoDias(db, p, chave) {
 }
 async function lembretesDefinir(db, p, R, tipo, alvo, ativo, horarios, dias, mostrarNome) {
   if (!(tipo in TIPOS_LEMB)) erro("Tipo de lembrete desconhecido.");
+  if (!tipoServe(TIPOS_LEMB[tipo], await perfilLer(db, p))) erro("Esse lembrete não se aplica ao seu perfil.");
   alvo = txt(alvo);
   if (tipo !== "remedio") alvo = "";
   if (TIPOS_LEMB[tipo].por_alvo && !(await remediosOpcoes(db, p, R)).some((o) => o.chave === alvo)) erro("Esse remédio não está na lista.");
@@ -464,8 +473,9 @@ async function lembretesDefinir(db, p, R, tipo, alvo, ativo, horarios, dias, mos
 }
 async function lembretesListar(db, p, R) {
   const salvos = new Map((await ler(db, "SELECT * FROM lembretes WHERE pessoa = ?", p)).map((r) => [r.tipo + "\0" + r.alvo, r]));
-  const saida = [];
+  const saida = [], pf = await perfilLer(db, p);
   for (const [tipo, info] of Object.entries(TIPOS_LEMB)) {
+    if (!tipoServe(info, pf)) continue;
     const alvos = tipo === "remedio" ? (await remediosOpcoes(db, p, R)).map((o) => [o.chave, o.nome]) : [["", ""]];
     for (const [alvo, nome] of alvos) {
       const r = salvos.get(tipo + "\0" + alvo), sug = tipo === "remedio" ? await sugestaoDias(db, p, alvo) : "";
@@ -478,6 +488,11 @@ async function lembretesListar(db, p, R) {
 const horaTexto = (h) => { const [hh, mm] = h.split(":"); return mm === "00" ? `${hh}h` : `${hh}h${mm}`; };
 function textoLembrete(item, h, n, total) {
   if (item.tipo === "remedio") return `Está na hora de tomar seu remédio${item.mostrar_nome ? " " + item.rotulo : ""}. Lembrete das ${horaTexto(h)}.`;
+  if (item.tipo === "agua") return `Hora de beber água. Lembrete das ${horaTexto(h)}.`;
+  if (item.tipo === "frutas") return `Que tal uma fruta agora? Lembrete das ${horaTexto(h)}.`;
+  if (item.tipo === "legumes") return `Lembre-se de incluir legumes na sua refeição. Lembrete das ${horaTexto(h)}.`;
+  if (item.tipo === "ciclo") return `Registre o seu ciclo menstrual de hoje: fluxo e sintomas.`;
+  if (item.tipo === "prenatal") return `Pré-natal: confira as próximas consultas e os exames e registre como você está hoje.`;
   return `Como está o seu humor agora?${total > 1 ? ` Registro ${n}/${total}.` : ""}`;
 }
 async function lembretesProximos(db, p, R, dias = 3) {

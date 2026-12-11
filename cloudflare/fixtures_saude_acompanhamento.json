@@ -2342,6 +2342,19 @@
       "alerta_dias_antes": 1,
       "notas": "Criado pelo StudioLibre. A receita vence em 08/01/2027.",
       "evento": true
+     },
+     {
+      "chave": "ciclo_previsto|2026-12-16",
+      "tipo": "ciclo_previsto",
+      "titulo": "Início previsto do ciclo menstrual",
+      "dia": "2026-12-16",
+      "hora": "",
+      "local": "",
+      "duracao_min": 60,
+      "alertas_min_antes": [],
+      "alerta_dias_antes": 1,
+      "notas": "Criado pelo StudioLibre. Previsão pela média dos seus ciclos registrados.",
+      "evento": true
      }
     ]
    }
@@ -3013,6 +3026,19 @@
       "alertas_min_antes": [],
       "alerta_dias_antes": 1,
       "notas": "Criado pelo StudioLibre. A receita vence em 08/01/2027.",
+      "evento": true
+     },
+     {
+      "chave": "ciclo_previsto|2026-12-16",
+      "tipo": "ciclo_previsto",
+      "titulo": "Início previsto do ciclo menstrual",
+      "dia": "2026-12-16",
+      "hora": "",
+      "local": "",
+      "duracao_min": 60,
+      "alertas_min_antes": [],
+      "alerta_dias_antes": 1,
+      "notas": "Criado pelo StudioLibre. Previsão pela média dos seus ciclos registrados.",
       "evento": true
      }
     ]
