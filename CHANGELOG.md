@@ -1,6 +1,9 @@
 # Novidades
 
-Registro dos recursos do StudioLibre, do mais recente ao mais antigo. Cada recurso novo ganha um bloco "## 2026-12-10 - Jackbridge: consulta ao mapa pela conta Xiaomi
+Registro dos recursos do StudioLibre, do mais recente ao mais antigo. Cada recurso novo ganha um bloco "## 2026-12-10 - Jackbridge: verificação de segurança na consulta ao mapa
+- A consulta à conta Xiaomi abre a verificação de segurança quando a Xiaomi a pede e continua depois de concluída.
+
+## 2026-12-10 - Jackbridge: consulta ao mapa pela conta Xiaomi
 - Informações técnicas ganha a leitura do que a conta Xiaomi guarda do mapa e dos cômodos, sem guardar a senha.
 - As leituras do mapa e da nuvem ganham botão para copiar o resultado.
 

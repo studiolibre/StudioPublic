@@ -252,20 +252,24 @@ enum XiaomiNuvem {
 
     /// Só leitura: entra na conta uma vez, localiza o aspirador pelo endereço na rede e pergunta à nuvem o que ela guarda do mapa.
     /// Nada é gravado, a senha não é guardada e o aspirador não recebe comando de movimento.
-    static func explorarMapa(usuario: String, senha: String, ip: String) async -> [String] {
+    static func explorarMapa(usuario: String, senha: String, ip: String, depoisDaVerificacao: Bool = false) async -> (linhas: [String], verificacao: URL?) {
         var l: [String] = []
         let sessao: Sessao
-        do { sessao = try await entrar(usuario: usuario, senha: senha) }
-        catch let f as Falha {
-            switch f {
-            case .credenciais: return ["A Xiaomi não aceitou o e-mail ou a senha."]
-            case .verificacao: return ["A Xiaomi pediu uma verificação de segurança. Conclua a verificação pelo fluxo de Adicionar aspirador e tente de novo."]
-            case .captcha: return ["A Xiaomi pediu confirmação de que você não é um robô. Tente de novo mais tarde."]
-            case .recusada(let c): return ["A Xiaomi recusou a entrada (\(c))."]
-            case .rede: return ["Sem resposta da Xiaomi. Confira a internet e tente de novo."]
-            case .sessao: return ["A Xiaomi não entregou a sessão de acesso."]
-            }
-        } catch { return ["Não foi possível entrar na conta: \(error)."] }
+        if depoisDaVerificacao, let p = pendente, let t = tokenDaVerificacao() {
+            sessao = Sessao(userId: p.userId, servico: t, ssecurity: p.ssecurity)
+        } else {
+            do { sessao = try await entrar(usuario: usuario, senha: senha) }
+            catch let f as Falha {
+                switch f {
+                case .credenciais: return (["A Xiaomi não aceitou o e-mail ou a senha."], nil)
+                case .verificacao(let url, _): return (["A Xiaomi pediu uma verificação de segurança."], url)
+                case .captcha: return (["A Xiaomi pediu confirmação de que você não é um robô. Tente de novo mais tarde."], nil)
+                case .recusada(let c): return (["A Xiaomi recusou a entrada (\(c))."], nil)
+                case .rede: return (["Sem resposta da Xiaomi. Confira a internet e tente de novo."], nil)
+                case .sessao: return (["A Xiaomi não entregou a sessão de acesso."], nil)
+                }
+            } catch { return (["Não foi possível entrar na conta: \(error)."], nil) }
+        }
         l.append("Entrada na conta concluída.")
         var regiaoAchada: String?
         var did = ""
@@ -276,7 +280,7 @@ enum XiaomiNuvem {
                 regiaoAchada = r; did = "\(d["did"] ?? "")"; aparelho = d; break
             }
         }
-        guard let regiao = regiaoAchada else { return l + ["O aspirador não apareceu na lista da conta em nenhuma região."] }
+        guard let regiao = regiaoAchada else { return (l + ["O aspirador não apareceu na lista da conta em nenhuma região."], nil) }
         l.append("Aspirador na região \(regiao). Modelo \(aparelho["model"] ?? "?"), \((aparelho["isOnline"] as? Bool) == true ? "online na nuvem" : "sem conexão com a nuvem").")
         l.append("Campos que a nuvem guarda do aparelho: " + aparelho.keys.filter { !["token", "mac", "bssid", "ssid", "localip"].contains($0) }.sorted().joined(separator: ", "))
         if let extra = aparelho["extra"] as? [String: Any] { l.append("Campos extras: " + extra.keys.sorted().joined(separator: ", ")) }
@@ -298,7 +302,8 @@ enum XiaomiNuvem {
         }
         _ = await ler("cômodos do mapa \(mapa) pela nuvem (ação 10.13)", "/miotspec/action", ["params": ["did": did, "siid": 10, "aiid": 13, "in": [mapa]]])
         _ = await ler("trajeto atual pela nuvem (ação 10.12)", "/miotspec/action", ["params": ["did": did, "siid": 10, "aiid": 12, "in": [0, 0]]])
-        return l
+        esquecerVerificacao()
+        return (l, nil)
     }
 
     // MARK: Criptografia do protocolo da nuvem Xiaomi

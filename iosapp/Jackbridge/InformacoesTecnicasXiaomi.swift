@@ -136,6 +136,28 @@ struct InformacoesTecnicasXiaomiView: View {
     @State private var usuarioNuvem = ""
     @State private var senhaNuvem = ""
     @State private var copiouNuvem = false
+    @State private var verificandoNuvem = false
+    @State private var urlNuvem: URL?
+    @State private var jaVerificouNuvem = false
+    @State private var consultaNuvem = 0
+    @State private var avisoNuvem = ""
+
+    private func consultarNuvem() {
+        lendoNuvem = true; copiouNuvem = false
+        let u = usuarioNuvem.trimmingCharacters(in: .whitespaces), s = senhaNuvem, depois = jaVerificouNuvem
+        Task {
+            let r = await XiaomiNuvem.explorarMapa(usuario: u, senha: s, ip: aspirador.ip, depoisDaVerificacao: depois)
+            nuvemLinhas = r.linhas
+            lendoNuvem = false
+            if let url = r.verificacao, !depois {
+                urlNuvem = url; verificandoNuvem = true
+                UIAccessibility.post(notification: .announcement, argument: "A Xiaomi pediu verificação. Conclua na janela que abriu.")
+            } else {
+                senhaNuvem = ""; jaVerificouNuvem = false
+                UIAccessibility.post(notification: .announcement, argument: "Consulta à nuvem concluída.")
+            }
+        }
+    }
     @State private var lendo = false
     @State private var copiado = false
     @State private var copiouHistorico = false
@@ -171,15 +193,8 @@ struct InformacoesTecnicasXiaomiView: View {
                 TextField("E-mail ou número da conta Xiaomi", text: $usuarioNuvem)
                     .textContentType(.username).textInputAutocapitalization(.never).autocorrectionDisabled()
                 SecureField("Senha da conta Xiaomi", text: $senhaNuvem).textContentType(.password)
-                Button(lendoNuvem ? "Consultando a nuvem" : "Explorar a nuvem") {
-                    lendoNuvem = true; copiouNuvem = false
-                    let u = usuarioNuvem, s = senhaNuvem
-                    Task {
-                        nuvemLinhas = await XiaomiNuvem.explorarMapa(usuario: u, senha: s, ip: aspirador.ip)
-                        senhaNuvem = ""; lendoNuvem = false
-                        UIAccessibility.post(notification: .announcement, argument: "Consulta à nuvem concluída.")
-                    }
-                }.botaoStudio(.secundario).disabled(lendoNuvem || usuarioNuvem.isEmpty || senhaNuvem.isEmpty).listRowBackground(Color.clear)
+                Button(lendoNuvem ? "Consultando a nuvem" : "Explorar a nuvem") { consultarNuvem() }
+                    .botaoStudio(.secundario).disabled(lendoNuvem || usuarioNuvem.isEmpty || senhaNuvem.isEmpty).listRowBackground(Color.clear)
                 if !nuvemLinhas.isEmpty {
                     Button(copiouNuvem ? "Copiado" : "Copiar resultado da nuvem") {
                         UIPasteboard.general.string = nuvemLinhas.joined(separator: "\n"); copiouNuvem = true
@@ -211,6 +226,31 @@ struct InformacoesTecnicasXiaomiView: View {
             Button("Cancelar", role: .cancel) {}
         }
         .temaStudio()
+        .sheet(isPresented: $verificandoNuvem) {
+            NavigationStack {
+                if let u = urlNuvem {
+                    VStack(spacing: 0) {
+                        if !avisoNuvem.isEmpty {
+                            Text(avisoNuvem).foregroundColor(Cor.erro).padding().accessibilityAddTraits(.updatesFrequently)
+                        }
+                        VerificacaoXiaomiWeb(url: u, usuario: usuarioNuvem.trimmingCharacters(in: .whitespaces), pedirConsulta: consultaNuvem, aoConcluir: {
+                            verificandoNuvem = false; avisoNuvem = ""; jaVerificouNuvem = true
+                            UIAccessibility.post(notification: .announcement, argument: "Verificação concluída. Continuando a consulta.")
+                            consultarNuvem()
+                        }, aoFalhar: { texto in
+                            avisoNuvem = texto
+                            UIAccessibility.post(notification: .announcement, argument: texto)
+                        })
+                    }
+                    .navigationTitle("Verificação da Xiaomi")
+                    .navigationBarTitleDisplayMode(.inline)
+                    .toolbar {
+                        ToolbarItem(placement: .cancellationAction) { Button("Cancelar") { verificandoNuvem = false; avisoNuvem = "" } }
+                        ToolbarItem(placement: .confirmationAction) { Button("Concluí a verificação") { avisoNuvem = ""; consultaNuvem += 1 } }
+                    }
+                }
+            }
+        }
         .navigationTitle("Informações técnicas")
         .navigationBarTitleDisplayMode(.inline)
     }

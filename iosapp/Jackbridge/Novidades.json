@@ -642,5 +642,14 @@
       "As leituras do mapa e da nuvem agora têm botão para copiar o resultado."
     ],
     "tipo": "correcao"
+  },
+  {
+    "id": 68,
+    "data": "2026-12-10",
+    "titulo": "Aspirador: verificação de segurança na consulta ao mapa",
+    "itens": [
+      "A consulta à conta Xiaomi agora abre a verificação de segurança da Xiaomi quando ela é pedida e continua sozinha depois que você a conclui."
+    ],
+    "tipo": "correcao"
   }
 ]
