@@ -186,7 +186,50 @@ final class ControleDoAspirador: ObservableObject {
 
     /// Leitura do mapa durante a limpeza: avisa por voz quando o aspirador muda de cômodo.
     private lazy var mapaAoVivo = MapaDoAspirador(aspirador, xiaomi)
-    func acompanharComodo() async { await mapaAoVivo.ler(silencioso: true) }
+    @Published var posicaoTexto: String?
+    @Published var areaAlvo: Double?
+
+    func acompanharComodo() async {
+        await mapaAoVivo.ler(silencioso: true)
+        guard let m = mapaAoVivo.mapa else { return }
+        let d = UserDefaults.standard
+        if let a = m.atual {
+            let onde = mapaAoVivo.comodoDoAspirador().map { "No cômodo \($0), o aspirador está " } ?? "O aspirador está "
+            posicaoTexto = onde + DescricaoDoMapa.posicao(a.x, a.y, mapa: m, inverter: d.bool(forKey: "jackbridge.mapa.inverterFrente"), espelhar: d.bool(forKey: "jackbridge.mapa.inverterLados"))
+        }
+        // A porcentagem só vale quando todos os cômodos da limpeza têm área conhecida.
+        let alvo = escolhidos.isEmpty ? m.comodos : m.comodos.filter { escolhidos.contains($0.id) }
+        let areas = alvo.map { $0.area }
+        areaAlvo = (!alvo.isEmpty && !areas.contains { $0 == nil }) ? areas.compactMap { $0 }.reduce(0, +) : nil
+    }
+
+    /// Fora da limpeza o aviso de posição e o progresso saem da tela, e o próximo percurso volta a anunciar o primeiro cômodo.
+    func encerrarAcompanhamento() {
+        if posicaoTexto != nil { posicaoTexto = nil; areaAlvo = nil }
+        mapaAoVivo.esquecerAnuncio()
+    }
+
+    /// Tempo, área limpa e porcentagem estimada, mais a posição do aspirador, enquanto ele limpa.
+    var progressoDaLimpeza: String? {
+        guard limpando else { return nil }
+        var p: [String] = []
+        if let m = valores["7.22"] { p.append("Limpando há \(ControleDoAspirador.duracao(m))") }
+        if let a = valores["7.23"] {
+            var t = "\(a) metros quadrados limpos"
+            if let total = areaAlvo, total > 0 { t += ", cerca de \(min(100, Int((Double(a) / total * 100).rounded()))) por cento de \(Int(total.rounded())) metros quadrados" }
+            p.append(t)
+        }
+        if let pos = posicaoTexto { p.append(pos) }
+        return p.isEmpty ? nil : p.joined(separator: ". ") + "."
+    }
+
+    /// Texto da tela principal: durante a limpeza troca o tempo e a área do estado pelo progresso completo.
+    var textoNaTela: String {
+        guard let p = progressoDaLimpeza, let e = estado else { return textoDoEstado }
+        var partes = [Xiaomi.estadosDoAspirador[e] ?? "código \(e)"]
+        if let b = valores["3.1"] { partes.append("bateria \(b) por cento") }
+        return partes.joined(separator: ", ") + ". " + p
+    }
 
     var estado: Int? { valores["2.1"] }
     var limpando: Bool { [5, 6, 7, 9].contains(estado ?? -1) }

@@ -18,8 +18,10 @@ struct JackbridgeApp: App {
                 .environmentObject(tuya).environmentObject(xiaomi).environmentObject(google).environmentObject(musica).tint(Cor.acento)
                 .novidadesAoAbrir()
                 .task { await google.iniciar() }
+                .task { xiaomi.iniciarVigia() }
                 .task { await AvisosCasa.pedirPermissao() }
                 .onChange(of: fase) { nova in
+                    xiaomi.ativo = nova == .active
                     if nova == .background { AvisosCasa.agendar(); musica.pararTudo(tuya: tuya) }
                     if nova == .active { Task { await xiaomi.verificarPresenca(); await tv.atualizarEstado() } }
                 }

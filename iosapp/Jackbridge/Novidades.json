@@ -841,5 +841,15 @@
       "O aviso de que o aspirador deixou de responder agora só aparece depois de 10 minutos sem resposta, confirma com uma segunda tentativa e não aproveita falhas antigas de horas atrás."
     ],
     "tipo": "correcao"
+  },
+  {
+    "id": 89,
+    "data": "2026-12-11",
+    "titulo": "Progresso da limpeza e vigia em qualquer tela",
+    "itens": [
+      "Na tela do aspirador, enquanto ele limpa, aparecem há quanto tempo está limpando, os metros quadrados limpos com a porcentagem estimada e a posição dele em relação à base, com o cômodo.",
+      "O aviso por voz do cômodo agora funciona com o app aberto em qualquer tela, sem ficar preso à tela do aspirador."
+    ],
+    "tipo": "recurso"
   }
 ]

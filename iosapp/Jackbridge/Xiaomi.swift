@@ -197,6 +197,46 @@ final class Xiaomi: ObservableObject {
 
     private let chaveLista = "xiaomi.aspiradores"
 
+    /// Um controle por aspirador, compartilhado pelas telas e pelo vigia, para que o estado seja um só.
+    private var controles: [String: ControleDoAspirador] = [:]
+    func controle(_ a: AspiradorXiaomi) -> ControleDoAspirador {
+        if let c = controles[a.ip] { return c }
+        let c = ControleDoAspirador(a, self)
+        controles[a.ip] = c
+        return c
+    }
+
+    /// Verdadeiro com o app aberto; o vigia fica parado em segundo plano.
+    var ativo = true
+    private var vigiaIniciado = false
+
+    /// Vigia da limpeza: com o app aberto, em qualquer tela, mantém o estado dos aspiradores em dia e, enquanto um limpa, lê o mapa e avisa por voz quando ele muda de cômodo.
+    func iniciarVigia() {
+        guard !vigiaIniciado else { return }
+        vigiaIniciado = true
+        Task { [weak self] in
+            while !Task.isCancelled {
+                guard let s = self else { return }
+                if s.ativo { for a in s.aspiradores where a.protocolo != "legado" { await s.controle(a).atualizar() } }
+                try? await Task.sleep(nanoseconds: 8_000_000_000)
+            }
+        }
+        Task { [weak self] in
+            while !Task.isCancelled {
+                guard let s = self else { return }
+                let avisar = (UserDefaults.standard.object(forKey: "jackbridge.mapa.avisarNaLimpeza") as? Bool) ?? true
+                if s.ativo {
+                    for a in s.aspiradores where a.protocolo != "legado" {
+                        let c = s.controle(a)
+                        if c.limpando && avisar && XiaomiNuvem.temSessao { await c.acompanharComodo() }
+                        else if !c.limpando { c.encerrarAcompanhamento() }
+                    }
+                }
+                try? await Task.sleep(nanoseconds: 5_000_000_000)
+            }
+        }
+    }
+
     init() {
         if let d = UserDefaults.standard.data(forKey: chaveLista), let l = try? JSONDecoder().decode([AspiradorXiaomi].self, from: d) { aspiradores = l }
     }

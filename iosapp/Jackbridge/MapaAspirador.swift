@@ -202,6 +202,7 @@ final class MapaDoAspirador: ObservableObject {
         return DescricaoDoMapa.nome(c, escolhidos: nomes)
     }
     private var ultimoAnunciado: String?
+    func esquecerAnuncio() { ultimoAnunciado = nil }
 
     /// Guarda a lista de cômodos (com os nomes escolhidos) para a tela Onde limpar.
     func guardarParaLimpeza() {

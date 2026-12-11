@@ -26,15 +26,14 @@ struct CartaoDoAspirador: View {
     let remover: (AspiradorXiaomi) -> Void
     @EnvironmentObject var xiaomi: Xiaomi
     @ObservedObject private var apelidos = Apelidos.shared
-    @StateObject private var c: ControleDoAspirador
-    @AppStorage("jackbridge.mapa.avisarNaLimpeza") private var avisarNaLimpeza = true
+    @ObservedObject private var c: ControleDoAspirador
     @State private var confirmandoMapa = false
     @State private var confirmandoApagar = false
 
     init(aspirador: AspiradorXiaomi, xiaomi: Xiaomi, remover: @escaping (AspiradorXiaomi) -> Void) {
         self.aspirador = aspirador
         self.remover = remover
-        _c = StateObject(wrappedValue: ControleDoAspirador(aspirador, xiaomi))
+        _c = ObservedObject(wrappedValue: xiaomi.controle(aspirador))
     }
 
     private var miot: Bool { aspirador.protocolo != "legado" }
@@ -42,7 +41,7 @@ struct CartaoDoAspirador: View {
     var body: some View {
         Section(apelidos.nome("xiaomi-" + aspirador.ip, aspirador.nome)) {
             if miot {
-                Text(c.textoDoEstado).foregroundColor(Cor.texto).accessibilityAddTraits(.updatesFrequently)
+                Text(c.textoNaTela).foregroundColor(Cor.texto).accessibilityAddTraits(.updatesFrequently)
                 if c.falhaAtiva {
                     Text(verbatim: "O aspirador informou o erro \(c.falha). Libere o sensor ou a peça indicada; depois use Continuar a limpeza ou Voltar à base.").foregroundColor(Cor.erro)
                 }
@@ -92,18 +91,6 @@ struct CartaoDoAspirador: View {
             guard miot else { return }
             await c.atualizar(completo: true)
             await c.carregarComodos()
-            while !Task.isCancelled {
-                try? await Task.sleep(nanoseconds: 8_000_000_000)
-                await c.atualizar()
-            }
-        }
-        .task {
-            // Durante a limpeza, avisa por voz o cômodo em que o aspirador está, sem precisar abrir o mapa.
-            guard miot else { return }
-            while !Task.isCancelled {
-                if c.limpando, avisarNaLimpeza, XiaomiNuvem.temSessao { await c.acompanharComodo() }
-                try? await Task.sleep(nanoseconds: 5_000_000_000)
-            }
         }
     }
 }
