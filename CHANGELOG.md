@@ -39,7 +39,7 @@ Registro dos recursos do StudioLibre, do mais recente ao mais antigo. Cada recur
 - Em Aspiradores, o item Mapa e cômodos lê o mapa guardado pelo aspirador (pela conta Xiaomi) e descreve, em texto, cada cômodo com tamanho e posição em relação à base de carga. Cada cômodo pode ser renomeado, com confirmação; o nome fica guardado no iPhone e é enviado ao aspirador, e uma cópia do mapa é guardada antes da troca.
 ## 2026-12-11 - Health: Reforço de lembrete
 
-- Chave opcional em Ajustes, Lembretes (desligada por padrão, com aviso ao ligar): o lembrete de remédio e de humor se repete a cada 5 minutos até a resposta Já tomei; Lembrar em 5 minutos adia. iPhone: avisos de urgência repetidos e janela de resposta ao abrir o app. Android: janela sobre outros apps (permissão de sobreposição) e aviso em tela cheia.
+- Chave por lembrete (cada remédio, o humor), desligada por padrão e com aviso ao ligar: o lembrete exige a resposta Já tomei ou Lembrar em 5 minutos; o aviso só volta após 5 minutos se a pessoa pedir. iPhone: aviso de urgência e janela ao abrir o app. Android: janela sobre outros apps (permissão de sobreposição) e aviso em tela cheia.
 
 ## 2026-12-11 - Health: avisos pela nuvem e teste de paridade
 

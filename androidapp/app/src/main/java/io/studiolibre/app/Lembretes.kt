@@ -35,9 +35,13 @@ object Lembretes {
     private const val CANAL = "lembretes"
     private const val LIMITE = 56
 
-    /** Reforço de lembrete (desligado por padrão): o aviso se repete a cada 5 minutos e uma janela exige resposta. */
-    fun reforcoLigado(c: Context) = c.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean("reforco", false)
-    fun definirReforco(c: Context, ligado: Boolean) { c.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putBoolean("reforco", ligado).apply() }
+    /** Reforço de lembrete, por lembrete (cada remédio, o humor), desligado por padrão: uma janela exige resposta e o aviso só volta, 5 minutos depois, se a pessoa pedir. */
+    private fun chavesReforco(c: Context) = c.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getStringSet("reforco_chaves", emptySet()).orEmpty()
+    fun reforcoLigado(c: Context, tipo: String, alvo: String) = chavesReforco(c).contains("$tipo:$alvo")
+    fun definirReforco(c: Context, tipo: String, alvo: String, ligado: Boolean) {
+        val n = chavesReforco(c).toMutableSet(); if (ligado) n.add("$tipo:$alvo") else n.remove("$tipo:$alvo")
+        c.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putStringSet("reforco_chaves", n).apply()
+    }
     fun podeSobrepor(c: Context) = Settings.canDrawOverlays(c)
     fun pedirSobreposicao(c: Context) {
         try { c.startActivity(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:" + c.packageName)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } catch (_: Exception) { }
@@ -58,6 +62,14 @@ object Lembretes {
         novos.add("$id|$agora"); p.edit().putStringSet("feitos", novos).apply()
         c.getSystemService(AlarmManager::class.java).cancel(intentoAlarme(c, Intent(c, LembreteReceiver::class.java).setAction("io.studiolibre.app.LEMBRETE"), codigoRepeticao(id)))
         c.getSystemService(NotificationManager::class.java).cancel(("n:" + id).hashCode() and 0x7fffffff)
+    }
+
+    /** Lembrar em 5 minutos: um único novo aviso, que só se repete se a pessoa pedir de novo. */
+    fun lembrarEm5(c: Context, i: Intent) {
+        val id = i.getStringExtra("id") ?: return
+        c.getSystemService(NotificationManager::class.java).cancel(i.getIntExtra("notificacao", 0))
+        alarme(c, System.currentTimeMillis() + REPETICAO_MS, Intent(c, LembreteReceiver::class.java).setAction("io.studiolibre.app.LEMBRETE")
+            .putExtras(i.extras ?: android.os.Bundle()).putExtra("inicio", i.getLongExtra("inicio", System.currentTimeMillis())), codigoRepeticao(id))
     }
 
     private fun jaConcluido(c: Context, id: String) = feitos(c).any { it.substringBeforeLast("|") == id }
@@ -106,14 +118,9 @@ object Lembretes {
     fun mostrar(c: Context, i: Intent) {
         canal(c)
         val id = i.getStringExtra("id") ?: return
-        val reforco = reforcoLigado(c)
+        val reforco = reforcoLigado(c, i.getStringExtra("tipo") ?: "", i.getStringExtra("alvo") ?: "")
         val inicio = i.getLongExtra("inicio", System.currentTimeMillis())
-        if (reforco) {
-            if (jaConcluido(c, id) || System.currentTimeMillis() - inicio > VALIDADE_MS) return
-            // A repetição seguinte já fica armada; "Já tomei" a cancela.
-            alarme(c, System.currentTimeMillis() + REPETICAO_MS, Intent(c, LembreteReceiver::class.java).setAction("io.studiolibre.app.LEMBRETE")
-                .putExtras(i.extras ?: android.os.Bundle()).putExtra("inicio", inicio), codigoRepeticao(id))
-        }
+        if (reforco && (jaConcluido(c, id) || System.currentTimeMillis() - inicio > VALIDADE_MS)) return
         val cod = ("n:" + id).hashCode() and 0x7fffffff
         val abrir = PendingIntent.getActivity(c, cod, Intent(c, MainActivity::class.java).putExtra("destino", i.getStringExtra("destino") ?: "")
             .addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP), PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
@@ -153,7 +160,7 @@ class LembreteReceiver : BroadcastReceiver() {
                 when {
                     acao == Intent.ACTION_BOOT_COMPLETED -> Lembretes.reagendar(c)
                     acao.endsWith("LEMBRETE") -> Lembretes.mostrar(c, i)
-                    acao.endsWith("EM5") -> c.getSystemService(NotificationManager::class.java).cancel(i.getIntExtra("notificacao", 0))
+                    acao.endsWith("EM5") -> Lembretes.lembrarEm5(c, i)
                     acao.endsWith("TOMEI") -> {
                         c.getSystemService(NotificationManager::class.java).cancel(i.getIntExtra("notificacao", 0))
                         Lembretes.concluir(c, i)
@@ -172,7 +179,6 @@ class LembreteReceiver : BroadcastReceiver() {
 fun LembretesTela(aoVoltar: () -> Unit) {
     val c = contexto(); val escopo = rememberCoroutineScope(); val carga = rememberCarga()
     var editando by remember { mutableStateOf<JSONObject?>(null) }
-    val permissaoAvisos = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { }
     LaunchedEffect(Unit) { carga.carregar { Painel.lembretes(c) } }
     editando?.let { l -> LembreteEditor(l, aoCancelar = { editando = null }) { novo ->
         escopo.launch {
@@ -186,22 +192,6 @@ fun LembretesTela(aoVoltar: () -> Unit) {
     Pagina {
         Titulo("Lembretes")
         Mensagens(carga)
-        var reforco by remember { mutableStateOf(Lembretes.reforcoLigado(c)) }
-        var confirmar by remember { mutableStateOf(false) }
-        Grupo("Reforço de lembrete") {
-            LinhaChave("Reforço de lembrete", reforco) { novo -> if (novo) confirmar = true else { reforco = false; Lembretes.definirReforco(c, false) } }
-            Text("Desligado por padrão. Ligado, o lembrete de remédio e de humor se repete a cada 5 minutos e uma janela exige resposta: Já tomei ou Lembrar em 5 minutos.")
-        }
-        if (confirmar) AlertDialog(
-            onDismissRequest = { confirmar = false },
-            title = { Text("Ligar o Reforço de lembrete?") },
-            text = { Text("Este recurso é invasivo: depois de cada lembrete, a janela e o aviso voltam a cada 5 minutos, por até 12 horas, até você tocar em Já tomei. Para a janela aparecer por cima de outros apps, o Android pede a permissão Sobrepor a outros apps; vou abrir essa tela agora.") },
-            confirmButton = { TextButton(onClick = {
-                confirmar = false; reforco = true; Lembretes.definirReforco(c, true)
-                if (!Lembretes.podeSobrepor(c)) Lembretes.pedirSobreposicao(c)
-                if (Build.VERSION.SDK_INT >= 33) permissaoAvisos.launch(android.Manifest.permission.POST_NOTIFICATIONS)
-            }) { Text("Ligar") } },
-            dismissButton = { TextButton(onClick = { confirmar = false }) { Text("Cancelar") } })
         val lista = carga.dados?.optJSONArray("lembretes")?.objetos().orEmpty()
         if (carga.dados != null && lista.none { it.optString("tipo") == "remedio" })
             Text("Os lembretes de remédio aparecem aqui quando há remédios nas suas receitas ou cadastrados em Acompanhamento, Hábitos.")
@@ -221,6 +211,9 @@ private fun LembreteEditor(original: JSONObject, aoCancelar: () -> Unit, aoSalva
     var ativo by remember { mutableStateOf(original.optBoolean("ativo")) }
     var mostrar by remember { mutableStateOf(original.optBoolean("mostrar_nome")) }
     var dias by remember { mutableStateOf(original.optString("dias")) }
+    val tipoL = original.optString("tipo"); val alvoL = original.optString("alvo")
+    var reforco by remember { mutableStateOf(Lembretes.reforcoLigado(c, tipoL, alvoL)) }
+    var confirmar by remember { mutableStateOf(false) }
     val horas = remember { mutableStateListOf<String>().also { l -> original.optJSONArray("horarios")?.let { a -> for (k in 0 until a.length()) l.add(a.optString(k)) } } }
     val maximo = original.optInt("maximo", 6)
     val nomes = listOf("Segunda", "Terça", "Quarta", "Quinta", "Sexta", "Sábado", "Domingo")
@@ -231,6 +224,19 @@ private fun LembreteEditor(original: JSONObject, aoCancelar: () -> Unit, aoSalva
             LinhaChave("Lembrar", ativo) { ativo = it; if (it && Build.VERSION.SDK_INT >= 33) permissao.launch(android.Manifest.permission.POST_NOTIFICATIONS) }
             if (original.optString("tipo") == "remedio") LinhaChave("Mostrar o nome do remédio na notificação", mostrar) { mostrar = it }
         }
+        Grupo("Reforço de lembrete") {
+            LinhaChave("Reforçar este lembrete", reforco) { novo -> if (novo) confirmar = true else reforco = false }
+            Text("Desligado por padrão. Ligado, uma janela exige a resposta Já tomei (ou Já registrei) ou Lembrar em 5 minutos. O aviso só volta depois de 5 minutos se você tocar em Lembrar em 5 minutos, até responder Já tomei.")
+        }
+        if (confirmar) AlertDialog(
+            onDismissRequest = { confirmar = false },
+            title = { Text("Ligar o reforço deste lembrete?") },
+            text = { Text("Este recurso é invasivo: uma janela aparece por cima do que você estiver fazendo e só fecha com uma resposta. O Android pede a permissão Sobrepor a outros apps; vou abrir essa tela agora.") },
+            confirmButton = { TextButton(onClick = {
+                confirmar = false; reforco = true
+                if (!Lembretes.podeSobrepor(c)) Lembretes.pedirSobreposicao(c)
+            }) { Text("Ligar") } },
+            dismissButton = { TextButton(onClick = { confirmar = false }) { Text("Cancelar") } })
         Grupo("Horários") {
             horas.forEachIndexed { k, h ->
                 Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
@@ -254,6 +260,7 @@ private fun LembreteEditor(original: JSONObject, aoCancelar: () -> Unit, aoSalva
             }
         }
         Botao("Salvar lembrete") {
+            Lembretes.definirReforco(c, tipoL, alvoL, reforco)
             aoSalvar(JSONObject(original.toString()).put("ativo", ativo).put("mostrar_nome", mostrar).put("dias", dias)
                 .put("horarios", JSONArray(horas.toSortedSet().toList())))
         }

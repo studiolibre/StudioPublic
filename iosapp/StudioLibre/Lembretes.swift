@@ -51,7 +51,6 @@ enum Lembretes {
     static let prefixo = "lembrete:"
     /// O iOS guarda no máximo 64 notificações pendentes por app; sobra espaço para os avisos de coleta.
     private static let limite = 56
-    private static let limiteComReforco = 24   // o reforço usa até 36 dos 64 lugares
 
     static func registrarCategorias() {
         let tomei = UNNotificationAction(identifier: "tomei", title: "Tomei", options: [])
@@ -71,9 +70,8 @@ enum Lembretes {
         let antigos = await centro.pendingNotificationRequests().map(\.identifier).filter { $0.hasPrefix(prefixo) }
         centro.removePendingNotificationRequests(withIdentifiers: antigos)
         guard r.lembretes.contains(where: { $0.ativo }) else { await Reforco.limpar(); return }
-        let reforco = Reforco.ligado
         let cal = Calendar.current
-        for p in r.proximos.prefix(reforco ? limiteComReforco : limite) {
+        for p in r.proximos.prefix(limite) {
             let partes = p.dia.split(separator: "-").compactMap { Int($0) }
             let hm = p.hora.split(separator: ":").compactMap { Int($0) }
             guard partes.count == 3, hm.count == 2 else { continue }
@@ -84,7 +82,7 @@ enum Lembretes {
             conteudo.body = p.corpo
             conteudo.sound = .default
             conteudo.userInfo = ["destino": p.destino, "alvo": p.alvo, "ultima": p.ultima, "tipo": p.tipo]
-            if reforco {
+            if Reforco.ligado(p.tipo, p.alvo) {
                 conteudo.categoryIdentifier = p.tipo == "remedio" ? "reforco_remedio" : "reforco_humor"
                 conteudo.userInfo["pid"] = p.id; conteudo.userInfo["reforco"] = true
                 if #available(iOS 15.0, *) { conteudo.interruptionLevel = .timeSensitive }
@@ -122,23 +120,9 @@ struct LembretesView: View {
     @State private var lista: [LembreteApp] = []
     @State private var carregou = false
     @State private var erro: String?
-    @State private var reforco = Reforco.ligado
-    @State private var confirmarReforco = false
 
     var body: some View {
         Form {
-            Section("Reforço de lembrete") {
-                Toggle("Reforço de lembrete", isOn: Binding(get: { reforco }, set: { novo in
-                    if novo { confirmarReforco = true } else { reforco = false; Reforco.ligado = false; Task { await Lembretes.reagendar() } }
-                }))
-                Text("Desligado por padrão. Ligado, o lembrete de remédio e de humor se repete a cada 5 minutos, como aviso de urgência, e uma janela no app exige resposta: Já tomei ou Lembrar em 5 minutos.").font(.footnote)
-            }.grupoStudio()
-            .alert("Ligar o Reforço de lembrete?", isPresented: $confirmarReforco) {
-                Button("Ligar") { reforco = true; Reforco.ligado = true; Task { _ = await Avisos.pedirPermissao(); await Lembretes.reagendar() } }
-                Button("Cancelar", role: .cancel) {}
-            } message: {
-                Text("Este recurso é invasivo: depois de cada lembrete, o aviso volta a cada 5 minutos, por até 1 hora, até você tocar em Já tomei. O iPhone não permite abrir uma janela por cima de outros apps, então a janela de resposta aparece quando você abre o Studio Health. Para o aviso atravessar o modo Foco, permita avisos de urgência para o app nos Ajustes do iPhone.")
-            }
             if let erro = erro { Section("Alerta") { Text(erro).foregroundColor(Cor.erro) }.grupoStudio() }
             if carregou && !lista.contains(where: { $0.tipo == "remedio" }) {
                 Section("Remédios") { Text("Os lembretes de remédio aparecem aqui quando há remédios nas suas receitas ou cadastrados em Acompanhamento, Hábitos.") }.grupoStudio()
@@ -174,6 +158,8 @@ struct LembreteEditorView: View {
     @State private var horas: [Date] = []
     @State private var aviso: String?
     @State private var erro: String?
+    @State private var reforco = false
+    @State private var confirmarReforco = false
     private let nomesDias = ["Segunda", "Terça", "Quarta", "Quinta", "Sexta", "Sábado", "Domingo"]
 
     var body: some View {
@@ -184,6 +170,18 @@ struct LembreteEditorView: View {
                 Toggle("Lembrar", isOn: $lembrete.ativo)
                 if lembrete.tipo == "remedio" { Toggle("Mostrar o nome do remédio na notificação", isOn: $lembrete.mostrarNome) }
             }.grupoStudio()
+            Section("Reforço de lembrete") {
+                Toggle("Reforçar este lembrete", isOn: Binding(get: { reforco }, set: { novo in
+                    if novo { confirmarReforco = true } else { reforco = false }
+                }))
+                Text("Desligado por padrão. Ligado, o lembrete chega como aviso de urgência com as respostas Já tomei (ou Já registrei) e Lembrar em 5 minutos. O aviso só volta depois de 5 minutos se você tocar em Lembrar em 5 minutos, até responder Já tomei. Ao abrir o app, uma janela cobra a resposta de um lembrete que ficou sem resposta.").font(.footnote)
+            }.grupoStudio()
+            .alert("Ligar o reforço deste lembrete?", isPresented: $confirmarReforco) {
+                Button("Ligar") { reforco = true }
+                Button("Cancelar", role: .cancel) {}
+            } message: {
+                Text("Este recurso é invasivo: a janela do app só fecha com uma resposta e o aviso é de urgência. O iPhone não permite abrir janela por cima de outros apps; ela aparece quando você abre o Studio Health. Para o aviso atravessar o modo Foco, permita avisos de urgência para o app nos Ajustes do iPhone.")
+            }
             Section("Horários") {
                 ForEach(horas.indices, id: \.self) { i in
                     HStack {
@@ -215,7 +213,7 @@ struct LembreteEditorView: View {
         .temaStudio()
         .navigationTitle(lembrete.tipo == "humor" ? "Humor" : lembrete.rotulo)
         .navigationBarTitleDisplayMode(.inline)
-        .onAppear { horas = lembrete.horarios.compactMap { Self.data($0) } }
+        .onAppear { horas = lembrete.horarios.compactMap { Self.data($0) }; reforco = Reforco.ligado(lembrete.tipo, lembrete.alvo) }
         .avisoTemporario($aviso)
     }
 
@@ -233,6 +231,7 @@ struct LembreteEditorView: View {
         if lembrete.ativo, !(await Avisos.pedirPermissao()) {
             erro = "O iPhone não permitiu notificações. Libere em Ajustes do iPhone, Notificações, Studio Health."; anunciar(erro ?? ""); return
         }
+        Reforco.definir(lembrete.tipo, lembrete.alvo, reforco)
         do {
             try await Painel.salvarLembrete(lembrete)
             await Lembretes.reagendar()
