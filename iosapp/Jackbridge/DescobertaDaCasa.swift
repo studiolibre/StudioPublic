@@ -14,7 +14,7 @@ struct AparelhoAchado: Identifiable, Equatable {
 }
 
 /// Procura, por 15 segundos, o que o iPhone consegue detectar na casa: serviços anunciados na rede Wi-Fi (Apple Casa, Matter,
-/// Google Cast, AirPlay, televisões Samsung e outros), aparelhos Xiaomi que respondem na rede e anúncios de Bluetooth.
+/// Google Cast, AirPlay, televisões Samsung e outros), aparelhos que respondem por multicast (Tuya, Yeelight, pontes e outros), aparelhos Xiaomi que respondem na rede e anúncios de Bluetooth.
 /// Só lê o que os aparelhos anunciam; nada é guardado nem enviado.
 final class Descoberta: NSObject, ObservableObject, CBCentralManagerDelegate {
     @Published private(set) var achados: [AparelhoAchado] = []
@@ -87,6 +87,10 @@ final class Descoberta: NSObject, ObservableObject, CBCentralManagerDelegate {
             }
             b.start(queue: .main)
             navegadores.append(b)
+        }
+        Task.detached { [weak self] in
+            let outros = Multicast.descobrir()
+            await MainActor.run { outros.forEach { self?.acrescentar($0) } }
         }
         tarefa = Task { [weak self] in
             let xiaomi = await Miio.procurar()

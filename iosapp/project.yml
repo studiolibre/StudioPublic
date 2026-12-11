@@ -118,6 +118,7 @@ targets:
         com.apple.developer.homekit: true
         com.apple.developer.networking.wifi-info: true
         com.apple.developer.networking.HotspotConfiguration: true
+        com.apple.developer.networking.multicast: true
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: io.studiolibre.jackbridge

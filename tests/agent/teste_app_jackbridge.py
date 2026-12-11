@@ -109,6 +109,7 @@ _yml = (RAIZ / "iosapp" / "project.yml").read_text(encoding="utf-8")
 confere("a descoberta de aparelhos procura por Bonjour, Xiaomi e Bluetooth", all(t in _desc for t in ("NWBrowser", "Miio.procurar", "CBCentralManager")))
 confere("a descoberta declara os serviços Bonjour no Info.plist", "NSBonjourServices" in _yml and "_googlecast._tcp" in _yml)
 confere("a aba Outros leva à tela Procurar aparelhos da casa", "ProcurarAparelhosView()" in (RAIZ / "iosapp" / "Jackbridge" / "Telas.swift").read_text(encoding="utf-8"))
+confere("a descoberta usa multicast com a permissão declarada", "com.apple.developer.networking.multicast: true" in projeto and "239.255.255.250" in (RAIZ / "iosapp" / "Jackbridge" / "Multicast.swift").read_text(encoding="utf-8") and "Multicast.descobrir()" in (RAIZ / "iosapp" / "Jackbridge" / "DescobertaDaCasa.swift").read_text(encoding="utf-8"))
 
 print("falhas: %d" % falhas)
 raise SystemExit(1 if falhas else 0)

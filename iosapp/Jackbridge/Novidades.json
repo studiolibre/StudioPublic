@@ -734,5 +734,14 @@
       "Novo botão Usar sem entrar na primeira abertura."
     ],
     "tipo": "recurso"
+  },
+  {
+    "id": 78,
+    "data": "2026-12-11",
+    "titulo": "Procura de aparelhos mais completa",
+    "itens": [
+      "A busca de aparelhos da casa agora também encontra aparelhos Tuya, Yeelight, pontes e outros que respondem pela rede local."
+    ],
+    "tipo": "recurso"
   }
 ]
