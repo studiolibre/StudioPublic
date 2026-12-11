@@ -1,8 +1,8 @@
 import SwiftUI
 import UIKit
 
-/// Tabela do mapa só em texto: faixas de 50 cm a partir da base, cada uma com os trechos de piso, obstáculo e sem informação, na ordem em que se percorrem.
-struct TabelaDoMapaView: View {
+/// Tabela do mapa só em texto, dentro de Mapa e cômodos: faixas de 50 cm a partir da base, cada uma com os trechos de piso, obstáculo e sem informação, na ordem em que se percorrem.
+struct TabelaDoMapaSecao: View {
     @ObservedObject var m: MapaDoAspirador
     @AppStorage("jackbridge.mapa.inverterFrente") private var inverter = false
     @AppStorage("jackbridge.mapa.inverterLados") private var espelhar = false
@@ -11,42 +11,31 @@ struct TabelaDoMapaView: View {
     @State private var copiado = false
 
     var body: some View {
-        List {
+        DisclosureGroup("Tabela do mapa") {
             if let mapa = m.mapa, let g = TabelaDoMapa.grade(mapa, inverter: inverter, espelhar: espelhar, trocar: trocar) {
                 let todas = TabelaDoMapa.faixas(g, porColunas: porColunas)
                 let adiante = todas.filter { $0.indice >= 0 }
                 let atras = todas.filter { $0.indice < 0 }.sorted { $0.indice > $1.indice }
-                Section {
-                    Picker("Percorrer o mapa", selection: $porColunas) {
-                        Text("Faixas, da base para a frente").tag(false)
-                        Text("Colunas, da base para a direita").tag(true)
-                    }
-                    Text("Faixas de 50 cm. Piso livre é chão conhecido; obstáculo é parede ou móvel.").foregroundColor(Cor.suave)
-                }.grupoStudio()
+                Picker("Percorrer o mapa", selection: $porColunas) {
+                    Text("Faixas, da base para a frente").tag(false)
+                    Text("Colunas, da base para a direita").tag(true)
+                }
+                Text("Faixas de 50 cm. Piso livre é chão conhecido; obstáculo é parede ou móvel.").foregroundColor(Cor.suave)
                 if !adiante.isEmpty {
-                    Section(porColunas ? "À direita da base" : "À frente da base") {
-                        ForEach(adiante) { f in linha(f, g) }
-                    }.grupoStudio()
+                    Text(porColunas ? "À direita da base" : "À frente da base").font(.headline).accessibilityAddTraits(.isHeader)
+                    ForEach(adiante) { f in linha(f, g) }
                 }
                 if !atras.isEmpty {
-                    Section(porColunas ? "À esquerda da base" : "Atrás da base") {
-                        ForEach(atras) { f in linha(f, g) }
-                    }.grupoStudio()
+                    Text(porColunas ? "À esquerda da base" : "Atrás da base").font(.headline).accessibilityAddTraits(.isHeader)
+                    ForEach(atras) { f in linha(f, g) }
                 }
-                Section {
-                    Button(copiado ? "Copiado" : "Copiar a tabela") {
-                        UIPasteboard.general.string = TabelaDoMapa.linhas(g, porColunas: porColunas).joined(separator: "\n"); copiado = true
-                    }.botaoStudio(.secundario).listRowBackground(Color.clear)
-                }.grupoStudio()
-            } else if m.mapa != nil {
-                Text("O mapa não tem a base de carga ou a grade de células, então não dá para montar a tabela. Leia o mapa de novo em Mapa e cômodos.").foregroundColor(Cor.suave)
+                Button(copiado ? "Copiado" : "Copiar a tabela") {
+                    UIPasteboard.general.string = TabelaDoMapa.linhas(g, porColunas: porColunas).joined(separator: "\n"); copiado = true
+                }.botaoStudio(.secundario).listRowBackground(Color.clear)
             } else {
-                Text("Leia o mapa em Mapa e cômodos e volte aqui.").foregroundColor(Cor.suave)
+                Text("O mapa não tem a base de carga ou a grade de células. Leia o mapa de novo.").foregroundColor(Cor.suave)
             }
         }
-        .temaStudio()
-        .navigationTitle("Tabela do mapa")
-        .navigationBarTitleDisplayMode(.inline)
         .onChange(of: porColunas) { _ in copiado = false }
     }
 
@@ -84,8 +73,8 @@ private struct AlertaNomeDoObjeto: ViewModifier {
     }
 }
 
-/// Objetos do mapa: grupos de obstáculos com tamanho e posição em relação à base, que a pessoa pode nomear.
-struct ObjetosDoMapaView: View {
+/// Objetos do mapa, dentro de Mapa e cômodos: grupos de obstáculos com tamanho e posição em relação à base, que a pessoa pode nomear.
+struct ObjetosDoMapaSecao: View {
     @ObservedObject var m: MapaDoAspirador
     @AppStorage("jackbridge.mapa.inverterFrente") private var inverter = false
     @AppStorage("jackbridge.mapa.inverterLados") private var espelhar = false
@@ -100,29 +89,22 @@ struct ObjetosDoMapaView: View {
     }
 
     var body: some View {
-        let objetos = lista()
-        let moveis = objetos.filter { !$0.contorno }
-        let contornos = objetos.filter { $0.contorno }
-        List {
-            if m.mapa == nil {
-                Text("Leia o mapa em Mapa e cômodos e volte aqui.").foregroundColor(Cor.suave)
-            } else if objetos.isEmpty {
-                Text("Não há obstáculos conhecidos no mapa. O aspirador só marca o que o sensor dele alcança, como paredes e móveis grandes.").foregroundColor(Cor.suave)
+        DisclosureGroup("Objetos do mapa") {
+            let objetos = lista()
+            let moveis = objetos.filter { !$0.contorno }
+            let contornos = objetos.filter { $0.contorno }
+            if objetos.isEmpty {
+                Text("Não há obstáculos conhecidos no mapa.").foregroundColor(Cor.suave)
             } else {
-                Section {
-                    Text("Grupos de obstáculos, do mais perto ao mais longe. Toque num para dar um nome, como Sofá ou Escada.").foregroundColor(Cor.suave)
-                }.grupoStudio()
-                if !moveis.isEmpty {
-                    Section("Objetos") { ForEach(moveis) { o in linha(o) } }.grupoStudio()
-                }
+                Text("Grupos de obstáculos, do mais perto ao mais longe. Toque num para dar um nome, como Sofá ou Escada.").foregroundColor(Cor.suave)
+                ForEach(moveis) { o in linha(o) }
                 if !contornos.isEmpty {
-                    Section("Contornos grandes") { ForEach(contornos) { o in linha(o) } }.grupoStudio()
+                    Text("Contornos grandes").font(.headline).accessibilityAddTraits(.isHeader)
+                    ForEach(contornos) { o in linha(o) }
                 }
-                Section {
-                    Button(copiado ? "Copiado" : "Copiar a lista") {
-                        UIPasteboard.general.string = objetos.map { ($0.nome ?? "Sem nome") + ". " + TabelaDoMapa.descricao($0) }.joined(separator: "\n"); copiado = true
-                    }.botaoStudio(.secundario).listRowBackground(Color.clear)
-                }.grupoStudio()
+                Button(copiado ? "Copiado" : "Copiar a lista") {
+                    UIPasteboard.general.string = objetos.map { ($0.nome ?? "Sem nome") + ". " + TabelaDoMapa.descricao($0) }.joined(separator: "\n"); copiado = true
+                }.botaoStudio(.secundario).listRowBackground(Color.clear)
             }
         }
         .modifier(AlertaNomeDoObjeto(objeto: $editando) { o, nome in
@@ -130,9 +112,6 @@ struct ObjetosDoMapaView: View {
             versao += 1
             falar((nome ?? "").isEmpty ? "Nome removido." : "Nome guardado: \(nome ?? "").")
         })
-        .temaStudio()
-        .navigationTitle("Objetos do mapa")
-        .navigationBarTitleDisplayMode(.inline)
     }
 
     private func linha(_ o: ObjetoDoMapa) -> some View {

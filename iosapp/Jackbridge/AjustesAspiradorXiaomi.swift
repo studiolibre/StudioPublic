@@ -600,6 +600,7 @@ struct AspiradorXiaomiView: View {
                 }.grupoStudio()
             }
             Section("Este aspirador") {
+                NavigationLink("Informações técnicas") { InformacoesTecnicasXiaomiView(aspirador: aspirador) }
                 BotaoRenomear(id: "xiaomi-" + aspirador.ip, original: aspirador.nome)
                 Button("Remover aspirador", role: .destructive) { confirmandoRemover = true }.botaoStudio(.secundario).listRowBackground(Color.clear)
             }.grupoStudio()

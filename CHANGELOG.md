@@ -2,6 +2,10 @@
 
 Registro dos recursos do StudioLibre, do mais recente ao mais antigo. Cada recurso novo ganha um bloco "## AAAA-MM-DD - título" com itens iniciados por hífen, acima dos anteriores. As páginas do site são geradas deste arquivo.
 
+## 2026-12-11 - Jackbridge: menos telas no aspirador e no mapa
+
+- Onde limpar abre na própria linha com vários cômodos marcáveis; tabela do mapa, objetos e áreas fora dos cômodos abrem dentro de Mapa e cômodos; Informações técnicas passa para Mais ajustes.
+
 ## 2026-12-11 - Jackbridge: Onde limpar em menu e menos telas
 
 - Onde limpar vira um menu na tela do aspirador (vários cômodos podem ser marcados), os botões de acompanhar e atualizar a posição saem de Mapa e cômodos e o teste do trajeto sai de Mais ajustes.
