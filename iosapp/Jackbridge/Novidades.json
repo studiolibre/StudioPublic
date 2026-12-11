@@ -811,5 +811,16 @@
       "Em Mapa e cômodos, uma nova seção lista os trechos que o aspirador conhece mas não colocou em nenhum cômodo, com tamanho e posição em relação à base, para achar cômodos pequenos como um lavabo."
     ],
     "tipo": "recurso"
+  },
+  {
+    "id": 86,
+    "data": "2026-12-11",
+    "titulo": "Tabela do mapa e objetos com nome",
+    "itens": [
+      "Em Mapa e cômodos, a nova Tabela do mapa descreve a casa em faixas de 50 cm a partir da base, da esquerda para a direita, com a medida de cada trecho de piso, parede ou obstáculo, e pode ser percorrida também por colunas.",
+      "Os objetos do mapa, como sofá e escada, aparecem em uma lista com tamanho e posição em relação à base, e você pode dar um nome a cada um.",
+      "Ajuste novo para trocar piso e obstáculo, caso a leitura venha ao contrário."
+    ],
+    "tipo": "recurso"
   }
 ]

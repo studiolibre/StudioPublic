@@ -29,6 +29,7 @@ struct MapaDoAspiradorView: View {
     @StateObject private var m: MapaDoAspirador
     @AppStorage("jackbridge.mapa.inverterFrente") private var inverter = false
     @AppStorage("jackbridge.mapa.inverterLados") private var espelhar = false
+    @AppStorage("jackbridge.mapa.trocarClasses") private var trocar = false
     @State private var copiado = false
     @State private var renomeando: ComodoDoMapa?
     @State private var acompanhar = false
@@ -71,6 +72,24 @@ struct MapaDoAspiradorView: View {
                         .accessibilityAction(named: "Renomear") { renomeando = c }
                     }
                 }.grupoStudio()
+                Section("Explorar o mapa") {
+                    NavigationLink {
+                        TabelaDoMapaView(m: m)
+                    } label: {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text("Tabela do mapa").foregroundColor(Cor.texto)
+                            Text("Faixas de 50 cm a partir da base, com as medidas de piso, parede e obstáculos.").font(.footnote).foregroundColor(Cor.suave)
+                        }
+                    }.accessibilityElement(children: .combine)
+                    NavigationLink {
+                        ObjetosDoMapaView(m: m)
+                    } label: {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text("Objetos do mapa").foregroundColor(Cor.texto)
+                            Text("Grupos de obstáculos com tamanho e posição, que você pode nomear, como Sofá ou Escada.").font(.footnote).foregroundColor(Cor.suave)
+                        }
+                    }.accessibilityElement(children: .combine)
+                }.grupoStudio()
                 Section("Áreas fora dos cômodos") {
                     let fora = DescricaoDoMapa.areasForaDosComodos(mapa)
                     if fora.isEmpty {
@@ -92,10 +111,12 @@ struct MapaDoAspiradorView: View {
                     Toggle("Acompanhar a posição do aspirador", isOn: $acompanhar)
                     Text("Atualiza a cada poucos segundos e avisa quando o aspirador muda de cômodo. Para sozinho depois de 10 minutos ou ao sair desta tela.").font(.footnote).foregroundColor(Cor.suave)
                 }.grupoStudio()
-                Section("Orientação") {
+                Section("Orientação e leitura") {
                     Text("A frente é a direção oposta à parede em que a base está encostada. Se as descrições vierem ao contrário do que você sente no local, ajuste aqui.").foregroundColor(Cor.suave)
                     Toggle("Inverter frente e atrás", isOn: $inverter)
                     Toggle("Inverter esquerda e direita", isOn: $espelhar)
+                    Toggle("Trocar piso e obstáculo", isOn: $trocar)
+                    Text("Use a última chave só se, na tabela do mapa, o que é parede aparecer como piso livre e o contrário.").font(.footnote).foregroundColor(Cor.suave)
                 }.grupoStudio()
                 Section {
                     Button(copiado ? "Copiado" : "Copiar descrição do mapa") {

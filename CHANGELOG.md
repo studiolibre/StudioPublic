@@ -2,6 +2,10 @@
 
 Registro dos recursos do StudioLibre, do mais recente ao mais antigo. Cada recurso novo ganha um bloco "## AAAA-MM-DD - título" com itens iniciados por hífen, acima dos anteriores. As páginas do site são geradas deste arquivo.
 
+## 2026-12-11 - Jackbridge: tabela do mapa e objetos com nome
+
+- Mapa e cômodos ganha a Tabela do mapa, em faixas de 50 cm (ou colunas) a partir da base, com a medida de cada trecho de piso, parede ou obstáculo, e a lista de Objetos do mapa, com tamanho, posição e nome escolhido; há um ajuste para trocar piso e obstáculo e botões para copiar a tabela e a lista.
+
 ## 2026-12-11 - Jackbridge: áreas do mapa fora dos cômodos
 
 - Mapa e cômodos lista os trechos conhecidos pelo aspirador que não pertencem a nenhum cômodo, com tamanho, posição e cômodo vizinho.
