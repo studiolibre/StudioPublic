@@ -373,7 +373,7 @@
     "data": "2026-12-11",
     "titulo": "Reforço de lembrete",
     "itens": [
-      "Nova chave em Ajustes, Lembretes: o Reforço de lembrete, desligado por padrão, repete o lembrete de remédio e de humor a cada 5 minutos e exige uma resposta: Já tomei ou Lembrar em 5 minutos."
+      "Novo no editor de cada lembrete (Ajustes, Lembretes): a chave Reforçar este lembrete, desligada por padrão. Ligada, uma janela exige a resposta Já tomei (ou Já registrei) ou Lembrar em 5 minutos, e o aviso só volta depois de 5 minutos se você pedir."
     ],
     "tipo": "recurso"
   }
