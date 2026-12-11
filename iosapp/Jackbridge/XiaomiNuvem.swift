@@ -709,6 +709,7 @@ enum XiaomiNuvem {
                     var util = claro
                     if let u = claro.last, u >= 1, u <= 16, claro.count >= Int(u) { util = claro.dropLast(Int(u)) }
                     if let p = descompactar(util) { return p }
+                    if let t = String(data: util, encoding: .utf8), let h = dosHex(t.trimmingCharacters(in: .whitespacesAndNewlines)), let p = descompactar(h) { return p }
                 }
             }
         }

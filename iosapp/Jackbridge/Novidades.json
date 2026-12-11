@@ -772,5 +772,14 @@
       "A leitura do mapa do aspirador tenta de novo quando ele demora a responder, guarda no iPhone o que já descobriu dele e explica melhor o que falhou."
     ],
     "tipo": "correcao"
+  },
+  {
+    "id": 82,
+    "data": "2026-12-11",
+    "titulo": "Mapa e cômodos em Mais ajustes",
+    "itens": [
+      "O item Mapa e cômodos passa a ficar em Mais ajustes do aspirador, na seção Mapa da casa, e a leitura do mapa abre mais casos."
+    ],
+    "tipo": "correcao"
   }
 ]

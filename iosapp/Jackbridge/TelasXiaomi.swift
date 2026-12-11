@@ -77,7 +77,6 @@ struct CartaoDoAspirador: View {
             if !miot || c.voltarVisivel {
                 Button("Voltar à base") { Task { if miot { await c.voltar() } else { await xiaomi.executar(.voltar, em: aspirador) } } }.botaoStudio(.secundario).listRowBackground(Color.clear)
             }
-            if miot { NavigationLink("Mapa e cômodos") { MapaDoAspiradorView(aspirador: aspirador, xiaomi: xiaomi) } }
             if miot { NavigationLink("Mais ajustes") { AspiradorXiaomiView(c: c, aspirador: aspirador) } }
             else { Button("Localizar") { Task { await xiaomi.executar(.localizar, em: aspirador) } }.botaoStudio(.secundario).listRowBackground(Color.clear) }
             NavigationLink("Informações técnicas") { InformacoesTecnicasXiaomiView(aspirador: aspirador) }

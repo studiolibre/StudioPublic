@@ -545,6 +545,7 @@ struct AspiradorXiaomiView: View {
                 if !c.voz.isEmpty { Text("Voz instalada: \(c.voz)").foregroundColor(Cor.texto) }
             }.grupoStudio()
             Section("Mapa da casa") {
+                NavigationLink("Mapa e cômodos") { MapaDoAspiradorView(aspirador: aspirador, xiaomi: xiaomi) }
                 Text("Mapas guardados no aspirador: \(c.valores["10.3"] ?? 0)").foregroundColor(Cor.texto)
                 if c.mapeando || c.estado == 9 { Text("Mapeando a casa neste momento.").foregroundColor(Cor.suave).accessibilityAddTraits(.updatesFrequently) }
                 else { Button("Mapear a casa") { confirmandoMapa = true }.botaoStudio(.secundario).disabled(c.limpando).listRowBackground(Color.clear) }
