@@ -3824,6 +3824,8 @@ __mod.saude_leitor = (() => {
 // Leitor de documentos de saúde por regras (exames, receitas, encaminhamentos, consultas, atestados, laudos e pedidos): porta de studio_exames.py.
 // Recebe o texto do documento (PDF com texto ou OCR do aparelho) e devolve o mesmo que o Python devolve; conferido por teste contra o Python.
 // A leitura com modelo (nuvem) é opcional e fica fora deste módulo: o que as regras leem aqui é o que vale quando não há modelo.
+const {Relogio} = __mod.saude_registros;
+const {ler: lerBanco, exec: execBanco} = __mod.saude_registros;
 const {txt, norm, limpo, num, acharAnalito, parseRef, calcularSinal, montar, INICIO_REF, br, TIPO_PT} = __mod.saude_documentos;
 const W = "\\wªµºμÀ-ÿ";                                  // \w do Python (Unicode) para o português
 const NUM = String.raw`\d{1,3}(?:\.\d{3})+(?:,\d+)?|\d+(?:[.,]\d+)?`;
@@ -4562,7 +4564,21 @@ function extrair(texto0, ocr = false) {
   return out;
 }
 
-return { fixarHoje, lig, limpaOcr, posOcr, acharData, acharEmissor, acharPrescritor, acharSolicitante, MODALIDADES, classificar, registrosDoLaudo, lerResultadosRegra, extrairExames, lerReceitasRegra, extrairReceitas, ESPECIALIDADES, lerPedidoExame, lerEncaminhamentoLivre, lerEncaminhamentosRegra, extrairEncaminhamentos, lerConsultasRegra, acharValidade, lerAtestadoRegra, extrairAtestados, lerLaudoRegra, extrairLaudos, extrair };
+// ------------------------------------------------------------------------------------------------ entrada de um documento
+// Guarda um documento já transformado em texto (PDF com texto ou reconhecimento de imagem do aparelho) como PENDENTE; o mesmo arquivo (hash) nunca entra duas vezes.
+async function registrarTexto(db, p, { hash, nome, texto, ocr = false, origem = "iphone", agora = new Date(), offMin = -180 }) {
+  const R = new Relogio(agora, offMin);
+  const ja = await lerBanco(db, "SELECT id, estado FROM documentos_saude WHERE pessoa = ? AND hash = ?", p, hash);
+  if (ja.length) return { duplicado: true, id: ja[0].id, estado: ja[0].estado };
+  const ext = extrair(texto, ocr);
+  const nItens = ["resultados", "receitas", "encaminhamentos", "consultas", "atestados", "laudos", "pedidos"].reduce((a, k) => a + ext[k].length, 0);
+  await execBanco(db, "INSERT INTO documentos_saude (pessoa, hash, tipo, arquivo, dia, emissor, solicitante, origem, estado, extraido, avisos, criado, atualizado) VALUES (?,?,?,?,?,?,?,?,'pendente',?,?,?,?)",
+    p, hash, ext.tipo, limpo(String(nome).split("/").pop(), 120), ext.dia, ext.emissor, ext.solicitante, origem, JSON.stringify(ext), JSON.stringify(ext.avisos), R.stamp, R.stamp);
+  const novo = await lerBanco(db, "SELECT id FROM documentos_saude WHERE pessoa = ? AND hash = ?", p, hash);
+  return { duplicado: false, id: novo[0].id, tipo: ext.tipo, dia: ext.dia, itens: nItens, avisos: ext.avisos };
+}
+
+return { fixarHoje, lig, limpaOcr, posOcr, acharData, acharEmissor, acharPrescritor, acharSolicitante, MODALIDADES, classificar, registrosDoLaudo, lerResultadosRegra, extrairExames, lerReceitasRegra, extrairReceitas, ESPECIALIDADES, lerPedidoExame, lerEncaminhamentoLivre, lerEncaminhamentosRegra, extrairEncaminhamentos, lerConsultasRegra, acharValidade, lerAtestadoRegra, extrairAtestados, lerLaudoRegra, extrairLaudos, extrair, registrarTexto };
 })();
 
 __mod.saude_acompanhamento = (() => {
