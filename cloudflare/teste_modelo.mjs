@@ -24,6 +24,11 @@ const pedido = (corpo, token = TOKEN) => new Request("https://health.x.tech/api/
 let r = await W.modeloDaNuvem(pedido({ pergunta: "Como dormi?", contexto: "Sono: 7h" }), env());
 let j = await r.json();
 confere("responde com o texto do modelo", r.status === 200 && j.ok && j.texto === "Você dormiu 7h." && j.fonte === "nuvem", JSON.stringify(j));
+chamadas.length = 0; resposta = { response: "O laudo diz que o exame mostra X." };
+let ri = await W.modeloDaNuvem(pedido({ pergunta: "O que significa meu laudo?", contexto: "LAUDO: conclusão X", modo: "interpretar" }), env({ MODELO_INTERPRETAR: "@cf/grande" })), ji = await ri.json();
+confere("interpretação: modelo configurado, texto de interpretação e aviso de que não é oficial nem diagnóstico", ri.status === 200 && ji.modo === "interpretar" && chamadas[0].modelo === "@cf/grande" && chamadas[0].corpo.messages[0].content.includes("Não dê diagnóstico") && ji.texto.includes("não é oficial e não é um diagnóstico"), JSON.stringify(ji));
+chamadas.length = 0; resposta = { response: "Você dormiu 7h." };
+r = await W.modeloDaNuvem(pedido({ pergunta: "Como dormi?", contexto: "Sono: 7h" }), env()); j = await r.json();
 confere("usa o AI Gateway e o texto de sistema fixo", chamadas[0].opc.gateway.id === "studiolibre" && chamadas[0].corpo.messages[0].content.includes("somente o CONTEXTO"));
 r = await W.modeloDaNuvem(pedido({ pergunta: "x", contexto: "y" }, "sa_" + "b".repeat(30)), env());
 confere("token desconhecido: 503, nunca 401", r.status === 503);
