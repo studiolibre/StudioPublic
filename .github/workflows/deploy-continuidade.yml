@@ -56,6 +56,7 @@ jobs:
           node --no-warnings cloudflare/teste_saude_registros.mjs
           node --no-warnings cloudflare/teste_saude_acompanhamento.mjs
           node --no-warnings cloudflare/teste_saude_documentos.mjs
+          node --no-warnings cloudflare/teste_saude_leitor.mjs
       - name: Conferir os limites de gasto (regra do projeto)
         env:
           TOKEN: ${{ secrets.STUDIO_CF_LEITURA_TOKEN || secrets.HEIMDALL_CF_LEITURA_TOKEN }}

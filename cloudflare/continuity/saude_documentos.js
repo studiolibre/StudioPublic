@@ -3,7 +3,7 @@
 import { Relogio, ErroRegistro, erro, ler, exec, arred, f1 } from "./saude_registros.js";
 import { CATALOGO } from "./saude_catalogo.js";
 
-const txt = (v) => (v === undefined || v === null ? "" : String(v));
+export const txt = (v) => (v === undefined || v === null ? "" : String(v));
 export class ErroExames extends ErroRegistro {}
 const falha = (m) => { throw new ErroExames(m); };
 
@@ -17,12 +17,12 @@ export function num(t) {
   if (/^\d+(?:\.\d+)?$/.test(t)) return parseFloat(t);
   throw new Error(t);
 }
-const br = (dia) => (/^\d{4}-\d{2}-\d{2}$/.test(dia || "") ? `${dia.slice(8, 10)}/${dia.slice(5, 7)}/${dia.slice(0, 4)}` : (dia || "sem data"));
+export const br = (dia) => (/^\d{4}-\d{2}-\d{2}$/.test(dia || "") ? `${dia.slice(8, 10)}/${dia.slice(5, 7)}/${dia.slice(0, 4)}` : (dia || "sem data"));
 const dataValida = (v) => { const d = new Date(v + "T00:00:00Z"); return !isNaN(d) && d.toISOString().slice(0, 10) === v; };
-const g = (x) => parseFloat(Number(x).toPrecision(6)).toString();      // formato %g do Python
+export const g = (x) => parseFloat(Number(x).toPrecision(6)).toString();      // formato %g do Python
 
 // ------------------------------------------------------------------------------------------------ catálogo
-const ANALITOS = CATALOGO.ANALITOS, POR_CHAVE = Object.fromEntries(ANALITOS.map((a) => [a[0], a]));
+export const ANALITOS = CATALOGO.ANALITOS, POR_CHAVE = Object.fromEntries(ANALITOS.map((a) => [a[0], a]));
 const SINONIMOS = ANALITOS.flatMap((a) => a[4].map((s) => [s, a[0]])).sort((x, y) => y[0].length - x[0].length);
 const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 const SIN_RE = SINONIMOS.map(([s, k]) => [new RegExp("(?<![a-z0-9])" + esc(s) + "(?![a-z0-9])"), k]);
@@ -64,7 +64,7 @@ function sinalVarios(valor, cmp, refs) {
   for (const r of refs) { const [a, b] = parseRef(r); sinais.add(a !== null || b !== null ? calcularSinal(valor, cmp, a, b) : ""); }
   return sinais.size === 1 ? [...sinais][0] : "";
 }
-const INICIO_REF = /^\s*(?:valor(?:es)?\s+de\s+refer[eê]ncia|refer[eê]ncia|ref\.?|desej[aá]vel|normal|valor\s+esperado)\s*[:\-]?\s*/i;
+export const INICIO_REF = /^\s*(?:valor(?:es)?\s+de\s+refer[eê]ncia|refer[eê]ncia|ref\.?|desej[aá]vel|normal|valor\s+esperado)\s*[:\-]?\s*/i;
 
 // Monta o resultado: [linha, null] ou [null, motivo] quando o valor é impossível ou ilegível.
 export function montar(nomeOriginal, valorTexto, cmp, unidade, refTexto, fonte, alternativas = null, semSinal = false, refCalculo = null) {
