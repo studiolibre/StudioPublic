@@ -51,12 +51,18 @@ enum Lembretes {
     static let prefixo = "lembrete:"
     /// O iOS guarda no máximo 64 notificações pendentes por app; sobra espaço para os avisos de coleta.
     private static let limite = 56
+    private static let limiteComReforco = 24   // o reforço usa até 36 dos 64 lugares
 
     static func registrarCategorias() {
         let tomei = UNNotificationAction(identifier: "tomei", title: "Tomei", options: [])
         let adiar = UNNotificationAction(identifier: "adiar", title: "Adiar 30 minutos", options: [])
         let remedio = UNNotificationCategory(identifier: "lembrete_remedio", actions: [tomei, adiar], intentIdentifiers: [], options: [])
-        centro.setNotificationCategories([remedio])
+        // Reforço de lembrete: a mesma notificação com as respostas obrigatórias (ver Reforco.swift).
+        let ja = { (t: String) in UNNotificationAction(identifier: "tomei", title: t, options: []) }
+        let em5 = UNNotificationAction(identifier: "adiar5", title: "Lembrar em 5 minutos", options: [])
+        let refRemedio = UNNotificationCategory(identifier: "reforco_remedio", actions: [ja("Já tomei"), em5], intentIdentifiers: [], options: [])
+        let refHumor = UNNotificationCategory(identifier: "reforco_humor", actions: [ja("Já registrei"), em5], intentIdentifiers: [], options: [])
+        centro.setNotificationCategories([remedio, refRemedio, refHumor])
     }
 
     /// Lê o que o servidor calculou para os próximos dias e agenda no aparelho. Chamado ao abrir o app e depois de cada registro.
@@ -64,9 +70,10 @@ enum Lembretes {
         guard let r = try? await Painel.lembretes() else { return }
         let antigos = await centro.pendingNotificationRequests().map(\.identifier).filter { $0.hasPrefix(prefixo) }
         centro.removePendingNotificationRequests(withIdentifiers: antigos)
-        guard r.lembretes.contains(where: { $0.ativo }) else { return }
+        guard r.lembretes.contains(where: { $0.ativo }) else { await Reforco.limpar(); return }
+        let reforco = Reforco.ligado
         let cal = Calendar.current
-        for p in r.proximos.prefix(limite) {
+        for p in r.proximos.prefix(reforco ? limiteComReforco : limite) {
             let partes = p.dia.split(separator: "-").compactMap { Int($0) }
             let hm = p.hora.split(separator: ":").compactMap { Int($0) }
             guard partes.count == 3, hm.count == 2 else { continue }
@@ -77,14 +84,24 @@ enum Lembretes {
             conteudo.body = p.corpo
             conteudo.sound = .default
             conteudo.userInfo = ["destino": p.destino, "alvo": p.alvo, "ultima": p.ultima, "tipo": p.tipo]
-            if p.tipo == "remedio" { conteudo.categoryIdentifier = "lembrete_remedio" }
+            if reforco {
+                conteudo.categoryIdentifier = p.tipo == "remedio" ? "reforco_remedio" : "reforco_humor"
+                conteudo.userInfo["pid"] = p.id; conteudo.userInfo["reforco"] = true
+                if #available(iOS 15.0, *) { conteudo.interruptionLevel = .timeSensitive }
+            } else if p.tipo == "remedio" { conteudo.categoryIdentifier = "lembrete_remedio" }
             let gatilho = UNCalendarNotificationTrigger(dateMatching: c, repeats: false)
             try? await centro.add(UNNotificationRequest(identifier: prefixo + p.id, content: conteudo, trigger: gatilho))
         }
+        await Reforco.atualizar(proximos: r.proximos)
     }
 
     /// Resposta aos botões da notificação de remédio. Cada Tomei guarda a hora em que o remédio foi tomado (remédio de 6 em 6 ou de 8 em 8 horas tem vários por dia).
     static func responder(_ acao: String, _ info: [AnyHashable: Any], _ conteudo: UNNotificationContent) async {
+        if let pid = info["pid"] as? String, info["reforco"] as? Bool == true {
+            if acao == "tomei" { await Reforco.confirmar(pid: pid, tipo: info["tipo"] as? String ?? "", alvo: info["alvo"] as? String ?? "") }
+            else if acao == "adiar5" { await Reforco.lembrarEm5(pid: pid) }
+            return
+        }
         if acao == "tomei" {
             if let alvo = info["alvo"] as? String, !alvo.isEmpty {
                 try? await Painel.marcarRemedio(alvo, tomado: true)
@@ -105,9 +122,23 @@ struct LembretesView: View {
     @State private var lista: [LembreteApp] = []
     @State private var carregou = false
     @State private var erro: String?
+    @State private var reforco = Reforco.ligado
+    @State private var confirmarReforco = false
 
     var body: some View {
         Form {
+            Section("Reforço de lembrete") {
+                Toggle("Reforço de lembrete", isOn: Binding(get: { reforco }, set: { novo in
+                    if novo { confirmarReforco = true } else { reforco = false; Reforco.ligado = false; Task { await Lembretes.reagendar() } }
+                }))
+                Text("Desligado por padrão. Ligado, o lembrete de remédio e de humor se repete a cada 5 minutos, como aviso de urgência, e uma janela no app exige resposta: Já tomei ou Lembrar em 5 minutos.").font(.footnote)
+            }.grupoStudio()
+            .alert("Ligar o Reforço de lembrete?", isPresented: $confirmarReforco) {
+                Button("Ligar") { reforco = true; Reforco.ligado = true; Task { _ = await Avisos.pedirPermissao(); await Lembretes.reagendar() } }
+                Button("Cancelar", role: .cancel) {}
+            } message: {
+                Text("Este recurso é invasivo: depois de cada lembrete, o aviso volta a cada 5 minutos, por até 1 hora, até você tocar em Já tomei. O iPhone não permite abrir uma janela por cima de outros apps, então a janela de resposta aparece quando você abre o Studio Health. Para o aviso atravessar o modo Foco, permita avisos de urgência para o app nos Ajustes do iPhone.")
+            }
             if let erro = erro { Section("Alerta") { Text(erro).foregroundColor(Cor.erro) }.grupoStudio() }
             if carregou && !lista.contains(where: { $0.tipo == "remedio" }) {
                 Section("Remédios") { Text("Os lembretes de remédio aparecem aqui quando há remédios nas suas receitas ou cadastrados em Acompanhamento, Hábitos.") }.grupoStudio()

@@ -217,5 +217,13 @@
       "O app busca avisos novos a cada 15 minutos e os mostra como notificação, também quando o servidor está desligado."
     ],
     "tipo": "correcao"
+  },
+  {
+    "id": 24,
+    "titulo": "Reforço de lembrete",
+    "itens": [
+      "Nova chave em Ajustes, Lembretes: o Reforço de lembrete, desligado por padrão, repete o lembrete de remédio e de humor a cada 5 minutos e exige uma resposta: Já tomei ou Lembrar em 5 minutos."
+    ],
+    "tipo": "recurso"
   }
 ]
