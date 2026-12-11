@@ -116,11 +116,13 @@ confere("o mapa do aspirador lê, descreve em texto e renomeia só com confirma�
 confere("Onde limpar usa os cômodos do último mapa lido e o aviso do cômodo pode ser desligado", "ComodosGuardados.ler(" in (RAIZ / "iosapp" / "Jackbridge" / "AjustesAspiradorXiaomi.swift").read_text(encoding="utf-8") and "Avisar o cômodo durante a limpeza" in _mapa)
 _tab = (RAIZ / "iosapp" / "Jackbridge" / "TabelaDoMapa.swift").read_text(encoding="utf-8")
 _tabv = (RAIZ / "iosapp" / "Jackbridge" / "TelasTabelaMapa.swift").read_text(encoding="utf-8")
-confere("a tabela do mapa descreve faixas com medidas e os objetos podem receber nome", "celulasPorFaixa = 10" in _tab and "linha da base" in _tab and "ObjetosNomeados.gravar(" in _tabv and ".alert(\"Nome do objeto\"" in _tabv and "accessibilityAction(named: \"Renomear\")" in _tabv and "TabelaDoMapaSecao(m: m)" in _mapa and "ObjetosDoMapaSecao(m: m)" in _mapa)
+confere("a tabela do mapa tem linhas e colunas de 50 cm e os objetos podem receber nome", "celulasPorFaixa = 10" in _tab and "onde fica a base de carga" in _tab and "ObjetosNomeados.gravar(" in _tabv and ".alert(\"Nome do objeto\"" in _tabv and "accessibilityAction(named: \"Renomear\")" in _tabv and "TabelaDoMapaSecao(m: m)" in _mapa and "ObjetosDoMapaSecao(m: m)" in _mapa)
 _xi = (RAIZ / "iosapp" / "Jackbridge" / "Xiaomi.swift").read_text(encoding="utf-8")
 _ca = (RAIZ / "iosapp" / "Jackbridge" / "AjustesAspiradorXiaomi.swift").read_text(encoding="utf-8")
 confere("o vigia da limpeza roda em qualquer tela e a tela do aspirador mostra tempo, área, porcentagem e posição", "func iniciarVigia()" in _xi and "xiaomi.iniciarVigia()" in (RAIZ / "iosapp" / "Jackbridge" / "JackbridgeApp.swift").read_text(encoding="utf-8") and "var progressoDaLimpeza" in _ca and "Limpando há" in _ca and "por cento de" in _ca and "c.textoNaTela" in (RAIZ / "iosapp" / "Jackbridge" / "TelasXiaomi.swift").read_text(encoding="utf-8"))
-confere("Onde limpar abre na própria tela do aspirador, sem tela à parte", "DisclosureGroup(isExpanded: $escolhendo)" in (RAIZ / "iosapp" / "Jackbridge" / "TelasXiaomi.swift").read_text(encoding="utf-8") and "EscolherComodosView" not in _ca)
+confere("Onde limpar abre na própria tela do aspirador, sem tela à parte", "Acordeao(titulo: \"Onde limpar\"" in (RAIZ / "iosapp" / "Jackbridge" / "TelasXiaomi.swift").read_text(encoding="utf-8") and "EscolherComodosView" not in _ca)
 
 print("falhas: %d" % falhas)
 raise SystemExit(1 if falhas else 0)
+
+confere("botões que abrem e fecham são só botões, sem título (Acordeao), e nenhum DisclosureGroup sobrou", all("DisclosureGroup" not in f.read_text(encoding="utf-8") for f in (RAIZ / "iosapp" / "Jackbridge").glob("*.swift")) and "accessibilityRemoveTraits(.isHeader)" in (RAIZ / "iosapp" / "Jackbridge" / "Acordeao.swift").read_text(encoding="utf-8"))

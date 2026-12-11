@@ -56,7 +56,6 @@ extension Xiaomi {
 
     /// Peças de desgaste: serviço, nome e a propriedade de vida útil em porcentagem.
     static let pecasDoAspirador: [(siid: Int, nome: String, piidVida: Int, piidHoras: Int)] = [(15, "Filtro", 1, 2), (16, "Escova principal", 2, 1), (17, "Escova lateral", 2, 1), (18, "Pano de limpeza", 1, 2)]
-    static let idiomasDoMapa: [(String, String)] = [("pt_BR", "Português do Brasil"), ("en_US", "Inglês"), ("zh_CN", "Chinês")]
 
     private func inteiro(_ v: Any?) -> Int? { (v as? NSNumber)?.intValue }
 
@@ -172,7 +171,6 @@ final class ControleDoAspirador: ObservableObject {
     private var falhasSeguidas = 0
     private var falhaAvisada = 0
     private var alarmeConferido = false
-    @Published var idiomaDoMapa = ""
     @Published var naoPerturbeCarregado = false
     @Published var naoPerturbeAtivo = false
     @Published var naoPerturbeInicio = Date()
@@ -306,7 +304,6 @@ final class ControleDoAspirador: ObservableObject {
             await carregarComodos()
         }
         if limpando || [4, 10].contains(estado ?? -1) { retomadaFalhou = false }
-        if let t = lidos["7.21"] as? String { idiomaDoMapa = t }
         if !naoPerturbeCarregado, let ativo = valores["12.1"], let h1 = valores["12.2"], let m1 = valores["12.3"], let h2 = valores["12.4"], let m2 = valores["12.5"] {
             let c = Calendar.current
             naoPerturbeAtivo = ativo == 1
@@ -439,11 +436,6 @@ final class ControleDoAspirador: ObservableObject {
         }
     }
 
-    func definirIdiomaDoMapa(_ novo: String) async {
-        let antes = idiomaDoMapa
-        idiomaDoMapa = novo
-        if await xiaomi.gravar(aspirador, siid: 7, piid: 21, valor: novo) { aviso("Idioma do mapa alterado.") } else { idiomaDoMapa = antes }
-    }
 
     /// Tenta, em ordem e parando na primeira que o aspirador confirmar (estado Mapeando ou construção de mapa ativa), as maneiras de iniciar o mapeamento; cada passo vai para o histórico.
     func mapear() async {
@@ -527,8 +519,6 @@ struct AspiradorXiaomiView: View {
     @State private var confirmandoRemover = false
     @State private var confirmandoMapa = false
     @State private var confirmandoApagar = false
-    @State private var comodoParaRenomear = -1
-    @State private var novoNome = ""
 
     var body: some View {
         List {
@@ -540,7 +530,7 @@ struct AspiradorXiaomiView: View {
                     if c.valores[Xiaomi.ajusteDeVolume.chave] != nil { SeletorDeAjuste(c: c, aj: Xiaomi.ajusteDeVolume) }
                 }.grupoStudio()
             }
-            if c.valores["7.20"] != nil {
+            if c.valores["7.20"] != nil && c.fusoDiferente {
                 Section("Relógio do aspirador") {
                     if c.fusoDiferente {
                         Text("O relógio do aspirador está em outro fuso horário. O não perturbe e as agendas seguem o relógio dele.").foregroundColor(Cor.suave)
@@ -556,40 +546,12 @@ struct AspiradorXiaomiView: View {
                     Button("Salvar não perturbe") { Task { await c.salvarNaoPerturbe() } }.botaoStudio(.secundario).listRowBackground(Color.clear)
                 }.grupoStudio()
             }
-            if !c.idiomaDoMapa.isEmpty {
-                Section("Idioma do mapa") {
-                    Picker("Idioma dos nomes no mapa", selection: Binding(get: { c.idiomaDoMapa }, set: { novo in Task { await c.definirIdiomaDoMapa(novo) } })) {
-                        if !Xiaomi.idiomasDoMapa.contains(where: { $0.0 == c.idiomaDoMapa }) { Text(c.idiomaDoMapa).tag(c.idiomaDoMapa) }
-                        ForEach(Xiaomi.idiomasDoMapa, id: \.0) { Text($0.1).tag($0.0) }
-                    }.pickerStyle(.menu).foregroundColor(Cor.texto)
-                }.grupoStudio()
-            }
-            Section {
-                Button("Localizar o aspirador") { Task { await c.localizar() } }.botaoStudio(.secundario).listRowBackground(Color.clear)
-                if !c.voz.isEmpty { Text("Voz instalada: \(c.voz)").foregroundColor(Cor.texto) }
-            }.grupoStudio()
             Section("Mapa da casa") {
                 NavigationLink("Mapa e cômodos") { MapaDoAspiradorView(aspirador: aspirador, xiaomi: xiaomi) }
-                Text("Mapas guardados no aspirador: \(c.valores["10.3"] ?? 0)").foregroundColor(Cor.texto)
                 if c.mapeando || c.estado == 9 { Text("Mapeando a casa neste momento.").foregroundColor(Cor.suave).accessibilityAddTraits(.updatesFrequently) }
                 else { Button("Mapear a casa") { confirmandoMapa = true }.botaoStudio(.secundario).disabled(c.limpando).listRowBackground(Color.clear) }
-                if true {
-                    Button("Apagar os mapas do aspirador", role: .destructive) { confirmandoApagar = true }.botaoStudio(.secundario).listRowBackground(Color.clear)
-                }
+                Button("Apagar os mapas do aspirador", role: .destructive) { confirmandoApagar = true }.botaoStudio(.secundario).listRowBackground(Color.clear)
             }.grupoStudio()
-            if !c.comodos.isEmpty {
-                Section("Renomear cômodo") {
-                    Picker("Escolha um cômodo", selection: $comodoParaRenomear) {
-                        Text("Nenhum").tag(-1)
-                        ForEach(c.comodos) { Text($0.nome).tag($0.id) }
-                    }.pickerStyle(.menu).foregroundColor(Cor.texto)
-                    TextField("Novo nome do cômodo", text: $novoNome).textInputAutocapitalization(.sentences)
-                    Button("Renomear") {
-                        let nome = novoNome.trimmingCharacters(in: .whitespacesAndNewlines)
-                        Task { if await c.renomear(comodoParaRenomear, nome) { novoNome = ""; comodoParaRenomear = -1 } }
-                    }.botaoStudio(.secundario).disabled(comodoParaRenomear < 0 || novoNome.trimmingCharacters(in: .whitespaces).isEmpty).listRowBackground(Color.clear)
-                }.grupoStudio()
-            }
             let pecas = Xiaomi.pecasDoAspirador.filter { c.valores["\($0.siid).\($0.piidVida)"] != nil }
             if !pecas.isEmpty {
                 Section("Desgaste das peças") {
@@ -600,6 +562,8 @@ struct AspiradorXiaomiView: View {
                 }.grupoStudio()
             }
             Section("Este aspirador") {
+                Button("Localizar o aspirador") { Task { await c.localizar() } }.botaoStudio(.secundario).listRowBackground(Color.clear)
+                if !c.voz.isEmpty { Text("Voz instalada: \(c.voz)").foregroundColor(Cor.texto) }
                 NavigationLink("Informações técnicas") { InformacoesTecnicasXiaomiView(aspirador: aspirador) }
                 BotaoRenomear(id: "xiaomi-" + aspirador.ip, original: aspirador.nome)
                 Button("Remover aspirador", role: .destructive) { confirmandoRemover = true }.botaoStudio(.secundario).listRowBackground(Color.clear)

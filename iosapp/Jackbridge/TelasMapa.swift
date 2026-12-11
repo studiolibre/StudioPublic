@@ -72,10 +72,10 @@ struct MapaDoAspiradorView: View {
                         .accessibilityAction(named: "Renomear") { renomeando = c }
                     }
                 }.grupoStudio()
-                Section("Explorar o mapa") {
+                Section {
                     TabelaDoMapaSecao(m: m)
                     ObjetosDoMapaSecao(m: m)
-                    DisclosureGroup("Áreas fora dos cômodos") {
+                    AcordeaoSolto("Áreas fora dos cômodos") {
                         let fora = DescricaoDoMapa.areasForaDosComodos(mapa)
                         if fora.isEmpty {
                             Text("O aspirador não conhece nenhuma área fora dos cômodos. Portas fechadas e cômodos pequenos, como um lavabo, só entram no mapa depois que ele passa por lá com a porta aberta.").foregroundColor(Cor.suave)
