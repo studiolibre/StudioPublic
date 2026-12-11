@@ -1,6 +1,9 @@
 # Novidades
 
-Registro dos recursos do StudioLibre, do mais recente ao mais antigo. Cada recurso novo ganha um bloco "## 2026-12-10 - Jackbridge: entrada na conta Xiaomi guardada no iPhone
+Registro dos recursos do StudioLibre, do mais recente ao mais antigo. Cada recurso novo ganha um bloco "## 2026-12-11 - Jackbridge: consulta do mapa verifica o arquivo do mapa
+- A consulta de diagnóstico do mapa pela conta Xiaomi verifica também o arquivo do mapa na nuvem.
+
+## 2026-12-10 - Jackbridge: entrada na conta Xiaomi guardada no iPhone
 - A entrada na conta Xiaomi fica no Keychain do aparelho para a consulta do mapa; a senha não é guardada e desconectar a conta apaga a entrada.
 
 ## 2026-12-10 - Jackbridge: consulta ao mapa aproveita a entrada na conta

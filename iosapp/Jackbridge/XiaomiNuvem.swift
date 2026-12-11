@@ -309,6 +309,24 @@ enum XiaomiNuvem {
         }
         _ = await ler("cômodos do mapa \(mapa) pela nuvem (ação 10.13)", "/miotspec/action", ["params": ["did": did, "siid": 10, "aiid": 13, "in": [mapa]]])
         _ = await ler("trajeto atual pela nuvem (ação 10.12)", "/miotspec/action", ["params": ["did": did, "siid": 10, "aiid": 12, "in": [0, 0]]])
+        // Cômodos com o parâmetro no formato de propriedade (piid 2 = número do mapa), como outros projetos usam.
+        _ = await ler("cômodos do mapa \(mapa) (ação 10.13, parâmetro com piid)", "/miotspec/action", ["params": ["did": did, "siid": 10, "aiid": 13, "in": [["piid": 2, "value": mapa]]]])
+        // Arquivo do mapa guardado na nuvem: só se pede o endereço temporário e se baixa o início do arquivo, sem decifrar.
+        let candidatos = ["\(sessao.userId)/\(did)/\(mapa)", "\(sessao.userId)/\(did)/\(mapa).mp", "\(did)/\(mapa)"]
+        for nome in candidatos {
+            let r = await ler("arquivo do mapa (\(nome.replacingOccurrences(of: sessao.userId, with: "uid")))", "/home/getmapfileurl", ["obj_name": nome])
+            var enderecoTexto = ""
+            if let r, let res = r["result"] as? [String: Any], let u = res["url"] as? String { enderecoTexto = u }
+            if !enderecoTexto.isEmpty, let url = URL(string: enderecoTexto) {
+                do {
+                    let (dados, resp) = try await URLSession.shared.data(from: url)
+                    let cod = (resp as? HTTPURLResponse)?.statusCode ?? 0
+                    let inicio = dados.prefix(16).map { String(format: "%02x", $0) }.joined()
+                    l.append("arquivo baixado: código \(cod), \(dados.count) bytes, início em hexadecimal \(inicio)")
+                } catch { l.append("download do arquivo do mapa falhou (\(error.localizedDescription))") }
+                break
+            }
+        }
         return l
     }
 
