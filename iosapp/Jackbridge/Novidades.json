@@ -696,5 +696,14 @@
       "A consulta ao mapa pela conta Xiaomi testa mais formas de localizar o arquivo do mapa."
     ],
     "tipo": "correcao"
+  },
+  {
+    "id": 74,
+    "data": "2026-12-11",
+    "titulo": "Consulta do mapa pela conta Xiaomi: arquivo do mapa",
+    "itens": [
+      "A consulta ao mapa pela conta Xiaomi usa o endereço correto do arquivo do mapa e descreve a estrutura dele."
+    ],
+    "tipo": "correcao"
   }
 ]
