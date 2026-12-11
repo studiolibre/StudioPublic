@@ -832,5 +832,14 @@
       "A tela Onde limpar deixa de repetir o título."
     ],
     "tipo": "recurso"
+  },
+  {
+    "id": 88,
+    "data": "2026-12-11",
+    "titulo": "Menos avisos falsos de aspirador fora do ar",
+    "itens": [
+      "O aviso de que o aspirador deixou de responder agora só aparece depois de 10 minutos sem resposta, confirma com uma segunda tentativa e não aproveita falhas antigas de horas atrás."
+    ],
+    "tipo": "correcao"
   }
 ]

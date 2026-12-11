@@ -216,8 +216,15 @@ final class Xiaomi: ObservableObject {
             let legado = a.protocolo == "legado"
             var responde = true
             do {
-                _ = try await Miio.chamar(ip: a.ip, tokenHex: token(a), metodo: legado ? "get_status" : "get_properties",
-                                          parametros: legado ? [] : [["did": "0", "siid": 2, "piid": 1]])
+                do {
+                    _ = try await Miio.chamar(ip: a.ip, tokenHex: token(a), metodo: legado ? "get_status" : "get_properties",
+                                              parametros: legado ? [] : [["did": "0", "siid": 2, "piid": 1]])
+                } catch Miio.Falha.semResposta {
+                    // Um pacote perdido não é queda: tenta mais uma vez antes de procurar o aspirador de novo.
+                    try? await Task.sleep(nanoseconds: 1_500_000_000)
+                    _ = try await Miio.chamar(ip: a.ip, tokenHex: token(a), metodo: legado ? "get_status" : "get_properties",
+                                              parametros: legado ? [] : [["did": "0", "siid": 2, "piid": 1]])
+                }
             } catch Miio.Falha.semResposta {
                 // Pode só ter mudado de endereço: procura de novo na rede antes de dar o aspirador como fora do ar.
                 if let novo = await redescobrir(a) { lista.append(Dispositivo(chave: "xiaomi-" + novo.ip, nome: novo.nome, local: "Aspirador Xiaomi", alcancavel: true)); continue }

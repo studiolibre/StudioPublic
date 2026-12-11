@@ -29,9 +29,13 @@ struct VigiaCasa {
         var nome: String
         var foraDesde: Double?
         var avisado: Bool
+        /// Quando o aparelho foi conferido pela última vez (qualquer resultado); serve para não herdar uma falha antiga.
+        var ultima: Double?
     }
 
     static let FORA_MINIMO: Double = 180
+    /// Se a conferência anterior é mais velha que isto, uma falha antiga não conta como queda contínua: a contagem recomeça.
+    static let LACUNA_MAXIMA: Double = 1800
     var vistos: [String: Visto]
     var iniciado: Bool
 
@@ -54,6 +58,7 @@ struct VigiaCasa {
                 v.foraDesde = nil
                 v.avisado = false
             } else {
+                if let u = v.ultima, agora.timeIntervalSince1970 - u > VigiaCasa.LACUNA_MAXIMA { v.foraDesde = nil }
                 if v.foraDesde == nil { v.foraDesde = agora.timeIntervalSince1970 }
                 if !v.avisado, let desde = v.foraDesde, agora.timeIntervalSince1970 - desde >= foraMinimo {
                     v.avisado = true
@@ -61,6 +66,7 @@ struct VigiaCasa {
                                             texto: "\(a.nome) (\(a.local)) deixou de responder."))
                 }
             }
+            v.ultima = agora.timeIntervalSince1970
             novos[chave] = v
         }
         vistos = novos
@@ -77,6 +83,8 @@ enum AvisosCasa {
     static let tarefa = "io.studiolibre.jackbridge.verificar"
     /// Fontes vigiadas e quanto tempo fora do ar antes de avisar. A televisão leva horas: em espera ou desligada da tomada ela deixa de responder sem estar com defeito.
     static let LIMITE_TV: Double = 4 * 3600
+    /// O aspirador perde o Wi-Fi por alguns minutos ao limpar longe do roteador ou ao dormir: só avisa depois de 10 minutos.
+    static let LIMITE_ASPIRADOR: Double = 600
 
     private static func chaveVistos(_ f: String) -> String { f == "apple" ? "vigia_casa_vistos" : "vigia_\(f)_vistos" }
     private static func chaveIniciado(_ f: String) -> String { f == "apple" ? "vigia_casa_iniciado" : "vigia_\(f)_iniciado" }
@@ -108,7 +116,7 @@ enum AvisosCasa {
             Dispositivo(chave: d.chave, nome: Apelidos.shared.mapa[d.chave] ?? Apelidos.shared.mapa["apple-" + d.chave] ?? d.nome, local: d.local, alcancavel: d.alcancavel)
         }
         var v = carregar(fonte)
-        let avisos = v.conferir(dispositivos, agora: Date(), foraMinimo: fonte == "tv" ? LIMITE_TV : VigiaCasa.FORA_MINIMO)
+        let avisos = v.conferir(dispositivos, agora: Date(), foraMinimo: fonte == "tv" ? LIMITE_TV : (fonte == "xiaomi" ? LIMITE_ASPIRADOR : VigiaCasa.FORA_MINIMO))
         gravar(v, fonte)
         for a in avisos { notificar(a, fonte: fonte) }
     }

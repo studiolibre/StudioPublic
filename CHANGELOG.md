@@ -2,6 +2,10 @@
 
 Registro dos recursos do StudioLibre, do mais recente ao mais antigo. Cada recurso novo ganha um bloco "## AAAA-MM-DD - título" com itens iniciados por hífen, acima dos anteriores. As páginas do site são geradas deste arquivo.
 
+## 2026-12-11 - Jackbridge: menos avisos falsos de aspirador fora do ar
+
+- O aviso de aspirador fora do ar espera 10 minutos sem resposta, confirma com uma segunda tentativa e ignora falhas antigas.
+
 ## 2026-12-11 - Jackbridge: cômodo avisado durante a limpeza
 
 - A tela Aspiradores avisa por voz o cômodo em que o aspirador está enquanto ele limpa, com chave para desligar em Mapa e cômodos; Onde limpar deixa de repetir o título.
