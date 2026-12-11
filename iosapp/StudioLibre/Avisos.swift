@@ -30,7 +30,7 @@ enum Avisos {
         if padroes.string(forKey: "avisoLocalResumo") != r.hoje {
             padroes.set(r.hoje, forKey: "avisoLocalResumo")
             let redigido = await Redator.redigir(r.resumo)   // só se a IA do aparelho estiver ligada e os números conferirem; senão, o texto das regras
-            await avisar(id: "resumoDia", titulo: "Saúde: resumo do dia", corpo: redigido ?: r.resumo, destino: "resumo")
+            await avisar(id: "resumoDia", titulo: "Saúde: resumo do dia", corpo: redigido ?? r.resumo, destino: "resumo")
         }
         if let motivo = r.alerta, padroes.string(forKey: "avisoLocalAlerta") != r.hoje {
             padroes.set(r.hoje, forKey: "avisoLocalAlerta")
