@@ -1,6 +1,9 @@
 # Novidades
 
-Registro dos recursos do StudioLibre, do mais recente ao mais antigo. Cada recurso novo ganha um bloco "## 2026-12-11 - Jackbridge: consulta do mapa verifica o arquivo do mapa
+Registro dos recursos do StudioLibre, do mais recente ao mais antigo. Cada recurso novo ganha um bloco "## 2026-12-11 - Jackbridge: consulta do mapa pede o envio do mapa
+- A consulta de diagnóstico pede ao aspirador que envie o mapa à nuvem e verifica o arquivo.
+
+## 2026-12-11 - Jackbridge: consulta do mapa verifica o arquivo do mapa
 - A consulta de diagnóstico do mapa pela conta Xiaomi verifica também o arquivo do mapa na nuvem.
 
 ## 2026-12-10 - Jackbridge: entrada na conta Xiaomi guardada no iPhone

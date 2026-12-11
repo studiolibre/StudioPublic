@@ -263,7 +263,8 @@ enum XiaomiNuvem {
         guard let x else { return "sem resposta" }
         let t: String
         if let d = try? JSONSerialization.data(withJSONObject: x, options: [.fragmentsAllowed]) { t = String(decoding: d, as: UTF8.self) } else { t = "\(x)" }
-        return t.count > limite ? String(t.prefix(limite)) + "… (cortado)" : t
+        let sem = t.replacingOccurrences(of: #"https?:[^\s"]+"#, with: "[endereço temporário]", options: .regularExpression)
+        return sem.count > limite ? String(sem.prefix(limite)) + "… (cortado)" : sem
     }
 
     /// Só leitura: entra na conta uma vez, localiza o aspirador pelo endereço na rede e pergunta à nuvem o que ela guarda do mapa.
@@ -311,10 +312,21 @@ enum XiaomiNuvem {
         _ = await ler("trajeto atual pela nuvem (ação 10.12)", "/miotspec/action", ["params": ["did": did, "siid": 10, "aiid": 12, "in": [0, 0]]])
         // Cômodos com o parâmetro no formato de propriedade (piid 2 = número do mapa), como outros projetos usam.
         _ = await ler("cômodos do mapa \(mapa) (ação 10.13, parâmetro com piid)", "/miotspec/action", ["params": ["did": did, "siid": 10, "aiid": 13, "in": [["piid": 2, "value": mapa]]]])
-        // Arquivo do mapa guardado na nuvem: só se pede o endereço temporário e se baixa o início do arquivo, sem decifrar.
-        let candidatos = ["\(sessao.userId)/\(did)/\(mapa)", "\(sessao.userId)/\(did)/\(mapa).mp", "\(did)/\(mapa)"]
-        for nome in candidatos {
-            let r = await ler("arquivo do mapa (\(nome.replacingOccurrences(of: sessao.userId, with: "uid")))", "/home/getmapfileurl", ["obj_name": nome])
+        // Arquivo do mapa: pede ao aspirador que envie o mapa à nuvem (ação 10.2, não altera o mapa) e lê as propriedades de apoio.
+        _ = await ler("propriedades de envio do mapa (10.4, 10.6, 10.7, 10.8)", "/miotspec/prop/get",
+                      ["params": [["did": did, "siid": 10, "piid": 4], ["did": did, "siid": 10, "piid": 6], ["did": did, "siid": 10, "piid": 7], ["did": did, "siid": 10, "piid": 8]]])
+        var nomes: [String] = []
+        for formato in [[["piid": 6, "value": mapa]] as [[String: Any]], [mapa] as [Any]] {
+            let r = await ler("envio do mapa à nuvem (ação 10.2)", "/miotspec/action", ["params": ["did": did, "siid": 10, "aiid": 2, "in": formato]])
+            if let out = ((r?["result"] as? [String: Any])?["out"]) as? [Any] {
+                for x in out { if let t = x as? String, !t.isEmpty { nomes.append(t) } }
+            }
+            if !nomes.isEmpty { break }
+        }
+        try? await Task.sleep(nanoseconds: 4_000_000_000)
+        nomes += ["\(sessao.userId)/\(did)/\(mapa)", "\(did)/\(mapa)"]
+        for nome in nomes {
+            let r = await ler("arquivo do mapa (\(nome.count > 60 ? "nome longo" : nome.replacingOccurrences(of: sessao.userId, with: "uid")))", "/home/getmapfileurl", ["obj_name": nome])
             var enderecoTexto = ""
             if let r, let res = r["result"] as? [String: Any], let u = res["url"] as? String { enderecoTexto = u }
             if !enderecoTexto.isEmpty, let url = URL(string: enderecoTexto) {

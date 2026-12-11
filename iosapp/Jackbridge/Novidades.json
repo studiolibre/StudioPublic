@@ -678,5 +678,14 @@
       "A consulta ao mapa pela conta Xiaomi agora também verifica se o arquivo do mapa está disponível, para preparar a leitura dos cômodos."
     ],
     "tipo": "correcao"
+  },
+  {
+    "id": 72,
+    "data": "2026-12-11",
+    "titulo": "Consulta do mapa pela conta Xiaomi: envio do mapa",
+    "itens": [
+      "A consulta ao mapa pela conta Xiaomi agora pede ao aspirador que envie o mapa à nuvem e verifica o arquivo."
+    ],
+    "tipo": "correcao"
   }
 ]
