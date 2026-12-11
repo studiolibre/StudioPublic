@@ -892,5 +892,15 @@
       "Informações técnicas sai da tela do aspirador e fica em Mais ajustes."
     ],
     "tipo": "correcao"
+  },
+  {
+    "id": 94,
+    "data": "2026-12-11",
+    "titulo": "Mais ajustes do aspirador mais simples e tabela do mapa de verdade",
+    "itens": [
+      "A tabela do mapa agora tem linhas e colunas de 50 cm, vistas da base: cada célula diz se o chão está livre, se há obstáculo ou se não há informação.",
+      "Mais ajustes ficou mais curta: saiu o idioma do mapa, o cômodo se renomeia dentro de Mapa e cômodos, Localizar foi para Este aspirador e o relógio só aparece quando está diferente do iPhone."
+    ],
+    "tipo": "correcao"
   }
 ]
