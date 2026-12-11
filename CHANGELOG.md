@@ -5,6 +5,7 @@ Registro dos recursos do StudioLibre, do mais recente ao mais antigo. Cada recur
 ## 2026-12-11 - Jackbridge: mapa e cômodos do aspirador
 
 - Em Aspiradores, o item Mapa e cômodos lê o mapa guardado pelo aspirador (pela conta Xiaomi) e descreve, em texto, cada cômodo com tamanho e posição em relação à base de carga. Cada cômodo pode ser renomeado, com confirmação; o nome fica guardado no iPhone e é enviado ao aspirador, e uma cópia do mapa é guardada antes da troca.
+
 ## 2026-12-11 - Health: avisos pela nuvem e teste de paridade
 
 - Worker: o resumo do dia e o alerta ficam registrados na lista de avisos da pessoa (uma vez por dia), com ou sem aparelho da Apple. Android: busca da lista a cada 15 minutos, com notificação dos avisos novos. Avisos do Health deixam de ir ao Bark (STUDIO_BARK_SAUDE=1 devolve a reserva). Novo teste compara os dois apps (rotas locais, destinos, abas e avisos) e exige motivo para qualquer diferença.
