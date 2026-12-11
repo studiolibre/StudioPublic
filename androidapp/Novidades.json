@@ -8,7 +8,7 @@
       "Coleta dos dados de saúde pelo Health Connect.",
       "Resumo, sugestões de acompanhamento, hábitos, ciclo e perfil de saúde."
     ],
-    "tipo": "recurso"
+    "tipo": "correcao"
   },
   {
     "id": 2,
@@ -42,7 +42,7 @@
       "Cópia diária no seu Google Drive, feita pelo Android, com restauração em aparelho novo e botão para restaurar.",
       "Coleta em segundo plano e histórico maior, quando você autoriza no Health Connect."
     ],
-    "tipo": "recurso"
+    "tipo": "correcao"
   },
   {
     "id": 5,
@@ -53,7 +53,7 @@
       "Prontuário com Exames, Consultas, Receitas, Atestados e Documentos: escaneie ou escolha arquivos, confira e guarde.",
       "Sugestões em tela própria, Ajustes dentro do menu Conta e avisos se a coleta falhar ou parar."
     ],
-    "tipo": "recurso"
+    "tipo": "correcao"
   },
   {
     "id": 6,
@@ -65,7 +65,7 @@
       "Primeira abertura em dois passos: permissões de saúde e perfil.",
       "Registro do ciclo menstrual lido do Health Connect, quando você autoriza."
     ],
-    "tipo": "recurso"
+    "tipo": "correcao"
   },
   {
     "id": 7,
@@ -73,7 +73,7 @@
     "itens": [
       "O Perguntar passa a funcionar mesmo com o servidor fora do ar: o app usa os relatórios guardados no aparelho e a nuvem só redige a resposta. Documentos e exames não entram nesse caso."
     ],
-    "tipo": "recurso"
+    "tipo": "correcao"
   },
   {
     "id": 8,
@@ -81,7 +81,7 @@
     "itens": [
       "Com a IA do aparelho ligada em Ajustes, o Perguntar sem o servidor responde no próprio aparelho, sem enviar nada à nuvem; sem ela, a nuvem redige como antes."
     ],
-    "tipo": "recurso"
+    "tipo": "correcao"
   },
   {
     "id": 9,
@@ -89,7 +89,7 @@
     "itens": [
       "O resumo do dia pode ser redigido pela IA do aparelho (Apple Intelligence ou Gemini Nano), com a conferência dos números; sem ela, vale o texto das regras. O mesmo resumo vale para todas as pessoas."
     ],
-    "tipo": "recurso"
+    "tipo": "correcao"
   },
   {
     "id": 10,
@@ -137,5 +137,14 @@
     ],
     "tipo": "correcao",
     "id": 14
+  },
+  {
+    "titulo": "Documentos lidos no próprio aparelho",
+    "itens": [
+      "Ao adicionar um exame, receita, encaminhamento ou outro documento, o texto é lido no próprio aparelho, sem enviar o arquivo a nenhum servidor.",
+      "A conferência dos documentos, o prontuário de exames e o original do arquivo agora ficam no aparelho."
+    ],
+    "tipo": "correcao",
+    "id": 15
   }
 ]

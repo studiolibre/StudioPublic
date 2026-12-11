@@ -5075,7 +5075,7 @@ const ROTAS_COMPLETAS = ["habitos", "humor", "perfil", "ciclo", "sintomas", "lem
 return { ErroClinico, feriadosNacionais, regrasDeHabito, parecidas, semDuplicadas, atualizarHabitos, listarSugestoes, emAndamento, agendaDoAparelho, ROTAS_ACOMPANHAMENTO, rotaAcompanhamento, rotaCompleta, ROTAS_COMPLETAS };
 })();
 
-const __r = __mod.saude_relatorios, __d = __mod.saude_diaria, __h = __mod.saude_hae, __a = __mod.saude_anomalias, __g = __mod.saude_registros, __ac = __mod.saude_acompanhamento;
+const __r = __mod.saude_relatorios, __d = __mod.saude_diaria, __h = __mod.saude_hae, __a = __mod.saude_anomalias, __g = __mod.saude_registros, __ac = __mod.saude_acompanhamento, __lt = __mod.saude_leitor;
 const __agora = (iso) => (iso ? new Date(iso) : new Date());
 const __acoes = {
   relatorio: (p, chave, dias, iso) => __r.responder(__db, p, chave, dias, __agora(iso)),
@@ -5092,6 +5092,7 @@ const __acoes = {
     return { resumo: __a.inicio(texto), alerta: motivo ? __a.inicio(motivo) : null, hoje: L.hoje, dados };
   },
   rota: (p, caminho, corpo, iso, off) => __ac.rotaCompleta(__db, p, caminho, corpo ? (typeof corpo === "string" ? JSON.parse(corpo) : corpo) : null, __agora(iso), off),
+  documento: (p, hash, nome, texto, ocr, origem, iso, off) => __lt.registrarTexto(__db, p, { hash, nome, texto, ocr: !!ocr, origem, agora: __agora(iso), offMin: off }),
   importar: (p, tabela, linhas) => __g.importarLinhas(__db, p, tabela, typeof linhas === "string" ? JSON.parse(linhas) : linhas),
   anomalias: (p, iso) => __a.relatorioAnomalias(new __r.Leitor(__db, p, __agora(iso))),
   achados: async (p, iso) => { const r = await __a.analisar(new __r.Leitor(__db, p, __agora(iso))); return { achados: r.achados.length, combos: r.combos.map((c) => c.chave) }; },
