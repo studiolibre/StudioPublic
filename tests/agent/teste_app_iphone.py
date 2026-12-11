@@ -167,6 +167,9 @@ confere("lembretes do Studio Health no app: notificações locais agendadas do s
         "struct LembretesView" in fontes["Lembretes.swift"] and "UNCalendarNotificationTrigger" in fontes["Lembretes.swift"] and 'chamar("lembretes"' in fontes["Lembretes.swift"] and 'identifier: "tomei"' in fontes["Lembretes.swift"] and 'identifier: "adiar"' in fontes["Lembretes.swift"]
         and "beginBackgroundTask" in fontes["StudioApp.swift"] and "Lembretes.registrarCategorias()" in fontes["StudioApp.swift"] and 'titulos = ["Dados", "Avisos", "Lembretes"]' in fontes["Ajustes.swift"]
         and "Lembretes.reagendar()" in fontes["Agenda.swift"] and "Lembretes.reagendar()" in fontes["Telas.swift"] and "Incluir no Lembretes" not in todo)
+confere("Reforço de lembrete: chave desligada por padrão, repetição de 5 minutos, respostas e entitlement de urgência",
+        "enum Reforco" in fontes["Reforco.swift"] and "reforco_remedio" in fontes["Lembretes.swift"] and "intervalo: TimeInterval = 5 * 60" in fontes["Reforco.swift"]
+        and "Lembrar em 5 minutos" in fontes["Reforco.swift"] and "usernotifications.time-sensitive" in yml and ".reforcoDeLembrete()" in fontes["Telas.swift"] and "adiar5" in fontes["StudioApp.swift"])
 wid = (RAIZ / "iosapp/Widgets/PainelWidget.swift").read_text(encoding="utf-8")
 yml = (RAIZ / "iosapp/project.yml").read_text(encoding="utf-8")
 confere("widgets do Painel de Saúde: pequeno, médio e grande, dados do servidor e token do mesmo Keychain do app",

@@ -69,5 +69,9 @@ conta = fontes["Conta.kt"]
 confere("menu Conta na ordem: Notificações, Perfil, Novidades e Ajuda, com nome, e-mail e papel; sair pede confirmação", conta.index('"Notificações"') < conta.index('"Perfil"') < conta.index('"Novidades"') < conta.index('"Ajuda"') and "Conectado como" in conta and "Sair deste aparelho?" in conta)
 confere("Perfil traz a base comum (nome preferido, sexo biológico, identidade de gênero, nascimento) antes da saúde", all(x in conta for x in ("Nome pelo qual prefere ser chamado", "Sexo biológico", "Identidade de gênero", "Data de nascimento")) and conta.index("Sexo biológico") < conta.index("Atividade sexual"))
 confere("Ajuda com perguntas frequentes e formulário; Novidades vem do Novidades.json empacotado", "Perguntas frequentes" in conta and "Enviar uma mensagem ao suporte" in conta and "Novidades.json" in conta and "copiarNovidades" in gradle)
+manifesto = (APP / "app/src/main/AndroidManifest.xml").read_text(encoding="utf-8")
+confere("Reforço de lembrete: chave desligada por padrão, repetição de 5 minutos, janela sobre outros apps e respostas",
+        'getBoolean("reforco", false)' in fontes["Lembretes.kt"] and "REPETICAO_MS = 5 * 60_000L" in fontes["Lembretes.kt"] and "Lembrar em 5 minutos" in fontes["ReforcoActivity.kt"]
+        and "SYSTEM_ALERT_WINDOW" in manifesto and ".ReforcoActivity" in manifesto and "USE_FULL_SCREEN_INTENT" in manifesto)
 print("falhas:", falhas)
 sys.exit(1 if falhas else 0)

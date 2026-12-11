@@ -2,6 +2,10 @@
 
 Registro dos recursos do StudioLibre, do mais recente ao mais antigo. Cada recurso novo ganha um bloco "## AAAA-MM-DD - título" com itens iniciados por hífen, acima dos anteriores. As páginas do site são geradas deste arquivo.
 
+## 2026-12-11 - Health: Reforço de lembrete
+
+- Chave opcional em Ajustes, Lembretes (desligada por padrão, com aviso ao ligar): o lembrete de remédio e de humor se repete a cada 5 minutos até a resposta Já tomei; Lembrar em 5 minutos adia. iPhone: avisos de urgência repetidos e janela de resposta ao abrir o app. Android: janela sobre outros apps (permissão de sobreposição) e aviso em tela cheia.
+
 ## 2026-12-11 - Health: avisos pela nuvem e teste de paridade
 
 - Worker: o resumo do dia e o alerta ficam registrados na lista de avisos da pessoa (uma vez por dia), com ou sem aparelho da Apple. Android: busca da lista a cada 15 minutos, com notificação dos avisos novos. Avisos do Health deixam de ir ao Bark (STUDIO_BARK_SAUDE=1 devolve a reserva). Novo teste compara os dois apps (rotas locais, destinos, abas e avisos) e exige motivo para qualquer diferença.

@@ -55,6 +55,7 @@ struct RaizView: View {
         }
         .fullScreenCover(isPresented: Binding(get: { !estado.primeirosPassosConcluidos }, set: { _ in })) { PrimeirosPassosView().environmentObject(estado).tint(Cor.acento) }
         .novidadesAoAbrir(ativo: estado.primeirosPassosConcluidos)
+        .reforcoDeLembrete()
         .onChange(of: estado.primeirosPassosConcluidos) { feito in if feito { Task { await prepararNotificacoes(); await estado.atualizarSugestoes() } } }
         .task { Task.detached(priority: .utility) { await BancoLocal.compartilhado.importarDoServidor(); await BancoLocal.compartilhado.importarOriginais() }; if estado.primeirosPassosConcluidos { await prepararNotificacoes() }; await estado.atualizarSugestoes() }
         .onChange(of: fase) { nova in if nova == .background { Task { await Avisos.agendarRetorno() } }; if nova == .active { WidgetCenter.shared.reloadAllTimelines(); Task { await estado.atualizarSugestoes(); await Lembretes.reagendar() } } }

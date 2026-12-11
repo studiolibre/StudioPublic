@@ -41,7 +41,7 @@ final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCent
                                 withCompletionHandler completionHandler: @escaping () -> Void) {
         let conteudo = response.notification.request.content
         let acao = response.actionIdentifier
-        if acao == "tomei" || acao == "adiar" {
+        if acao == "tomei" || acao == "adiar" || acao == "adiar5" {
             // Botão da notificação de remédio: resolve em segundo plano, sem abrir o app.
             var tarefa = UIBackgroundTaskIdentifier.invalid
             tarefa = UIApplication.shared.beginBackgroundTask { UIApplication.shared.endBackgroundTask(tarefa) }
