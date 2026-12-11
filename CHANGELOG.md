@@ -2,6 +2,10 @@
 
 Registro dos recursos do StudioLibre, do mais recente ao mais antigo. Cada recurso novo ganha um bloco "## AAAA-MM-DD - título" com itens iniciados por hífen, acima dos anteriores. As páginas do site são geradas deste arquivo.
 
+## 2026-12-11 - Jackbridge: teste de posição pelo trajeto
+
+- Mais ajustes do aspirador ganha um teste que pede o trajeto da limpeza atual, para avaliar uma leitura de posição mais rápida.
+
 ## 2026-12-11 - Jackbridge: progresso da limpeza e vigia em qualquer tela
 
 - A tela do aspirador mostra, durante a limpeza, o tempo, os metros quadrados limpos com a porcentagem estimada e a posição com o cômodo; o vigia do estado e do cômodo roda com o app aberto em qualquer tela.

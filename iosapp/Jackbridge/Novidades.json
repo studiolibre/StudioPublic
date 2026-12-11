@@ -851,5 +851,14 @@
       "O aviso por voz do cômodo agora funciona com o app aberto em qualquer tela, sem ficar preso à tela do aspirador."
     ],
     "tipo": "recurso"
+  },
+  {
+    "id": 90,
+    "data": "2026-12-11",
+    "titulo": "Teste de posição pelo trajeto",
+    "itens": [
+      "Em Mais ajustes do aspirador, um teste novo pede o trajeto da limpeza atual para verificar se a posição pode ser obtida mais depressa que pela leitura do mapa."
+    ],
+    "tipo": "correcao"
   }
 ]

@@ -105,6 +105,21 @@ extension Xiaomi {
         return achados.isEmpty ? nil : achados
     }
 
+    /// Teste: ação 10.12 (trajeto atual) pela rede local, com as três formas de entrada que o aspirador pode aceitar; mostra o início e o fim da resposta.
+    func testarTrajeto(_ a: AspiradorXiaomi) async -> [String] {
+        let mapa = inteiro(await lerPropriedades(a, [(10, 2)])["10.2"]) ?? 0
+        var linhas = ["Mapa atual \(mapa)."]
+        let tentativas: [(String, [[String: Any]])] = [("sem entradas", []), ("com o mapa na entrada 6", [["piid": 6, "value": mapa]]), ("com o mapa na entrada 2", [["piid": 2, "value": mapa]])]
+        for (nome, entradas) in tentativas {
+            do {
+                let r = try await executarAcaoMiot(a, siid: 10, aiid: 12, entradas: entradas, segundos: 8)
+                let t = HistoricoXiaomi.compacto(r["result"])
+                linhas.append("Ação 10.12 \(nome): respondeu com \(t.count) caracteres. Início: \(t.prefix(500)). Fim: \(t.suffix(300)).")
+            } catch { linhas.append("Ação 10.12 \(nome): \(error).") }
+        }
+        return linhas
+    }
+
     /// A lista vem como texto no formato [{id:10,name:'Sala'}]; aceita aspas simples, duplas ou nenhuma.
     static func interpretarComodos(_ resultado: Any) -> [ComodoXiaomi] {
         guard let d = try? JSONSerialization.data(withJSONObject: resultado, options: [.fragmentsAllowed]), var t = String(data: d, encoding: .utf8) else { return [] }
@@ -553,6 +568,8 @@ struct AspiradorXiaomiView: View {
     @State private var confirmandoApagar = false
     @State private var comodoParaRenomear = -1
     @State private var novoNome = ""
+    @State private var trajeto: [String] = []
+    @State private var testandoTrajeto = false
 
     var body: some View {
         List {
@@ -599,6 +616,17 @@ struct AspiradorXiaomiView: View {
                 else { Button("Mapear a casa") { confirmandoMapa = true }.botaoStudio(.secundario).disabled(c.limpando).listRowBackground(Color.clear) }
                 if true {
                     Button("Apagar os mapas do aspirador", role: .destructive) { confirmandoApagar = true }.botaoStudio(.secundario).listRowBackground(Color.clear)
+                }
+            }.grupoStudio()
+            Section("Posição pelo trajeto (teste)") {
+                Text("Pede ao aspirador, pela rede Wi-Fi, o trajeto da limpeza atual, para ver se ele informa a posição sem ler o mapa. Rode com o aspirador limpando e copie o resultado. Não altera nada no aspirador.").foregroundColor(Cor.suave)
+                Button(testandoTrajeto ? "Testando, aguarde" : "Testar o trajeto") {
+                    testandoTrajeto = true; trajeto = []
+                    Task { trajeto = await xiaomi.testarTrajeto(aspirador); testandoTrajeto = false; falar("Teste do trajeto terminado.") }
+                }.botaoStudio(.secundario).disabled(testandoTrajeto).listRowBackground(Color.clear)
+                ForEach(Array(trajeto.enumerated()), id: \.offset) { _, t in Text(t).font(.footnote).foregroundColor(Cor.texto) }
+                if !trajeto.isEmpty {
+                    Button("Copiar o resultado") { UIPasteboard.general.string = trajeto.joined(separator: "\n") }.botaoStudio(.secundario).listRowBackground(Color.clear)
                 }
             }.grupoStudio()
             if !c.comodos.isEmpty {
