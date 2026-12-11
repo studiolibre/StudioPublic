@@ -184,6 +184,10 @@ final class ControleDoAspirador: ObservableObject {
 
     init(_ a: AspiradorXiaomi, _ x: Xiaomi) { aspirador = a; xiaomi = x }
 
+    /// Leitura do mapa durante a limpeza: avisa por voz quando o aspirador muda de cômodo.
+    private lazy var mapaAoVivo = MapaDoAspirador(aspirador, xiaomi)
+    func acompanharComodo() async { await mapaAoVivo.ler(silencioso: true) }
+
     var estado: Int? { valores["2.1"] }
     var limpando: Bool { [5, 6, 7, 9].contains(estado ?? -1) }
     var textoDoEstado: String {
@@ -477,7 +481,7 @@ struct EscolherComodosView: View {
 
     var body: some View {
         List {
-            Section("Onde limpar") {
+            Section("Locais") {
                 Button { c.escolhidos = [] } label: {
                     HStack { Text("Casa toda").foregroundColor(Cor.texto); Spacer(); if c.escolhidos.isEmpty { Image(systemName: "checkmark").foregroundColor(Cor.acento) } }
                 }.accessibilityAddTraits(c.escolhidos.isEmpty ? .isSelected : [])

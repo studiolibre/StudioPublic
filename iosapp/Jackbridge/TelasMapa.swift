@@ -30,6 +30,7 @@ struct MapaDoAspiradorView: View {
     @AppStorage("jackbridge.mapa.inverterFrente") private var inverter = false
     @AppStorage("jackbridge.mapa.inverterLados") private var espelhar = false
     @AppStorage("jackbridge.mapa.trocarClasses") private var trocar = false
+    @AppStorage("jackbridge.mapa.avisarNaLimpeza") private var avisarNaLimpeza = true
     @State private var copiado = false
     @State private var renomeando: ComodoDoMapa?
     @State private var acompanhar = false
@@ -110,6 +111,8 @@ struct MapaDoAspiradorView: View {
                     Button("Atualizar a posição") { Task { await m.ler() } }.botaoStudio(.secundario).disabled(m.lendo || acompanhar).listRowBackground(Color.clear)
                     Toggle("Acompanhar a posição do aspirador", isOn: $acompanhar)
                     Text("Atualiza a cada poucos segundos e avisa quando o aspirador muda de cômodo. Para sozinho depois de 10 minutos ou ao sair desta tela.").font(.footnote).foregroundColor(Cor.suave)
+                    Toggle("Avisar o cômodo durante a limpeza", isOn: $avisarNaLimpeza)
+                    Text("Enquanto o aspirador limpa, a tela Aspiradores avisa por voz em que cômodo ele está, sem precisar abrir o mapa.").font(.footnote).foregroundColor(Cor.suave)
                 }.grupoStudio()
                 Section("Orientação e leitura") {
                     Text("A frente é a direção oposta à parede em que a base está encostada. Se as descrições vierem ao contrário do que você sente no local, ajuste aqui.").foregroundColor(Cor.suave)

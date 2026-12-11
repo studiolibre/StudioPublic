@@ -27,6 +27,7 @@ struct CartaoDoAspirador: View {
     @EnvironmentObject var xiaomi: Xiaomi
     @ObservedObject private var apelidos = Apelidos.shared
     @StateObject private var c: ControleDoAspirador
+    @AppStorage("jackbridge.mapa.avisarNaLimpeza") private var avisarNaLimpeza = true
     @State private var confirmandoMapa = false
     @State private var confirmandoApagar = false
 
@@ -94,6 +95,14 @@ struct CartaoDoAspirador: View {
             while !Task.isCancelled {
                 try? await Task.sleep(nanoseconds: 8_000_000_000)
                 await c.atualizar()
+            }
+        }
+        .task {
+            // Durante a limpeza, avisa por voz o cômodo em que o aspirador está, sem precisar abrir o mapa.
+            guard miot else { return }
+            while !Task.isCancelled {
+                if c.limpando, avisarNaLimpeza, XiaomiNuvem.temSessao { await c.acompanharComodo() }
+                try? await Task.sleep(nanoseconds: 5_000_000_000)
             }
         }
     }

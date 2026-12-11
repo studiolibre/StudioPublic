@@ -822,5 +822,15 @@
       "Ajuste novo para trocar piso e obstáculo, caso a leitura venha ao contrário."
     ],
     "tipo": "recurso"
+  },
+  {
+    "id": 87,
+    "data": "2026-12-11",
+    "titulo": "Cômodo avisado durante a limpeza",
+    "itens": [
+      "Enquanto o aspirador limpa, a tela Aspiradores avisa por voz em que cômodo ele está, sem precisar abrir o mapa. Há uma chave para desligar em Mapa e cômodos.",
+      "A tela Onde limpar deixa de repetir o título."
+    ],
+    "tipo": "recurso"
   }
 ]
