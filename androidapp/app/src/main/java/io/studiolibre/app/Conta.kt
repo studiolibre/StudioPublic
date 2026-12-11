@@ -42,6 +42,13 @@ fun PerguntarTela() {
     val foco = remember { androidx.compose.ui.focus.FocusRequester() }
     val teclado = androidx.compose.ui.platform.LocalSoftwareKeyboardController.current
     LaunchedEffect(Unit) { kotlinx.coroutines.delay(300); try { foco.requestFocus(); teclado?.show() } catch (_: Exception) { } }
+    // Pergunta ditada pelo Google Assistente: envia sozinha, sem passar pelo teclado.
+    LaunchedEffect(Destino.pergunta) {
+        val p = Destino.pergunta ?: return@LaunchedEffect
+        Destino.pergunta = null
+        try { PerguntarLocal.responder(c, p); locais = PerguntarLocal.historico(c); carga.erro = null; carga.aviso = "Resposta pronta, abaixo." }
+        catch (e: Exception) { carga.erro = e.message }
+    }
     Pagina {
         Titulo("Perguntar")
         Mensagens(carga)

@@ -40,8 +40,15 @@ class MainActivity : ComponentActivity() {
             "sugestoes" -> { Destino.sugestoes = true; Destino.aba = 2 }
             "documentos" -> Destino.aba = 3
             "ajustes" -> Destino.tela = "ajustes"
+            "perguntar" -> Destino.tela = "perguntar"
         }
+        i?.getStringExtra("pergunta")?.trim()?.takeIf { it.isNotEmpty() }?.let { Destino.pergunta = it; Destino.tela = "perguntar" }
         val d = i?.data ?: return
+        if (d.scheme == "studiolibre" && d.host == "perguntar") {
+            Destino.tela = "perguntar"
+            d.getQueryParameter("pergunta")?.trim()?.takeIf { it.isNotEmpty() }?.let { Destino.pergunta = it }
+            return
+        }
         if (d.scheme == "studiolibre" && d.host == "entrada") d.getQueryParameter("codigo")?.takeIf { it.isNotEmpty() }?.let { Entrada.codigo = it }
     }
 }

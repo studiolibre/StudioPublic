@@ -32,6 +32,7 @@ object Destino {
     var tela by mutableStateOf<String?>(null)
     var sugestoes by mutableStateOf(false)
     var sugestaoId by mutableStateOf<Int?>(null)
+    var pergunta by mutableStateOf<String?>(null)   // pergunta ditada pelo Google Assistente: o Perguntar a envia sozinho
 }
 
 /** Código de uso único que o navegador devolve ao app (studiolibre://entrada?codigo=...) depois da aprovação no autenticador. */

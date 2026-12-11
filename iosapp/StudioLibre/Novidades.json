@@ -358,5 +358,14 @@
       "Perguntas sobre um assunto usam primeiro os relatórios desse assunto."
     ],
     "tipo": "correcao"
+  },
+  {
+    "id": 37,
+    "data": "2026-12-11",
+    "titulo": "Perguntar por voz",
+    "itens": [
+      "Pergunte por voz: diga \"Ei Siri, pergunte ao Studio Health\" e a Siri lê a resposta, calculada no próprio aparelho."
+    ],
+    "tipo": "recurso"
   }
 ]
