@@ -743,5 +743,14 @@
       "A busca de aparelhos da casa agora tenta também encontrar aparelhos Tuya, Yeelight, pontes e outros que respondem pela rede local."
     ],
     "tipo": "recurso"
+  },
+  {
+    "id": 79,
+    "data": "2026-12-11",
+    "titulo": "Procura de aparelhos com acesso à rede local ampliado",
+    "itens": [
+      "A busca de aparelhos da casa passa a ter a permissão de rede multicast, para achar mais aparelhos na rede Wi-Fi."
+    ],
+    "tipo": "correcao"
   }
 ]

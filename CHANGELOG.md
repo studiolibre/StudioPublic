@@ -47,6 +47,9 @@ Registro dos recursos do StudioLibre, do mais recente ao mais antigo. Cada recur
 ## 2026-12-11 - Health: registros da pessoa no próprio aparelho
 - Remédios, humor, sintomas, alimentação, ciclo, metas, lembretes e perfil são gravados e calculados no aparelho (iPhone e Android), com o mesmo resultado do servidor, e entram na cópia de segurança.
 
+## 2026-12-11 - Jackbridge: acesso ampliado à rede local
+- A busca de aparelhos da casa passa a ter a permissão de rede multicast, para achar mais aparelhos na rede Wi-Fi.
+
 ## 2026-12-11 - Jackbridge: procura de aparelhos mais completa
 - A busca de aparelhos da casa também encontra aparelhos Tuya, Yeelight, pontes e outros que respondem pela rede local.
 
