@@ -10,6 +10,7 @@
     "CONTINUIDADE": "1",   // "0" desliga o failover e o Worker só repassa ao Mac
     "DORMIR_APOS_MS": "600000",
     "TOKENS_NUVEM": "1",   // "1": a nuvem cria e revoga os aparelhos do Controls (o Mac consulta); "0": o Mac volta a ser a fonte dos tokens
+    "TOKENS_SAUDE_NUVEM": "1",   // "1": a nuvem faz a entrada, a troca e a saída dos aparelhos do Health (o Mac consulta); "0": o Mac volta a ser a fonte
     "SAUDE_D1": "1",   // "1": a coleta do Health também é gravada no D1 studio-saude; "0" desliga
     "SAUDE_LEITURA": "0",   // "1": o app Health lê hoje, sono, coração etc. da nuvem (D1) primeiro; "0": só quando o Mac não responde
     "AVISOS_SAUDE": "0",   // resumo e alerta do Health pelo app: "fora" só com o Mac sem resposta, "1" sempre, "0" desligado (precisa dos segredos do APNs)

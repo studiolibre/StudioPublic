@@ -152,7 +152,7 @@ _h = "a" * 64
 _r = hc.publicar_tokens(_d, {"STUDIO_CONTINUIDADE_SENHA": "s"}, post=lambda u, b, s: _vistos.append((u, json.loads(b), s)),
                         buscar=lambda u, s: {"ok": True, "tokens": {_h: {"pessoa": "dono", "servico": "controls", "papel": "dono", "nome": "iPhone", "quem": "", "email": "e"}, "xx": {"servico": "controls"}, "b" * 64: {"servico": "health"}}, "revogados": []})
 _reg = json.loads((_d / "db" / "app_tokens.json").read_text())
-confere("o Mac aceita o hash da nuvem (só do Controls e com hash válido)", _h in _reg and _reg[_h]["nuvem"] is True and "xx" not in _reg and "b" * 64 not in _reg and _reg[_h]["servico"] == "controls", list(_reg))
+confere("o Mac aceita o hash da nuvem (do Controls e do Health, com hash válido)", _h in _reg and _reg[_h]["nuvem"] is True and "xx" not in _reg and _reg["b" * 64]["servico"] == "health" and _reg[_h]["servico"] == "controls", list(_reg))
 confere("o hash vindo da nuvem volta no envio sem ser revogado", _h in _vistos[-1][1]["tokens"] and _vistos[-1][1]["revogar"] == [])
 del _reg[_h]
 (_d / "db" / "app_tokens.json").write_text(json.dumps(_reg))

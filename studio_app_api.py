@@ -201,10 +201,10 @@ def sincronizar_da_nuvem(tokens: dict, revogados: list) -> dict:
             del d[h]
             removidos += 1
     for h, r in (tokens or {}).items():
-        if h in d or not isinstance(r, dict) or r.get("servico") != "controls" or not re.fullmatch(r"[0-9a-f]{64}", str(h)):
+        if h in d or not isinstance(r, dict) or r.get("servico") not in ("controls", "health") or not re.fullmatch(r"[0-9a-f]{64}", str(h)):
             continue
         d[h] = {"pessoa": str(r.get("pessoa") or "dono")[:40], "nome": str(r.get("nome") or "iPhone")[:40], "quem": str(r.get("quem") or "")[:80], "email": str(r.get("email") or "")[:120],
-                "criado": int(r.get("criado") or time.time()), "servico": "controls", "papel": str(r.get("papel") or "dono")[:20], "nuvem": True}
+                "criado": int(r.get("criado") or time.time()), "servico": r.get("servico"), "papel": str(r.get("papel") or "dono")[:20], "nuvem": True}
         novos += 1
     if novos or removidos:
         _gravar(d)

@@ -297,6 +297,36 @@ confere("avisos: sem token explica o que falta", (await W.avisosCloudflare({}, r
   r = await W.default.fetch(await comAccess("dono@x.tech"), { ...E, TOKENS_NUVEM: "0" }, ctx);
   const tx0 = await r.text(); confere("TOKENS_NUVEM=0 devolve a entrada ao Mac", tx0 === "do mac", r.status + " " + tx0.slice(0, 80));
 }
+// Entrada, troca e saída de aparelhos do Health pela nuvem (TOKENS_SAUDE_NUVEM=1): dono e convidado com o Health liberado.
+{
+  const mem = new Map();
+  const st = { async list({ prefix }) { return new Map([...mem].filter(([k]) => k.startsWith(prefix))); }, async put(k, v) { if (typeof k === "object") for (const [a, b] of Object.entries(k)) mem.set(a, b); else mem.set(k, v); },
+    async get(k) { return mem.get(k); }, async delete(k) { mem.delete(k); } };
+  const co = new W.Continuidade({ storage: st, waitUntil() {}, container: {} }, {});
+  const E = { CONTINUIDADE: "1", ROTAS: JSON.stringify({ "health.x.tech": "saude" }), TOKENS_SAUDE_NUVEM: "1",
+    STUDIO_CFACCESS_AUD: "aud1", STUDIO_CFACCESS_EQUIPE: "equipe", STUDIO_CFACCESS_EMAILS: "dono@x.tech", STUDIO_CFACCESS_CONVIDADOS: "ana@x.tech=saude+jogos;beto@x.tech=jogos", CONTAINER: { idFromName: (n) => n, get: () => co }, BUSCAR: buscaCerts };
+  const comAccess = async (email) => new Request("https://health.x.tech/app/entrar", { headers: { "Cf-Access-Jwt-Assertion": await jwt({ aud: ["aud1"], exp: futuro, email, name: "Ana Souza" }) } });
+  const trocar = (c) => W.default.fetch(new Request("https://health.x.tech/api/app/v1/trocar", { method: "POST", body: JSON.stringify({ codigo: c, aparelho: "iPhone" }) }), E, ctx);
+  macLanca = false;
+  let r = await W.default.fetch(await comAccess("beto@x.tech"), E, ctx);
+  confere("convidado sem o Health liberado é recusado", r.status === 403);
+  r = await W.default.fetch(await comAccess("ana@x.tech"), E, ctx);
+  let codigo = (r.headers.get("Location") || "").split("codigo=")[1];
+  confere("convidado com o Health recebe o código", r.status === 302 && codigo && codigo.length > 20);
+  let j = await (await trocar(codigo)).json();
+  const hash = [...(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(j.token)).then((b) => new Uint8Array(b)))].map((x) => x.toString(16).padStart(2, "0")).join("");
+  const reg = (await co.tokenSaude(hash));
+  confere("o token do convidado é do Health, com pessoa própria e nome da conta", reg && reg.servico === "health" && /^p[0-9a-f]{12}$/.test(reg.pessoa) && reg.papel === "convidado" && reg.email === "ana@x.tech" && reg.quem === "Ana Souza");
+  confere("o token do Health não abre o Controls", !(await co.tokenControls(hash)));
+  r = await W.default.fetch(await comAccess("dono@x.tech"), E, ctx);
+  j = await (await trocar((r.headers.get("Location") || "").split("codigo=")[1])).json();
+  const h2 = [...(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(j.token)).then((b) => new Uint8Array(b)))].map((x) => x.toString(16).padStart(2, "0")).join("");
+  confere("o dono entra como dono", (await co.tokenSaude(h2)).pessoa === "dono");
+  r = await W.default.fetch(new Request("https://health.x.tech/api/app/v1/sair", { method: "POST", headers: { Authorization: "Bearer " + j.token } }), E, ctx);
+  confere("sair revoga o token do Health", r.status === 200 && !(await co.tokenSaude(h2)));
+  r = await W.default.fetch(await comAccess("dono@x.tech"), { ...E, TOKENS_SAUDE_NUVEM: "0" }, ctx);
+  confere("TOKENS_SAUDE_NUVEM=0 devolve a entrada ao Mac", (await r.text()) === "do mac");
+}
 // Fase 3a: a coleta do Health é gravada no D1 pela nuvem (token de Health conhecido), em paralelo ao Mac.
 {
   const mem = new Map();
