@@ -6,6 +6,7 @@ Registro dos recursos do StudioLibre, do mais recente ao mais antigo. Cada recur
 
 - As sugestões de acompanhamento avisam quando remédios de receitas válidas formam uma combinação que merece atenção, ou quando o mesmo princípio ativo aparece em receitas de médicos diferentes, e orientam perguntar aos médicos que prescreveram ou a um farmacêutico, sem indicar parar ou trocar remédio.
 - O Perguntar dos apps passa a usar um modelo maior e responde pela nuvem às perguntas sobre interação entre remédios.
+
 ## 2026-12-11 - Jackbridge: menos telas no aspirador e no mapa
 
 - Onde limpar abre na própria linha com vários cômodos marcáveis; tabela do mapa, objetos e áreas fora dos cômodos abrem dentro de Mapa e cômodos; Informações técnicas passa para Mais ajustes.
