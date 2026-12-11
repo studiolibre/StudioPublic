@@ -2,6 +2,10 @@
 
 Registro dos recursos do StudioLibre, do mais recente ao mais antigo. Cada recurso novo ganha um bloco "## AAAA-MM-DD - título" com itens iniciados por hífen, acima dos anteriores. As páginas do site são geradas deste arquivo.
 
+## 2026-12-11 - Health: respostas do Perguntar com explicação de conceitos
+
+- Instruções do modelo (aparelho e nuvem) passam a distinguir pergunta sobre os dados (só o contexto) de pergunta de explicação (conhecimento geral, sem números fora do contexto); o contexto traz primeiro os relatórios do assunto da pergunta.
+
 ## 2026-12-11 - Health: originais dos documentos importados trazidos ao aparelho
 
 - Depois da importação única, o app baixa uma vez o arquivo original de cada documento importado e o guarda no aparelho (iPhone e Android); sem original no servidor o documento é pulado, e falha de rede tenta de novo na abertura seguinte.

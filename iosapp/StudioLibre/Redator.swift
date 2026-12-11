@@ -44,7 +44,7 @@ enum Redator {
         return nil
     }
 
-    private static let instrucoesPergunta = "Você responde perguntas sobre os dados de saúde de uma pessoa, em português do Brasil, de forma direta e curta. Use somente o CONTEXTO: nunca invente números, datas ou fatos que não estejam nele. Se o contexto não tiver a resposta, diga que não encontrou nos dados. Não faça diagnóstico, não indique dose nem mude medicamento: oriente conversar com o médico."
+    private static let instrucoesPergunta = "Você responde perguntas de uma pessoa sobre a própria saúde, em português do Brasil, de forma clara e curta, em linguagem simples. Para perguntas sobre os dados dela, use somente o CONTEXTO: nunca invente números, datas ou fatos que não estejam nele; se o contexto não tiver a resposta, diga que não encontrou nos dados. Para perguntas que pedem a explicação de um conceito ou de uma medida de saúde (por exemplo, o que é a variabilidade da frequência cardíaca e por que ela importa), explique com conhecimento geral confiável, sem citar números, faixas ou valores que não estejam no CONTEXTO, e depois, se o CONTEXTO trouxer o valor dela, diga como ele aparece nos dados. Não faça diagnóstico, não indique dose nem mude medicamento: quando for o caso, oriente conversar com o médico."
 
     /// Responde uma pergunta com o modelo do aparelho (nada sai dele). Nil se o recurso não estiver ligado ou disponível, ou se a resposta trouxer número sem base.
     static func responder(_ pergunta: String, contexto: String, conversa: String = "") async -> String? {

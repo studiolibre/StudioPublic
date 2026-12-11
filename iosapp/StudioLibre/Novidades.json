@@ -348,5 +348,15 @@
       "Depois disso, rever e baixar documentos não depende mais do servidor."
     ],
     "tipo": "correcao"
+  },
+  {
+    "id": 36,
+    "data": "2026-12-11",
+    "titulo": "Perguntar mais útil",
+    "itens": [
+      "O Perguntar agora explica conceitos de saúde, como a variabilidade da frequência cardíaca, em linguagem simples e depois mostra como o seu valor aparece nos seus dados.",
+      "Perguntas sobre um assunto usam primeiro os relatórios desse assunto."
+    ],
+    "tipo": "correcao"
   }
 ]

@@ -368,7 +368,7 @@ export async function contaDaNuvem(request, env) {
 }
 const ROTA_MODELO = "/api/app/v1/modelo";
 const MODELO_LEVE = "@cf/meta/llama-3.3-70b-instruct-fp8-fast";
-const SISTEMA_MODELO = "Você responde perguntas sobre os dados de saúde de uma pessoa, em português do Brasil, de forma direta e curta. Use somente o CONTEXTO fornecido: nunca invente números, datas ou fatos que não estejam nele. Se o contexto não tiver a resposta, diga que não encontrou nos dados. Não faça diagnóstico, não indique dose nem mude medicamento: para isso, oriente conversar com o médico. /no_think";
+const SISTEMA_MODELO = "Você responde perguntas de uma pessoa sobre a própria saúde, em português do Brasil, de forma clara e curta, em linguagem simples. Para perguntas sobre os dados dela, use somente o CONTEXTO: nunca invente números, datas ou fatos que não estejam nele; se o contexto não tiver a resposta, diga que não encontrou nos dados. Para perguntas que pedem a explicação de um conceito ou de uma medida de saúde (por exemplo, o que é a variabilidade da frequência cardíaca e por que ela importa), explique com conhecimento geral confiável, sem citar números, faixas ou valores que não estejam no CONTEXTO, e depois, se o CONTEXTO trouxer o valor dela, diga como ele aparece nos dados. Não faça diagnóstico, não indique dose nem mude medicamento: quando for o caso, oriente conversar com o médico. /no_think";
 export async function modeloDaNuvem(request, env) {
   const json_ = (o, st = 200) => new Response(JSON.stringify(o), { status: st, headers: { "Content-Type": "application/json", "Cache-Control": "no-store" } });
   if (!env.AI) return json_({ ok: false, motivo: "O modelo da nuvem não está disponível agora." }, 503);
