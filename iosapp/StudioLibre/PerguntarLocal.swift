@@ -19,12 +19,13 @@ enum PerguntarLocal {
 
     /// Responde pela nuvem com os dados do aparelho e guarda no histórico local.
     static func responder(_ pergunta: String) async throws -> PerguntaResposta {
-        var ctx = await contexto()
-        if ctx.isEmpty { throw ErroPainel.recusado("Ainda não há dados de saúde neste aparelho para responder. Abra o app para coletar e tente de novo.") }
-        let anteriores = Array(historico().prefix(2).reversed())   // dá sentido a perguntas de continuação
-        if !ctx.isEmpty && !anteriores.isEmpty { ctx += "\n\n## Conversa recente\n" + anteriores.map { "Pergunta: \($0.pergunta)\nResposta: \($0.texto)" }.joined(separator: "\n") }
+        let dados = await contexto()
+        if dados.isEmpty { throw ErroPainel.recusado("Ainda não há dados de saúde neste aparelho para responder. Abra o app para coletar e tente de novo.") }
+        let anteriores = Array(historico().prefix(4).reversed())   // dá sentido a perguntas de continuação
+        let conversa = anteriores.isEmpty ? "" : "\n\n## Conversa recente\n" + anteriores.map { "Pergunta: \($0.pergunta)\nResposta: \(String($0.texto.prefix(500)))" }.joined(separator: "\n")
+        let ctx = String(dados.prefix(22000)) + conversa
         // Primeiro o modelo do aparelho (nada sai dele); se não houver ou não responder, o modelo leve da nuvem.
-        var texto = await Redator.responder(pergunta, contexto: ctx) ?? ""
+        var texto = await Redator.responder(pergunta, contexto: dados, conversa: String(conversa.suffix(1200))) ?? ""
         var onde = "pelo modelo do aparelho"
         if texto.isEmpty {
             let dados = try await Painel.chamar("modelo", corpo: ["pergunta": pergunta, "contexto": ctx])

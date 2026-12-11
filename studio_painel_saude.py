@@ -860,7 +860,7 @@ SISTEMA_SAUDE = ("Você responde em português do Brasil, em texto corrido ou li
 
 def _responder_e_guardar(dono: str, ctx: str, pergunta: str, pessoa: str) -> None:
     """Responde e guarda no histórico em memória (a tela da web) e no banco da pessoa (app e web, sobrevive a reinícios)."""
-    anteriores = list(reversed(perguntar.respostas(dono)[:2]))   # mais antiga primeiro: dá sentido a perguntas de continuação ("delas", "isso")
+    anteriores = list(reversed(perguntar.respostas(dono)[:5]))   # mais antiga primeiro: dá sentido a perguntas de continuação ("delas", "isso")
     if anteriores:
         ctx = ctx + "\n\n## Conversa recente (para entender perguntas de continuação; os dados valem só se estiverem nas demais seções)\n" + "\n".join(f"Pergunta: {x['pergunta']}\nResposta: {x['texto']}" for x in anteriores)
     r = perguntar.responder(ctx, pergunta, SISTEMA_SAUDE)
@@ -885,7 +885,7 @@ def contexto_saude() -> str:
     for nome, f, teto in (("Hoje", saude.relatorio_hoje, 1500), ("Como você está agora", saude.relatorio_estado_atual, 2000), ("Tendências de 90 dias", lambda: saude.relatorio_tendencias(90), 2000),
                           ("Sono de 30 dias", lambda: saude.relatorio_sono(30), 1800), ("Atividade de 30 dias", lambda: saude.relatorio_atividade(30), 1500),
                           ("Recuperação", lambda: saude.relatorio_recuperacao(30), 1500), ("Perfil de saúde", clinico.relatorio_perfil, 1200),
-                          ("Sinais fora do normal", lambda: __import__("studio_anomalias").relatorio(), 1500), ("Exames", exames.relatorio_exames, 5000),
+                          ("Sinais fora do normal", lambda: __import__("studio_anomalias").relatorio(), 4000), ("Exames", exames.relatorio_exames, 5000),
                           ("Consultas", exames.relatorio_consultas, 1200), ("Receitas", exames.relatorio_receitas, 1200)):
         try:
             partes.append(f"## {nome}\n{f()[:teto]}")

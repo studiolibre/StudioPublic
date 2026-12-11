@@ -41,7 +41,6 @@ fun PerguntarTela() {
     var locais by remember { mutableStateOf(PerguntarLocal.historico(c)) }
     val foco = remember { androidx.compose.ui.focus.FocusRequester() }
     val teclado = androidx.compose.ui.platform.LocalSoftwareKeyboardController.current
-    LaunchedEffect(Unit) { carga.carregar { Painel.historicoPerguntas(c) } }
     LaunchedEffect(Unit) { kotlinx.coroutines.delay(300); try { foco.requestFocus(); teclado?.show() } catch (_: Exception) { } }
     Pagina {
         Titulo("Perguntar")
@@ -51,22 +50,13 @@ fun PerguntarTela() {
             Botao("Enviar pergunta", ativo = texto.isNotBlank()) {
                 escopo.launch {
                     val pergunta = texto.trim()
-                    try { Painel.perguntar(c, pergunta); texto = ""; carga.aviso = "Pergunta enviada. A resposta aparece abaixo."; carga.dados = Painel.historicoPerguntas(c) }
-                    catch (e: Exception) {
-                        // Servidor fora do ar (ou sem resposta): o aparelho monta o contexto e a nuvem só redige. Aparelho não reconhecido (401) não cai aqui.
-                        if (e is ErroPainel && e.codigo == 401) { carga.erro = e.message; return@launch }
-                        try { PerguntarLocal.responder(c, pergunta); texto = ""; locais = PerguntarLocal.historico(c); carga.erro = null; carga.aviso = "Resposta pronta, abaixo." }
-                        catch (e2: Exception) { carga.erro = e2.message ?: e.message }
-                    }
+                    // Ordem: modelo do aparelho e, se faltar, o modelo leve da nuvem com os dados do aparelho. O Mac não participa.
+                    try { PerguntarLocal.responder(c, pergunta); texto = ""; locais = PerguntarLocal.historico(c); carga.erro = null; carga.aviso = "Resposta pronta, abaixo." }
+                    catch (e: Exception) { carga.erro = e.message }
                 }
             }
         }
         locais.forEach { r -> Grupo(r.optString("pergunta")) { Text("Resposta: ${r.optString("texto")}"); Text(r.optString("avisos")); Text(r.optString("quando"), color = MaterialTheme.colorScheme.onSurfaceVariant) } }
-        carga.dados?.optJSONArray("pensando")?.objetos()?.forEach { Text("Pensando: ${it.optString("pergunta")}") }
-        carga.dados?.optString("erro")?.takeIf { it.isNotEmpty() }?.let { Text(it, color = MaterialTheme.colorScheme.error) }
-        carga.dados?.optJSONArray("respostas")?.objetos()?.forEach { r ->
-            Grupo(r.optString("pergunta")) { Text("Resposta: ${r.optString("texto")}"); r.optString("avisos").takeIf { it.isNotEmpty() }?.let { Text(it) } }
-        }
     }
 }
 

@@ -56,7 +56,7 @@ struct PerguntarView: View {
             ScrollViewReader { leitor in
                 List {
                     if let erro = erro { Section { Text(erro).foregroundColor(Cor.erro) }.grupoStudio() }
-                    if carregou && historico.isEmpty && pensando.isEmpty && erro == nil {
+                    if carregou && locais.isEmpty && erro == nil {
                         Section { Text("Nenhuma pergunta ainda. Pergunte sobre o seu sono, a sua atividade, os seus exames ou as suas consultas; a resposta usa só os dados do seu Studio Health.") }.grupoStudio()
                     }
                     // Mais antigas em cima, mais recentes embaixo, junto do campo.
@@ -82,14 +82,14 @@ struct PerguntarView: View {
                 }
                 .temaStudio()
                 .environment(\.defaultMinListRowHeight, 1)
-                .onChange(of: historico.count) { _ in withAnimation { leitor.scrollTo("fim") } }
+                .onChange(of: locais.count) { _ in withAnimation { leitor.scrollTo("fim") } }
                 .onChange(of: pensando.count) { _ in withAnimation { leitor.scrollTo("fim") } }
             }
             .safeAreaInset(edge: .bottom) { campo }
             .navigationTitle("Perguntar")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Fechar") { dismiss() } } }
-            .task { await acompanhar() }
+            .task { carregou = true }
             .onAppear { DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { campoEmFoco = true } }
         }
     }
@@ -111,48 +111,21 @@ struct PerguntarView: View {
         .background(Cor.fundo)
     }
 
-    /// Lê o histórico ao abrir e, enquanto houver pergunta sendo respondida, de 3 em 3 segundos. Anuncia a resposta nova.
-    private func acompanhar() async {
-        var vistas = -1
-        while !Task.isCancelled {
-            do {
-                let r = try await Painel.historicoPerguntas()
-                if vistas >= 0 && r.respostas.count > vistas, let nova = r.respostas.first { anunciar("Resposta: \(nova.texto)") }
-                vistas = r.respostas.count
-                historico = r.respostas
-                pensando = r.pensando
-                if !r.erro.isEmpty { erro = r.erro } else if erro != nil && enviando == false { erro = nil }
-            } catch {
-                erro = (error as? LocalizedError)?.errorDescription ?? error.localizedDescription
-            }
-            carregou = true
-            try? await Task.sleep(nanoseconds: pensando.isEmpty ? 6_000_000_000 : 3_000_000_000)
-        }
-    }
-
     private func enviar() async {
         let q = texto.trimmingCharacters(in: .whitespacesAndNewlines)
         guard q.count >= 3, !enviando else { return }
         enviando = true
         anunciar("Enviando a pergunta.")
         defer { enviando = false }
+        // Ordem: modelo do aparelho e, se faltar, o modelo leve da nuvem com os dados do aparelho. O Mac não participa.
         do {
-            try await Painel.perguntar(q)
-            texto = ""
-            erro = nil
-            pensando = [PerguntaPendente(pergunta: q)]
+            let r = try await PerguntarLocal.responder(q)
+            texto = ""; erro = nil; locais = PerguntarLocal.historico()
+            anunciar("Resposta: \(r.texto)")
         } catch {
-            // Servidor fora do ar: o aparelho monta o contexto e a nuvem só redige. Aparelho não reconhecido (token recusado) não cai aqui.
-            if case ErroPainel.tokenRecusado = error { erro = (error as? LocalizedError)?.errorDescription; anunciar(erro ?? ""); return }
-            do {
-                let r = try await PerguntarLocal.responder(q)
-                texto = ""; erro = nil; locais = PerguntarLocal.historico()
-                anunciar("Resposta: \(r.texto)")
-            } catch {
-                let m = (error as? LocalizedError)?.errorDescription ?? error.localizedDescription
-                erro = m
-                anunciar(m)
-            }
+            let m = (error as? LocalizedError)?.errorDescription ?? error.localizedDescription
+            erro = m
+            anunciar(m)
         }
     }
 }

@@ -44,12 +44,12 @@ object Redator {
     private const val INSTRUCOES_PERGUNTA = "Você responde perguntas sobre os dados de saúde de uma pessoa, em português do Brasil, de forma direta e curta. Use somente o CONTEXTO: nunca invente números, datas ou fatos que não estejam nele. Se o contexto não tiver a resposta, diga que não encontrou nos dados. Não faça diagnóstico, não indique dose nem mude medicamento: oriente conversar com o médico."
 
     /** Responde uma pergunta com o Gemini Nano (nada sai do aparelho). Nulo se não estiver ligado ou disponível, ou se a resposta trouxer número sem base. */
-    suspend fun responder(c: Context, pergunta: String, contexto: String): String? {
+    suspend fun responder(c: Context, pergunta: String, contexto: String, conversa: String = ""): String? {
         if (!ligado(c)) return null
         val m = modeloOuNulo() ?: return null
         return try {
             if (m.checkStatus() != FeatureStatus.AVAILABLE) return null
-            val base = contexto.take(6000)   // a janela do modelo do aparelho é pequena
+            val base = contexto.take(5000) + conversa   // a janela do modelo do aparelho é pequena; a conversa recente vai inteira, no fim
             val r = m.generateContent(generateContentRequest(SystemInstruction(INSTRUCOES_PERGUNTA), TextPart("CONTEXTO:\n$base\n\nPERGUNTA: $pergunta")) { temperature = 0.2f })
             val texto = r.candidates.firstOrNull()?.text?.trim().orEmpty()
             if (texto.isEmpty() || !numerosConferem(texto, "$base $pergunta")) null else texto

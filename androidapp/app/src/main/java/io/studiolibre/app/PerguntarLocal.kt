@@ -25,12 +25,13 @@ object PerguntarLocal {
 
     /** Responde pela nuvem com os dados do aparelho e guarda no histórico local. Levanta ErroPainel com texto próprio se não der. */
     suspend fun responder(c: Context, pergunta: String): JSONObject {
-        val base = contexto(c)
-        val anteriores = historico(c).take(2).reversed()   // dá sentido a perguntas de continuação
-        val ctx = if (base.isBlank() || anteriores.isEmpty()) base else base + "\n\n## Conversa recente\n" + anteriores.joinToString("\n") { "Pergunta: ${it.optString("pergunta")}\nResposta: ${it.optString("texto")}" }
-        if (ctx.isEmpty()) throw ErroPainel(0, "Ainda não há dados de saúde neste aparelho para responder. Use Coletar agora e tente de novo.")
+        val dados = contexto(c)
+        if (dados.isBlank()) throw ErroPainel(0, "Ainda não há dados de saúde neste aparelho para responder. Use Coletar agora e tente de novo.")
+        val anteriores = historico(c).take(4).reversed()   // dá sentido a perguntas de continuação
+        val conversa = if (anteriores.isEmpty()) "" else "\n\n## Conversa recente\n" + anteriores.joinToString("\n") { "Pergunta: ${it.optString("pergunta")}\nResposta: ${it.optString("texto").take(500)}" }
+        val ctx = dados.take(22000) + conversa
         // Primeiro o modelo do aparelho (nada sai dele); se não houver ou não responder, o modelo leve da nuvem.
-        var texto = Redator.responder(c, pergunta, ctx).orEmpty()
+        var texto = Redator.responder(c, pergunta, dados, conversa.takeLast(1200)).orEmpty()
         var onde = "pelo modelo do aparelho"
         if (texto.isEmpty()) { texto = Painel.modelo(c, pergunta, ctx).optString("texto"); onde = "pela nuvem" }
         if (texto.isEmpty()) throw ErroPainel(502, "O modelo não devolveu resposta. Tente de novo.")

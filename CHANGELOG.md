@@ -26,6 +26,9 @@ Registro dos recursos do StudioLibre, do mais recente ao mais antigo. Cada recur
 - Informações técnicas ganha a leitura do mapa guardado no aspirador e perde os botões de teste de comandos.
 - O reforço de sucção em tapetes é exibido como informação quando o aspirador não guarda a mudança.
 
+## 2026-12-11 - Studio Health: Perguntar sem depender do Mac
+- iPhone e Android: a pergunta vai ao modelo do aparelho e, se faltar, à nuvem, sem passar pelo servidor do Mac; a conversa recente tem até 4 respostas. Servidor: seção de sinais fora do normal com mais espaço no contexto.
+
 ## 2026-12-10 - Studio Health: Perguntar mais direto
 - iPhone e Android: o campo abre em foco com o teclado, sem rótulo repetido; perguntas de continuação usam as respostas anteriores (também no servidor).
 

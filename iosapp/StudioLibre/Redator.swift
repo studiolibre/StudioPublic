@@ -47,11 +47,11 @@ enum Redator {
     private static let instrucoesPergunta = "Você responde perguntas sobre os dados de saúde de uma pessoa, em português do Brasil, de forma direta e curta. Use somente o CONTEXTO: nunca invente números, datas ou fatos que não estejam nele. Se o contexto não tiver a resposta, diga que não encontrou nos dados. Não faça diagnóstico, não indique dose nem mude medicamento: oriente conversar com o médico."
 
     /// Responde uma pergunta com o modelo do aparelho (nada sai dele). Nil se o recurso não estiver ligado ou disponível, ou se a resposta trouxer número sem base.
-    static func responder(_ pergunta: String, contexto: String) async -> String? {
+    static func responder(_ pergunta: String, contexto: String, conversa: String = "") async -> String? {
         guard ligado else { return nil }
         #if canImport(FoundationModels)
         if #available(iOS 26.0, *) {
-            let base = String(contexto.prefix(6000))   // a janela do modelo do aparelho é pequena
+            let base = String(contexto.prefix(5000)) + conversa   // a janela do modelo do aparelho é pequena; a conversa recente vai inteira, no fim
             do {
                 let sessao = LanguageModelSession(instructions: instrucoesPergunta)
                 let r = try await sessao.respond(to: "CONTEXTO:\n\(base)\n\nPERGUNTA: \(pergunta)")

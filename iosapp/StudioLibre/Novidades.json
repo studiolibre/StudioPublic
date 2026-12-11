@@ -246,5 +246,16 @@
     ],
     "tipo": "correcao",
     "data": "2026-12-10"
+  },
+  {
+    "id": 26,
+    "titulo": "Perguntar sem depender do Mac",
+    "itens": [
+      "O Perguntar não usa mais o Mac: responde com a IA do aparelho e, se faltar, com a nuvem, usando os dados do próprio aparelho.",
+      "Documentos e exames ainda não entram nas respostas; passam a entrar quando forem guardados no aparelho.",
+      "A conversa recente (até 4 respostas) ajuda nas perguntas de continuação."
+    ],
+    "tipo": "correcao",
+    "data": "2026-12-11"
   }
 ]
