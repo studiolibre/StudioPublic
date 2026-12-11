@@ -21,6 +21,8 @@ const AI = { run: async (modelo, corpo, opc) => { chamadas.push({ modelo, corpo,
 const env = (extra = {}) => ({ CONTAINER: cont, AI, ...extra });
 const pedido = (corpo, token = TOKEN) => new Request("https://health.x.tech/api/app/v1/modelo", { method: "POST", headers: { Authorization: "Bearer " + token }, body: typeof corpo === "string" ? corpo : JSON.stringify(corpo) });
 
+confere("modelo padrão é o gpt-oss-120b", (await (async () => { chamadas.length = 0; await W.modeloDaNuvem(pedido({ pergunta: "x", contexto: "y" }), env()); return chamadas[0].modelo; })()) === "@cf/openai/gpt-oss-120b");
+confere("lê a resposta nos três formatos (response, choices e output sem o raciocínio)", W.textoDoModelo({ response: " a " }) === "a" && W.textoDoModelo({ choices: [{ message: { content: "b" } }] }) === "b" && W.textoDoModelo({ output: [{ type: "reasoning", content: [{ type: "reasoning_text", text: "pensando" }] }, { type: "message", content: [{ type: "output_text", text: "c" }] }] }) === "c" && W.textoDoModelo({}) === "");
 let r = await W.modeloDaNuvem(pedido({ pergunta: "Como dormi?", contexto: "Sono: 7h" }), env());
 let j = await r.json();
 confere("responde com o texto do modelo", r.status === 200 && j.ok && j.texto === "Você dormiu 7h." && j.fonte === "nuvem", JSON.stringify(j));

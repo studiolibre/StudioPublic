@@ -5249,6 +5249,54 @@ async function laudosSemConsulta(db, p, hoje) {
   }
   return saida;
 }
+// ------------------------------------------------------------------------------------------------ interações entre remédios
+// Espelho de studio_conclusoes.interacoes (tabela curada de interações graves; só receitas válidas; nunca manda parar nem trocar remédio).
+const GRUPOS_INTERACAO = {"aine": ["ibuprofeno", "naproxeno", "diclofenaco", "cetoprofeno", "nimesulida", "meloxicam", "piroxicam", "etoricoxibe", "celecoxibe", "cetorolaco", "advil", "alivium", "voltaren", "cataflam", "flanax", "mobic", "arcoxia"], "anticoagulante": ["varfarina", "marevan", "rivaroxabana", "xarelto", "apixabana", "eliquis", "dabigatrana", "pradaxa", "edoxabana"], "antiagregante": ["clopidogrel", "plavix", "acido acetilsalicilico", "aas", "aspirina", "prasugrel", "ticagrelor"], "ieca": ["enalapril", "captopril", "lisinopril", "ramipril", "perindopril"], "bra": ["losartana", "valsartana", "candesartana", "olmesartana", "telmisartana", "irbesartana"], "poupador_potassio": ["espironolactona", "amilorida", "cloreto de potassio"], "diuretico": ["hidroclorotiazida", "clortalidona", "furosemida", "indapamida"], "serotoninergico": ["fluoxetina", "sertralina", "paroxetina", "citalopram", "escitalopram", "venlafaxina", "desvenlafaxina", "duloxetina", "trazodona", "tramadol", "linezolida", "sumatriptano", "rizatriptana"], "imao": ["selegilina", "moclobemida", "tranilcipromina", "rasagilina"], "sedativo": ["clonazepam", "alprazolam", "diazepam", "lorazepam", "bromazepam", "midazolam", "zolpidem", "rivotril", "lexotan"], "opioide": ["tramadol", "codeina", "morfina", "oxicodona", "metadona", "fentanil", "tapentadol"], "nitrato": ["isossorbida", "nitroglicerina", "propatilnitrato"], "pde5": ["sildenafila", "tadalafila", "vardenafila", "viagra", "cialis"], "estatina_cyp": ["sinvastatina", "lovastatina"], "inibidor_cyp": ["claritromicina", "eritromicina", "itraconazol", "cetoconazol"], "metotrexato": ["metotrexato", "metotrexate"], "sulfa_trimetoprima": ["sulfametoxazol", "trimetoprima", "bactrim"], "antibiotico_varfarina": ["metronidazol", "ciprofloxacino", "fluconazol", "claritromicina", "sulfametoxazol"], "litio": ["litio", "carbolitium"], "amiodarona": ["amiodarona", "ancoron"], "digoxina": ["digoxina", "digitalis"], "varfarina": ["varfarina", "marevan"]};
+const INTERACOES = [["anticoag-aine", "anticoagulante", "aine", "Anti-inflamatórios aumentam o risco de sangramento quando usados com anticoagulantes."], ["anticoag-antiagreg", "anticoagulante", "antiagregante", "Os dois diminuem a coagulação do sangue e somam o risco de sangramento. Às vezes a combinação é proposital e acompanhada, mas quem prescreveu cada um precisa saber."], ["antiagreg-aine", "antiagregante", "aine", "Anti-inflamatórios aumentam o risco de sangramento no estômago e podem atrapalhar o efeito protetor do antiagregante."], ["aine-ieca", "aine", "ieca", "Anti-inflamatórios podem diminuir o efeito do remédio para pressão e sobrecarregar os rins."], ["aine-bra", "aine", "bra", "Anti-inflamatórios podem diminuir o efeito do remédio para pressão e sobrecarregar os rins."], ["aine-diuretico", "aine", "diuretico", "Anti-inflamatórios podem diminuir o efeito do diurético e sobrecarregar os rins."], ["aine-aine", "aine", "aine", "Dois anti-inflamatórios juntos aumentam o risco de problemas no estômago e nos rins, sem aumentar o benefício."], ["ieca-bra", "ieca", "bra", "Usar os dois tipos de remédio para pressão juntos pode causar queda de pressão e problemas nos rins."], ["pressao-potassio", "ieca", "poupador_potassio", "A combinação pode elevar o potássio no sangue, o que afeta o ritmo do coração."], ["bra-potassio", "bra", "poupador_potassio", "A combinação pode elevar o potássio no sangue, o que afeta o ritmo do coração."], ["serotonina", "serotoninergico", "serotoninergico", "Juntos, esses remédios podem acumular serotonina no organismo e causar agitação, tremores, febre e alterações no coração."], ["serotonina-imao", "serotoninergico", "imao", "Esta combinação pode acumular serotonina no organismo de forma perigosa."], ["sedativo-opioide", "sedativo", "opioide", "Juntos, aumentam a sonolência e podem prejudicar a respiração."], ["sedativo-sedativo", "sedativo", "sedativo", "Dois remédios que dão sono, juntos, aumentam a sonolência, o risco de queda e de confusão."], ["nitrato-pde5", "nitrato", "pde5", "A combinação pode causar uma queda grave da pressão."], ["estatina-cyp", "estatina_cyp", "inibidor_cyp", "O antibiótico ou antifúngico aumenta a quantidade da estatina no sangue e o risco de dano nos músculos."], ["metotrexato-aine", "metotrexato", "aine", "Anti-inflamatórios podem aumentar a toxicidade do metotrexato."], ["metotrexato-sulfa", "metotrexato", "sulfa_trimetoprima", "A combinação pode aumentar a toxicidade do metotrexato no sangue."], ["varfarina-antibiotico", "varfarina", "antibiotico_varfarina", "Esse remédio pode aumentar o efeito da varfarina e o risco de sangramento."], ["litio-aine", "litio", "aine", "Anti-inflamatórios podem elevar o lítio no sangue além do seguro."], ["litio-ieca", "litio", "ieca", "Esse remédio de pressão pode elevar o lítio no sangue além do seguro."], ["litio-bra", "litio", "bra", "Esse remédio de pressão pode elevar o lítio no sangue além do seguro."], ["litio-diuretico", "litio", "diuretico", "Diuréticos podem elevar o lítio no sangue além do seguro."], ["amiodarona-digoxina", "amiodarona", "digoxina", "A amiodarona aumenta a quantidade de digoxina no sangue."], ["amiodarona-varfarina", "amiodarona", "varfarina", "A amiodarona aumenta o efeito da varfarina e o risco de sangramento."]];
+const DUPLICIDADE = "Os dois contêm o mesmo princípio ativo, o que pode levar a tomar o remédio em dobro sem perceber.";
+const MARCAS_INTERACAO = {"marevan": "varfarina", "xarelto": "rivaroxabana", "eliquis": "apixabana", "pradaxa": "dabigatrana", "plavix": "clopidogrel", "aspirina": "acido acetilsalicilico", "aas": "acido acetilsalicilico", "rivotril": "clonazepam", "lexotan": "bromazepam", "advil": "ibuprofeno", "alivium": "ibuprofeno", "voltaren": "diclofenaco", "cataflam": "diclofenaco", "flanax": "naproxeno", "mobic": "meloxicam", "arcoxia": "etoricoxibe", "bactrim": "sulfametoxazol", "viagra": "sildenafila", "cialis": "tadalafila", "ancoron": "amiodarona", "carbolitium": "litio"};
+const CONHECIDOS = [...new Set([...Object.values(GRUPOS_INTERACAO).flat(), ...Object.keys(MARCAS_INTERACAO)])].sort((x, y) => y.length - x.length || (x < y ? -1 : 1));
+const ingrediente = (t) => { const n = ` ${norm(t)} `; for (const k of CONHECIDOS) if (n.includes(` ${k} `)) return MARCAS_INTERACAO[k] || k; return ""; };
+const nomeCurto = (m) => {
+  const mm = txt(m).match(/^(.*?)\(([^)]*)\)(.*)$/);
+  const [fora, dentro] = mm ? [(mm[1] + " " + mm[3]).trim(), mm[2].trim()] : [txt(m).trim(), ""];
+  let n = dentro && !ingrediente(fora) && ingrediente(dentro) ? dentro : (fora || dentro);
+  n = n.replace(/\s+\d[\d.,]*\s*(mg|mcg|g|ml|ui|%).*$/i, "").trim();
+  return n.slice(0, 40) || txt(m).slice(0, 40);
+};
+const chaveAtivo = (m) => { const k = ingrediente(m); if (k) return k; const w = norm(nomeCurto(m)).split(" ").filter((x) => x.length >= 4 && !/^\d/.test(x)); return w[0] || ""; };
+const gruposDoRemedio = (m) => { const n = ` ${norm(m)} `; return new Set(Object.entries(GRUPOS_INTERACAO).filter(([, nomes]) => nomes.some((k) => n.includes(` ${k} `))).map(([g]) => g)); };
+async function regraInteracoes(db, p, hoje) {
+  const receitas = await ler(db, "SELECT id, documento_id, dia, medicamento, prescritor, validade FROM receitas WHERE pessoa = ? AND ((validade != '' AND validade >= ?) OR (validade = '' AND dia >= ?)) ORDER BY dia, id", p, hoje, somaDias(hoje, -90));
+  const porAtivo = new Map();
+  for (const r of receitas) { const chave = chaveAtivo(r.medicamento); if (chave) porAtivo.set(`${chave}|${norm(r.prescritor)}`, { ...r, chave, grupos: gruposDoRemedio(r.medicamento), nome: nomeCurto(r.medicamento) }); }
+  const itens = [...porAtivo.values()].sort((x, y) => (x.dia < y.dia ? -1 : x.dia > y.dia ? 1 : x.id - y.id));
+  const saida = [], vistos = new Set();
+  const emitir = (regra, a, b, porque) => {
+    if (a.chave === b.chave && regra !== "duplicidade") return;
+    const [ka, kb] = [a.chave, b.chave].sort(), chave = `conclusao-interacao|${regra}|${ka}|${kb}`;
+    if (vistos.has(chave)) return;
+    vistos.add(chave);
+    const pa = txt(a.prescritor).trim(), pb = txt(b.prescritor).trim();
+    let quem, pergunta;
+    if (pa && pb && norm(pa) !== norm(pb)) {
+      quem = `${pa} prescreveu ${a.nome} (receita de ${brData(a.dia)}) e ${pb} prescreveu ${b.nome} (receita de ${brData(b.dia)}).`;
+      pergunta = `Vale perguntar a um dos médicos (${pa} ou ${pb}) ou a um farmacêutico se a combinação é adequada no seu caso.`;
+    } else {
+      quem = `${a.nome} e ${b.nome} constam nas suas receitas válidas.`;
+      pergunta = "Vale perguntar ao médico que prescreveu ou a um farmacêutico se a combinação é adequada no seu caso.";
+    }
+    saida.push(cand(chave, "consulta", regra === "duplicidade" ? `Conversar sobre ${a.nome} em duas receitas` : `Conversar sobre a combinação de ${a.nome} e ${b.nome}`, `${quem} ${porque} ${pergunta} Não pare nem troque nenhum remédio por conta própria.`, hoje,
+      [a.documento_id, b.documento_id], "", "conversar com o médico ou o farmacêutico sobre a combinação"));
+  };
+  for (let i = 0; i < itens.length; i++) for (let j = i + 1; j < itens.length; j++) {
+    const a = itens[i], b = itens[j], pa = txt(a.prescritor).trim(), pb = txt(b.prescritor).trim();
+    if (a.chave === b.chave) { if (pa && pb && norm(pa) !== norm(pb)) emitir("duplicidade", a, b, DUPLICIDADE); continue; }
+    for (const [regra, ga, gb, porque] of INTERACOES) if ((a.grupos.has(ga) && b.grupos.has(gb)) || (b.grupos.has(ga) && a.grupos.has(gb))) emitir(regra, a, b, porque);
+  }
+  return saida;
+}
+
 async function regrasDeConclusao(db, p, R) {
   const hoje = R.hoje, saida = [];
   for (const a of await examesForaDaFaixa(db, p, hoje)) {
@@ -5272,7 +5320,7 @@ async function regrasDeConclusao(db, p, R) {
         `${a.nome} está ${a.sinal === "abaixo" ? "abaixo" : "acima"} da faixa (${valor}; referência ${ref}).${ant} Vale conversar com o médico para entender o resultado e combinar o acompanhamento.`, hoje, [], "", "conversar com o médico sobre o exame"));
     }
   }
-  return [...saida, ...await laudosSemConsulta(db, p, hoje)];
+  return [...saida, ...await laudosSemConsulta(db, p, hoje), ...await regraInteracoes(db, p, hoje)];
 }
 
 // ------------------------------------------------------------------------------------------------ contexto do Perguntar
@@ -5285,7 +5333,7 @@ async function textoParaPerguntar(db, p, R) {
   const exames = await ler(db, "SELECT nome, dia, valor, unidade, ref_texto, sinal FROM exames_resultados WHERE pessoa = ? AND dia >= ? ORDER BY dia DESC, id LIMIT 60", p, corte);
   const blocos = [
     ["PERFIL CLÍNICO", f.perfil.map((x) => `${txt(x.tipo)}: ${txt(x.texto)}`)],
-    ["RECEITAS", f.receitas.slice(-15).reverse().map((x) => `${dm(x.dia)} ${junta(x.medicamento, x.posologia, x.duracao, x.validade && "validade " + dm(x.validade))}`)],
+    ["RECEITAS", f.receitas.slice(-15).reverse().map((x) => `${dm(x.dia)} ${junta(x.medicamento, x.posologia, x.duracao, x.prescritor && "prescrita por " + x.prescritor, x.validade && "validade " + dm(x.validade))}`)],
     ["ENCAMINHAMENTOS", f.encaminhamentos.slice(-10).reverse().map((x) => `${dm(x.dia)} ${junta(x.especialidade, x.motivo, x.validade && "validade " + dm(x.validade))}`)],
     ["CONSULTAS", f.consultas.slice(-15).reverse().map((x) => `${dm(x.dia)} ${junta(x.especialidade, x.medico)}`)],
     ["PEDIDOS DE EXAME", f.pedidos.slice(-15).reverse().map((x) => `${dm(x.dia)} ${txt(x.exame)}`)],
@@ -5299,7 +5347,7 @@ async function textoParaPerguntar(db, p, R) {
 // ------------------------------------------------------------------------------------------------ guardar e listar
 // Procura as sugestões (hábito, sintoma, horário do remédio e as que nascem dos documentos confirmados) e guarda as novas.
 // As famílias de regra ainda não portadas para o aparelho (perfil e conclusões de exame) ficam como estão, sem serem retiradas.
-const PORTADAS = ["conclusao|", "conclusao-consulta|", "conclusao-laudo|", "perfil|", "habito|", "retorno_receita|", "joelho_fisio|", "fisio|", "joelho_retorno|", "pedido_sem_resultado|", "pontos|", "encaminhamento_validade|"];
+const PORTADAS = ["conclusao|", "conclusao-consulta|", "conclusao-laudo|", "conclusao-interacao|", "perfil|", "habito|", "retorno_receita|", "joelho_fisio|", "fisio|", "joelho_retorno|", "pedido_sem_resultado|", "pontos|", "encaminhamento_validade|"];
 const portada = (chave) => PORTADAS.some((x) => chave.startsWith(x));
 async function atualizarHabitos(db, p, R) {
   const f = await fatos(db, p), hoje = R.hoje;
@@ -5523,7 +5571,7 @@ async function rotaCompleta(db, p, caminho, corpo, agora = new Date(), offMin = 
 }
 const ROTAS_COMPLETAS = ["habitos", "humor", "perfil", "ciclo", "sintomas", "lembretes", "remedios", "alimentacao", "metas", "sugestoes", "agenda", "conferir", "categorias", "perguntar_documentos", "serie", "noite", "presenca"];
 
-return { ErroClinico, feriadosNacionais, regrasDeHabito, parecidas, semDuplicadas, regrasDePerfil, regrasDeConclusao, textoParaPerguntar, atualizarHabitos, listarSugestoes, emAndamento, agendaDoAparelho, ROTAS_ACOMPANHAMENTO, rotaAcompanhamento, rotaCompleta, ROTAS_COMPLETAS };
+return { ErroClinico, feriadosNacionais, regrasDeHabito, parecidas, semDuplicadas, regrasDePerfil, GRUPOS_INTERACAO, INTERACOES, MARCAS_INTERACAO, regraInteracoes, regrasDeConclusao, textoParaPerguntar, atualizarHabitos, listarSugestoes, emAndamento, agendaDoAparelho, ROTAS_ACOMPANHAMENTO, rotaAcompanhamento, rotaCompleta, ROTAS_COMPLETAS };
 })();
 
 const __r = __mod.saude_relatorios, __d = __mod.saude_diaria, __h = __mod.saude_hae, __a = __mod.saude_anomalias, __g = __mod.saude_registros, __ac = __mod.saude_acompanhamento, __lt = __mod.saude_leitor;

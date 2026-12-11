@@ -2,6 +2,11 @@
 
 Registro dos recursos do StudioLibre, do mais recente ao mais antigo. Cada recurso novo ganha um bloco "## AAAA-MM-DD - título" com itens iniciados por hífen, acima dos anteriores. As páginas do site são geradas deste arquivo.
 
+## 2026-12-11 - Aviso de interações entre remédios
+
+- As sugestões de acompanhamento avisam quando remédios de receitas válidas formam uma combinação que merece atenção, ou quando o mesmo princípio ativo aparece em receitas de médicos diferentes, e orientam perguntar aos médicos que prescreveram ou a um farmacêutico, sem indicar parar ou trocar remédio.
+- O Perguntar dos apps passa a usar um modelo maior e responde pela nuvem às perguntas sobre interação entre remédios.
+
 ## 2026-12-11 - Jackbridge: Onde limpar em menu e menos telas
 
 - Onde limpar vira um menu na tela do aspirador (vários cômodos podem ser marcados), os botões de acompanhar e atualizar a posição saem de Mapa e cômodos e o teste do trajeto sai de Mais ajustes.

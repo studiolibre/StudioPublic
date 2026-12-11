@@ -43,7 +43,7 @@ object PerguntarLocal {
     /** Pedido para explicar um laudo, exame ou documento: a interpretação sai só da nuvem, com o modelo grande, e sempre com o aviso de que não é oficial nem diagnóstico. */
     fun pedeInterpretacao(pergunta: String): Boolean {
         val t = java.text.Normalizer.normalize(pergunta.lowercase(), java.text.Normalizer.Form.NFD).replace(Regex("\\p{M}+"), "")
-        return listOf("laudo", "interpret", "o que significa", "o que quer dizer", "o que diz", "explique", "explica", "entender meu", "entender o meu", "resultado do meu", "resultados do meu").any { t.contains(it) }
+        return listOf("laudo", "interpret", "o que significa", "o que quer dizer", "o que diz", "explique", "explica", "entender meu", "entender o meu", "resultado do meu", "resultados do meu", "interacao", "interacoes", "tomar junto", "tomar com", "misturar", "combinar remedio", "combinar os remedio").any { t.contains(it) }
     }
 
     /** Responde pela nuvem com os dados do aparelho e guarda no histórico local. Levanta ErroPainel com texto próprio se não der. */

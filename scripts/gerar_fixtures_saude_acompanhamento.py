@@ -18,6 +18,7 @@ import studio_remedios, studio_humor, studio_sintomas, studio_alimentacao, studi
 import studio_clinico as clinico  # noqa: E402
 import studio_exames as exames  # noqa: E402
 import studio_habitos as habitos  # noqa: E402
+import studio_conclusoes as conclusoes_  # noqa: E402
 
 ATUAL = [date(2026, 12, 9)]
 
@@ -117,6 +118,10 @@ ins("laudos", {"documento_id": 9, "dia": d(50), "modalidade": "ultrassonografia"
 ins("exames_resultados", {"documento_id": 9, "dia": d(10), "chave": "glicose", "nome": "Glicose", "valor": 90, "valor_texto": "90", "unidade": "mg/dL", "ref_texto": "70 a 99", "ordem": 0})
 for i in (4, 5, 6, 7, 8, 9):
     ins("documentos_saude", {"id": i, "hash": f"h{i}", "tipo": "outro", "arquivo": f"d{i}.pdf", "dia": d(10), "emissor": "", "solicitante": "", "origem": "", "estado": "confirmado", "extraido": "{}", "avisos": "[]", "criado": "x", "atualizado": "x"})
+# Receitas válidas de médicos diferentes: interação (anticoagulante com anti-inflamatório) e o mesmo princípio ativo em duas receitas.
+for doc_, dia_, med_, pres_, val_ in ((6, d(12), "Xarelto (rivaroxabana) 20mg", "Dra. Ana Lima", 60), (7, d(6), "Ibuprofeno 600mg", "Dr. Bruno Reis", 30),
+                                      (8, d(20), "Losartana potássica 50mg", "Dr. Bruno Reis", 90), (9, d(4), "Cozaar (losartana) 50mg", "Dra. Ana Lima", 90)):
+    ins("receitas", {"documento_id": doc_, "dia": dia_, "medicamento": med_, "dose": "", "posologia": "1 comprimido ao dia", "duracao": "", "prescritor": pres_, "validade": (HOJE + timedelta(days=val_)).isoformat(), "quantidade": ""})
 ins("perfil_ajustes", {"chave": "p_sexo", "valor": "feminino"})
 ins("perfil_ajustes", {"chave": "p_nascimento", "valor": "1978-05-10"})
 for dia in ("2026-08-01", "2026-08-02", "2026-09-05", "2026-09-06", "2026-10-02", "2026-10-03", "2026-11-12", "2026-11-13"):   # ciclos de 35, 27 e 41 dias: irregular
@@ -221,5 +226,5 @@ passo(D2, "sugestoes")
 passo(D2, "agenda")
 passo(D2, "sugestoes", {"acao": "adiar"}, "habito|humor|")
 
-(RAIZ / "cloudflare" / "fixtures_saude_acompanhamento.json").write_text(json.dumps({"seed": seed, "passos": passos}, ensure_ascii=False, indent=1), encoding="utf-8")
+(RAIZ / "cloudflare" / "fixtures_saude_acompanhamento.json").write_text(json.dumps({"seed": seed, "passos": passos, "interacoes": {"grupos": conclusoes_.GRUPOS_INTERACAO, "regras": [list(x) for x in conclusoes_.INTERACOES], "marcas": conclusoes_.MARCAS_INTERACAO}}, ensure_ascii=False, indent=1), encoding="utf-8")
 print(f"{len(passos)} passos; {sum(1 for p in passos if 'erro' in p)} com erro esperado")

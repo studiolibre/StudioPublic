@@ -174,6 +174,159 @@ def laudos_sem_consulta(hoje: date, cand) -> list:
     return saida
 
 
+# ----------------------------------------------------------------------------------------
+# Interações entre remédios das receitas (decisão do usuário em 11/12/2026)
+# ----------------------------------------------------------------------------------------
+# Tabela curada de interações graves e conhecidas, por princípio ativo e classe. Só olha receitas ainda válidas. Nunca manda parar nem trocar remédio:
+# a sugestão leva a pessoa a perguntar ao médico que prescreveu ou a um farmacêutico. Tem o espelho em saude_acompanhamento.js (conferido por fixture).
+GRUPOS_INTERACAO = {
+    "aine": ["ibuprofeno", "naproxeno", "diclofenaco", "cetoprofeno", "nimesulida", "meloxicam", "piroxicam", "etoricoxibe", "celecoxibe", "cetorolaco", "advil", "alivium", "voltaren", "cataflam", "flanax", "mobic", "arcoxia"],
+    "anticoagulante": ["varfarina", "marevan", "rivaroxabana", "xarelto", "apixabana", "eliquis", "dabigatrana", "pradaxa", "edoxabana"],
+    "antiagregante": ["clopidogrel", "plavix", "acido acetilsalicilico", "aas", "aspirina", "prasugrel", "ticagrelor"],
+    "ieca": ["enalapril", "captopril", "lisinopril", "ramipril", "perindopril"],
+    "bra": ["losartana", "valsartana", "candesartana", "olmesartana", "telmisartana", "irbesartana"],
+    "poupador_potassio": ["espironolactona", "amilorida", "cloreto de potassio"],
+    "diuretico": ["hidroclorotiazida", "clortalidona", "furosemida", "indapamida"],
+    "serotoninergico": ["fluoxetina", "sertralina", "paroxetina", "citalopram", "escitalopram", "venlafaxina", "desvenlafaxina", "duloxetina", "trazodona", "tramadol", "linezolida", "sumatriptano", "rizatriptana"],
+    "imao": ["selegilina", "moclobemida", "tranilcipromina", "rasagilina"],
+    "sedativo": ["clonazepam", "alprazolam", "diazepam", "lorazepam", "bromazepam", "midazolam", "zolpidem", "rivotril", "lexotan"],
+    "opioide": ["tramadol", "codeina", "morfina", "oxicodona", "metadona", "fentanil", "tapentadol"],
+    "nitrato": ["isossorbida", "nitroglicerina", "propatilnitrato"],
+    "pde5": ["sildenafila", "tadalafila", "vardenafila", "viagra", "cialis"],
+    "estatina_cyp": ["sinvastatina", "lovastatina"],
+    "inibidor_cyp": ["claritromicina", "eritromicina", "itraconazol", "cetoconazol"],
+    "metotrexato": ["metotrexato", "metotrexate"],
+    "sulfa_trimetoprima": ["sulfametoxazol", "trimetoprima", "bactrim"],
+    "antibiotico_varfarina": ["metronidazol", "ciprofloxacino", "fluconazol", "claritromicina", "sulfametoxazol"],
+    "litio": ["litio", "carbolitium"],
+    "amiodarona": ["amiodarona", "ancoron"],
+    "digoxina": ["digoxina", "digitalis"],
+    "varfarina": ["varfarina", "marevan"],
+}
+# (identificador, grupo A, grupo B, por quê). Quando A e B são o mesmo grupo, a regra vale para remédios de princípios ativos diferentes.
+INTERACOES = [
+    ("anticoag-aine", "anticoagulante", "aine", "Anti-inflamatórios aumentam o risco de sangramento quando usados com anticoagulantes."),
+    ("anticoag-antiagreg", "anticoagulante", "antiagregante", "Os dois diminuem a coagulação do sangue e somam o risco de sangramento. Às vezes a combinação é proposital e acompanhada, mas quem prescreveu cada um precisa saber."),
+    ("antiagreg-aine", "antiagregante", "aine", "Anti-inflamatórios aumentam o risco de sangramento no estômago e podem atrapalhar o efeito protetor do antiagregante."),
+    ("aine-ieca", "aine", "ieca", "Anti-inflamatórios podem diminuir o efeito do remédio para pressão e sobrecarregar os rins."),
+    ("aine-bra", "aine", "bra", "Anti-inflamatórios podem diminuir o efeito do remédio para pressão e sobrecarregar os rins."),
+    ("aine-diuretico", "aine", "diuretico", "Anti-inflamatórios podem diminuir o efeito do diurético e sobrecarregar os rins."),
+    ("aine-aine", "aine", "aine", "Dois anti-inflamatórios juntos aumentam o risco de problemas no estômago e nos rins, sem aumentar o benefício."),
+    ("ieca-bra", "ieca", "bra", "Usar os dois tipos de remédio para pressão juntos pode causar queda de pressão e problemas nos rins."),
+    ("pressao-potassio", "ieca", "poupador_potassio", "A combinação pode elevar o potássio no sangue, o que afeta o ritmo do coração."),
+    ("bra-potassio", "bra", "poupador_potassio", "A combinação pode elevar o potássio no sangue, o que afeta o ritmo do coração."),
+    ("serotonina", "serotoninergico", "serotoninergico", "Juntos, esses remédios podem acumular serotonina no organismo e causar agitação, tremores, febre e alterações no coração."),
+    ("serotonina-imao", "serotoninergico", "imao", "Esta combinação pode acumular serotonina no organismo de forma perigosa."),
+    ("sedativo-opioide", "sedativo", "opioide", "Juntos, aumentam a sonolência e podem prejudicar a respiração."),
+    ("sedativo-sedativo", "sedativo", "sedativo", "Dois remédios que dão sono, juntos, aumentam a sonolência, o risco de queda e de confusão."),
+    ("nitrato-pde5", "nitrato", "pde5", "A combinação pode causar uma queda grave da pressão."),
+    ("estatina-cyp", "estatina_cyp", "inibidor_cyp", "O antibiótico ou antifúngico aumenta a quantidade da estatina no sangue e o risco de dano nos músculos."),
+    ("metotrexato-aine", "metotrexato", "aine", "Anti-inflamatórios podem aumentar a toxicidade do metotrexato."),
+    ("metotrexato-sulfa", "metotrexato", "sulfa_trimetoprima", "A combinação pode aumentar a toxicidade do metotrexato no sangue."),
+    ("varfarina-antibiotico", "varfarina", "antibiotico_varfarina", "Esse remédio pode aumentar o efeito da varfarina e o risco de sangramento."),
+    ("litio-aine", "litio", "aine", "Anti-inflamatórios podem elevar o lítio no sangue além do seguro."),
+    ("litio-ieca", "litio", "ieca", "Esse remédio de pressão pode elevar o lítio no sangue além do seguro."),
+    ("litio-bra", "litio", "bra", "Esse remédio de pressão pode elevar o lítio no sangue além do seguro."),
+    ("litio-diuretico", "litio", "diuretico", "Diuréticos podem elevar o lítio no sangue além do seguro."),
+    ("amiodarona-digoxina", "amiodarona", "digoxina", "A amiodarona aumenta a quantidade de digoxina no sangue."),
+    ("amiodarona-varfarina", "amiodarona", "varfarina", "A amiodarona aumenta o efeito da varfarina e o risco de sangramento."),
+]
+DUPLICIDADE = "Os dois contêm o mesmo princípio ativo, o que pode levar a tomar o remédio em dobro sem perceber."
+
+
+def _norm_remedio(t) -> str:
+    import unicodedata
+    s = unicodedata.normalize("NFKD", str(t or "").lower()).encode("ascii", "ignore").decode()
+    return re.sub(r"\s+", " ", re.sub(r"[^a-z0-9%/\s]", " ", s)).strip()
+
+
+MARCAS_INTERACAO = {"marevan": "varfarina", "xarelto": "rivaroxabana", "eliquis": "apixabana", "pradaxa": "dabigatrana", "plavix": "clopidogrel", "aspirina": "acido acetilsalicilico",
+                    "aas": "acido acetilsalicilico", "rivotril": "clonazepam", "lexotan": "bromazepam", "advil": "ibuprofeno", "alivium": "ibuprofeno", "voltaren": "diclofenaco",
+                    "cataflam": "diclofenaco", "flanax": "naproxeno", "mobic": "meloxicam", "arcoxia": "etoricoxibe", "bactrim": "sulfametoxazol", "viagra": "sildenafila",
+                    "cialis": "tadalafila", "ancoron": "amiodarona", "carbolitium": "litio"}
+_CONHECIDOS = sorted({k for nomes in GRUPOS_INTERACAO.values() for k in nomes} | set(MARCAS_INTERACAO), key=lambda k: -len(k))
+
+
+def _ingrediente(texto: str) -> str:
+    """Princípio ativo conhecido citado no texto (a marca vira o princípio), ou vazio."""
+    n = f" {_norm_remedio(texto)} "
+    for k in _CONHECIDOS:
+        if f" {k} " in n:
+            return MARCAS_INTERACAO.get(k, k)
+    return ""
+
+
+def _nome_curto(medicamento: str) -> str:
+    """Nome para o texto: o trecho que cita o princípio ativo (fora ou dentro do parêntese), sem a dose."""
+    m = re.search(r"^(.*?)\(([^)]*)\)(.*)$", medicamento or "")
+    fora, dentro = ((m.group(1) + " " + m.group(3)).strip(), m.group(2).strip()) if m else ((medicamento or "").strip(), "")
+    n = dentro if (dentro and not _ingrediente(fora) and _ingrediente(dentro)) else (fora or dentro)
+    n = re.sub(r"\s+\d[\d.,]*\s*(mg|mcg|g|ml|ui|%).*$", "", n, flags=re.I).strip()
+    return n[:40] or (medicamento or "")[:40]
+
+
+def _chave_ativo(medicamento: str) -> str:
+    conhecido = _ingrediente(medicamento)
+    if conhecido:
+        return conhecido
+    palavras = [w for w in _norm_remedio(_nome_curto(medicamento)).split() if len(w) >= 4 and not w[0].isdigit()]
+    return palavras[0] if palavras else ""
+
+
+def _grupos_do_remedio(medicamento: str) -> set:
+    n = f" {_norm_remedio(medicamento)} "
+    return {g for g, nomes in GRUPOS_INTERACAO.items() if any(f" {k} " in n for k in nomes)}
+
+
+def interacoes(hoje: date, cand) -> list:
+    """Interações graves entre remédios de receitas válidas, e o mesmo princípio ativo prescrito por médicos diferentes. Sugestão de conversar, nunca de parar."""
+    import studio_exames as ex
+    receitas = ex._ler("SELECT id, documento_id, dia, medicamento, prescritor, validade FROM receitas WHERE (validade != '' AND validade >= ?) OR (validade = '' AND dia >= ?) ORDER BY dia, id",
+                       (hoje.isoformat(), (hoje - timedelta(days=90)).isoformat()))
+    por_ativo = {}
+    for r in receitas:   # a receita mais nova de cada princípio ativo por médico (renovação do mesmo médico não duplica)
+        chave = _chave_ativo(r["medicamento"])
+        if chave:
+            por_ativo[(chave, _norm_remedio(r.get("prescritor")))] = {**r, "chave": chave, "grupos": _grupos_do_remedio(r["medicamento"]), "nome": _nome_curto(r["medicamento"])}
+    itens = sorted(por_ativo.values(), key=lambda x: (x["dia"], x["id"]))
+    saida, vistos = [], set()
+
+    def br(d):
+        return f"{d[8:]}/{d[5:7]}/{d[:4]}" if re.match(r"^\d{4}-\d{2}-\d{2}$", d or "") else (d or "")
+
+    def emitir(regra, a, b, porque):
+        if a["chave"] == b["chave"] and regra != "duplicidade":
+            return
+        ka, kb = sorted((a["chave"], b["chave"]))
+        chave = f"conclusao-interacao|{regra}|{ka}|{kb}"
+        if chave in vistos:
+            return
+        vistos.add(chave)
+        pa, pb = (a.get("prescritor") or "").strip(), (b.get("prescritor") or "").strip()
+        if pa and pb and _norm_remedio(pa) != _norm_remedio(pb):
+            quem = f"{pa} prescreveu {a['nome']} (receita de {br(a['dia'])}) e {pb} prescreveu {b['nome']} (receita de {br(b['dia'])})."
+            pergunta = f"Vale perguntar a um dos médicos ({pa} ou {pb}) ou a um farmacêutico se a combinação é adequada no seu caso."
+        else:
+            quem = f"{a['nome']} e {b['nome']} constam nas suas receitas válidas."
+            pergunta = "Vale perguntar ao médico que prescreveu ou a um farmacêutico se a combinação é adequada no seu caso."
+        titulo = f"Conversar sobre {a['nome']} em duas receitas" if regra == "duplicidade" else f"Conversar sobre a combinação de {a['nome']} e {b['nome']}"
+        saida.append(cand(chave, "consulta", titulo,
+                          f"{quem} {porque} {pergunta} Não pare nem troque nenhum remédio por conta própria.", hoje.isoformat(),
+                          [a["documento_id"], b["documento_id"]], acao="conversar com o médico ou o farmacêutico sobre a combinação"))
+
+    for i, a in enumerate(itens):
+        for b in itens[i + 1:]:
+            pa, pb = (a.get("prescritor") or "").strip(), (b.get("prescritor") or "").strip()
+            if a["chave"] == b["chave"]:
+                if pa and pb and _norm_remedio(pa) != _norm_remedio(pb):
+                    emitir("duplicidade", a, b, DUPLICIDADE)
+                continue
+            for regra, ga, gb, porque in INTERACOES:
+                if (ga in a["grupos"] and gb in b["grupos"]) or (gb in a["grupos"] and ga in b["grupos"]):
+                    emitir(regra, a, b, porque)
+    return saida
+
+
 def condutas(exames: list, hoje: date, cand) -> list:
     """Sugestões das regras de conduta geral para os exames fora da faixa. `cand` é o construtor de candidatas (studio_clinico._cand)."""
     saida = []
@@ -201,6 +354,7 @@ def condutas(exames: list, hoje: date, cand) -> list:
                               "Vale conversar com o médico para entender o resultado e combinar o acompanhamento.", hoje.isoformat(), [],
                               acao="conversar com o médico sobre o exame"))
     saida += laudos_sem_consulta(hoje, cand)
+    saida += interacoes(hoje, cand)
     return saida
 
 

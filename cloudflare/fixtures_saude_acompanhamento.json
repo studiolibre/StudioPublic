@@ -1456,6 +1456,54 @@
     "prescritor": "",
     "validade": "2026-12-12",
     "quantidade": ""
+   },
+   {
+    "id": 5,
+    "documento_id": 6,
+    "dia": "2026-11-27",
+    "medicamento": "Xarelto (rivaroxabana) 20mg",
+    "dose": "",
+    "posologia": "1 comprimido ao dia",
+    "duracao": "",
+    "prescritor": "Dra. Ana Lima",
+    "validade": "2027-02-07",
+    "quantidade": ""
+   },
+   {
+    "id": 6,
+    "documento_id": 7,
+    "dia": "2026-12-03",
+    "medicamento": "Ibuprofeno 600mg",
+    "dose": "",
+    "posologia": "1 comprimido ao dia",
+    "duracao": "",
+    "prescritor": "Dr. Bruno Reis",
+    "validade": "2027-01-08",
+    "quantidade": ""
+   },
+   {
+    "id": 7,
+    "documento_id": 8,
+    "dia": "2026-11-19",
+    "medicamento": "Losartana potássica 50mg",
+    "dose": "",
+    "posologia": "1 comprimido ao dia",
+    "duracao": "",
+    "prescritor": "Dr. Bruno Reis",
+    "validade": "2027-03-09",
+    "quantidade": ""
+   },
+   {
+    "id": 8,
+    "documento_id": 9,
+    "dia": "2026-12-05",
+    "medicamento": "Cozaar (losartana) 50mg",
+    "dose": "",
+    "posologia": "1 comprimido ao dia",
+    "duracao": "",
+    "prescritor": "Dra. Ana Lima",
+    "validade": "2027-03-09",
+    "quantidade": ""
    }
   ],
   "remedios_tomados": [
@@ -2021,7 +2069,7 @@
       "quando": "2026-12-09",
       "sugerido": "2026-12-09",
       "compromisso": "",
-      "contexto": "pedido de exame de 09/11/2026 (Ferritina, Glicose, Hemograma)",
+      "contexto": "pedido de exame de 09/11/2026 (Ferritina, Glicose, Hemograma); receita de 19/11/2026 (Losartana potássica 50mg)",
       "destino": "lembrete",
       "pede_data": true
      },
@@ -2088,6 +2136,42 @@
      {
       "id": 15,
       "tipo": "habito",
+      "titulo": "Conferir o uso de Cozaar (losartana) 50mg",
+      "motivo": "Nos últimos 6 dias com registro de remédios, Cozaar (losartana) 50mg aparece como tomado em 0. Para quê: se foram esquecimentos, um alarme diário ajuda; se há dificuldade para tomar, vale conversar com o médico ou o farmacêutico. Não pare nem troque o remédio por conta própria.",
+      "quando": "2026-12-09",
+      "sugerido": "2026-12-09",
+      "compromisso": "",
+      "contexto": "",
+      "destino": "lembrete",
+      "pede_data": false
+     },
+     {
+      "id": 16,
+      "tipo": "habito",
+      "titulo": "Conferir o uso de Ibuprofeno 600mg",
+      "motivo": "Nos últimos 6 dias com registro de remédios, Ibuprofeno 600mg aparece como tomado em 0. Para quê: se foram esquecimentos, um alarme diário ajuda; se há dificuldade para tomar, vale conversar com o médico ou o farmacêutico. Não pare nem troque o remédio por conta própria.",
+      "quando": "2026-12-09",
+      "sugerido": "2026-12-09",
+      "compromisso": "",
+      "contexto": "",
+      "destino": "lembrete",
+      "pede_data": false
+     },
+     {
+      "id": 17,
+      "tipo": "habito",
+      "titulo": "Conferir o uso de Xarelto (rivaroxabana) 20mg",
+      "motivo": "Nos últimos 6 dias com registro de remédios, Xarelto (rivaroxabana) 20mg aparece como tomado em 0. Para quê: se foram esquecimentos, um alarme diário ajuda; se há dificuldade para tomar, vale conversar com o médico ou o farmacêutico. Não pare nem troque o remédio por conta própria.",
+      "quando": "2026-12-09",
+      "sugerido": "2026-12-09",
+      "compromisso": "",
+      "contexto": "",
+      "destino": "lembrete",
+      "pede_data": false
+     },
+     {
+      "id": 18,
+      "tipo": "habito",
       "titulo": "Conferir o uso de Sertralina",
       "motivo": "Nos últimos 6 dias com registro de remédios, Sertralina aparece como tomado em 1. Para quê: se foram esquecimentos, um alarme diário ajuda; se há dificuldade para tomar, vale conversar com o médico ou o farmacêutico. Não pare nem troque o remédio por conta própria.",
       "quando": "2026-12-09",
@@ -2098,7 +2182,19 @@
       "pede_data": false
      },
      {
-      "id": 16,
+      "id": 19,
+      "tipo": "habito",
+      "titulo": "Conferir o uso de Losartana potássica 50mg",
+      "motivo": "Nos últimos 6 dias com registro de remédios, Losartana potássica 50mg aparece como tomado em 0. Para quê: se foram esquecimentos, um alarme diário ajuda; se há dificuldade para tomar, vale conversar com o médico ou o farmacêutico. Não pare nem troque o remédio por conta própria.",
+      "quando": "2026-12-09",
+      "sugerido": "2026-12-09",
+      "compromisso": "",
+      "contexto": "",
+      "destino": "lembrete",
+      "pede_data": false
+     },
+     {
+      "id": 20,
       "tipo": "habito",
       "titulo": "Conferir o uso de Vitamina D3",
       "motivo": "Nos últimos 6 dias com registro de remédios, Vitamina D3 aparece como tomado em 0. Para quê: se foram esquecimentos, um alarme diário ajuda; se há dificuldade para tomar, vale conversar com o médico ou o farmacêutico. Não pare nem troque o remédio por conta própria.",
@@ -2110,7 +2206,7 @@
       "pede_data": false
      },
      {
-      "id": 17,
+      "id": 21,
       "tipo": "consulta",
       "titulo": "Conversar com o médico sobre dor de cabeça frequente",
       "motivo": "Nos últimos 5 dias com registro você anotou dor de cabeça, com episódios fortes. Para quê: levar ao médico o histórico dos dias e da intensidade ajuda a entender o que está acontecendo e a combinar o acompanhamento.",
@@ -2122,7 +2218,7 @@
       "pede_data": true
      },
      {
-      "id": 18,
+      "id": 22,
       "tipo": "consulta",
       "titulo": "Conversar com o médico sobre falta de ar frequente",
       "motivo": "Nos últimos 4 dias com registro você anotou falta de ar, com episódios fortes. Para quê: levar ao médico o histórico dos dias e da intensidade ajuda a entender o que está acontecendo e a combinar o acompanhamento. Dor no peito, falta de ar forte ou que começou de repente precisam de atendimento de urgência: procure um serviço de saúde ou ligue 192.",
@@ -2134,7 +2230,7 @@
       "pede_data": true
      },
      {
-      "id": 19,
+      "id": 23,
       "tipo": "consulta",
       "titulo": "Conversar com o médico sobre o horário de Sertralina",
       "motivo": "Nos últimos 14 dias, seu humor ficou em média 1.7 de manhã e 4.3 à tarde, e você costuma tomar Sertralina por volta das 12h30. Para quê: vale perguntar ao médico se tomar mais cedo no dia faz sentido. Não mude o horário nem o remédio por conta própria.",
@@ -2146,7 +2242,7 @@
       "pede_data": true
      },
      {
-      "id": 20,
+      "id": 24,
       "tipo": "habito",
       "titulo": "Fazer uma atividade física moderada",
       "motivo": "Nos últimos 7 dias com registro a média foi de 10 minutos de exercício por dia. Combinar um horário fixo na semana ajuda a manter a rotina.",
@@ -2158,7 +2254,7 @@
       "pede_data": false
      },
      {
-      "id": 21,
+      "id": 25,
       "tipo": "habito",
       "titulo": "Dar à semana um dia de descanso",
       "motivo": "Seu pulso em repouso está em média 70 bpm, acima dos 62 bpm das 4 semanas anteriores. Isso costuma acompanhar cansaço, pouco sono ou excesso de treino. Um dia mais leve ajuda a recuperar.",
@@ -2170,7 +2266,7 @@
       "pede_data": false
      },
      {
-      "id": 22,
+      "id": 26,
       "tipo": "consulta",
       "titulo": "Conversar com o ginecologista sobre o ciclo menstrual",
       "motivo": "Os últimos ciclos registrados tiveram de 27 a 41 dias, uma variação maior que a usual. Para quê: levar o registro dos ciclos ajuda o médico a entender o padrão e a combinar o acompanhamento.",
@@ -2182,7 +2278,7 @@
       "pede_data": true
      },
      {
-      "id": 23,
+      "id": 27,
       "tipo": "consulta",
       "titulo": "Levar o resultado de TSH ao médico",
       "motivo": "TSH está acima da faixa (6,79 mUI/L; referência 0,4 a 4,0). Vale conversar com o médico para entender o resultado e combinar o acompanhamento.",
@@ -2194,7 +2290,7 @@
       "pede_data": true
      },
      {
-      "id": 24,
+      "id": 28,
       "tipo": "habito",
       "titulo": "Incluir mais fibras e menos gordura saturada",
       "motivo": "Colesterol LDL está acima da faixa (160 mg/dL; referência inferior a 130). Mais fibras (aveia, feijão, frutas, legumes e castanhas) ajudam; frituras, embutidos e gordura de carne pedem moderação. Atividade física regular também ajuda. Confira o efeito no próximo exame.",
@@ -2206,7 +2302,7 @@
       "pede_data": false
      },
      {
-      "id": 25,
+      "id": 29,
       "tipo": "habito",
       "titulo": "Incluir alimentos ricos em ferro no dia a dia",
       "motivo": "Ferritina está abaixo da faixa (12,5 ng/mL; referência 15 a 150). Feijão, lentilha, folhas verdes escuras e carnes ajudam a elevar o ferro, e uma fonte de vitamina C na mesma refeição (laranja, acerola, limão) melhora o aproveitamento. Evite café e chá logo depois das refeições principais. Confira o efeito no próximo exame.",
@@ -2216,6 +2312,42 @@
       "contexto": "",
       "destino": "lembrete",
       "pede_data": false
+     },
+     {
+      "id": 30,
+      "tipo": "consulta",
+      "titulo": "Conversar sobre a combinação de Losartana potássica e Ibuprofeno",
+      "motivo": "Losartana potássica e Ibuprofeno constam nas suas receitas válidas. Anti-inflamatórios podem diminuir o efeito do remédio para pressão e sobrecarregar os rins. Vale perguntar ao médico que prescreveu ou a um farmacêutico se a combinação é adequada no seu caso. Não pare nem troque nenhum remédio por conta própria.",
+      "quando": "2026-12-09",
+      "sugerido": "2026-12-09",
+      "compromisso": "",
+      "contexto": "pedido de exame de 09/11/2026 (Ferritina, Glicose, Hemograma); receita de 19/11/2026 (Losartana potássica 50mg); receita de 03/12/2026 (Ibuprofeno 600mg); encaminhamento de 04/12/2026 (Dermatologia)",
+      "destino": "lembrete",
+      "pede_data": true
+     },
+     {
+      "id": 31,
+      "tipo": "consulta",
+      "titulo": "Conversar sobre Losartana potássica em duas receitas",
+      "motivo": "Dr. Bruno Reis prescreveu Losartana potássica (receita de 19/11/2026) e Dra. Ana Lima prescreveu losartana (receita de 05/12/2026). Os dois contêm o mesmo princípio ativo, o que pode levar a tomar o remédio em dobro sem perceber. Vale perguntar a um dos médicos (Dr. Bruno Reis ou Dra. Ana Lima) ou a um farmacêutico se a combinação é adequada no seu caso. Não pare nem troque nenhum remédio por conta própria.",
+      "quando": "2026-12-09",
+      "sugerido": "2026-12-09",
+      "compromisso": "",
+      "contexto": "laudo de 20/10/2026 (USG de abdome total); pedido de exame de 09/11/2026 (Ferritina, Glicose, Hemograma); receita de 19/11/2026 (Losartana potássica 50mg); receita de 05/12/2026 (Cozaar (losartana) 50mg)",
+      "destino": "lembrete",
+      "pede_data": true
+     },
+     {
+      "id": 32,
+      "tipo": "consulta",
+      "titulo": "Conversar sobre a combinação de Xarelto e Ibuprofeno",
+      "motivo": "Dra. Ana Lima prescreveu Xarelto (receita de 27/11/2026) e Dr. Bruno Reis prescreveu Ibuprofeno (receita de 03/12/2026). Anti-inflamatórios aumentam o risco de sangramento quando usados com anticoagulantes. Vale perguntar a um dos médicos (Dra. Ana Lima ou Dr. Bruno Reis) ou a um farmacêutico se a combinação é adequada no seu caso. Não pare nem troque nenhum remédio por conta própria.",
+      "quando": "2026-12-09",
+      "sugerido": "2026-12-09",
+      "compromisso": "",
+      "contexto": "receita de 27/11/2026 (Xarelto (rivaroxabana) 20mg); receita de 03/12/2026 (Ibuprofeno 600mg); encaminhamento de 04/12/2026 (Dermatologia); encaminhamento de 06/12/2026 (Retirada de pontos)",
+      "destino": "lembrete",
+      "pede_data": true
      },
      {
       "id": 2,
@@ -2237,7 +2369,7 @@
       "quando": "2026-12-12",
       "sugerido": "2026-12-09",
       "compromisso": "2026-12-15",
-      "contexto": "encaminhamento de 06/12/2026 (Retirada de pontos)",
+      "contexto": "receita de 27/11/2026 (Xarelto (rivaroxabana) 20mg); encaminhamento de 06/12/2026 (Retirada de pontos)",
       "destino": "evento",
       "pede_data": false
      },
@@ -2273,7 +2405,7 @@
       "quando": "2026-12-15",
       "sugerido": "2026-12-09",
       "compromisso": "",
-      "contexto": "encaminhamento de 04/12/2026 (Dermatologia)",
+      "contexto": "receita de 03/12/2026 (Ibuprofeno 600mg); encaminhamento de 04/12/2026 (Dermatologia)",
       "destino": "lembrete",
       "pede_data": true
      },
@@ -2341,6 +2473,58 @@
       "alertas_min_antes": [],
       "alerta_dias_antes": 1,
       "notas": "Criado pelo StudioLibre. A receita vence em 08/01/2027.",
+      "evento": true
+     },
+     {
+      "chave": "renovacao_receita|7|2027-01-08",
+      "tipo": "renovacao_receita",
+      "titulo": "Pedir renovação de receita: Ibuprofeno 600mg",
+      "dia": "2027-01-01",
+      "hora": "",
+      "local": "",
+      "duracao_min": 60,
+      "alertas_min_antes": [],
+      "alerta_dias_antes": 1,
+      "notas": "Criado pelo StudioLibre. A receita vence em 08/01/2027.",
+      "evento": true
+     },
+     {
+      "chave": "renovacao_receita|6|2027-02-07",
+      "tipo": "renovacao_receita",
+      "titulo": "Pedir renovação de receita: Xarelto (rivaroxabana) 20mg",
+      "dia": "2027-01-31",
+      "hora": "",
+      "local": "",
+      "duracao_min": 60,
+      "alertas_min_antes": [],
+      "alerta_dias_antes": 1,
+      "notas": "Criado pelo StudioLibre. A receita vence em 07/02/2027.",
+      "evento": true
+     },
+     {
+      "chave": "renovacao_receita|8|2027-03-09",
+      "tipo": "renovacao_receita",
+      "titulo": "Pedir renovação de receita: Losartana potássica 50mg",
+      "dia": "2027-03-02",
+      "hora": "",
+      "local": "",
+      "duracao_min": 60,
+      "alertas_min_antes": [],
+      "alerta_dias_antes": 1,
+      "notas": "Criado pelo StudioLibre. A receita vence em 09/03/2027.",
+      "evento": true
+     },
+     {
+      "chave": "renovacao_receita|9|2027-03-09",
+      "tipo": "renovacao_receita",
+      "titulo": "Pedir renovação de receita: Cozaar (losartana) 50mg",
+      "dia": "2027-03-02",
+      "hora": "",
+      "local": "",
+      "duracao_min": 60,
+      "alertas_min_antes": [],
+      "alerta_dias_antes": 1,
+      "notas": "Criado pelo StudioLibre. A receita vence em 09/03/2027.",
       "evento": true
      },
      {
@@ -2660,7 +2844,7 @@
       "quando": "2026-12-09",
       "sugerido": "2026-12-09",
       "compromisso": "",
-      "contexto": "pedido de exame de 09/11/2026 (Ferritina, Glicose, Hemograma)",
+      "contexto": "pedido de exame de 09/11/2026 (Ferritina, Glicose, Hemograma); receita de 19/11/2026 (Losartana potássica 50mg)",
       "destino": "lembrete",
       "pede_data": true
      },
@@ -2691,6 +2875,42 @@
      {
       "id": 15,
       "tipo": "habito",
+      "titulo": "Conferir o uso de Cozaar (losartana) 50mg",
+      "motivo": "Nos últimos 6 dias com registro de remédios, Cozaar (losartana) 50mg aparece como tomado em 0. Para quê: se foram esquecimentos, um alarme diário ajuda; se há dificuldade para tomar, vale conversar com o médico ou o farmacêutico. Não pare nem troque o remédio por conta própria.",
+      "quando": "2026-12-09",
+      "sugerido": "2026-12-09",
+      "compromisso": "",
+      "contexto": "",
+      "destino": "lembrete",
+      "pede_data": false
+     },
+     {
+      "id": 16,
+      "tipo": "habito",
+      "titulo": "Conferir o uso de Ibuprofeno 600mg",
+      "motivo": "Nos últimos 6 dias com registro de remédios, Ibuprofeno 600mg aparece como tomado em 0. Para quê: se foram esquecimentos, um alarme diário ajuda; se há dificuldade para tomar, vale conversar com o médico ou o farmacêutico. Não pare nem troque o remédio por conta própria.",
+      "quando": "2026-12-09",
+      "sugerido": "2026-12-09",
+      "compromisso": "",
+      "contexto": "",
+      "destino": "lembrete",
+      "pede_data": false
+     },
+     {
+      "id": 17,
+      "tipo": "habito",
+      "titulo": "Conferir o uso de Xarelto (rivaroxabana) 20mg",
+      "motivo": "Nos últimos 6 dias com registro de remédios, Xarelto (rivaroxabana) 20mg aparece como tomado em 0. Para quê: se foram esquecimentos, um alarme diário ajuda; se há dificuldade para tomar, vale conversar com o médico ou o farmacêutico. Não pare nem troque o remédio por conta própria.",
+      "quando": "2026-12-09",
+      "sugerido": "2026-12-09",
+      "compromisso": "",
+      "contexto": "",
+      "destino": "lembrete",
+      "pede_data": false
+     },
+     {
+      "id": 18,
+      "tipo": "habito",
       "titulo": "Conferir o uso de Sertralina",
       "motivo": "Nos últimos 6 dias com registro de remédios, Sertralina aparece como tomado em 1. Para quê: se foram esquecimentos, um alarme diário ajuda; se há dificuldade para tomar, vale conversar com o médico ou o farmacêutico. Não pare nem troque o remédio por conta própria.",
       "quando": "2026-12-09",
@@ -2701,7 +2921,19 @@
       "pede_data": false
      },
      {
-      "id": 16,
+      "id": 19,
+      "tipo": "habito",
+      "titulo": "Conferir o uso de Losartana potássica 50mg",
+      "motivo": "Nos últimos 6 dias com registro de remédios, Losartana potássica 50mg aparece como tomado em 0. Para quê: se foram esquecimentos, um alarme diário ajuda; se há dificuldade para tomar, vale conversar com o médico ou o farmacêutico. Não pare nem troque o remédio por conta própria.",
+      "quando": "2026-12-09",
+      "sugerido": "2026-12-09",
+      "compromisso": "",
+      "contexto": "",
+      "destino": "lembrete",
+      "pede_data": false
+     },
+     {
+      "id": 20,
       "tipo": "habito",
       "titulo": "Conferir o uso de Vitamina D3",
       "motivo": "Nos últimos 6 dias com registro de remédios, Vitamina D3 aparece como tomado em 0. Para quê: se foram esquecimentos, um alarme diário ajuda; se há dificuldade para tomar, vale conversar com o médico ou o farmacêutico. Não pare nem troque o remédio por conta própria.",
@@ -2713,7 +2945,7 @@
       "pede_data": false
      },
      {
-      "id": 17,
+      "id": 21,
       "tipo": "consulta",
       "titulo": "Conversar com o médico sobre dor de cabeça frequente",
       "motivo": "Nos últimos 5 dias com registro você anotou dor de cabeça, com episódios fortes. Para quê: levar ao médico o histórico dos dias e da intensidade ajuda a entender o que está acontecendo e a combinar o acompanhamento.",
@@ -2725,7 +2957,7 @@
       "pede_data": true
      },
      {
-      "id": 18,
+      "id": 22,
       "tipo": "consulta",
       "titulo": "Conversar com o médico sobre falta de ar frequente",
       "motivo": "Nos últimos 4 dias com registro você anotou falta de ar, com episódios fortes. Para quê: levar ao médico o histórico dos dias e da intensidade ajuda a entender o que está acontecendo e a combinar o acompanhamento. Dor no peito, falta de ar forte ou que começou de repente precisam de atendimento de urgência: procure um serviço de saúde ou ligue 192.",
@@ -2737,7 +2969,7 @@
       "pede_data": true
      },
      {
-      "id": 19,
+      "id": 23,
       "tipo": "consulta",
       "titulo": "Conversar com o médico sobre o horário de Sertralina",
       "motivo": "Nos últimos 14 dias, seu humor ficou em média 1.7 de manhã e 4.3 à tarde, e você costuma tomar Sertralina por volta das 12h30. Para quê: vale perguntar ao médico se tomar mais cedo no dia faz sentido. Não mude o horário nem o remédio por conta própria.",
@@ -2749,7 +2981,7 @@
       "pede_data": true
      },
      {
-      "id": 20,
+      "id": 24,
       "tipo": "habito",
       "titulo": "Fazer uma atividade física moderada",
       "motivo": "Nos últimos 7 dias com registro a média foi de 10 minutos de exercício por dia. Combinar um horário fixo na semana ajuda a manter a rotina.",
@@ -2761,7 +2993,7 @@
       "pede_data": false
      },
      {
-      "id": 21,
+      "id": 25,
       "tipo": "habito",
       "titulo": "Dar à semana um dia de descanso",
       "motivo": "Seu pulso em repouso está em média 70 bpm, acima dos 62 bpm das 4 semanas anteriores. Isso costuma acompanhar cansaço, pouco sono ou excesso de treino. Um dia mais leve ajuda a recuperar.",
@@ -2773,7 +3005,7 @@
       "pede_data": false
      },
      {
-      "id": 22,
+      "id": 26,
       "tipo": "consulta",
       "titulo": "Conversar com o ginecologista sobre o ciclo menstrual",
       "motivo": "Os últimos ciclos registrados tiveram de 27 a 41 dias, uma variação maior que a usual. Para quê: levar o registro dos ciclos ajuda o médico a entender o padrão e a combinar o acompanhamento.",
@@ -2785,7 +3017,7 @@
       "pede_data": true
      },
      {
-      "id": 23,
+      "id": 27,
       "tipo": "consulta",
       "titulo": "Levar o resultado de TSH ao médico",
       "motivo": "TSH está acima da faixa (6,79 mUI/L; referência 0,4 a 4,0). Vale conversar com o médico para entender o resultado e combinar o acompanhamento.",
@@ -2797,7 +3029,7 @@
       "pede_data": true
      },
      {
-      "id": 24,
+      "id": 28,
       "tipo": "habito",
       "titulo": "Incluir mais fibras e menos gordura saturada",
       "motivo": "Colesterol LDL está acima da faixa (160 mg/dL; referência inferior a 130). Mais fibras (aveia, feijão, frutas, legumes e castanhas) ajudam; frituras, embutidos e gordura de carne pedem moderação. Atividade física regular também ajuda. Confira o efeito no próximo exame.",
@@ -2809,7 +3041,7 @@
       "pede_data": false
      },
      {
-      "id": 25,
+      "id": 29,
       "tipo": "habito",
       "titulo": "Incluir alimentos ricos em ferro no dia a dia",
       "motivo": "Ferritina está abaixo da faixa (12,5 ng/mL; referência 15 a 150). Feijão, lentilha, folhas verdes escuras e carnes ajudam a elevar o ferro, e uma fonte de vitamina C na mesma refeição (laranja, acerola, limão) melhora o aproveitamento. Evite café e chá logo depois das refeições principais. Confira o efeito no próximo exame.",
@@ -2819,6 +3051,42 @@
       "contexto": "",
       "destino": "lembrete",
       "pede_data": false
+     },
+     {
+      "id": 30,
+      "tipo": "consulta",
+      "titulo": "Conversar sobre a combinação de Losartana potássica e Ibuprofeno",
+      "motivo": "Losartana potássica e Ibuprofeno constam nas suas receitas válidas. Anti-inflamatórios podem diminuir o efeito do remédio para pressão e sobrecarregar os rins. Vale perguntar ao médico que prescreveu ou a um farmacêutico se a combinação é adequada no seu caso. Não pare nem troque nenhum remédio por conta própria.",
+      "quando": "2026-12-09",
+      "sugerido": "2026-12-09",
+      "compromisso": "",
+      "contexto": "pedido de exame de 09/11/2026 (Ferritina, Glicose, Hemograma); receita de 19/11/2026 (Losartana potássica 50mg); receita de 03/12/2026 (Ibuprofeno 600mg); encaminhamento de 04/12/2026 (Dermatologia)",
+      "destino": "lembrete",
+      "pede_data": true
+     },
+     {
+      "id": 31,
+      "tipo": "consulta",
+      "titulo": "Conversar sobre Losartana potássica em duas receitas",
+      "motivo": "Dr. Bruno Reis prescreveu Losartana potássica (receita de 19/11/2026) e Dra. Ana Lima prescreveu losartana (receita de 05/12/2026). Os dois contêm o mesmo princípio ativo, o que pode levar a tomar o remédio em dobro sem perceber. Vale perguntar a um dos médicos (Dr. Bruno Reis ou Dra. Ana Lima) ou a um farmacêutico se a combinação é adequada no seu caso. Não pare nem troque nenhum remédio por conta própria.",
+      "quando": "2026-12-09",
+      "sugerido": "2026-12-09",
+      "compromisso": "",
+      "contexto": "laudo de 20/10/2026 (USG de abdome total); pedido de exame de 09/11/2026 (Ferritina, Glicose, Hemograma); receita de 19/11/2026 (Losartana potássica 50mg); receita de 05/12/2026 (Cozaar (losartana) 50mg)",
+      "destino": "lembrete",
+      "pede_data": true
+     },
+     {
+      "id": 32,
+      "tipo": "consulta",
+      "titulo": "Conversar sobre a combinação de Xarelto e Ibuprofeno",
+      "motivo": "Dra. Ana Lima prescreveu Xarelto (receita de 27/11/2026) e Dr. Bruno Reis prescreveu Ibuprofeno (receita de 03/12/2026). Anti-inflamatórios aumentam o risco de sangramento quando usados com anticoagulantes. Vale perguntar a um dos médicos (Dra. Ana Lima ou Dr. Bruno Reis) ou a um farmacêutico se a combinação é adequada no seu caso. Não pare nem troque nenhum remédio por conta própria.",
+      "quando": "2026-12-09",
+      "sugerido": "2026-12-09",
+      "compromisso": "",
+      "contexto": "receita de 27/11/2026 (Xarelto (rivaroxabana) 20mg); receita de 03/12/2026 (Ibuprofeno 600mg); encaminhamento de 04/12/2026 (Dermatologia); encaminhamento de 06/12/2026 (Retirada de pontos)",
+      "destino": "lembrete",
+      "pede_data": true
      },
      {
       "id": 2,
@@ -2840,7 +3108,7 @@
       "quando": "2026-12-12",
       "sugerido": "2026-12-09",
       "compromisso": "2026-12-15",
-      "contexto": "encaminhamento de 06/12/2026 (Retirada de pontos)",
+      "contexto": "receita de 27/11/2026 (Xarelto (rivaroxabana) 20mg); encaminhamento de 06/12/2026 (Retirada de pontos)",
       "destino": "evento",
       "pede_data": false
      },
@@ -2864,7 +3132,7 @@
       "quando": "2026-12-15",
       "sugerido": "2026-12-09",
       "compromisso": "",
-      "contexto": "encaminhamento de 04/12/2026 (Dermatologia)",
+      "contexto": "receita de 03/12/2026 (Ibuprofeno 600mg); encaminhamento de 04/12/2026 (Dermatologia)",
       "destino": "lembrete",
       "pede_data": true
      },
@@ -3029,6 +3297,58 @@
       "evento": true
      },
      {
+      "chave": "renovacao_receita|7|2027-01-08",
+      "tipo": "renovacao_receita",
+      "titulo": "Pedir renovação de receita: Ibuprofeno 600mg",
+      "dia": "2027-01-01",
+      "hora": "",
+      "local": "",
+      "duracao_min": 60,
+      "alertas_min_antes": [],
+      "alerta_dias_antes": 1,
+      "notas": "Criado pelo StudioLibre. A receita vence em 08/01/2027.",
+      "evento": true
+     },
+     {
+      "chave": "renovacao_receita|6|2027-02-07",
+      "tipo": "renovacao_receita",
+      "titulo": "Pedir renovação de receita: Xarelto (rivaroxabana) 20mg",
+      "dia": "2027-01-31",
+      "hora": "",
+      "local": "",
+      "duracao_min": 60,
+      "alertas_min_antes": [],
+      "alerta_dias_antes": 1,
+      "notas": "Criado pelo StudioLibre. A receita vence em 07/02/2027.",
+      "evento": true
+     },
+     {
+      "chave": "renovacao_receita|8|2027-03-09",
+      "tipo": "renovacao_receita",
+      "titulo": "Pedir renovação de receita: Losartana potássica 50mg",
+      "dia": "2027-03-02",
+      "hora": "",
+      "local": "",
+      "duracao_min": 60,
+      "alertas_min_antes": [],
+      "alerta_dias_antes": 1,
+      "notas": "Criado pelo StudioLibre. A receita vence em 09/03/2027.",
+      "evento": true
+     },
+     {
+      "chave": "renovacao_receita|9|2027-03-09",
+      "tipo": "renovacao_receita",
+      "titulo": "Pedir renovação de receita: Cozaar (losartana) 50mg",
+      "dia": "2027-03-02",
+      "hora": "",
+      "local": "",
+      "duracao_min": 60,
+      "alertas_min_antes": [],
+      "alerta_dias_antes": 1,
+      "notas": "Criado pelo StudioLibre. A receita vence em 09/03/2027.",
+      "evento": true
+     },
+     {
       "chave": "ciclo_previsto|2026-12-16",
       "tipo": "ciclo_previsto",
       "titulo": "Início previsto do ciclo menstrual",
@@ -3186,7 +3506,7 @@
       "quando": "2026-12-24",
       "sugerido": "2026-12-09",
       "compromisso": "",
-      "contexto": "pedido de exame de 09/11/2026 (Ferritina, Glicose, Hemograma)",
+      "contexto": "pedido de exame de 09/11/2026 (Ferritina, Glicose, Hemograma); receita de 19/11/2026 (Losartana potássica 50mg)",
       "destino": "lembrete",
       "pede_data": true
      },
@@ -3198,12 +3518,12 @@
       "quando": "2026-12-24",
       "sugerido": "2026-12-09",
       "compromisso": "",
-      "contexto": "encaminhamento de 04/12/2026 (Dermatologia)",
+      "contexto": "receita de 03/12/2026 (Ibuprofeno 600mg); encaminhamento de 04/12/2026 (Dermatologia)",
       "destino": "lembrete",
       "pede_data": true
      },
      {
-      "id": 23,
+      "id": 27,
       "tipo": "consulta",
       "titulo": "Levar o resultado de TSH ao médico",
       "motivo": "TSH está acima da faixa (6,79 mUI/L; referência 0,4 a 4,0). Vale conversar com o médico para entender o resultado e combinar o acompanhamento.",
@@ -3215,7 +3535,7 @@
       "pede_data": true
      },
      {
-      "id": 24,
+      "id": 28,
       "tipo": "habito",
       "titulo": "Incluir mais fibras e menos gordura saturada",
       "motivo": "Colesterol LDL está acima da faixa (160 mg/dL; referência inferior a 130). Mais fibras (aveia, feijão, frutas, legumes e castanhas) ajudam; frituras, embutidos e gordura de carne pedem moderação. Atividade física regular também ajuda. Confira o efeito no próximo exame.",
@@ -3227,7 +3547,7 @@
       "pede_data": false
      },
      {
-      "id": 25,
+      "id": 29,
       "tipo": "habito",
       "titulo": "Incluir alimentos ricos em ferro no dia a dia",
       "motivo": "Ferritina está abaixo da faixa (12,5 ng/mL; referência 15 a 150). Feijão, lentilha, folhas verdes escuras e carnes ajudam a elevar o ferro, e uma fonte de vitamina C na mesma refeição (laranja, acerola, limão) melhora o aproveitamento. Evite café e chá logo depois das refeições principais. Confira o efeito no próximo exame.",
@@ -3239,7 +3559,43 @@
       "pede_data": false
      },
      {
-      "id": 26,
+      "id": 30,
+      "tipo": "consulta",
+      "titulo": "Conversar sobre a combinação de Losartana potássica e Ibuprofeno",
+      "motivo": "Losartana potássica e Ibuprofeno constam nas suas receitas válidas. Anti-inflamatórios podem diminuir o efeito do remédio para pressão e sobrecarregar os rins. Vale perguntar ao médico que prescreveu ou a um farmacêutico se a combinação é adequada no seu caso. Não pare nem troque nenhum remédio por conta própria.",
+      "quando": "2026-12-24",
+      "sugerido": "2026-12-09",
+      "compromisso": "",
+      "contexto": "pedido de exame de 09/11/2026 (Ferritina, Glicose, Hemograma); receita de 19/11/2026 (Losartana potássica 50mg); receita de 03/12/2026 (Ibuprofeno 600mg); encaminhamento de 04/12/2026 (Dermatologia)",
+      "destino": "lembrete",
+      "pede_data": true
+     },
+     {
+      "id": 31,
+      "tipo": "consulta",
+      "titulo": "Conversar sobre Losartana potássica em duas receitas",
+      "motivo": "Dr. Bruno Reis prescreveu Losartana potássica (receita de 19/11/2026) e Dra. Ana Lima prescreveu losartana (receita de 05/12/2026). Os dois contêm o mesmo princípio ativo, o que pode levar a tomar o remédio em dobro sem perceber. Vale perguntar a um dos médicos (Dr. Bruno Reis ou Dra. Ana Lima) ou a um farmacêutico se a combinação é adequada no seu caso. Não pare nem troque nenhum remédio por conta própria.",
+      "quando": "2026-12-24",
+      "sugerido": "2026-12-09",
+      "compromisso": "",
+      "contexto": "laudo de 20/10/2026 (USG de abdome total); pedido de exame de 09/11/2026 (Ferritina, Glicose, Hemograma); receita de 19/11/2026 (Losartana potássica 50mg); receita de 05/12/2026 (Cozaar (losartana) 50mg)",
+      "destino": "lembrete",
+      "pede_data": true
+     },
+     {
+      "id": 32,
+      "tipo": "consulta",
+      "titulo": "Conversar sobre a combinação de Xarelto e Ibuprofeno",
+      "motivo": "Dra. Ana Lima prescreveu Xarelto (receita de 27/11/2026) e Dr. Bruno Reis prescreveu Ibuprofeno (receita de 03/12/2026). Anti-inflamatórios aumentam o risco de sangramento quando usados com anticoagulantes. Vale perguntar a um dos médicos (Dra. Ana Lima ou Dr. Bruno Reis) ou a um farmacêutico se a combinação é adequada no seu caso. Não pare nem troque nenhum remédio por conta própria.",
+      "quando": "2026-12-24",
+      "sugerido": "2026-12-09",
+      "compromisso": "",
+      "contexto": "receita de 27/11/2026 (Xarelto (rivaroxabana) 20mg); receita de 03/12/2026 (Ibuprofeno 600mg); encaminhamento de 04/12/2026 (Dermatologia); encaminhamento de 06/12/2026 (Retirada de pontos)",
+      "destino": "lembrete",
+      "pede_data": true
+     },
+     {
+      "id": 33,
       "tipo": "consulta",
       "titulo": "Conversar com o ginecologista sobre o ciclo menstrual",
       "motivo": "Os últimos ciclos registrados tiveram de 27 a 41 dias, uma variação maior que a usual. Para quê: levar o registro dos ciclos ajuda o médico a entender o padrão e a combinar o acompanhamento.",
@@ -3286,6 +3642,58 @@
       "alerta_dias_antes": 1,
       "notas": "Criado pelo StudioLibre. A receita vence em 08/01/2027.",
       "evento": true
+     },
+     {
+      "chave": "renovacao_receita|7|2027-01-08",
+      "tipo": "renovacao_receita",
+      "titulo": "Pedir renovação de receita: Ibuprofeno 600mg",
+      "dia": "2027-01-01",
+      "hora": "",
+      "local": "",
+      "duracao_min": 60,
+      "alertas_min_antes": [],
+      "alerta_dias_antes": 1,
+      "notas": "Criado pelo StudioLibre. A receita vence em 08/01/2027.",
+      "evento": true
+     },
+     {
+      "chave": "renovacao_receita|6|2027-02-07",
+      "tipo": "renovacao_receita",
+      "titulo": "Pedir renovação de receita: Xarelto (rivaroxabana) 20mg",
+      "dia": "2027-01-31",
+      "hora": "",
+      "local": "",
+      "duracao_min": 60,
+      "alertas_min_antes": [],
+      "alerta_dias_antes": 1,
+      "notas": "Criado pelo StudioLibre. A receita vence em 07/02/2027.",
+      "evento": true
+     },
+     {
+      "chave": "renovacao_receita|8|2027-03-09",
+      "tipo": "renovacao_receita",
+      "titulo": "Pedir renovação de receita: Losartana potássica 50mg",
+      "dia": "2027-03-02",
+      "hora": "",
+      "local": "",
+      "duracao_min": 60,
+      "alertas_min_antes": [],
+      "alerta_dias_antes": 1,
+      "notas": "Criado pelo StudioLibre. A receita vence em 09/03/2027.",
+      "evento": true
+     },
+     {
+      "chave": "renovacao_receita|9|2027-03-09",
+      "tipo": "renovacao_receita",
+      "titulo": "Pedir renovação de receita: Cozaar (losartana) 50mg",
+      "dia": "2027-03-02",
+      "hora": "",
+      "local": "",
+      "duracao_min": 60,
+      "alertas_min_antes": [],
+      "alerta_dias_antes": 1,
+      "notas": "Criado pelo StudioLibre. A receita vence em 09/03/2027.",
+      "evento": true
      }
     ]
    }
@@ -3300,5 +3708,344 @@
    "por_chave": "habito|humor|",
    "erro": "A sugestão 14 está recusada."
   }
- ]
+ ],
+ "interacoes": {
+  "grupos": {
+   "aine": [
+    "ibuprofeno",
+    "naproxeno",
+    "diclofenaco",
+    "cetoprofeno",
+    "nimesulida",
+    "meloxicam",
+    "piroxicam",
+    "etoricoxibe",
+    "celecoxibe",
+    "cetorolaco",
+    "advil",
+    "alivium",
+    "voltaren",
+    "cataflam",
+    "flanax",
+    "mobic",
+    "arcoxia"
+   ],
+   "anticoagulante": [
+    "varfarina",
+    "marevan",
+    "rivaroxabana",
+    "xarelto",
+    "apixabana",
+    "eliquis",
+    "dabigatrana",
+    "pradaxa",
+    "edoxabana"
+   ],
+   "antiagregante": [
+    "clopidogrel",
+    "plavix",
+    "acido acetilsalicilico",
+    "aas",
+    "aspirina",
+    "prasugrel",
+    "ticagrelor"
+   ],
+   "ieca": [
+    "enalapril",
+    "captopril",
+    "lisinopril",
+    "ramipril",
+    "perindopril"
+   ],
+   "bra": [
+    "losartana",
+    "valsartana",
+    "candesartana",
+    "olmesartana",
+    "telmisartana",
+    "irbesartana"
+   ],
+   "poupador_potassio": [
+    "espironolactona",
+    "amilorida",
+    "cloreto de potassio"
+   ],
+   "diuretico": [
+    "hidroclorotiazida",
+    "clortalidona",
+    "furosemida",
+    "indapamida"
+   ],
+   "serotoninergico": [
+    "fluoxetina",
+    "sertralina",
+    "paroxetina",
+    "citalopram",
+    "escitalopram",
+    "venlafaxina",
+    "desvenlafaxina",
+    "duloxetina",
+    "trazodona",
+    "tramadol",
+    "linezolida",
+    "sumatriptano",
+    "rizatriptana"
+   ],
+   "imao": [
+    "selegilina",
+    "moclobemida",
+    "tranilcipromina",
+    "rasagilina"
+   ],
+   "sedativo": [
+    "clonazepam",
+    "alprazolam",
+    "diazepam",
+    "lorazepam",
+    "bromazepam",
+    "midazolam",
+    "zolpidem",
+    "rivotril",
+    "lexotan"
+   ],
+   "opioide": [
+    "tramadol",
+    "codeina",
+    "morfina",
+    "oxicodona",
+    "metadona",
+    "fentanil",
+    "tapentadol"
+   ],
+   "nitrato": [
+    "isossorbida",
+    "nitroglicerina",
+    "propatilnitrato"
+   ],
+   "pde5": [
+    "sildenafila",
+    "tadalafila",
+    "vardenafila",
+    "viagra",
+    "cialis"
+   ],
+   "estatina_cyp": [
+    "sinvastatina",
+    "lovastatina"
+   ],
+   "inibidor_cyp": [
+    "claritromicina",
+    "eritromicina",
+    "itraconazol",
+    "cetoconazol"
+   ],
+   "metotrexato": [
+    "metotrexato",
+    "metotrexate"
+   ],
+   "sulfa_trimetoprima": [
+    "sulfametoxazol",
+    "trimetoprima",
+    "bactrim"
+   ],
+   "antibiotico_varfarina": [
+    "metronidazol",
+    "ciprofloxacino",
+    "fluconazol",
+    "claritromicina",
+    "sulfametoxazol"
+   ],
+   "litio": [
+    "litio",
+    "carbolitium"
+   ],
+   "amiodarona": [
+    "amiodarona",
+    "ancoron"
+   ],
+   "digoxina": [
+    "digoxina",
+    "digitalis"
+   ],
+   "varfarina": [
+    "varfarina",
+    "marevan"
+   ]
+  },
+  "regras": [
+   [
+    "anticoag-aine",
+    "anticoagulante",
+    "aine",
+    "Anti-inflamatórios aumentam o risco de sangramento quando usados com anticoagulantes."
+   ],
+   [
+    "anticoag-antiagreg",
+    "anticoagulante",
+    "antiagregante",
+    "Os dois diminuem a coagulação do sangue e somam o risco de sangramento. Às vezes a combinação é proposital e acompanhada, mas quem prescreveu cada um precisa saber."
+   ],
+   [
+    "antiagreg-aine",
+    "antiagregante",
+    "aine",
+    "Anti-inflamatórios aumentam o risco de sangramento no estômago e podem atrapalhar o efeito protetor do antiagregante."
+   ],
+   [
+    "aine-ieca",
+    "aine",
+    "ieca",
+    "Anti-inflamatórios podem diminuir o efeito do remédio para pressão e sobrecarregar os rins."
+   ],
+   [
+    "aine-bra",
+    "aine",
+    "bra",
+    "Anti-inflamatórios podem diminuir o efeito do remédio para pressão e sobrecarregar os rins."
+   ],
+   [
+    "aine-diuretico",
+    "aine",
+    "diuretico",
+    "Anti-inflamatórios podem diminuir o efeito do diurético e sobrecarregar os rins."
+   ],
+   [
+    "aine-aine",
+    "aine",
+    "aine",
+    "Dois anti-inflamatórios juntos aumentam o risco de problemas no estômago e nos rins, sem aumentar o benefício."
+   ],
+   [
+    "ieca-bra",
+    "ieca",
+    "bra",
+    "Usar os dois tipos de remédio para pressão juntos pode causar queda de pressão e problemas nos rins."
+   ],
+   [
+    "pressao-potassio",
+    "ieca",
+    "poupador_potassio",
+    "A combinação pode elevar o potássio no sangue, o que afeta o ritmo do coração."
+   ],
+   [
+    "bra-potassio",
+    "bra",
+    "poupador_potassio",
+    "A combinação pode elevar o potássio no sangue, o que afeta o ritmo do coração."
+   ],
+   [
+    "serotonina",
+    "serotoninergico",
+    "serotoninergico",
+    "Juntos, esses remédios podem acumular serotonina no organismo e causar agitação, tremores, febre e alterações no coração."
+   ],
+   [
+    "serotonina-imao",
+    "serotoninergico",
+    "imao",
+    "Esta combinação pode acumular serotonina no organismo de forma perigosa."
+   ],
+   [
+    "sedativo-opioide",
+    "sedativo",
+    "opioide",
+    "Juntos, aumentam a sonolência e podem prejudicar a respiração."
+   ],
+   [
+    "sedativo-sedativo",
+    "sedativo",
+    "sedativo",
+    "Dois remédios que dão sono, juntos, aumentam a sonolência, o risco de queda e de confusão."
+   ],
+   [
+    "nitrato-pde5",
+    "nitrato",
+    "pde5",
+    "A combinação pode causar uma queda grave da pressão."
+   ],
+   [
+    "estatina-cyp",
+    "estatina_cyp",
+    "inibidor_cyp",
+    "O antibiótico ou antifúngico aumenta a quantidade da estatina no sangue e o risco de dano nos músculos."
+   ],
+   [
+    "metotrexato-aine",
+    "metotrexato",
+    "aine",
+    "Anti-inflamatórios podem aumentar a toxicidade do metotrexato."
+   ],
+   [
+    "metotrexato-sulfa",
+    "metotrexato",
+    "sulfa_trimetoprima",
+    "A combinação pode aumentar a toxicidade do metotrexato no sangue."
+   ],
+   [
+    "varfarina-antibiotico",
+    "varfarina",
+    "antibiotico_varfarina",
+    "Esse remédio pode aumentar o efeito da varfarina e o risco de sangramento."
+   ],
+   [
+    "litio-aine",
+    "litio",
+    "aine",
+    "Anti-inflamatórios podem elevar o lítio no sangue além do seguro."
+   ],
+   [
+    "litio-ieca",
+    "litio",
+    "ieca",
+    "Esse remédio de pressão pode elevar o lítio no sangue além do seguro."
+   ],
+   [
+    "litio-bra",
+    "litio",
+    "bra",
+    "Esse remédio de pressão pode elevar o lítio no sangue além do seguro."
+   ],
+   [
+    "litio-diuretico",
+    "litio",
+    "diuretico",
+    "Diuréticos podem elevar o lítio no sangue além do seguro."
+   ],
+   [
+    "amiodarona-digoxina",
+    "amiodarona",
+    "digoxina",
+    "A amiodarona aumenta a quantidade de digoxina no sangue."
+   ],
+   [
+    "amiodarona-varfarina",
+    "amiodarona",
+    "varfarina",
+    "A amiodarona aumenta o efeito da varfarina e o risco de sangramento."
+   ]
+  ],
+  "marcas": {
+   "marevan": "varfarina",
+   "xarelto": "rivaroxabana",
+   "eliquis": "apixabana",
+   "pradaxa": "dabigatrana",
+   "plavix": "clopidogrel",
+   "aspirina": "acido acetilsalicilico",
+   "aas": "acido acetilsalicilico",
+   "rivotril": "clonazepam",
+   "lexotan": "bromazepam",
+   "advil": "ibuprofeno",
+   "alivium": "ibuprofeno",
+   "voltaren": "diclofenaco",
+   "cataflam": "diclofenaco",
+   "flanax": "naproxeno",
+   "mobic": "meloxicam",
+   "arcoxia": "etoricoxibe",
+   "bactrim": "sulfametoxazol",
+   "viagra": "sildenafila",
+   "cialis": "tadalafila",
+   "ancoron": "amiodarona",
+   "carbolitium": "litio"
+  }
+ }
 }

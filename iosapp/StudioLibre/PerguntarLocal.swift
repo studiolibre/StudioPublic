@@ -37,7 +37,7 @@ enum PerguntarLocal {
     /// Pedido para explicar um laudo, exame ou documento: a interpretação sai só da nuvem, com o modelo grande, e sempre com o aviso de que não é oficial nem diagnóstico.
     static func pedeInterpretacao(_ pergunta: String) -> Bool {
         let t = pergunta.folding(options: [.diacriticInsensitive, .caseInsensitive], locale: Locale(identifier: "pt_BR"))
-        return ["laudo", "interpret", "o que significa", "o que quer dizer", "o que diz", "explique", "explica", "entender meu", "entender o meu", "resultado do meu", "resultados do meu"].contains { t.contains($0) }
+        return ["laudo", "interpret", "o que significa", "o que quer dizer", "o que diz", "explique", "explica", "entender meu", "entender o meu", "resultado do meu", "resultados do meu", "interacao", "interacoes", "tomar junto", "tomar com", "misturar", "combinar remedio", "combinar os remedio"].contains { t.contains($0) }
     }
 
     /// Responde pela nuvem com os dados do aparelho e guarda no histórico local.

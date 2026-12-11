@@ -242,5 +242,14 @@
       "O Perguntar agora explica laudos e exames em linguagem simples (o que os termos e achados costumam significar e que perguntas levar ao médico). A explicação sai só da nuvem, com um modelo grande, e sempre vem com o aviso de que não é oficial nem diagnóstico."
     ],
     "tipo": "recurso"
+  },
+  {
+    "id": 27,
+    "titulo": "Aviso de interações entre remédios",
+    "itens": [
+      "As sugestões de acompanhamento passam a avisar quando remédios de receitas válidas formam uma combinação que merece atenção, ou quando o mesmo princípio ativo aparece em receitas de médicos diferentes. O aviso diz quem prescreveu cada remédio e por que a combinação pode ser um problema, e orienta perguntar a esses médicos ou a um farmacêutico, sem nunca indicar parar ou trocar remédio.",
+      "No Perguntar, perguntas sobre interação entre remédios são respondidas pela nuvem, com o modelo grande, a partir das suas receitas. As respostas do Perguntar passam a usar um modelo maior."
+    ],
+    "tipo": "recurso"
   }
 ]

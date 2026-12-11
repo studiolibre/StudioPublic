@@ -5,7 +5,7 @@ import vm from "node:vm";
 import zlib from "node:zlib";
 import { DatabaseSync } from "node:sqlite";
 import { arred, f1, milhar } from "./continuity/saude_registros.js";
-import { rotaCompleta } from "./continuity/saude_acompanhamento.js";
+import { rotaCompleta, GRUPOS_INTERACAO, INTERACOES, MARCAS_INTERACAO } from "./continuity/saude_acompanhamento.js";
 
 let falhas = 0;
 const confere = (n, ok, d = "") => { if (!ok) { falhas++; console.log("FALHA " + n + (d ? "\n" + d : "")); } return ok; };
@@ -67,5 +67,6 @@ const s1 = banco();
 await repetir("módulo do Worker", s1, (c, corpo, dia) => rotaCompleta(d1(s1), "dono", c, corpo, agoraDe(dia), -180));
 const s2 = banco(), rodar = aparelho(s2);
 await repetir("pacote do aparelho", s2, async (c, corpo, dia) => { const r = await rodar("rota", "dono", c, corpo ? JSON.stringify(corpo) : null, agoraDe(dia).toISOString(), -180); if (r.erro) throw new Error(r.erro); return r.ok; });
+confere("tabela de interações igual à do Python", JSON.stringify([GRUPOS_INTERACAO, INTERACOES, MARCAS_INTERACAO]) === JSON.stringify([fx.interacoes.grupos, fx.interacoes.regras, fx.interacoes.marcas]));
 console.log(falhas ? `\n${falhas} falha(s).` : "\nTudo certo.");
 process.exit(falhas ? 1 : 0);

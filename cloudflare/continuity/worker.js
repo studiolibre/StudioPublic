@@ -367,11 +367,23 @@ export async function contaDaNuvem(request, env) {
   }
 }
 const ROTA_MODELO = "/api/app/v1/modelo";
-const MODELO_LEVE = "@cf/meta/llama-3.3-70b-instruct-fp8-fast";
-const SISTEMA_MODELO = "Você responde perguntas de uma pessoa sobre a própria saúde, em português do Brasil, de forma clara e curta, em linguagem simples. Para perguntas sobre os dados dela, use somente o CONTEXTO: nunca invente números, datas ou fatos que não estejam nele; se o contexto não tiver a resposta, diga que não encontrou nos dados. Para perguntas que pedem a explicação de um conceito ou de uma medida de saúde (por exemplo, o que é a variabilidade da frequência cardíaca e por que ela importa), explique com conhecimento geral confiável, sem citar números, faixas ou valores que não estejam no CONTEXTO, e depois, se o CONTEXTO trouxer o valor dela, diga como ele aparece nos dados. Não faça diagnóstico, não indique dose nem mude medicamento: quando for o caso, oriente conversar com o médico. /no_think";
+// Modelo único do Perguntar na nuvem (decisão do usuário em 11/12/2026): gpt-oss-120b, mais barato na saída e maior que o Llama 70B anterior.
+const MODELO_LEVE = "@cf/openai/gpt-oss-120b";
+export function textoDoModelo(r) {
+  if (!r) return "";
+  if (typeof r.response === "string" && r.response) return r.response.trim();
+  const c = r.choices && r.choices[0] && r.choices[0].message && r.choices[0].message.content;
+  if (typeof c === "string" && c) return c.trim();
+  if (Array.isArray(r.output)) {   // formato de respostas: ignora o raciocínio, junta só as mensagens
+    const t = r.output.filter((o) => o && o.type === "message").map((o) => (Array.isArray(o.content) ? o.content.map((x) => (x && x.text) || "").join("") : String(o.content || ""))).join("\n").trim();
+    if (t) return t;
+  }
+  return "";
+}
+const SISTEMA_MODELO = "Você responde perguntas de uma pessoa sobre a própria saúde, em português do Brasil, de forma clara e curta, em linguagem simples. Para perguntas sobre os dados dela, use somente o CONTEXTO: nunca invente números, datas ou fatos que não estejam nele; se o contexto não tiver a resposta, diga que não encontrou nos dados. Para perguntas que pedem a explicação de um conceito ou de uma medida de saúde (por exemplo, o que é a variabilidade da frequência cardíaca e por que ela importa), explique com conhecimento geral confiável, sem citar números, faixas ou valores que não estejam no CONTEXTO, e depois, se o CONTEXTO trouxer o valor dela, diga como ele aparece nos dados. Não faça diagnóstico, não indique dose nem mude medicamento: quando for o caso, oriente conversar com o médico.";
 // Interpretação de laudos e exames (decisão do usuário em 11/12/2026): só na nuvem, com o modelo grande, em linguagem simples, sempre com o aviso de que
 // não é oficial nem diagnóstico. A explicação pode dizer o que os termos e os achados costumam significar e que perguntas levar ao médico.
-const SISTEMA_INTERPRETAR = "Você ajuda uma pessoa a entender os próprios documentos de saúde (laudos, exames, relatórios), em português do Brasil, em linguagem simples e acolhedora. Use o CONTEXTO como fonte dos fatos do documento: nunca invente números, datas, nomes ou achados que não estejam nele. Explique o que cada termo, achado ou valor costuma significar, o que o conjunto do documento sugere em termos gerais, o que merece atenção e quais perguntas vale levar ao médico. Pode relacionar o documento com outros dados do CONTEXTO. Deixe claro o que o documento afirma e o que é explicação geral sua. Não dê diagnóstico, não afirme que a pessoa tem uma doença que o documento não afirma, não indique dose nem mude medicamento, e oriente conversar com o médico quando houver algo que mereça avaliação. Se o documento não estiver no CONTEXTO, diga isso. /no_think";
+const SISTEMA_INTERPRETAR = "Você ajuda uma pessoa a entender os próprios documentos de saúde (laudos, exames, relatórios), em português do Brasil, em linguagem simples e acolhedora. Use o CONTEXTO como fonte dos fatos do documento: nunca invente números, datas, nomes ou achados que não estejam nele. Explique o que cada termo, achado ou valor costuma significar, o que o conjunto do documento sugere em termos gerais, o que merece atenção e quais perguntas vale levar ao médico. Pode relacionar o documento com outros dados do CONTEXTO. Deixe claro o que o documento afirma e o que é explicação geral sua. Não dê diagnóstico, não afirme que a pessoa tem uma doença que o documento não afirma, não indique dose nem mude medicamento, e oriente conversar com o médico quando houver algo que mereça avaliação. Se o documento não estiver no CONTEXTO, diga isso. Quando a pergunta for sobre interação entre remédios, compare só os remédios das RECEITAS do CONTEXTO, diga em palavras simples por que cada combinação pode ser um problema, cite quem prescreveu cada remédio e oriente a perguntar a esses médicos ou a um farmacêutico; nunca mande parar, trocar ou ajustar a dose de nenhum remédio. Se não souber de interação conhecida, diga que isso não garante que ela não exista.";
 const AVISO_INTERPRETAR = "\n\nAviso: esta explicação foi feita por inteligência artificial na nuvem. Ela não é oficial e não é um diagnóstico. Só o seu médico pode interpretar o documento no seu caso.";
 export async function modeloDaNuvem(request, env) {
   const json_ = (o, st = 200) => new Response(JSON.stringify(o), { status: st, headers: { "Content-Type": "application/json", "Cache-Control": "no-store" } });
@@ -388,9 +400,9 @@ export async function modeloDaNuvem(request, env) {
   if (!(await dono(env).usarCota(String(reg.pessoa || "dono"), dia, limite))) return json_({ ok: false, motivo: "O limite diário de perguntas pela nuvem foi atingido. Tente de novo amanhã." }, 429);
   try {
     const interpretar = corpo.modo === "interpretar";
-    const r = await env.AI.run(interpretar ? (env.MODELO_INTERPRETAR || MODELO_LEVE) : MODELO_LEVE, { max_tokens: interpretar ? 1400 : 700, temperature: 0.2, messages: [
+    const r = await env.AI.run(interpretar ? (env.MODELO_INTERPRETAR || MODELO_LEVE) : MODELO_LEVE, { max_tokens: interpretar ? 3500 : 2200, temperature: 0.2, messages: [
       { role: "system", content: interpretar ? SISTEMA_INTERPRETAR : SISTEMA_MODELO }, { role: "user", content: `CONTEXTO:\n${contexto}\n\nPERGUNTA: ${pergunta}` }] }, { gateway: { id: "studiolibre" } });
-    const texto = String((r && (r.response || (r.choices && r.choices[0] && r.choices[0].message && r.choices[0].message.content))) || "").trim();
+    const texto = textoDoModelo(r);
     if (!texto) return json_({ ok: false, motivo: "O modelo não devolveu resposta. Tente de novo." }, 502);
     return json_({ ok: true, texto: interpretar ? texto + AVISO_INTERPRETAR : texto, fonte: "nuvem", modo: interpretar ? "interpretar" : "perguntar" });
   } catch (e) { console.log("modelo da nuvem: " + String(e.message || e).slice(0, 160)); return json_({ ok: false, motivo: "O modelo da nuvem não respondeu. Tente de novo em instantes." }, 502); }
