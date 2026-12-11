@@ -75,7 +75,7 @@ enum Reforco {
         return agenda().filter { $0.quando <= agora && agora.timeIntervalSince($0.quando) < validade && !f.contains($0.id) && ($0.silencioAte ?? .distantPast) <= agora }
     }
 
-    private static func categoria(_ tipo: String) -> String { tipo == "remedio" ? "reforco_remedio" : "reforco_humor" }
+    static func categoria(_ tipo: String) -> String { tipo == "remedio" ? "reforco_remedio" : (tipo == "humor" || tipo == "ciclo" ? "reforco_humor" : "reforco_outro") }
 
     private static func removerRepeticoes(_ pid: String) async {
         let centro = UNUserNotificationCenter.current()
@@ -120,7 +120,7 @@ struct ReforcoJanela: ViewModifier {
     func body(content: Content) -> some View {
         content
             .alert(atual?.titulo ?? "Lembrete", isPresented: Binding(get: { atual != nil }, set: { _ in }), presenting: atual) { item in
-                Button(item.tipo == "remedio" ? "Já tomei" : "Já registrei") { responder(item, feito: true) }
+                Button(item.tipo == "remedio" ? "Já tomei" : (item.tipo == "humor" || item.tipo == "ciclo" ? "Já registrei" : "Já fiz")) { responder(item, feito: true) }
                 Button("Lembrar em 5 minutos") { responder(item, feito: false) }
             } message: { item in Text(item.corpo) }
             .onAppear { checar() }

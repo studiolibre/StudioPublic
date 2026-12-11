@@ -61,7 +61,8 @@ enum Lembretes {
         let em5 = UNNotificationAction(identifier: "adiar5", title: "Lembrar em 5 minutos", options: [])
         let refRemedio = UNNotificationCategory(identifier: "reforco_remedio", actions: [ja("Já tomei"), em5], intentIdentifiers: [], options: [])
         let refHumor = UNNotificationCategory(identifier: "reforco_humor", actions: [ja("Já registrei"), em5], intentIdentifiers: [], options: [])
-        centro.setNotificationCategories([remedio, refRemedio, refHumor])
+        let refOutro = UNNotificationCategory(identifier: "reforco_outro", actions: [ja("Já fiz"), em5], intentIdentifiers: [], options: [])
+        centro.setNotificationCategories([remedio, refRemedio, refHumor, refOutro])
     }
 
     /// Lê o que o servidor calculou para os próximos dias e agenda no aparelho. Chamado ao abrir o app e depois de cada registro.
@@ -83,7 +84,7 @@ enum Lembretes {
             conteudo.sound = .default
             conteudo.userInfo = ["destino": p.destino, "alvo": p.alvo, "ultima": p.ultima, "tipo": p.tipo]
             if Reforco.ligado(p.tipo, p.alvo) {
-                conteudo.categoryIdentifier = p.tipo == "remedio" ? "reforco_remedio" : "reforco_humor"
+                conteudo.categoryIdentifier = Reforco.categoria(p.tipo)
                 conteudo.userInfo["pid"] = p.id; conteudo.userInfo["reforco"] = true
                 if #available(iOS 15.0, *) { conteudo.interruptionLevel = .timeSensitive }
             } else if p.tipo == "remedio" { conteudo.categoryIdentifier = "lembrete_remedio" }

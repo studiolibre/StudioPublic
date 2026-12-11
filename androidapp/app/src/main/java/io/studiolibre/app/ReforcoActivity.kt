@@ -26,12 +26,11 @@ class ReforcoActivity : ComponentActivity() {
         setContent {
             val i = dados
             if (i != null) {
-                val remedio = i.getStringExtra("tipo") == "remedio"
                 AlertDialog(
                     onDismissRequest = { },
                     title = { Text(i.getStringExtra("titulo") ?: "Lembrete") },
                     text = { Text(i.getStringExtra("corpo") ?: "") },
-                    confirmButton = { TextButton(onClick = { responder(i, "TOMEI") }) { Text(if (remedio) "Já tomei" else "Já registrei") } },
+                    confirmButton = { TextButton(onClick = { responder(i, "TOMEI") }) { Text(when (i.getStringExtra("tipo")) { "remedio" -> "Já tomei"; "humor", "ciclo" -> "Já registrei"; else -> "Já fiz" }) } },
                     dismissButton = { TextButton(onClick = { responder(i, "EM5") }) { Text("Lembrar em 5 minutos") } })
             }
         }

@@ -595,6 +595,18 @@ async function eventosPendentes(db, p, R) {
     const nomes = rs.slice(0, 3).map((r) => r.medicamento).join(", ") + (rs.length > 3 ? ` e mais ${rs.length - 3}` : "");
     itens.push({ chave: `renovacao_receita|${doc}|${val}`, tipo: "renovacao_receita", dia: quando, dado: { titulo: "Pedir renovação de receita" + (nomes ? `: ${nomes}` : ""), data: quando, notas: `Criado pelo StudioLibre. A receita vence em ${brData(val)}.`, alerta_dias_antes: 1 } });
   }
+  for (const a of await ler(db, "SELECT * FROM atestados WHERE pessoa = ? ORDER BY dia, id", p)) {
+    const ultimo = a.fim || (a.inicio && a.dias ? somaDias(a.inicio, a.dias - 1) : "");
+    if (!ultimo) continue;
+    const volta = somaDias(ultimo, 1);
+    if (volta < R.hoje) continue;
+    itens.push({ chave: `retorno_atestado|${a.id}|${volta}`, tipo: "retorno_atestado", dia: volta, dado: { titulo: "Fim do afastamento do atestado", data: volta, notas: `Criado pelo StudioLibre. O atestado cobre até ${brData(ultimo)}.`, alerta_dias_antes: 1 } });
+  }
+  const pf = await perfilLer(db, p);
+  if (cicloAtivo(pf)) {
+    const prox = (await cicloResumo(db, p, R)).proximo_previsto;
+    if (prox && prox >= R.hoje) itens.push({ chave: `ciclo_previsto|${prox}`, tipo: "ciclo_previsto", dia: prox, dado: { titulo: "Início previsto do ciclo menstrual", data: prox, notas: "Criado pelo StudioLibre. Previsão pela média dos seus ciclos registrados.", alerta_dias_antes: 1 } });
+  }
   return itens;
 }
 export async function agendaDoAparelho(db, p, R) {

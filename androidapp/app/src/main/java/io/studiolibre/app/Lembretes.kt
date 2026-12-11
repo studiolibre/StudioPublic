@@ -133,7 +133,7 @@ object Lembretes {
             fun acaoR(nome: String, rotulo: String, k: Int) = NotificationCompat.Action(0, rotulo, PendingIntent.getBroadcast(c, cod + k,
                 Intent(c, LembreteReceiver::class.java).setAction("io.studiolibre.app.$nome").putExtras(i.extras ?: android.os.Bundle()).putExtra("notificacao", cod),
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE))
-            b.addAction(acaoR("TOMEI", if (i.getStringExtra("tipo") == "remedio") "Já tomei" else "Já registrei", 1)).addAction(acaoR("EM5", "Lembrar em 5 minutos", 2))
+            b.addAction(acaoR("TOMEI", when (i.getStringExtra("tipo")) { "remedio" -> "Já tomei"; "humor", "ciclo" -> "Já registrei"; else -> "Já fiz" }, 1)).addAction(acaoR("EM5", "Lembrar em 5 minutos", 2))
             // Com a permissão "Sobrepor a outros apps", a janela abre por cima do que estiver na tela.
             if (podeSobrepor(c)) try { c.startActivity(tela) } catch (_: Exception) { }
         } else if (i.getStringExtra("tipo") == "remedio") {

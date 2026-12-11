@@ -75,6 +75,7 @@ def carregar_env() -> None:
 carregar_env()
 import studio_banco as banco  # noqa: E402
 import studio_pastas  # noqa: E402
+import studio_perfil as perfil  # noqa: E402
 import studio_agenda as agenda  # noqa: E402  (evento do Calendário ou lembrete: a regra única)
 import studio_nuvem as nuvem  # noqa: E402  (modelo da Cloudflare, com interruptor STUDIO_NUVEM)
 
@@ -2544,6 +2545,22 @@ def _eventos_pendentes(hoje: date) -> list:
         itens.append({"chave": f"renovacao_receita|{doc}|{val}", "tipo": "renovacao_receita", "dia": quando.isoformat(),
                       "dado": {"titulo": "Pedir renovação de receita" + (f": {nomes}" if nomes else ""), "data": quando.isoformat(),
                                "notas": f"Criado pelo StudioLibre. A receita vence em {_br(val)}.", "alerta_dias_antes": 1}})
+    for a in _ler("SELECT * FROM atestados ORDER BY dia, id"):
+        ultimo = a["fim"] or (((date.fromisoformat(a["inicio"]) + timedelta(days=a["dias"] - 1)).isoformat()) if a["inicio"] and a["dias"] else "")
+        if not ultimo:
+            continue
+        volta = (date.fromisoformat(ultimo) + timedelta(days=1)).isoformat()
+        if volta < hoje.isoformat():
+            continue
+        itens.append({"chave": f"retorno_atestado|{a['id']}|{volta}", "tipo": "retorno_atestado", "dia": volta,
+                      "dado": {"titulo": "Fim do afastamento do atestado", "data": volta,
+                               "notas": f"Criado pelo StudioLibre. O atestado cobre até {_br(ultimo)}.", "alerta_dias_antes": 1}})
+    if perfil.ciclo_ativo(perfil.ler()):
+        prox = perfil.ciclos(hoje)["proximo_previsto"]
+        if prox and prox >= hoje.isoformat():
+            itens.append({"chave": f"ciclo_previsto|{prox}", "tipo": "ciclo_previsto", "dia": prox,
+                          "dado": {"titulo": "Início previsto do ciclo menstrual", "data": prox,
+                                   "notas": "Criado pelo StudioLibre. Previsão pela média dos seus ciclos registrados.", "alerta_dias_antes": 1}})
     return itens
 
 

@@ -30,6 +30,8 @@ DESTINOS = {
     "pendencia_miner": (LEMBRETE, "algo a conferir, sem data fixa, vindo de um item pendente do Studio Miner; só depois que você aceita o item", "studio_miner_dados.py: item aceito"),
     "evento_nota": (EVENTO, "compromisso com data (e hora) achado numa nota escrita no Catálogo do Studio Board", "studio_catalogo.py: nota catalogada pela IA local"),
     "lembrete_nota": (LEMBRETE, "algo a fazer, com data, achado numa nota escrita no Catálogo do Studio Board", "studio_catalogo.py: nota catalogada pela IA local"),
+    "retorno_atestado": (EVENTO, "dia seguinte ao último dia de afastamento de um atestado confirmado", "studio health --labs: atestado confirmado com período"),
+    "ciclo_previsto": (EVENTO, "início previsto do próximo ciclo menstrual, pela média dos ciclos registrados (só com o ciclo ativo no perfil)", "studio health --labs: ciclo registrado"),
     "sugestao_saude": (LEMBRETE, "algo a fazer sugerido pelo Studio Health (marcar retorno, pedir renovação); só depois que você aceita a sugestão", "studio_clinico.py: sugestão aceita"),
     "sugestao_saude_evento": (EVENTO, "compromisso com data fixa vindo de uma sugestão do Studio Health (retirada de pontos, consulta já marcada); só depois que você aceita a sugestão", "studio_clinico.py: sugestão aceita com data"),
 }

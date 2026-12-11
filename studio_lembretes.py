@@ -15,13 +15,25 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import studio_banco as banco  # noqa: E402
 import studio_humor as humor  # noqa: E402
+import studio_perfil as perfil  # noqa: E402
 import studio_remedios as remedios  # noqa: E402
 
 # contagem: a notificação diz n/N (só nos hábitos que se anotam várias vezes ao dia); maximo: quantos horários por dia.
 TIPOS = {
     "remedio": {"rotulo": "Remédio", "por_alvo": True, "contagem": False, "maximo": 6},
     "humor": {"rotulo": "Humor", "por_alvo": False, "contagem": True, "maximo": 3},
+    "agua": {"rotulo": "Água", "por_alvo": False, "contagem": False, "maximo": 12},
+    "frutas": {"rotulo": "Frutas", "por_alvo": False, "contagem": False, "maximo": 4},
+    "legumes": {"rotulo": "Legumes", "por_alvo": False, "contagem": False, "maximo": 4},
+    "ciclo": {"rotulo": "Ciclo menstrual", "por_alvo": False, "contagem": False, "maximo": 2, "so": "ciclo"},
+    "prenatal": {"rotulo": "Pré-natal", "por_alvo": False, "contagem": False, "maximo": 2, "so": "gestante"},
 }
+
+
+def _tipo_serve(info: dict, pf: dict) -> bool:
+    """Ciclo menstrual ativo e fase gestante: esses tipos só aparecem para quem os tem no perfil."""
+    so = info.get("so")
+    return not so or (perfil.ciclo_ativo(pf) if so == "ciclo" else pf.get("fase") == "gestante")
 DIAS_SEMANA = ("segunda", "terça", "quarta", "quinta", "sexta", "sábado", "domingo")
 JANELA_DIAS = 3
 _HORA = re.compile(r"^([01]\d|2[0-3]):([0-5]\d)$")
@@ -104,6 +116,8 @@ def _alvos(tipo: str) -> list:
 def definir(tipo: str, alvo: str = "", ativo=False, horarios=(), dias="0123456", mostrar_nome=True) -> dict:
     if tipo not in TIPOS:
         raise ErroLembretes("Tipo de lembrete desconhecido.")
+    if not _tipo_serve(TIPOS[tipo], perfil.ler()):
+        raise ErroLembretes("Esse lembrete não se aplica ao seu perfil.")
     alvo = str(alvo or "")
     if tipo not in ("remedio",):
         alvo = ""
@@ -134,7 +148,10 @@ def listar() -> list:
     """Todos os lembretes configuráveis, com o que está salvo (desligados quando nunca configurados)."""
     salvos = {(r["tipo"], r["alvo"]): r for r in _ler("SELECT * FROM lembretes")}
     saida = []
+    pf = perfil.ler()
     for tipo, info in TIPOS.items():
+        if not _tipo_serve(info, pf):
+            continue
         for alvo, nome in _alvos(tipo):
             r = salvos.get((tipo, alvo))
             sug = _sugestao_dias(alvo) if tipo == "remedio" else ""
@@ -156,6 +173,17 @@ def _texto(item: dict, h: str, n: int, total: int) -> str:
     if item["tipo"] == "remedio":
         nome = f" {item['rotulo']}" if item["mostrar_nome"] else ""
         return f"Está na hora de tomar seu remédio{nome}. Lembrete das {_hora_texto(h)}."
+    hora = _hora_texto(h)
+    if item["tipo"] == "agua":
+        return f"Hora de beber água. Lembrete das {hora}."
+    if item["tipo"] == "frutas":
+        return f"Que tal uma fruta agora? Lembrete das {hora}."
+    if item["tipo"] == "legumes":
+        return f"Lembre-se de incluir legumes na sua refeição. Lembrete das {hora}."
+    if item["tipo"] == "ciclo":
+        return "Registre o seu ciclo menstrual de hoje: fluxo e sintomas."
+    if item["tipo"] == "prenatal":
+        return "Pré-natal: confira as próximas consultas e os exames e registre como você está hoje."
     contagem = f" Registro {n}/{total}." if total > 1 else ""
     return f"Como está o seu humor agora?{contagem}"
 
