@@ -870,5 +870,16 @@
       "Textos explicativos das telas do mapa ficaram mais curtos."
     ],
     "tipo": "correcao"
+  },
+  {
+    "id": 92,
+    "data": "2026-12-11",
+    "titulo": "Onde limpar em menu e menos telas",
+    "itens": [
+      "Na tela do aspirador, Onde limpar passa a ser um menu, como o modo de limpeza e a potência de sucção, sem abrir outra tela; dá para marcar vários cômodos.",
+      "Em Mapa e cômodos, os botões de acompanhar e atualizar a posição saem: a posição e o aviso do cômodo durante a limpeza seguem a chave Avisar o cômodo durante a limpeza.",
+      "O teste de posição pelo trajeto sai de Mais ajustes."
+    ],
+    "tipo": "correcao"
   }
 ]

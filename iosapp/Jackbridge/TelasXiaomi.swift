@@ -60,9 +60,15 @@ struct CartaoDoAspirador: View {
                         Text("O aspirador não informou cômodos neste mapa. A limpeza é da casa toda. Para atualizar o mapa, apagar mapas ou mapear de novo, abra Mais ajustes.").foregroundColor(Cor.suave)
                     }
                 } else if !c.comodos.isEmpty {
-                    NavigationLink { EscolherComodosView(c: c) } label: {
+                    Menu {
+                        Toggle("Casa toda", isOn: Binding(get: { c.escolhidos.isEmpty }, set: { if $0 { c.escolhidos = [] } }))
+                        ForEach(c.comodos) { cm in
+                            Toggle(cm.nome, isOn: Binding(get: { c.escolhidos.contains(cm.id) }, set: { if $0 { c.escolhidos.insert(cm.id) } else { c.escolhidos.remove(cm.id) } }))
+                        }
+                    } label: {
                         HStack { Text("Onde limpar").foregroundColor(Cor.texto); Spacer(); Text(c.resumoDosComodos).foregroundColor(Cor.suave) }
-                    }.accessibilityElement(children: .ignore).accessibilityLabel("Onde limpar").accessibilityValue(c.resumoDosComodos).accessibilityAddTraits(.isButton)
+                    }
+                    .accessibilityElement(children: .ignore).accessibilityLabel("Onde limpar").accessibilityValue(c.resumoDosComodos).accessibilityAddTraits(.isButton)
                 }
             }
             if miot {

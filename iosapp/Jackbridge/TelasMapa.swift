@@ -33,7 +33,6 @@ struct MapaDoAspiradorView: View {
     @AppStorage("jackbridge.mapa.avisarNaLimpeza") private var avisarNaLimpeza = true
     @State private var copiado = false
     @State private var renomeando: ComodoDoMapa?
-    @State private var acompanhar = false
 
     init(aspirador: AspiradorXiaomi, xiaomi: Xiaomi) {
         self.aspirador = aspirador
@@ -108,9 +107,6 @@ struct MapaDoAspiradorView: View {
                         let onde = m.comodoDoAspirador().map { "No cômodo \($0), " } ?? ""
                         Text("\(onde)o aspirador está \(DescricaoDoMapa.posicao(a.x, a.y, mapa: mapa, inverter: inverter, espelhar: espelhar)).").foregroundColor(Cor.texto).accessibilityAddTraits(.updatesFrequently)
                     }
-                    Button("Atualizar a posição") { Task { await m.ler() } }.botaoStudio(.secundario).disabled(m.lendo || acompanhar).listRowBackground(Color.clear)
-                    Toggle("Acompanhar a posição do aspirador", isOn: $acompanhar)
-                    Text("Avisa quando o aspirador muda de cômodo. Para sozinho depois de 10 minutos ou ao sair desta tela.").font(.footnote).foregroundColor(Cor.suave)
                     Toggle("Avisar o cômodo durante a limpeza", isOn: $avisarNaLimpeza)
                 }.grupoStudio()
                 Section("Orientação e leitura") {
@@ -132,15 +128,6 @@ struct MapaDoAspiradorView: View {
         .navigationTitle("Mapa e cômodos")
         .navigationBarTitleDisplayMode(.inline)
         .task { m.limparResultado(); if XiaomiNuvem.temSessao && m.mapa == nil { await m.ler() } }
-        .task(id: acompanhar) {
-            guard acompanhar else { return }
-            let fim = Date().addingTimeInterval(600)
-            while !Task.isCancelled && Date() < fim {
-                await m.ler(silencioso: true)
-                try? await Task.sleep(nanoseconds: 4_000_000_000)
-            }
-            if !Task.isCancelled { acompanhar = false; falar("Acompanhamento da posição encerrado.") }
-        }
     }
 
     private func nomeDoComodoDa(_ x: Double, _ y: Double, _ mapa: MapaXiaomi) -> String {

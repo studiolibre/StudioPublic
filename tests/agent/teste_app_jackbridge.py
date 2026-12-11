@@ -113,14 +113,14 @@ confere("a descoberta usa multicast e SSDP, com a permissão declarada", "com.ap
 
 _mapa = (RAIZ / "iosapp" / "Jackbridge" / "TelasMapa.swift").read_text(encoding="utf-8")
 confere("o mapa do aspirador lê, descreve em texto e renomeia só com confirmação", "lerMapa(ip:" in (RAIZ / "iosapp" / "Jackbridge" / "XiaomiNuvem.swift").read_text(encoding="utf-8") and "MapaDoAspiradorView(" in (RAIZ / "iosapp" / "Jackbridge" / "AjustesAspiradorXiaomi.swift").read_text(encoding="utf-8") and ".alert(\"Nome do cômodo\"" in _mapa and "accessibilityAction(named: \"Renomear\")" in _mapa and "aiid: 7" in (RAIZ / "iosapp" / "Jackbridge" / "MapaAspirador.swift").read_text(encoding="utf-8"))
-confere("Onde limpar usa os cômodos do último mapa lido e a posição pode ser acompanhada", "ComodosGuardados.ler(" in (RAIZ / "iosapp" / "Jackbridge" / "AjustesAspiradorXiaomi.swift").read_text(encoding="utf-8") and "Acompanhar a posição do aspirador" in _mapa)
+confere("Onde limpar usa os cômodos do último mapa lido e o aviso do cômodo pode ser desligado", "ComodosGuardados.ler(" in (RAIZ / "iosapp" / "Jackbridge" / "AjustesAspiradorXiaomi.swift").read_text(encoding="utf-8") and "Avisar o cômodo durante a limpeza" in _mapa)
 _tab = (RAIZ / "iosapp" / "Jackbridge" / "TabelaDoMapa.swift").read_text(encoding="utf-8")
 _tabv = (RAIZ / "iosapp" / "Jackbridge" / "TelasTabelaMapa.swift").read_text(encoding="utf-8")
 confere("a tabela do mapa descreve faixas com medidas e os objetos podem receber nome", "celulasPorFaixa = 10" in _tab and "linha da base" in _tab and "ObjetosNomeados.gravar(" in _tabv and ".alert(\"Nome do objeto\"" in _tabv and "accessibilityAction(named: \"Renomear\")" in _tabv and "TabelaDoMapaView(m: m)" in _mapa and "ObjetosDoMapaView(m: m)" in _mapa)
 _xi = (RAIZ / "iosapp" / "Jackbridge" / "Xiaomi.swift").read_text(encoding="utf-8")
 _ca = (RAIZ / "iosapp" / "Jackbridge" / "AjustesAspiradorXiaomi.swift").read_text(encoding="utf-8")
 confere("o vigia da limpeza roda em qualquer tela e a tela do aspirador mostra tempo, área, porcentagem e posição", "func iniciarVigia()" in _xi and "xiaomi.iniciarVigia()" in (RAIZ / "iosapp" / "Jackbridge" / "JackbridgeApp.swift").read_text(encoding="utf-8") and "var progressoDaLimpeza" in _ca and "Limpando há" in _ca and "por cento de" in _ca and "c.textoNaTela" in (RAIZ / "iosapp" / "Jackbridge" / "TelasXiaomi.swift").read_text(encoding="utf-8"))
-confere("o teste do trajeto chama a ação 10.12 e mostra o resultado copiável", "aiid: 12" in _ca and "Testar o trajeto" in _ca and "Copiar o resultado" in _ca)
+confere("Onde limpar é um menu na tela do aspirador, sem tela à parte", "Menu {" in (RAIZ / "iosapp" / "Jackbridge" / "TelasXiaomi.swift").read_text(encoding="utf-8") and "EscolherComodosView" not in _ca)
 
 print("falhas: %d" % falhas)
 raise SystemExit(1 if falhas else 0)
