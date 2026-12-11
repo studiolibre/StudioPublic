@@ -336,12 +336,161 @@ enum XiaomiNuvem {
                 }
             }
         }
-        if let b = baixado { l += descreverMapa(b, modelo: modelo, did: did) }
+        if let b = baixado {
+            var contexto = ContextoMapa(modelo: modelo, did: did, usuario: usuario, mac: "\(aparelho["mac"] ?? "")")
+            // Série e dono do aparelho vêm do próprio aspirador, pela rede local (a chave do mapa depende deles).
+            if let t = aparelho["token"] as? String, !t.isEmpty {
+                let pedidos: [[String: Any]] = [["did": "0", "siid": 1, "piid": 5], ["did": "0", "siid": 1, "piid": 3], ["did": "0", "siid": 7, "piid": 45]]
+                if let r = try? await Miio.chamar(ip: ip, tokenHex: t, metodo: "get_properties", parametros: pedidos), let itens = r["result"] as? [[String: Any]] {
+                    contexto.valores = itens.compactMap { $0["value"] as? String }
+                    l.append("leitura local da série e do dono: \(itens.count) respostas, \(contexto.valores.count) em texto")
+                } else { l.append("leitura local da série e do dono: sem resposta (o iPhone precisa estar no mesmo Wi-Fi)") }
+            }
+            l += descreverMapa(b, contexto)
+        }
+        return l
+    }
+
+    struct ContextoMapa {
+        let modelo: String, did: String, usuario: String, mac: String
+        var valores: [String] = []
+    }
+
+    private static func aesECB(_ chave: Data, _ dados: Data, cifrar: Bool, preenchimento: Bool) -> Data? {
+        let capacidade = dados.count + 32
+        var saida = Data(count: capacidade)
+        var n = 0
+        let opcoes = CCOptions(kCCOptionECBMode) | (preenchimento ? CCOptions(kCCOptionPKCS7Padding) : 0)
+        let r = saida.withUnsafeMutableBytes { sp in dados.withUnsafeBytes { dp in chave.withUnsafeBytes { kp in
+            CCCrypt(CCOperation(cifrar ? kCCEncrypt : kCCDecrypt), CCAlgorithm(kCCAlgorithmAES), opcoes,
+                    kp.baseAddress, chave.count, nil, dp.baseAddress, dados.count, sp.baseAddress, capacidade, &n) } } }
+        guard r == kCCSuccess else { return nil }
+        return saida.prefix(n)
+    }
+
+    private static func dosHex(_ t: String) -> Data? {
+        guard t.count % 2 == 0 else { return nil }
+        var d = Data(); var i = t.startIndex
+        while i < t.endIndex { let j = t.index(i, offsetBy: 2); guard let b = UInt8(t[i..<j], radix: 16) else { return nil }; d.append(b); i = j }
+        return d
+    }
+
+    private static func descompactar(_ d: Data) -> Data? {
+        guard d.count > 6, d[d.startIndex] == 0x78 else { return nil }
+        guard let ns = try? (Data(d.dropFirst(2).dropLast(4)) as NSData).decompressed(using: .zlib) else { return nil }
+        return Data(referencing: ns)
+    }
+
+    /// Mapa da família ijai (inclui o d106gl): arquivo binário em AES-ECB, chave derivada da série, do dono, do aparelho e do endereço físico.
+    private static func abrirMapaIjai(_ bruto: Data, _ ctx: ContextoMapa) -> [String] {
+        var l: [String] = ["arquivo binário (\(bruto.count) bytes, múltiplo de 16: \(bruto.count % 16 == 0 ? "sim" : "não")); tentando a chave da família ijai"]
+        let mac = ctx.mac.lowercased().split(separator: ":").joined()
+        l.append("endereço físico na conta: \(mac.count == 12 ? "ok" : "ausente ou diferente (\(mac.count) caracteres)")")
+        var sufixo = String(ctx.modelo.split(separator: ".").last ?? "")
+        if sufixo.count == 2 { sufixo = "00" + sufixo } else if sufixo.count == 3 { sufixo = "0" + sufixo } else if sufixo.count > 4 { sufixo = String(sufixo.suffix(4)) }
+        let chaveTemporaria = Data((mac + sufixo).utf8)
+        // série: texto em letras maiúsculas e números, de 16 a 24 caracteres, como no projeto de referência
+        func ehSerie(_ v: String) -> Bool {
+            let partes = v.split(separator: "/", maxSplits: 1, omittingEmptySubsequences: false)
+            let ok = partes.count == 2 ? (partes[0].allSatisfy(\.isNumber) && partes[1].allSatisfy { $0.isLetter || $0.isNumber }) : v.allSatisfy { $0.isLetter || $0.isNumber }
+            return (16...24).contains(v.count) && ok && v == v.uppercased()
+        }
+        var series: [String] = []
+        var donos: [String] = [ctx.usuario]
+        for v in ctx.valores {
+            if ehSerie(v) { series.append(v) }
+            for parte in v.replacingOccurrences(of: "[", with: "").replacingOccurrences(of: "]", with: "").replacingOccurrences(of: "\"", with: "").split(separator: ",") {
+                let p = parte.split(separator: ";", omittingEmptySubsequences: false)
+                if let primeiro = p.first.map({ String($0).trimmingCharacters(in: .whitespaces) }), ehSerie(primeiro) { series.append(primeiro) }
+                if p.count > 1, let d = p.last, d.allSatisfy(\.isNumber), !d.isEmpty { donos.append(String(d)) }
+            }
+        }
+        series = Array(NSOrderedSet(array: series)) as? [String] ?? series
+        donos = Array(NSOrderedSet(array: donos)) as? [String] ?? donos
+        l.append("série encontrada no aparelho: \(series.isEmpty ? "não" : "sim (\(series.count))"); donos candidatos: \(donos.count)")
+        guard chaveTemporaria.count == 16, !series.isEmpty else { l.append("faltam dados para montar a chave"); return l }
+        for serie in series {
+            for dono in donos {
+                let texto = [serie, dono, ctx.did].joined(separator: "+")
+                guard let c = aesECB(chaveTemporaria, Data(texto.utf8), cifrar: true, preenchimento: true) else { continue }
+                let b64 = c.base64EncodedString()
+                let resumo = Insecure.MD5.hash(data: Data(b64.utf8)).map { String(format: "%02x", $0) }.joined()
+                for modoHex in [true, false] {
+                    let chave: Data = modoHex ? (dosHex(resumo) ?? Data()) : Data(String(resumo.dropFirst(8).dropLast(8)).uppercased().utf8)
+                    guard chave.count == 16, let claro = aesECB(chave, bruto, cifrar: false, preenchimento: false) else { continue }
+                    var util = claro
+                    if let u = claro.last, u >= 1, u <= 16, claro.count >= Int(u) { util = claro.dropLast(Int(u)) }
+                    let rotulo = "dono \(dono == ctx.usuario ? "da conta" : "informado pelo aparelho"), chave \(modoHex ? "hexadecimal" : "texto")"
+                    var plano = descompactar(util)
+                    if plano == nil, let t = String(data: util, encoding: .utf8), let h = dosHex(t.trimmingCharacters(in: .whitespacesAndNewlines)) { plano = descompactar(h) }
+                    if let p = plano {
+                        l.append("DECIFRADO (\(rotulo)): \(p.count) bytes depois de descompactar")
+                        l += resumoProto(p, nivel: 0)
+                        return l
+                    }
+                    l.append("tentativa (\(rotulo)): sem sucesso, início \(util.prefix(6).map { String(format: "%02x", $0) }.joined())")
+                }
+            }
+        }
+        return l
+    }
+
+    private static func lerVarint(_ d: Data, _ i: inout Int) -> UInt64? {
+        var r: UInt64 = 0, desloc: UInt64 = 0
+        while i < d.count && desloc < 64 {
+            let b = d[d.startIndex + i]; i += 1
+            r |= UInt64(b & 0x7f) << desloc
+            if b & 0x80 == 0 { return r }
+            desloc += 7
+        }
+        return nil
+    }
+
+    /// Lê os campos de uma mensagem protobuf (sem esquema): número, tipo e conteúdo. Nil se não for uma mensagem válida.
+    private static func campos(_ d: Data) -> [(num: Int, tipo: Int, valor: UInt64, dados: Data)]? {
+        var i = 0; var r: [(num: Int, tipo: Int, valor: UInt64, dados: Data)] = []
+        while i < d.count {
+            guard let chave = lerVarint(d, &i), chave >> 3 > 0, chave >> 3 < 4096 else { return nil }
+            let num = Int(chave >> 3), tipo = Int(chave & 7)
+            switch tipo {
+            case 0: guard let v = lerVarint(d, &i) else { return nil }; r.append((num, 0, v, Data()))
+            case 1: guard i + 8 <= d.count else { return nil }; i += 8; r.append((num, 1, 0, Data()))
+            case 5: guard i + 4 <= d.count else { return nil }; i += 4; r.append((num, 5, 0, Data()))
+            case 2:
+                guard let n = lerVarint(d, &i), n <= UInt64(d.count - i) else { return nil }
+                r.append((num, 2, n, d.subdata(in: (d.startIndex + i)..<(d.startIndex + i + Int(n))))); i += Int(n)
+            default: return nil
+            }
+        }
+        return r
+    }
+
+    private static func resumoProto(_ d: Data, nivel: Int) -> [String] {
+        guard let cs = campos(d), !cs.isEmpty else { return [] }
+        var l: [String] = []
+        let recuo = String(repeating: "  ", count: nivel + 1)
+        for num in Set(cs.map { $0.num }).sorted() {
+            let itens = cs.filter { $0.num == num }
+            let tipo = itens[0].tipo
+            if tipo == 0 { l.append("\(recuo)campo \(num): número, \(itens.count) valor(es), primeiro \(itens[0].valor)") }
+            else if tipo == 1 || tipo == 5 { l.append("\(recuo)campo \(num): número decimal, \(itens.count) valor(es)") }
+            else {
+                let primeiro = itens[0].dados
+                let imprimivel = !primeiro.isEmpty && primeiro.count < 80 && primeiro.allSatisfy { $0 >= 32 && $0 < 127 }
+                if imprimivel { l.append("\(recuo)campo \(num): texto, \(itens.count) item(ns), primeiro \"\(String(decoding: primeiro, as: UTF8.self))\"") }
+                else {
+                    l.append("\(recuo)campo \(num): bloco, \(itens.count) item(ns), primeiro com \(primeiro.count) bytes")
+                    if nivel < 2 && l.count < 90 { l += resumoProto(primeiro, nivel: nivel + 1) }
+                }
+            }
+            if l.count >= 90 { l.append("\(recuo)(resumo cortado)"); break }
+        }
         return l
     }
 
     /// Abre o arquivo do mapa (envelope versão 2: AES-CBC com chave derivada do modelo e do aparelho, depois zlib) e descreve só a estrutura.
-    private static func descreverMapa(_ bruto: Data, modelo: String, did: String) -> [String] {
+    private static func descreverMapa(_ bruto: Data, _ ctx: ContextoMapa) -> [String] {
+        let modelo = ctx.modelo, did = ctx.did
         var l: [String] = []
         var cifrado: Data?
         if let j = (try? JSONSerialization.jsonObject(with: bruto)) as? [String: Any] {
@@ -349,7 +498,7 @@ enum XiaomiNuvem {
             if let b64 = j["data"] as? String { cifrado = Data(base64Encoded: b64) }
         } else if let b64 = Data(base64Encoded: String(decoding: bruto, as: UTF8.self).trimmingCharacters(in: .whitespacesAndNewlines)) {
             l.append("arquivo é texto em base64 (\(b64.count) bytes)"); cifrado = b64
-        } else { l.append("arquivo em formato binário sem envelope; não decifrado") }
+        } else { return abrirMapaIjai(bruto, ctx) }
         guard let c = cifrado else { return l }
         let chaveModelo = Data(modelo.suffix(16).utf8)
         let iv = Data("ABCDEF1234123412".utf8)
