@@ -14,9 +14,23 @@ object PerguntarLocal {
     private const val PREFS = "perguntar_local"
     private val CHAVES = listOf("hoje", "semana", "sono", "atividade", "recuperacao", "coracao", "oxigenio", "alertas")
 
-    suspend fun contexto(c: Context): String {
+    /** Os relatórios do assunto da pergunta vêm primeiro: a janela do modelo do aparelho é pequena e só o começo do contexto cabe. */
+    fun ordenar(pergunta: String): List<String> {
+        val p = java.text.Normalizer.normalize(pergunta.lowercase(), java.text.Normalizer.Form.NFD).replace(Regex("\\p{M}+"), "")
+        val temas = listOf(
+            "recuperacao" to listOf("hrv", "variabilidade", "recuper", "estresse", "readiness", "descans"),
+            "coracao" to listOf("hrv", "variabilidade", "coracao", "batiment", "frequencia", "fc ", "pulso", "arritm"),
+            "sono" to listOf("sono", "dormi", "acord", "inson", "cama"),
+            "atividade" to listOf("passo", "treino", "atividade", "caminh", "corrida", "exercic", "calorias"),
+            "oxigenio" to listOf("oxigen", "spo2", "saturac"),
+            "alertas" to listOf("alerta", "anormal", "fora do normal"))
+        val primeiros = temas.filter { (_, ks) -> ks.any { p.contains(it) } }.map { it.first }
+        return primeiros + CHAVES.filter { it !in primeiros }
+    }
+
+    suspend fun contexto(c: Context, pergunta: String = ""): String {
         val partes = mutableListOf<String>()
-        for (k in CHAVES) {
+        for (k in ordenar(pergunta)) {
             val t = try { Painel.relatorioPrimeiro(c, k).optString("texto").trim() } catch (_: Exception) { "" }
             if (t.isNotEmpty()) partes.add("## ${k.uppercase()}\n$t")
         }
@@ -28,7 +42,7 @@ object PerguntarLocal {
 
     /** Responde pela nuvem com os dados do aparelho e guarda no histórico local. Levanta ErroPainel com texto próprio se não der. */
     suspend fun responder(c: Context, pergunta: String): JSONObject {
-        val dados = contexto(c)
+        val dados = contexto(c, pergunta)
         if (dados.isBlank()) throw ErroPainel(0, "Ainda não há dados de saúde neste aparelho para responder. Use Coletar agora e tente de novo.")
         val anteriores = historico(c).take(4).reversed()   // dá sentido a perguntas de continuação
         val conversa = if (anteriores.isEmpty()) "" else "\n\n## Conversa recente\n" + anteriores.joinToString("\n") { "Pergunta: ${it.optString("pergunta")}\nResposta: ${it.optString("texto").take(500)}" }

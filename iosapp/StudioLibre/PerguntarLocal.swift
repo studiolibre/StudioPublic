@@ -6,9 +6,23 @@ enum PerguntarLocal {
     private static let chaves = ["hoje", "semana", "sono", "atividade", "recuperacao", "coracao", "oxigenio", "alertas"]
     private static let guarda = "perguntar_local"
 
-    static func contexto() async -> String {
+    /// Os relatórios do assunto da pergunta vêm primeiro: a janela do modelo do aparelho é pequena e só o começo do contexto cabe.
+    static func ordenar(_ pergunta: String) -> [String] {
+        let p = pergunta.folding(options: [.diacriticInsensitive, .caseInsensitive], locale: Locale(identifier: "pt_BR"))
+        let temas: [(String, [String])] = [
+            ("recuperacao", ["hrv", "variabilidade", "recuper", "estresse", "readiness", "descans"]),
+            ("coracao", ["hrv", "variabilidade", "coracao", "batiment", "frequencia", "fc ", "pulso", "arritm"]),
+            ("sono", ["sono", "dormi", "acord", "inson", "cama"]),
+            ("atividade", ["passo", "treino", "atividade", "caminh", "corrida", "exercic", "calorias"]),
+            ("oxigenio", ["oxigen", "spo2", "saturac"]),
+            ("alertas", ["alerta", "anormal", "fora do normal"])]
+        let primeiros = temas.filter { $0.1.contains(where: { p.contains($0) }) }.map { $0.0 }
+        return primeiros + chaves.filter { !primeiros.contains($0) }
+    }
+
+    static func contexto(_ pergunta: String = "") async -> String {
         var partes: [String] = []
-        for k in chaves {
+        for k in ordenar(pergunta) {
             if let r = try? await Painel.buscar(k) {
                 let t = r.texto.trimmingCharacters(in: .whitespacesAndNewlines)
                 if !t.isEmpty { partes.append("## \(k.uppercased())\n\(t)") }
@@ -22,7 +36,7 @@ enum PerguntarLocal {
 
     /// Responde pela nuvem com os dados do aparelho e guarda no histórico local.
     static func responder(_ pergunta: String) async throws -> PerguntaResposta {
-        let dados = await contexto()
+        let dados = await contexto(pergunta)
         if dados.isEmpty { throw ErroPainel.recusado("Ainda não há dados de saúde neste aparelho para responder. Abra o app para coletar e tente de novo.") }
         let anteriores = Array(historico().prefix(4).reversed())   // dá sentido a perguntas de continuação
         let conversa = anteriores.isEmpty ? "" : "\n\n## Conversa recente\n" + anteriores.map { "Pergunta: \($0.pergunta)\nResposta: \(String($0.texto.prefix(500)))" }.joined(separator: "\n")
