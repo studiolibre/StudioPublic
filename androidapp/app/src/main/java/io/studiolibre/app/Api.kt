@@ -178,8 +178,8 @@ object Painel {
         } finally { con.disconnect() }
     }
     /** Modelo leve da nuvem (Worker): o aparelho manda a pergunta e o contexto montado com os relatórios locais. */
-    suspend fun modelo(c: Context, pergunta: String, contexto: String) =
-        chamar(c, "modelo", JSONObject().put("pergunta", pergunta).put("contexto", contexto), 60_000)
+    suspend fun modelo(c: Context, pergunta: String, contexto: String, interpretar: Boolean = false) =
+        chamar(c, "modelo", JSONObject().put("pergunta", pergunta).put("contexto", contexto).also { if (interpretar) it.put("modo", "interpretar") }, 90_000)
     suspend fun historicoPerguntas(c: Context) = chamar(c, "perguntar")
     suspend fun perguntar(c: Context, texto: String) = chamar(c, "perguntar", JSONObject().put("pergunta", texto))
     suspend fun coletar(c: Context, dados: JSONObject) = chamar(c, "coletar", JSONObject().put("data", dados), 60_000)

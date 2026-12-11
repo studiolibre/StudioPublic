@@ -40,6 +40,12 @@ object PerguntarLocal {
         return partes.joinToString("\n\n").take(23000)
     }
 
+    /** Pedido para explicar um laudo, exame ou documento: a interpretação sai só da nuvem, com o modelo grande, e sempre com o aviso de que não é oficial nem diagnóstico. */
+    fun pedeInterpretacao(pergunta: String): Boolean {
+        val t = java.text.Normalizer.normalize(pergunta.lowercase(), java.text.Normalizer.Form.NFD).replace(Regex("\\p{M}+"), "")
+        return listOf("laudo", "interpret", "o que significa", "o que quer dizer", "o que diz", "explique", "explica", "entender meu", "entender o meu", "resultado do meu", "resultados do meu").any { t.contains(it) }
+    }
+
     /** Responde pela nuvem com os dados do aparelho e guarda no histórico local. Levanta ErroPainel com texto próprio se não der. */
     suspend fun responder(c: Context, pergunta: String): JSONObject {
         val dados = contexto(c, pergunta)
@@ -48,9 +54,10 @@ object PerguntarLocal {
         val conversa = if (anteriores.isEmpty()) "" else "\n\n## Conversa recente\n" + anteriores.joinToString("\n") { "Pergunta: ${it.optString("pergunta")}\nResposta: ${it.optString("texto").take(500)}" }
         val ctx = dados.take(22000) + conversa
         // Primeiro o modelo do aparelho (nada sai dele); se não houver ou não responder, o modelo leve da nuvem.
-        var texto = Redator.responder(c, pergunta, dados, conversa.takeLast(1200)).orEmpty()
+        val interpretar = pedeInterpretacao(pergunta)
+        var texto = if (interpretar) "" else Redator.responder(c, pergunta, dados, conversa.takeLast(1200)).orEmpty()
         var onde = "pelo modelo do aparelho"
-        if (texto.isEmpty()) { texto = Painel.modelo(c, pergunta, ctx).optString("texto"); onde = "pela nuvem" }
+        if (texto.isEmpty()) { texto = Painel.modelo(c, pergunta, ctx, interpretar).optString("texto"); onde = if (interpretar) "pela nuvem, com o modelo grande" else "pela nuvem" }
         if (texto.isEmpty()) throw ErroPainel(502, "O modelo não devolveu resposta. Tente de novo.")
         val aviso = if (Redator.numerosConferem(texto, ctx + " " + pergunta)) "" else "Confira os valores desta resposta: alguns números não estão nos seus dados e podem ser conta ou erro do modelo."
         val item = JSONObject().put("pergunta", pergunta).put("texto", texto)

@@ -234,5 +234,13 @@
       "A agenda sugere eventos no Calendário para o fim do afastamento de um atestado e para o início previsto do ciclo menstrual."
     ],
     "tipo": "recurso"
+  },
+  {
+    "id": 26,
+    "titulo": "Explicação de laudos e exames",
+    "itens": [
+      "O Perguntar agora explica laudos e exames em linguagem simples (o que os termos e achados costumam significar e que perguntas levar ao médico). A explicação sai só da nuvem, com um modelo grande, e sempre vem com o aviso de que não é oficial nem diagnóstico."
+    ],
+    "tipo": "recurso"
   }
 ]

@@ -34,6 +34,12 @@ enum PerguntarLocal {
         return String(partes.joined(separator: "\n\n").prefix(23000))
     }
 
+    /// Pedido para explicar um laudo, exame ou documento: a interpretação sai só da nuvem, com o modelo grande, e sempre com o aviso de que não é oficial nem diagnóstico.
+    static func pedeInterpretacao(_ pergunta: String) -> Bool {
+        let t = pergunta.folding(options: [.diacriticInsensitive, .caseInsensitive], locale: Locale(identifier: "pt_BR"))
+        return ["laudo", "interpret", "o que significa", "o que quer dizer", "o que diz", "explique", "explica", "entender meu", "entender o meu", "resultado do meu", "resultados do meu"].contains { t.contains($0) }
+    }
+
     /// Responde pela nuvem com os dados do aparelho e guarda no histórico local.
     static func responder(_ pergunta: String) async throws -> PerguntaResposta {
         let dados = await contexto(pergunta)
@@ -42,12 +48,15 @@ enum PerguntarLocal {
         let conversa = anteriores.isEmpty ? "" : "\n\n## Conversa recente\n" + anteriores.map { "Pergunta: \($0.pergunta)\nResposta: \(String($0.texto.prefix(500)))" }.joined(separator: "\n")
         let ctx = String(dados.prefix(22000)) + conversa
         // Primeiro o modelo do aparelho (nada sai dele); se não houver ou não responder, o modelo leve da nuvem.
-        var texto = await Redator.responder(pergunta, contexto: dados, conversa: String(conversa.suffix(1200))) ?? ""
+        let interpretar = pedeInterpretacao(pergunta)
+        var texto = interpretar ? "" : (await Redator.responder(pergunta, contexto: dados, conversa: String(conversa.suffix(1200))) ?? "")
         var onde = "pelo modelo do aparelho"
         if texto.isEmpty {
-            let dados = try await Painel.chamar("modelo", corpo: ["pergunta": pergunta, "contexto": ctx])
+            var corpo: [String: Any] = ["pergunta": pergunta, "contexto": ctx]
+            if interpretar { corpo["modo"] = "interpretar" }
+            let dados = try await Painel.chamar("modelo", corpo: corpo)
             guard let j = try? JSONSerialization.jsonObject(with: dados) as? [String: Any], let t = j["texto"] as? String, !t.isEmpty else { throw ErroPainel.formato }
-            texto = t; onde = "pela nuvem"
+            texto = t; onde = interpretar ? "pela nuvem, com o modelo grande" : "pela nuvem"
         }
         let aviso = Redator.numerosConferem(texto, ctx + " " + pergunta)
             ? "Respondido \(onde), com os dados deste aparelho; inclui os documentos e exames já conferidos."
