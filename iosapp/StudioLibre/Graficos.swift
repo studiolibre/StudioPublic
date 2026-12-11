@@ -14,7 +14,7 @@ struct SerieApp: Decodable {
 
 extension Painel {
     static func serie(_ metrica: String, dias: Int = 30) async throws -> SerieApp {
-        let dados = try await chamar("serie?metrica=\(metrica.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) ?? metrica)&dias=\(dias)")
+        let dados = try await chamar("serie", corpo: ["metrica": metrica, "dias": dias])
         guard let r = try? JSONDecoder().decode(SerieApp.self, from: dados) else { throw ErroPainel.formato }
         return r
     }

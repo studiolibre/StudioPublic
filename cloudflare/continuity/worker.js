@@ -11,6 +11,7 @@
 import { DurableObject } from "cloudflare:workers";
 import { ingerir as ingerirSaude, migrar as migrarSaude } from "./saude_diaria.js";
 import { ingerir as ingerirHae, migrar as migrarHae } from "./saude_hae.js";
+import { contaDoToken, listarAvisosApp, enviarMensagem, ErroSuporte } from "./saude_conta.js";
 import { CHAVES_NUVEM, responder as responderSaude } from "./saude_relatorios.js";
 import { registrarAparelho, rodarAvisosSaude, nuvemAssume } from "./saude_avisos.js";
 
@@ -324,6 +325,25 @@ export async function lerSaudeNuvem(request, env, url) {
 
 // Modelo leve da nuvem para o app (Perguntar sem o Mac): o aparelho monta o contexto com os relatórios que tem e a nuvem só redige a resposta.
 // O texto de sistema é fixo aqui (o app não escolhe), o tamanho é limitado e cada pessoa tem uma cota diária, dentro do teto de gasto do AI Gateway.
+// Conta do app Health sem o Mac: quem é a pessoa, avisos já enviados e mensagem ao suporte (protocolo gravado no D1).
+const ROTAS_CONTA = { "/api/app/v1/conta": "GET", "/api/app/v1/conta/avisos": "GET", "/api/app/v1/conta/ajuda": "POST" };
+export async function contaDaNuvem(request, env) {
+  const url = new URL(request.url);
+  const m = (request.headers.get("Authorization") || "").match(/^Bearer\s+(sa_[A-Za-z0-9_-]{20,})$/);
+  const reg = m && env.SAUDE ? await dono(env).tokenSaude(await sha256hex(m[1])) : null;
+  if (!reg) return json({ ok: false, motivo: "Aparelho não reconhecido." }, 503);   // nunca 401: o app apagaria o login
+  try {
+    if (url.pathname === "/api/app/v1/conta") return json(contaDoToken(reg));
+    const pessoa = String(reg.pessoa || "dono");
+    if (url.pathname === "/api/app/v1/conta/avisos") return json(await listarAvisosApp(env.SAUDE, pessoa));
+    let corpo; try { corpo = JSON.parse((await request.text()) || "{}"); } catch (e) { return json({ ok: false, motivo: "Pedido inválido." }, 400); }
+    return json(await enviarMensagem(env.SAUDE, env, reg, corpo));
+  } catch (e) {
+    if (e instanceof ErroSuporte) return json({ ok: false, motivo: e.message }, 400);
+    console.log("conta na nuvem: " + String(e.message || e).slice(0, 160));
+    return json({ ok: false, motivo: "Não foi possível agora. Tente de novo em instantes." }, 503);
+  }
+}
 const ROTA_MODELO = "/api/app/v1/modelo";
 const MODELO_LEVE = "@cf/meta/llama-3.3-70b-instruct-fp8-fast";
 const SISTEMA_MODELO = "Você responde perguntas sobre os dados de saúde de uma pessoa, em português do Brasil, de forma direta e curta. Use somente o CONTEXTO fornecido: nunca invente números, datas ou fatos que não estejam nele. Se o contexto não tiver a resposta, diga que não encontrou nos dados. Não faça diagnóstico, não indique dose nem mude medicamento: para isso, oriente conversar com o médico. /no_think";
@@ -461,6 +481,7 @@ export default {
     }
     if (ePainel && request.method === "POST") return fetch(request);   // o resto é do Controls do Mac
     if (eDados && request.method === "POST" && url.pathname === ROTA_COLETA && tokenDeApp(request) && !request.headers.get("X-Studio-Reenvio")) return coletaComFila(request, env, ctx, () => { foraAte = Date.now() + PAUSA_SONDA_MS; });
+    if (eDados && ROTAS_CONTA[url.pathname] === request.method && tokenDeApp(request) && env.SAUDE_D1 === "1") return contaDaNuvem(request, env);
     if (eDados && request.method === "POST" && url.pathname === ROTA_MODELO && tokenDeApp(request)) return modeloDaNuvem(request, env);
     if (eDados && request.method === "POST" && url.pathname === ROTA_APARELHO && tokenDeApp(request)) return aparelhoComNuvem(request, env);
     if (eDados && env.SAUDE_LEITURA === "1") { const r = await lerSaudeNuvem(request, env, url); if (r) return r; }   // a nuvem responde primeiro

@@ -9,7 +9,7 @@ fs.writeFileSync(path.join(dir, "worker.mjs"), fonte);
 fs.writeFileSync(path.join(dir, "saude_diaria.js"), fs.readFileSync(new URL("./continuity/saude_diaria.js", import.meta.url), "utf8"));
 fs.writeFileSync(path.join(dir, "saude_hae.js"), fs.readFileSync(new URL("./continuity/saude_hae.js", import.meta.url), "utf8"));
 fs.writeFileSync(path.join(dir, "saude_relatorios.js"), fs.readFileSync(new URL("./continuity/saude_relatorios.js", import.meta.url), "utf8"));
-for (const f of ["saude_anomalias.js", "saude_avisos.js"]) fs.writeFileSync(path.join(dir, f), fs.readFileSync(new URL("./continuity/" + f, import.meta.url), "utf8"));
+for (const f of ["saude_anomalias.js", "saude_avisos.js", "saude_conta.js"]) fs.writeFileSync(path.join(dir, f), fs.readFileSync(new URL("./continuity/" + f, import.meta.url), "utf8"));
 fs.writeFileSync(path.join(dir, "package.json"), '{"type":"module"}');
 const W = await import(path.join(dir, "worker.mjs"));
 let falhas = 0;

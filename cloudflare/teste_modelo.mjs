@@ -5,7 +5,7 @@ import path from "node:path";
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), "modelo-"));
 fs.writeFileSync(path.join(dir, "worker.mjs"), fs.readFileSync(new URL("./continuity/worker.js", import.meta.url), "utf8")
   .replace('import { DurableObject } from "cloudflare:workers";', "class DurableObject { constructor(ctx, env) { this.ctx = ctx; } }"));
-for (const f of ["saude_diaria.js", "saude_hae.js", "saude_relatorios.js", "saude_anomalias.js", "saude_avisos.js"]) fs.writeFileSync(path.join(dir, f), fs.readFileSync(new URL("./continuity/" + f, import.meta.url), "utf8"));
+for (const f of ["saude_diaria.js", "saude_hae.js", "saude_relatorios.js", "saude_anomalias.js", "saude_avisos.js", "saude_conta.js"]) fs.writeFileSync(path.join(dir, f), fs.readFileSync(new URL("./continuity/" + f, import.meta.url), "utf8"));
 fs.writeFileSync(path.join(dir, "package.json"), '{"type":"module"}');
 const W = await import(path.join(dir, "worker.mjs"));
 let falhas = 0;
@@ -41,5 +41,19 @@ confere("falha do modelo: 502 com texto para a pessoa", r.status === 502 && (awa
 resposta = { response: "ok" };
 for (let i = 0; i < 3; i++) r = await W.modeloDaNuvem(pedido({ pergunta: "x", contexto: "y" }), env({ MODELO_COTA_DIA: "4" }));
 confere("cota diária: a pergunta acima do limite recebe 429", r.status === 429, String(r.status));
+// Conta pela nuvem: aparelho conhecido recebe a conta; desconhecido recebe 503 (nunca 401).
+{
+  const req = (path, token = TOKEN, init = {}) => new Request("https://health.x.tech" + path, { method: "GET", headers: { Authorization: "Bearer " + token }, ...init });
+  const bd = { prepare: () => ({ bind: () => ({ all: async () => ({ results: [] }), run: async () => ({}) }) }) };
+  let r = await W.contaDaNuvem(req("/api/app/v1/conta"), env({ SAUDE: bd }));
+  let j = await r.json();
+  confere("conta: aparelho conhecido", r.status === 200 && j.ok && j.papel === "convidado", JSON.stringify(j));
+  r = await W.contaDaNuvem(req("/api/app/v1/conta", "sa_" + "z".repeat(30)), env({ SAUDE: bd }));
+  confere("conta: aparelho desconhecido responde 503", r.status === 503);
+  r = await W.contaDaNuvem(req("/api/app/v1/conta/avisos"), env({ SAUDE: bd }));
+  confere("conta: avisos vazios", (await r.json()).avisos.length === 0);
+  r = await W.contaDaNuvem(req("/api/app/v1/conta/ajuda", TOKEN, { method: "POST", body: JSON.stringify({ assunto: "xx", mensagem: "uma mensagem longa" }) }), env({ SAUDE: bd }));
+  confere("conta: pedido inválido ao suporte responde 400 com o motivo", r.status === 400 && (await r.json()).motivo === "Escolha um assunto da lista.");
+}
 console.log(falhas ? `${falhas} falha(s)` : "Tudo certo.");
 process.exit(falhas ? 1 : 0);

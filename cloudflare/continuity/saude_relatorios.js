@@ -84,7 +84,7 @@ export class Leitor {
     return { dia, hoje: medias.has(dia) ? medias.get(dia) : null, normal: base.length ? fmean(base) : null, sd: base.length >= 2 ? pstdev(base) : null, n_dias: base.length };
   }
 }
-const fmtV = (m, v) => {
+export const fmtV = (m, v) => {
   if (v === null || v === undefined) return "sem dado";
   if (m.startsWith("sono")) return dur(v);
   const [, un, casas] = NOMES[m] || ["", "", 0];

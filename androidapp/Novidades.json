@@ -163,5 +163,15 @@
       "O Perguntar sem o servidor agora considera também o perfil clínico, receitas, encaminhamentos, consultas, pedidos, laudos, atestados e resultados de exames já conferidos neste aparelho."
     ],
     "tipo": "correcao"
+  },
+  {
+    "id": 18,
+    "titulo": "Gráficos, noite, Ajuda e suporte sem o servidor",
+    "itens": [
+      "Gráficos das medidas e resumo da última noite agora são calculados no próprio aparelho.",
+      "A Ajuda abre sem rede, com as perguntas frequentes dentro do app.",
+      "O perfil comum e as mensagens ao suporte (com protocolo) passam a funcionar pela nuvem, sem depender do servidor principal."
+    ],
+    "tipo": "correcao"
   }
 ]

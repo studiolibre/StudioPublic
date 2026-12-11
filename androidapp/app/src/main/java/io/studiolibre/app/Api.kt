@@ -89,10 +89,15 @@ object Painel {
     }
 
     suspend fun conta(c: Context) = chamar(c, "conta")
-    suspend fun perfilComum(c: Context) = chamar(c, "conta/perfil")
-    suspend fun definirPerfilComum(c: Context, campo: String, valor: String) = chamar(c, "conta/perfil", JSONObject().put("campo", campo).put("valor", valor))
+    /** Perfil comum (nome, sexo biológico, identidade de gênero e nascimento): vive no banco do aparelho, o mesmo do perfil de saúde. */
+    suspend fun perfilComum(c: Context): JSONObject {
+        val d = perfil(c); val p = d.getJSONObject("perfil"); val o = d.getJSONObject("opcoes")
+        return JSONObject().put("nome", p.optString("nome")).put("sexo", p.optString("sexo")).put("genero", p.optString("genero")).put("nascimento", p.optString("nascimento"))
+            .put("nome_conta", "").put("opcoes", JSONObject().put("sexos", o.optJSONArray("sexos")).put("generos", o.optJSONArray("generos")))
+    }
+    suspend fun definirPerfilComum(c: Context, campo: String, valor: String): JSONObject { definirPerfil(c, campo, valor); return perfilComum(c) }
     suspend fun avisos(c: Context) = chamar(c, "conta/avisos")
-    suspend fun ajuda(c: Context) = chamar(c, "conta/ajuda")
+    suspend fun ajuda(c: Context): JSONObject = JSONObject(c.assets.open("AjudaSaude.json").bufferedReader().use { it.readText() })   // dentro do app: abre sem rede
     suspend fun enviarMensagem(c: Context, assunto: String, mensagem: String) = chamar(c, "conta/ajuda", JSONObject().put("assunto", assunto).put("mensagem", mensagem))
     suspend fun relatorio(c: Context, chave: String, dias: Int = 30) = chamar(c, "$chave?dias=$dias")
 
@@ -140,7 +145,7 @@ object Painel {
     suspend fun removerFluxo(c: Context, dia: String) = chamar(c, "ciclo", JSONObject().put("acao", "remover").put("dia", dia))
     suspend fun agenda(c: Context) = chamar(c, "agenda")
     suspend fun concluirAgenda(c: Context, chave: String) = chamar(c, "agenda", JSONObject().put("acao", "concluir").put("chave", chave))
-    suspend fun serie(c: Context, metrica: String, dias: Int = 30) = chamar(c, "serie?metrica=" + java.net.URLEncoder.encode(metrica, "UTF-8") + "&dias=$dias")
+    suspend fun serie(c: Context, metrica: String, dias: Int = 30) = chamar(c, "serie", JSONObject().put("metrica", metrica).put("dias", dias))
     suspend fun noite(c: Context) = chamar(c, "noite")
     suspend fun categoriasExames(c: Context) = chamar(c, "categorias")
     suspend fun conferencia(c: Context) = chamar(c, "conferir")

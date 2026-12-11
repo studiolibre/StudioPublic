@@ -1,0 +1,67 @@
+{
+ "ok": true,
+ "perguntas": [
+  {
+   "pergunta": "De onde vêm os dados do Health?",
+   "resposta": "Do app Saúde do iPhone e do Apple Watch, enviados pelo Health Auto Export, e dos exames, receitas e encaminhamentos que você envia ao StudioLibre."
+  },
+  {
+   "pergunta": "O Health faz diagnóstico?",
+   "resposta": "Não. As análises, os alertas e o relatório semanal são informativos e comparam suas medidas com o seu padrão recente. Em caso de sintoma ou dúvida, procure um profissional de saúde."
+  },
+  {
+   "pergunta": "Por que um exame ficou pendente?",
+   "resposta": "Todo documento enviado fica pendente até a sua conferência, para que nenhum dado seja registrado sem a sua confirmação."
+  },
+  {
+   "pergunta": "Como funcionam as sugestões de acompanhamento?",
+   "resposta": "Elas nascem dos seus documentos, exames e medidas. A lista mostra só o título; ao abrir uma sugestão você vê por que ela existe e de quais documentos veio, e só então escolhe Aceitar, Adiar ou Recusar. Nada vira lembrete ou evento sem o seu aceite."
+  },
+  {
+   "pergunta": "Para que serve o registro de alimentação?",
+   "resposta": "Em Acompanhamento, na subaba Hábitos, você define metas diárias (água, frutas e legumes, passos e sono), anota por dia as porções de frutas, de legumes e verduras, de alimentos integrais e os copos de água, registra o humor do dia de 1 a 5 registra sintomas, e marca os remédios que tomou, escolhendo entre os das receitas ou cadastrando um remédio sem receita. A água do app Saúde também é lida. Com esses dados o Health sugere hábitos, como beber mais água ou incluir mais frutas e legumes, quando o seu registro indica essa necessidade. Com metas definidas, as sugestões usam o seu valor e a subaba mostra em quantos dos últimos 7 dias a meta foi cumprida. Depois de 14 dias de um hábito aceito, o Health compara a sua média antes e depois e avisa quando houve melhora. Em Ajustes, na subaba Lembretes, você escolhe os horários e os dias em que quer ser lembrado de tomar cada remédio e de registrar o humor; no humor, com até três horários por dia, cada aviso mostra a contagem (por exemplo, 2/3) e a nota do dia é a média dos registros. Cada vez que você marca Tomei, o Health guarda a hora (por exemplo, tomado às 06h e 14h); para um remédio tomado várias vezes ao dia, use Tomei de novo. Quando os seus registros mostram, por exemplo, humor melhor só no fim do dia com o remédio tomado mais tarde, o Health pode sugerir conversar com o médico sobre o horário; ele nunca muda dose ou remédio e não repete a sugestão que você recusou."
+  },
+  {
+   "pergunta": "Como entro nos serviços do StudioLibre?",
+   "resposta": "O acesso é pelo Cloudflare Access, com a sua conta Microsoft e a aprovação no Microsoft Authenticator. Depois de entrar, o menu Conta, no alto de qualquer página, leva a todos os serviços a que você tem acesso."
+  },
+  {
+   "pergunta": "Como navego com leitor de tela ou só com o teclado?",
+   "resposta": "Todas as páginas têm o link Pular para o conteúdo no início, um único título principal e abas com setas, Home e End (as setas já abrem a aba). Option+Shift+1 a 5 abre a aba pelo número no macOS, e Alt+Shift+1 a 5 no Windows e no Linux (cada serviço tem no máximo 5 posições; se a quinta for o menu Mais, o mesmo atalho o abre). Nos serviços com o campo Perguntar, Option+Shift+P (Alt+Shift+P no Windows e no Linux) leva ao campo. A tabela completa está no Guia de comandos."
+  },
+  {
+   "pergunta": "O que é o campo Perguntar e posso confiar nas respostas?",
+   "resposta": "O Perguntar responde com base apenas nos dados da tela em que você está. As respostas são geradas por inteligência artificial e podem conter erros: confira os números e as datas. As respostas não substituem orientação médica, jurídica, contábil ou financeira."
+  },
+  {
+   "pergunta": "Quem pode ver os meus dados?",
+   "resposta": "Cada pessoa vê os próprios dados nos serviços que já separam os dados por pessoa. O dono do StudioLibre administra o ambiente. O texto completo está na Política de Privacidade, ligada no rodapé de todas as páginas."
+  },
+  {
+   "pergunta": "Como falo com o suporte?",
+   "resposta": "Use o formulário desta página, em Falar com o suporte. Você recebe um número de protocolo para acompanhar o atendimento. Não inclua senhas, chaves nem números de cartão na mensagem."
+  }
+ ],
+ "assuntos": [
+  {
+   "valor": "duvida",
+   "rotulo": "Dúvida de uso"
+  },
+  {
+   "valor": "problema",
+   "rotulo": "Problema ou erro"
+  },
+  {
+   "valor": "sugestao",
+   "rotulo": "Sugestão"
+  },
+  {
+   "valor": "dados",
+   "rotulo": "Pedido sobre os meus dados (acesso, correção ou exclusão)"
+  },
+  {
+   "valor": "outro",
+   "rotulo": "Outro assunto"
+  }
+ ]
+}
