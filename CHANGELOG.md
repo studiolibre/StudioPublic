@@ -14,6 +14,9 @@ Registro dos recursos do StudioLibre, do mais recente ao mais antigo. Cada recur
 - Informações técnicas ganha a leitura do mapa guardado no aspirador e perde os botões de teste de comandos.
 - O reforço de sucção em tapetes é exibido como informação quando o aspirador não guarda a mudança.
 
+## 2026-12-10 - Studio Health: Perguntar sem o servidor
+- iPhone e Android: com o servidor fora, o Perguntar monta o contexto com os relatórios do aparelho e usa o modelo leve da nuvem só para redigir; a resposta é conferida contra os números e há limite diário por pessoa.
+
 ## 2026-12-10 - Studio Health Android: sugestões, metas e lembretes
 - Tela de detalhes das sugestões, metas diárias, lembretes locais de remédio e humor e primeiros passos em dois passos.
 - Leitura do ciclo menstrual pelo Health Connect (fluxo, sangramento fora do período, muco cervical e teste de ovulação).

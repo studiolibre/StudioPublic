@@ -66,5 +66,13 @@
       "Registro do ciclo menstrual lido do Health Connect, quando você autoriza."
     ],
     "tipo": "recurso"
+  },
+  {
+    "id": 7,
+    "titulo": "Perguntar sem o servidor",
+    "itens": [
+      "O Perguntar passa a funcionar mesmo com o servidor fora do ar: o app usa os relatórios guardados no aparelho e a nuvem só redige a resposta. Documentos e exames não entram nesse caso."
+    ],
+    "tipo": "recurso"
   }
 ]

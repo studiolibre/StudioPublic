@@ -2,7 +2,7 @@ import SwiftUI
 
 /// Perguntar: pergunta em texto sobre os dados de saúde da pessoa, respondida pelo servidor só com base nesses dados.
 
-struct PerguntaResposta: Decodable, Identifiable {
+struct PerguntaResposta: Codable, Identifiable {
     let pergunta: String
     let texto: String
     let avisos: String
@@ -43,6 +43,7 @@ struct BotaoPerguntar: View {
 struct PerguntarView: View {
     @Environment(\.dismiss) private var dismiss
     @State private var historico: [PerguntaResposta] = []
+    @State private var locais: [PerguntaResposta] = PerguntarLocal.historico()
     @State private var pensando: [PerguntaPendente] = []
     @State private var carregou = false
     @State private var texto = ""
@@ -59,6 +60,13 @@ struct PerguntarView: View {
                         Section { Text("Nenhuma pergunta ainda. Pergunte sobre o seu sono, a sua atividade, os seus exames ou as suas consultas; a resposta usa só os dados do seu Studio Health.") }.grupoStudio()
                     }
                     // Mais antigas em cima, mais recentes embaixo, junto do campo.
+                    ForEach(Array(locais.reversed())) { h in
+                        Section(h.quando) {
+                            Text("Pergunta: \(h.pergunta)")
+                            Text("Resposta: \(h.texto)")
+                            if !h.avisos.isEmpty { Text(h.avisos) }
+                        }.grupoStudio()
+                    }
                     ForEach(Array(historico.reversed())) { h in
                         Section(h.quando) {
                             Text("Pergunta: \(h.pergunta)")
@@ -134,9 +142,17 @@ struct PerguntarView: View {
             erro = nil
             pensando = [PerguntaPendente(pergunta: q)]
         } catch {
-            let m = (error as? LocalizedError)?.errorDescription ?? error.localizedDescription
-            erro = m
-            anunciar(m)
+            // Servidor fora do ar: o aparelho monta o contexto e a nuvem só redige. Aparelho não reconhecido (token recusado) não cai aqui.
+            if case ErroPainel.tokenRecusado = error { erro = (error as? LocalizedError)?.errorDescription; anunciar(erro ?? ""); return }
+            do {
+                let r = try await PerguntarLocal.responder(q)
+                texto = ""; erro = nil; locais = PerguntarLocal.historico()
+                anunciar("Resposta: \(r.texto)")
+            } catch {
+                let m = (error as? LocalizedError)?.errorDescription ?? error.localizedDescription
+                erro = m
+                anunciar(m)
+            }
         }
     }
 }

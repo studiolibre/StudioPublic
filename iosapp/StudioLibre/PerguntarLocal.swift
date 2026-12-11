@@ -1,0 +1,41 @@
+import Foundation
+
+/// Perguntar sem o servidor: quando o servidor não responde, o aparelho monta o contexto com os relatórios que ele mesmo calculou
+/// (Hoje, Semana, Sono, Atividade, Recuperação, Coração, Oxigênio, Alertas) e a nuvem só redige a resposta. Documentos e exames não entram.
+enum PerguntarLocal {
+    private static let chaves = ["hoje", "semana", "sono", "atividade", "recuperacao", "coracao", "oxigenio", "alertas"]
+    private static let guarda = "perguntar_local"
+
+    static func contexto() async -> String {
+        var partes: [String] = []
+        for k in chaves {
+            if let r = try? await Painel.buscar(k) {
+                let t = r.texto.trimmingCharacters(in: .whitespacesAndNewlines)
+                if !t.isEmpty { partes.append("## \(k.uppercased())\n\(t)") }
+            }
+        }
+        return String(partes.joined(separator: "\n\n").prefix(23000))
+    }
+
+    /// Responde pela nuvem com os dados do aparelho e guarda no histórico local.
+    static func responder(_ pergunta: String) async throws -> PerguntaResposta {
+        let ctx = await contexto()
+        if ctx.isEmpty { throw ErroPainel.recusado("Ainda não há dados de saúde neste aparelho para responder. Abra o app para coletar e tente de novo.") }
+        let dados = try await Painel.chamar("modelo", corpo: ["pergunta": pergunta, "contexto": ctx])
+        guard let j = try? JSONSerialization.jsonObject(with: dados) as? [String: Any], let texto = j["texto"] as? String, !texto.isEmpty else { throw ErroPainel.formato }
+        let aviso = Redator.numerosConferem(texto, ctx + " " + pergunta)
+            ? "Respondido com os dados deste aparelho; documentos e exames não entram."
+            : "Confira os valores desta resposta: alguns números não estão nos seus dados e podem ser conta ou erro do modelo."
+        let f = DateFormatter(); f.locale = Locale(identifier: "pt_BR"); f.dateFormat = "dd/MM/yyyy HH:mm"
+        let item = PerguntaResposta(pergunta: pergunta, texto: texto, avisos: aviso, quando: f.string(from: Date()))
+        var lista = historico()
+        lista.insert(item, at: 0)
+        if let d = try? JSONEncoder().encode(Array(lista.prefix(10))) { UserDefaults.standard.set(d, forKey: guarda) }
+        return item
+    }
+
+    static func historico() -> [PerguntaResposta] {
+        guard let d = UserDefaults.standard.data(forKey: guarda), let l = try? JSONDecoder().decode([PerguntaResposta].self, from: d) else { return [] }
+        return l
+    }
+}

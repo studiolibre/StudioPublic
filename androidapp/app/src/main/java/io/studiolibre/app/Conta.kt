@@ -37,6 +37,7 @@ fun AgendaConteudo() {
 fun PerguntarTela() {
     val c = contexto(); val carga = rememberCarga(); val escopo = rememberCoroutineScope()
     var texto by remember { mutableStateOf("") }
+    var locais by remember { mutableStateOf(PerguntarLocal.historico(c)) }
     LaunchedEffect(Unit) { carga.carregar { Painel.historicoPerguntas(c) } }
     Pagina {
         Titulo("Perguntar")
@@ -45,10 +46,18 @@ fun PerguntarTela() {
             OutlinedTextField(texto, { texto = it }, label = { Text("Faça sua pergunta:") }, modifier = Modifier.fillMaxWidth(), minLines = 3)
             Botao("Enviar pergunta", ativo = texto.isNotBlank()) {
                 escopo.launch {
-                    try { Painel.perguntar(c, texto.trim()); texto = ""; carga.aviso = "Pergunta enviada. A resposta aparece abaixo."; carga.dados = Painel.historicoPerguntas(c) } catch (e: Exception) { carga.erro = e.message }
+                    val pergunta = texto.trim()
+                    try { Painel.perguntar(c, pergunta); texto = ""; carga.aviso = "Pergunta enviada. A resposta aparece abaixo."; carga.dados = Painel.historicoPerguntas(c) }
+                    catch (e: Exception) {
+                        // Servidor fora do ar (ou sem resposta): o aparelho monta o contexto e a nuvem só redige. Aparelho não reconhecido (401) não cai aqui.
+                        if (e is ErroPainel && e.codigo == 401) { carga.erro = e.message; return@launch }
+                        try { PerguntarLocal.responder(c, pergunta); texto = ""; locais = PerguntarLocal.historico(c); carga.erro = null; carga.aviso = "Resposta pronta, abaixo." }
+                        catch (e2: Exception) { carga.erro = e2.message ?: e.message }
+                    }
                 }
             }
         }
+        locais.forEach { r -> Grupo(r.optString("pergunta")) { Text("Resposta: ${r.optString("texto")}"); Text(r.optString("avisos")); Text(r.optString("quando"), color = MaterialTheme.colorScheme.onSurfaceVariant) } }
         carga.dados?.optJSONArray("pensando")?.objetos()?.forEach { Text("Pensando: ${it.optString("pergunta")}") }
         carga.dados?.optString("erro")?.takeIf { it.isNotEmpty() }?.let { Text(it, color = MaterialTheme.colorScheme.error) }
         carga.dados?.optJSONArray("respostas")?.objetos()?.forEach { r ->

@@ -322,6 +322,33 @@ export async function lerSaudeNuvem(request, env, url) {
   } catch (e) { console.log("leitura de saúde na nuvem: " + String(e.message || e).slice(0, 160)); return null; }
 }
 
+// Modelo leve da nuvem para o app (Perguntar sem o Mac): o aparelho monta o contexto com os relatórios que tem e a nuvem só redige a resposta.
+// O texto de sistema é fixo aqui (o app não escolhe), o tamanho é limitado e cada pessoa tem uma cota diária, dentro do teto de gasto do AI Gateway.
+const ROTA_MODELO = "/api/app/v1/modelo";
+const MODELO_LEVE = "@cf/meta/llama-3.3-70b-instruct-fp8-fast";
+const SISTEMA_MODELO = "Você responde perguntas sobre os dados de saúde de uma pessoa, em português do Brasil, de forma direta e curta. Use somente o CONTEXTO fornecido: nunca invente números, datas ou fatos que não estejam nele. Se o contexto não tiver a resposta, diga que não encontrou nos dados. Não faça diagnóstico, não indique dose nem mude medicamento: para isso, oriente conversar com o médico. /no_think";
+export async function modeloDaNuvem(request, env) {
+  const json_ = (o, st = 200) => new Response(JSON.stringify(o), { status: st, headers: { "Content-Type": "application/json", "Cache-Control": "no-store" } });
+  if (!env.AI) return json_({ ok: false, motivo: "O modelo da nuvem não está disponível agora." }, 503);
+  const m = (request.headers.get("Authorization") || "").match(/^Bearer\s+(sa_[A-Za-z0-9_-]{20,})$/);
+  const reg = m ? await dono(env).tokenSaude(await sha256hex(m[1])) : null;
+  if (!reg) return json_({ ok: false, motivo: "Aparelho não reconhecido." }, 503);   // nunca 401: o app apagaria o login
+  let corpo;
+  try { corpo = JSON.parse(await request.text()); } catch (e) { return json_({ ok: false, motivo: "Pedido inválido." }, 400); }
+  const pergunta = String((corpo && corpo.pergunta) || "").trim(), contexto = String((corpo && corpo.contexto) || "").trim();
+  if (!pergunta || pergunta.length > 600 || !contexto || contexto.length > 24000) return json_({ ok: false, motivo: "A pergunta ou os dados enviados estão vazios ou grandes demais." }, 400);
+  const limite = parseInt(env.MODELO_COTA_DIA || "40", 10);
+  const dia = new Date(Date.now() - 3 * 3600_000).toISOString().slice(0, 10);
+  if (!(await dono(env).usarCota(String(reg.pessoa || "dono"), dia, limite))) return json_({ ok: false, motivo: "O limite diário de perguntas pela nuvem foi atingido. Tente de novo amanhã." }, 429);
+  try {
+    const r = await env.AI.run(MODELO_LEVE, { max_tokens: 700, temperature: 0.2, messages: [
+      { role: "system", content: SISTEMA_MODELO }, { role: "user", content: `CONTEXTO:\n${contexto}\n\nPERGUNTA: ${pergunta}` }] }, { gateway: { id: "studiolibre" } });
+    const texto = String((r && (r.response || (r.choices && r.choices[0] && r.choices[0].message && r.choices[0].message.content))) || "").trim();
+    if (!texto) return json_({ ok: false, motivo: "O modelo não devolveu resposta. Tente de novo." }, 502);
+    return json_({ ok: true, texto, fonte: "nuvem" });
+  } catch (e) { console.log("modelo da nuvem: " + String(e.message || e).slice(0, 160)); return json_({ ok: false, motivo: "O modelo da nuvem não respondeu. Tente de novo em instantes." }, 502); }
+}
+
 // Registro do aparelho para notificações: a nuvem guarda o token (para os avisos com o Mac fora) e repassa ao Mac; sem resposta do Mac, a nuvem responde por ele.
 const ROTA_APARELHO = "/api/app/v1/aparelho";
 export async function aparelhoComNuvem(request, env) {
@@ -434,6 +461,7 @@ export default {
     }
     if (ePainel && request.method === "POST") return fetch(request);   // o resto é do Controls do Mac
     if (eDados && request.method === "POST" && url.pathname === ROTA_COLETA && tokenDeApp(request) && !request.headers.get("X-Studio-Reenvio")) return coletaComFila(request, env, ctx, () => { foraAte = Date.now() + PAUSA_SONDA_MS; });
+    if (eDados && request.method === "POST" && url.pathname === ROTA_MODELO && tokenDeApp(request)) return modeloDaNuvem(request, env);
     if (eDados && request.method === "POST" && url.pathname === ROTA_APARELHO && tokenDeApp(request)) return aparelhoComNuvem(request, env);
     if (eDados && env.SAUDE_LEITURA === "1") { const r = await lerSaudeNuvem(request, env, url); if (r) return r; }   // a nuvem responde primeiro
     if (!ePainel || request.method === "GET" || request.method === "HEAD") {
@@ -493,6 +521,13 @@ export class Continuidade extends DurableObject {
     for (const h of Object.keys(atual)) if (!atual[h].nuvem && !(h in novo)) delete atual[h];   // o Mac revogou um aparelho que ele mesmo criou
     for (const [h, r] of Object.entries(novo)) if (!(h in atual) && !rev.has(h)) atual[h] = r;
     await this.ctx.storage.put({ tokens_controls: atual, tokens_revogados: [...rev].slice(-200) });
+  }
+  // Cota diária de perguntas ao modelo da nuvem, por pessoa: devolve false quando acabou.
+  async usarCota(pessoa, dia, limite) {
+    const k = "cota_" + pessoa, c = (await this.ctx.storage.get(k)) || { dia: "", n: 0 };
+    if (c.dia !== dia) { c.dia = dia; c.n = 0; }
+    if (c.n >= limite) return false;
+    c.n++; await this.ctx.storage.put(k, c); return true;
   }
   async exportarTokens() { return { tokens: (await this.ctx.storage.get("tokens_controls")) || {}, revogados: (await this.ctx.storage.get("tokens_revogados")) || [] }; }
   async criarCodigo(email) {

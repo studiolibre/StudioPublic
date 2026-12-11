@@ -4,6 +4,7 @@
   "name": "studio-continuity",
   "main": "worker.js",
   "compatibility_date": "2026-11-01",
+  "ai": { "binding": "AI" },   // modelo leve para o Perguntar do app sem o Mac (pelo AI Gateway studiolibre, com teto de gasto)
   "d1_databases": [{ "binding": "SAUDE", "database_name": "studio-saude", "database_id": "fe4348c8-1f42-406f-8f12-a25d9844ed80", "migrations_dir": "migrations" }],
   "vars": {
     "CONTINUIDADE": "1",   // "0" desliga o failover e o Worker só repassa ao Mac
@@ -12,6 +13,7 @@
     "SAUDE_D1": "1",   // "1": a coleta do Health também é gravada no D1 studio-saude; "0" desliga
     "SAUDE_LEITURA": "0",   // "1": o app Health lê hoje, sono, coração etc. da nuvem (D1) primeiro; "0": só quando o Mac não responde
     "AVISOS_SAUDE": "0",   // resumo e alerta do Health pelo app: "fora" só com o Mac sem resposta, "1" sempre, "0" desligado (precisa dos segredos do APNs)
+    "MODELO_COTA_DIA": "40",   // perguntas por pessoa por dia ao modelo da nuvem; 0 desliga
     "AVISOS_FORA_MIN": "30",   // minutos sem contato com o Mac para a nuvem assumir os avisos
     "COLETA_HOST": "health.studiolibre.io",   // destino do reenvio da fila da coleta do app Health
     "PAINEL": "controls.studiolibre.io",   // com o Mac fora, este site mostra a página de controle da nuvem (exige Access)

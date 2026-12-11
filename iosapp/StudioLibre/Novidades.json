@@ -200,5 +200,14 @@
       "Em Ajustes, Dados, você vê a data da última cópia, pode desligar a cópia e restaurar do iCloud, inclusive em um aparelho novo."
     ],
     "tipo": "recurso"
+  },
+  {
+    "id": 21,
+    "data": "2026-12-10",
+    "titulo": "Perguntar sem o servidor",
+    "itens": [
+      "O Perguntar passa a funcionar mesmo com o servidor fora do ar: o app usa os relatórios guardados no aparelho e a nuvem só redige a resposta. Documentos e exames não entram nesse caso."
+    ],
+    "tipo": "recurso"
   }
 ]

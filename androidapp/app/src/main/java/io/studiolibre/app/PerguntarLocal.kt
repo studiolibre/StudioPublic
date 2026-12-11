@@ -1,0 +1,46 @@
+package io.studiolibre.app
+
+import android.content.Context
+import org.json.JSONArray
+import org.json.JSONObject
+import java.time.LocalDateTime
+import java.time.format.DateTimeFormatter
+
+/**
+ * Perguntar sem o servidor: quando o servidor não responde, o aparelho monta o contexto com os relatórios que ele mesmo calculou
+ * (Hoje, Semana, Sono, Atividade, Recuperação, Coração, Oxigênio, Alertas) e a nuvem só redige a resposta. Documentos e exames não entram.
+ */
+object PerguntarLocal {
+    private const val PREFS = "perguntar_local"
+    private val CHAVES = listOf("hoje", "semana", "sono", "atividade", "recuperacao", "coracao", "oxigenio", "alertas")
+
+    suspend fun contexto(c: Context): String {
+        val partes = mutableListOf<String>()
+        for (k in CHAVES) {
+            val t = try { Painel.relatorioPrimeiro(c, k).optString("texto").trim() } catch (_: Exception) { "" }
+            if (t.isNotEmpty()) partes.add("## ${k.uppercase()}\n$t")
+        }
+        return partes.joinToString("\n\n").take(23000)
+    }
+
+    /** Responde pela nuvem com os dados do aparelho e guarda no histórico local. Levanta ErroPainel com texto próprio se não der. */
+    suspend fun responder(c: Context, pergunta: String): JSONObject {
+        val ctx = contexto(c)
+        if (ctx.isEmpty()) throw ErroPainel(0, "Ainda não há dados de saúde neste aparelho para responder. Use Coletar agora e tente de novo.")
+        val r = Painel.modelo(c, pergunta, ctx)
+        val texto = r.optString("texto")
+        val aviso = if (Redator.numerosConferem(texto, ctx + " " + pergunta)) "" else "Confira os valores desta resposta: alguns números não estão nos seus dados e podem ser conta ou erro do modelo."
+        val item = JSONObject().put("pergunta", pergunta).put("texto", texto)
+            .put("avisos", aviso.ifEmpty { "Respondido com os dados deste aparelho; documentos e exames não entram." })
+            .put("quando", LocalDateTime.now().format(DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm")))
+        val p = c.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        val lista = JSONArray().put(item)
+        val antigas = try { JSONArray(p.getString("lista", "[]")) } catch (_: Exception) { JSONArray() }
+        for (i in 0 until minOf(antigas.length(), 9)) lista.put(antigas.get(i))
+        p.edit().putString("lista", lista.toString()).apply()
+        return item
+    }
+
+    fun historico(c: Context): List<JSONObject> =
+        try { JSONArray(c.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString("lista", "[]")).objetos() } catch (_: Exception) { emptyList() }
+}
