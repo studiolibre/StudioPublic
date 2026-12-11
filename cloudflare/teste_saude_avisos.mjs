@@ -6,7 +6,7 @@ const fx = JSON.parse(fs.readFileSync(new URL("./fixtures_saude_anomalias.json",
 let falhas = 0;
 const confere = (n, ok, d = "") => { console.log((ok ? "OK    " : "FALHA ") + n + (ok || !d ? "" : "\n" + d)); if (!ok) falhas++; };
 const sqlite = new DatabaseSync(":memory:");
-for (const m of ["0001_saude.sql", "0002_saude_hae.sql", "0003_saude_avisos.sql"]) sqlite.exec(fs.readFileSync(new URL(`./continuity/migrations/${m}`, import.meta.url), "utf8"));
+for (const m of ["0001_saude.sql", "0002_saude_hae.sql", "0003_saude_avisos.sql", "0006_saude_conta.sql"]) sqlite.exec(fs.readFileSync(new URL(`./continuity/migrations/${m}`, import.meta.url), "utf8"));
 const colunas = (t) => sqlite.prepare(`PRAGMA table_info(${t})`).all().map((c) => c.name);
 for (const [tabela, linhas] of Object.entries(fx.banco)) {
   const cols = colunas(tabela);
@@ -49,7 +49,7 @@ confere("dias depois, sem dado recente: não envia", !envios.length && r.dono.mo
 sqlite.prepare("DELETE FROM avisos_saude").run();
 codigo = 410;
 r = await rodarAvisosSaude(env, AGORA, buscar);
-confere("410 remove o token e não marca como enviado", r.dono.resumo === 0 && !sqlite.prepare("SELECT 1 FROM aparelhos WHERE token = ?").get(T1) && !sqlite.prepare("SELECT 1 FROM avisos_saude").get());
+confere("410 remove o token e não marca como enviado", r.dono.resumo === 0 && !sqlite.prepare("SELECT 1 FROM aparelhos WHERE token = ?").get(T1) && !sqlite.prepare("SELECT 1 FROM avisos_saude WHERE tipo = 'resumo'").get());
 await registrarAparelho(db, "dono", { token: T1 }, AGORA);
 codigo = 400; motivo = "BadDeviceToken";
 await enviarPush(env, "dono", { titulo: "t", corpo: "c", destino: "resumo" }, buscar);
@@ -59,7 +59,8 @@ codigo = 500; motivo = "";
 await enviarPush(env, "dono", { titulo: "t", corpo: "c", destino: "resumo" }, buscar);
 confere("erro temporário mantém o token", !!sqlite.prepare("SELECT 1 FROM aparelhos WHERE token = ?").get(T1));
 confere("sem chave do APNs não envia", (await enviarPush({ SAUDE: db }, "dono", { titulo: "t", corpo: "c", destino: "x" }, buscar)).aceitos === 0);
-confere("sem aparelho não envia", (await enviarPush(env, "ninguem", { titulo: "t", corpo: "c", destino: "x" }, buscar)).motivo === "sem aparelho");
+const sem = await enviarPush(env, "ninguem", { titulo: "t", corpo: "c", destino: "x" }, buscar);
+confere("sem aparelho da Apple não envia, mas o aviso fica na lista (o Android o busca)", sem.motivo === "sem aparelho" && sem.registrado === true && sqlite.prepare("SELECT COUNT(*) n FROM avisos_app WHERE pessoa = 'ninguem'").get().n === 1);
 
 const agora = new Date("2026-12-14T15:00:00Z"), velho = new Date(agora.getTime() - 3600000).toISOString(), novo = new Date(agora.getTime() - 60000).toISOString();
 confere("interruptor: fora só com sonda falha e contato antigo", nuvemAssume({}, true, velho, agora) && nuvemAssume({}, true, "", agora) && !nuvemAssume({}, false, velho, agora) && !nuvemAssume({}, true, novo, agora));

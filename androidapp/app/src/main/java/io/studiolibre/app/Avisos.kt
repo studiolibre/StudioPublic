@@ -107,6 +107,27 @@ object Avisos {
     fun agendar(c: Context) {
         val pedido = PeriodicWorkRequestBuilder<ColetaWorker>(6, TimeUnit.HOURS).build()
         WorkManager.getInstance(c).enqueueUniquePeriodicWork("saude-periodico", ExistingPeriodicWorkPolicy.KEEP, pedido)
+        val nuvem = PeriodicWorkRequestBuilder<AvisosNuvemWorker>(15, TimeUnit.MINUTES).setConstraints(Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build()).build()
+        WorkManager.getInstance(c).enqueueUniquePeriodicWork("saude-avisos-nuvem", ExistingPeriodicWorkPolicy.KEEP, nuvem)
+    }
+
+    // O app calcula sozinho o resumo do dia e o alerta (avisosDoDia); o resto da lista de avisos da nuvem é mostrado aqui.
+    private val TITULOS_LOCAIS = setOf("Saúde: resumo do dia", "Saúde: sinal fora do seu normal")
+
+    /** Busca na nuvem os avisos novos da pessoa e os mostra como notificação (o Android não recebe o aviso da Apple). Na primeira vez só marca o que já existe, sem avisar. */
+    suspend fun avisosDaNuvem(c: Context) {
+        if (!ligados(c)) return
+        val p = c.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        val lista = Painel.avisos(c).optJSONArray("avisos") ?: return
+        val itens = (0 until lista.length()).mapNotNull { lista.optJSONObject(it) }
+        val maior = itens.maxOfOrNull { it.optLong("id") } ?: return
+        val visto = p.getLong("nuvem_id", -1L)
+        if (visto >= 0) {
+            itens.filter { it.optLong("id") > visto && it.optString("titulo") !in TITULOS_LOCAIS }.sortedBy { it.optLong("id") }.forEach {
+                notificar(c, 1000 + (it.optLong("id") % 1000).toInt(), it.optString("titulo"), it.optString("texto"), it.optString("destino"))
+            }
+        }
+        if (maior > visto) p.edit().putLong("nuvem_id", maior).apply()
     }
 }
 
@@ -125,6 +146,11 @@ class ColetaWorker(c: Context, p: WorkerParameters) : CoroutineWorker(c, p) {
         try { Lembretes.reagendar(c) } catch (_: Exception) { }
         return Result.success()
     }
+}
+
+/** A cada 15 minutos (o mínimo do sistema), com rede: avisos novos da nuvem. */
+class AvisosNuvemWorker(c: Context, p: WorkerParameters) : CoroutineWorker(c, p) {
+    override suspend fun doWork(): Result { try { Avisos.avisosDaNuvem(applicationContext) } catch (_: Exception) { }; return Result.success() }
 }
 
 /** Calcula e agenda os avisos de retorno (rodado ao sair do app). */

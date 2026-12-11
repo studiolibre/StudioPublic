@@ -16,6 +16,7 @@ from pathlib import Path
 tmp = tempfile.mkdtemp()
 os.environ["STUDIO_DB_DIR"] = tmp
 os.environ.pop("STUDIO_AVISOS_MAC", None)
+os.environ["STUDIO_BARK_SAUDE"] = "1"   # estes testes leem o conteúdo da notificação pelo canal reserva; o padrão (sem Bark no Health) é conferido em teste_notificar.py
 import studio_avisos_mac as mac  # noqa: E402
 import studio_alertas as alertas  # noqa: E402
 import studio_bark as bk  # noqa: E402

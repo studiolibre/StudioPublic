@@ -16,6 +16,7 @@ TMP = Path(tempfile.mkdtemp(prefix="heimdall-avisos-"))
 os.environ.update({"STUDIO_DB_DIR": str(TMP / "banco"), "STUDIO_FINANCE_DIR": str(TMP / "fin"), "STUDIO_VAULT_DIR": str(TMP / "cofre"),
                    "NO_PROXY": "127.0.0.1,localhost", "no_proxy": "127.0.0.1,localhost"})
 sys.path.insert(0, str(RAIZ))
+os.environ["STUDIO_BARK_SAUDE"] = "1"   # o teste lê o conteúdo da notificação pelo canal reserva; o padrão (sem Bark no Health) é conferido em teste_notificar.py
 import studio_agente as ag  # noqa: E402
 import studio_avisos as av  # noqa: E402
 import studio_banco as banco  # noqa: E402

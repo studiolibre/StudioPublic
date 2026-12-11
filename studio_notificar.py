@@ -189,6 +189,8 @@ def enviar(payload: dict, pessoa: str = None, app: str = APP_PADRAO) -> bool:
         if entregue:
             return True
         if pessoa == pessoas.DONO:   # a conta principal tem o Bark como reserva quando o app não entregou
+            if payload.get("group") == "saude" and os.environ.get("STUDIO_BARK_SAUDE", "0") != "1":
+                return False   # os avisos do Health vão só pelo app (decisão do usuário em 11/12/2026); STUDIO_BARK_SAUDE=1 devolve a reserva
             return bark.enviar_bark(payload)
         return False
     except Exception:  # noqa: BLE001
