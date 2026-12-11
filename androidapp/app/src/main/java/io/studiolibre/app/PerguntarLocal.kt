@@ -25,7 +25,9 @@ object PerguntarLocal {
 
     /** Responde pela nuvem com os dados do aparelho e guarda no histórico local. Levanta ErroPainel com texto próprio se não der. */
     suspend fun responder(c: Context, pergunta: String): JSONObject {
-        val ctx = contexto(c)
+        val base = contexto(c)
+        val anteriores = historico(c).take(2).reversed()   // dá sentido a perguntas de continuação
+        val ctx = if (base.isBlank() || anteriores.isEmpty()) base else base + "\n\n## Conversa recente\n" + anteriores.joinToString("\n") { "Pergunta: ${it.optString("pergunta")}\nResposta: ${it.optString("texto")}" }
         if (ctx.isEmpty()) throw ErroPainel(0, "Ainda não há dados de saúde neste aparelho para responder. Use Coletar agora e tente de novo.")
         // Primeiro o modelo do aparelho (nada sai dele); se não houver ou não responder, o modelo leve da nuvem.
         var texto = Redator.responder(c, pergunta, ctx).orEmpty()

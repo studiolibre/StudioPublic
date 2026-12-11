@@ -236,5 +236,15 @@
       "O Studio Health 2.0 funciona sem o Mac: os dados ficam no seu aparelho, os avisos e o Perguntar usam a IA do aparelho ou, se faltar, a nuvem, e a cópia de segurança cifrada vai para a pasta que você escolher."
     ],
     "tipo": "grande"
+  },
+  {
+    "id": 25,
+    "titulo": "Perguntar mais direto",
+    "itens": [
+      "O Perguntar abre com o teclado e o cursor no campo, sem o texto repetido acima dele.",
+      "Perguntas de continuação, como \"qual o problema delas?\", usam as duas últimas respostas para entender do que se trata."
+    ],
+    "tipo": "correcao",
+    "data": "2026-12-10"
   }
 ]

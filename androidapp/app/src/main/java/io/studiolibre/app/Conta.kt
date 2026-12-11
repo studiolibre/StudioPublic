@@ -1,5 +1,6 @@
 package io.studiolibre.app
 
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -38,12 +39,15 @@ fun PerguntarTela() {
     val c = contexto(); val carga = rememberCarga(); val escopo = rememberCoroutineScope()
     var texto by remember { mutableStateOf("") }
     var locais by remember { mutableStateOf(PerguntarLocal.historico(c)) }
+    val foco = remember { androidx.compose.ui.focus.FocusRequester() }
+    val teclado = androidx.compose.ui.platform.LocalSoftwareKeyboardController.current
     LaunchedEffect(Unit) { carga.carregar { Painel.historicoPerguntas(c) } }
+    LaunchedEffect(Unit) { kotlinx.coroutines.delay(300); try { foco.requestFocus(); teclado?.show() } catch (_: Exception) { } }
     Pagina {
         Titulo("Perguntar")
         Mensagens(carga)
-        Grupo("Faça sua pergunta") {
-            OutlinedTextField(texto, { texto = it }, label = { Text("Faça sua pergunta:") }, modifier = Modifier.fillMaxWidth(), minLines = 3)
+        Column(verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp)) {
+            OutlinedTextField(texto, { texto = it }, label = { Text("Faça sua pergunta") }, modifier = Modifier.fillMaxWidth().focusRequester(foco), minLines = 3)
             Botao("Enviar pergunta", ativo = texto.isNotBlank()) {
                 escopo.launch {
                     val pergunta = texto.trim()

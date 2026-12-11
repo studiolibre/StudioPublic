@@ -90,5 +90,14 @@
       "O resumo do dia pode ser redigido pela IA do aparelho (Apple Intelligence ou Gemini Nano), com a conferência dos números; sem ela, vale o texto das regras. O mesmo resumo vale para todas as pessoas."
     ],
     "tipo": "recurso"
+  },
+  {
+    "id": 10,
+    "titulo": "Perguntar mais direto",
+    "itens": [
+      "O Perguntar abre com o teclado e o cursor no campo, sem o texto repetido acima dele.",
+      "Perguntas de continuação, como \"qual o problema delas?\", usam as duas últimas respostas para entender do que se trata."
+    ],
+    "tipo": "correcao"
   }
 ]

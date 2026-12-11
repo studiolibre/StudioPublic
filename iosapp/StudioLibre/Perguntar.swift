@@ -90,13 +90,13 @@ struct PerguntarView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Fechar") { dismiss() } } }
             .task { await acompanhar() }
+            .onAppear { DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { campoEmFoco = true } }
         }
     }
 
     private var campo: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text("Faça sua pergunta:").font(.subheadline)
-            TextField("", text: $texto, axis: .vertical)
+            TextField("Faça sua pergunta", text: $texto, axis: .vertical)
                 .lineLimit(1...4)
                 .textFieldStyle(.roundedBorder)
                 .focused($campoEmFoco)
