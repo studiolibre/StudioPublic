@@ -714,5 +714,14 @@
       "A consulta ao mapa pela conta Xiaomi tenta abrir o arquivo do mapa e descreve a estrutura dele."
     ],
     "tipo": "correcao"
+  },
+  {
+    "id": 76,
+    "data": "2026-12-11",
+    "titulo": "Consulta do mapa pela conta Xiaomi: detalhes do mapa",
+    "itens": [
+      "A consulta ao mapa descreve o tamanho, os cômodos, a base e a posição do aspirador."
+    ],
+    "tipo": "correcao"
   }
 ]

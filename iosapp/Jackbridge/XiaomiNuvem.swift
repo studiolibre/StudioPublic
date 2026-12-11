@@ -425,6 +425,8 @@ enum XiaomiNuvem {
                     if plano == nil, let t = String(data: util, encoding: .utf8), let h = dosHex(t.trimmingCharacters(in: .whitespacesAndNewlines)) { plano = descompactar(h) }
                     if let p = plano {
                         l.append("DECIFRADO (\(rotulo)): \(p.count) bytes depois de descompactar")
+                        l += detalheMapaIjai(p)
+                        l.append("— estrutura completa —")
                         l += resumoProto(p, nivel: 0)
                         return l
                     }
@@ -447,15 +449,17 @@ enum XiaomiNuvem {
     }
 
     /// Lê os campos de uma mensagem protobuf (sem esquema): número, tipo e conteúdo. Nil se não for uma mensagem válida.
-    private static func campos(_ d: Data) -> [(num: Int, tipo: Int, valor: UInt64, dados: Data)]? {
-        var i = 0; var r: [(num: Int, tipo: Int, valor: UInt64, dados: Data)] = []
+    typealias CampoProto = (num: Int, tipo: Int, valor: UInt64, dados: Data)
+
+    private static func campos(_ d: Data) -> [CampoProto]? {
+        var i = 0; var r: [CampoProto] = []
         while i < d.count {
             guard let chave = lerVarint(d, &i), chave >> 3 > 0, chave >> 3 < 4096 else { return nil }
             let num = Int(chave >> 3), tipo = Int(chave & 7)
             switch tipo {
             case 0: guard let v = lerVarint(d, &i) else { return nil }; r.append((num, 0, v, Data()))
-            case 1: guard i + 8 <= d.count else { return nil }; i += 8; r.append((num, 1, 0, Data()))
-            case 5: guard i + 4 <= d.count else { return nil }; i += 4; r.append((num, 5, 0, Data()))
+            case 1: guard i + 8 <= d.count else { return nil }; r.append((num, 1, 0, d.subdata(in: (d.startIndex + i)..<(d.startIndex + i + 8)))); i += 8
+            case 5: guard i + 4 <= d.count else { return nil }; r.append((num, 5, 0, d.subdata(in: (d.startIndex + i)..<(d.startIndex + i + 4)))); i += 4
             case 2:
                 guard let n = lerVarint(d, &i), n <= UInt64(d.count - i) else { return nil }
                 r.append((num, 2, n, d.subdata(in: (d.startIndex + i)..<(d.startIndex + i + Int(n))))); i += Int(n)
@@ -463,6 +467,72 @@ enum XiaomiNuvem {
             }
         }
         return r
+    }
+
+    private static func f32(_ d: Data) -> Float {
+        guard d.count >= 4 else { return 0 }
+        let b = d.startIndex
+        return Float(bitPattern: UInt32(d[b]) | UInt32(d[b + 1]) << 8 | UInt32(d[b + 2]) << 16 | UInt32(d[b + 3]) << 24)
+    }
+
+    private static func hexa(_ d: Data, _ n: Int = 40) -> String { d.prefix(n).map { String(format: "%02x", $0) }.joined() }
+
+    private static func fmt(_ v: Float) -> String { String(format: "%.2f", v) }
+
+    /// Descreve o mapa já decifrado: tamanho, grade, cômodos, contornos, base e posição do aspirador (valores reais, sem segredos).
+    private static func detalheMapaIjai(_ p: Data) -> [String] {
+        guard let raiz = campos(p) else { return [] }
+        var l: [String] = ["— leitura do mapa —"]
+        func achar(_ cs: [CampoProto], _ n: Int) -> CampoProto? { cs.first { $0.num == n } }
+        func sub(_ cs: [CampoProto], _ n: Int) -> [CampoProto] { achar(cs, n).flatMap { campos($0.dados) } ?? [] }
+        let cab = sub(raiz, 3)
+        let w = Int(achar(cab, 2)?.valor ?? 0), h = Int(achar(cab, 3)?.valor ?? 0)
+        let minX = f32(achar(cab, 4)?.dados ?? Data()), minY = f32(achar(cab, 5)?.dados ?? Data())
+        let maxX = f32(achar(cab, 6)?.dados ?? Data()), maxY = f32(achar(cab, 7)?.dados ?? Data())
+        let res = f32(achar(cab, 8)?.dados ?? Data())
+        l.append("cabeçalho: \(w) por \(h) células, x de \(fmt(minX)) a \(fmt(maxX)) m, y de \(fmt(minY)) a \(fmt(maxY)) m, resolução \(fmt(res))")
+        func metros(_ col: Double, _ lin: Double) -> String {
+            guard w > 0, h > 0 else { return "?" }
+            let x = Double(minX) + (col + 0.5) * Double(maxX - minX) / Double(w)
+            let y = Double(minY) + (lin + 0.5) * Double(maxY - minY) / Double(h)
+            return "(\(String(format: "%.2f", x)); \(String(format: "%.2f", y))) m"
+        }
+        if let g = achar(sub(raiz, 4), 1)?.dados {
+            var cont = [Int](repeating: 0, count: 256)
+            for b in g { cont[Int(b)] += 1 }
+            let itens = cont.enumerated().filter { $0.element > 0 }.prefix(40).map { "\($0.offset): \($0.element)" }
+            l.append("grade com \(g.count) células (esperado \(w * h)); valor: quantidade → " + itens.joined(separator: "; "))
+        }
+        for item in raiz where item.num == 12 {
+            let cs = campos(item.dados) ?? []
+            let id = achar(cs, 1)?.valor ?? 0
+            let nome = achar(cs, 2)?.dados ?? Data()
+            let texto = String(data: nome, encoding: .utf8) ?? ""
+            let legivel = !nome.isEmpty && texto.unicodeScalars.allSatisfy { $0.value >= 32 }
+            let pos = sub(cs, 8)
+            let px = f32(achar(pos, 1)?.dados ?? Data()), py = f32(achar(pos, 2)?.dados ?? Data())
+            let outros = cs.filter { [3, 4, 5, 10].contains($0.num) && $0.tipo == 0 }.map { "campo \($0.num)=\($0.valor)" }.joined(separator: ", ")
+            l.append("cômodo \(id): nome \(legivel ? "\"\(texto)\"" : "em bytes " + hexa(nome)); posição do nome (\(fmt(px)); \(fmt(py))); \(outros)")
+        }
+        for item in raiz where item.num == 14 {
+            let cs = campos(item.dados) ?? []
+            let id = achar(cs, 1)?.valor ?? 0
+            let pts = cs.filter { $0.num == 2 }.compactMap { campos($0.dados) }
+            let xs = pts.compactMap { achar($0, 1)?.valor }, ys = pts.compactMap { achar($0, 2)?.valor }
+            if let a = xs.min(), let b = xs.max(), let c = ys.min(), let d = ys.max() {
+                l.append("contorno do cômodo \(id): \(pts.count) pontos, colunas \(a) a \(b), linhas \(c) a \(d), de \(metros(Double(a), Double(c))) a \(metros(Double(b), Double(d)))")
+            } else { l.append("contorno do cômodo \(id): \(pts.count) pontos") }
+        }
+        let base = sub(raiz, 7)
+        if !base.isEmpty { l.append("base de carga: (\(fmt(f32(achar(base, 1)?.dados ?? Data()))); \(fmt(f32(achar(base, 2)?.dados ?? Data())))) m, ângulo \(fmt(f32(achar(base, 3)?.dados ?? Data())))") }
+        let atual = sub(raiz, 8)
+        if !atual.isEmpty { l.append("posição atual: (\(fmt(f32(achar(atual, 3)?.dados ?? Data()))); \(fmt(f32(achar(atual, 4)?.dados ?? Data())))) m") }
+        for n in [2, 5, 11, 13] {
+            if let c = achar(raiz, n) { l.append("campo \(n) em bytes: \(hexa(c.dados, 48))") }
+        }
+        let presentes = Set(raiz.map { $0.num }).sorted().map(String.init).joined(separator: ", ")
+        l.append("campos presentes no mapa: \(presentes)")
+        return l
     }
 
     private static func resumoProto(_ d: Data, nivel: Int) -> [String] {
