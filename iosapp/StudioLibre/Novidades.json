@@ -338,5 +338,15 @@
       "Funcionam sem o servidor e respeitam a chave de avisos do aplicativo."
     ],
     "tipo": "correcao"
+  },
+  {
+    "id": 35,
+    "data": "2026-12-11",
+    "titulo": "Originais dos documentos no aparelho",
+    "itens": [
+      "Os arquivos originais dos documentos importados do servidor agora são trazidos para o aparelho, uma só vez.",
+      "Depois disso, rever e baixar documentos não depende mais do servidor."
+    ],
+    "tipo": "correcao"
   }
 ]

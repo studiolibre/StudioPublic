@@ -127,6 +127,28 @@ final class BancoLocal: @unchecked Sendable {
         d.set(true, forKey: "importacao_unica_v1")
     }
 
+    /// Traz do servidor, uma só vez, o arquivo original dos documentos importados (depois disso o aparelho guarda tudo e não depende mais dele).
+    /// Documento sem original no servidor é pulado; falha de rede interrompe e tenta de novo na próxima abertura.
+    func importarOriginais() async {
+        let d = UserDefaults.standard
+        guard d.bool(forKey: "importacao_unica_v1"), !d.bool(forKey: "originais_v1"), await Estado.compartilhado.tokenPainel != nil else { return }
+        let docs: [[String: Any]] = await withCheckedContinuation { c in
+            fila.async {
+                do { try self.abrirSePreciso(); c.resume(returning: try self.consultar("SELECT id, arquivo FROM documentos_saude WHERE pessoa = ? ORDER BY id", [Self.pessoa])) }
+                catch { c.resume(returning: []) }
+            }
+        }
+        for doc in docs {
+            guard let id = doc["id"] as? Int, LeitorDocumento.original(id: id) == nil else { continue }
+            do {
+                let dados = try await Painel.chamar("original?id=\(id)")
+                if !dados.isEmpty { LeitorDocumento.guardarOriginal(dados, id: id, nome: (doc["arquivo"] as? String) ?? "") }
+            } catch ErroPainel.servidor(let c) where c == 404 || c == 400 { continue }
+            catch { return }
+        }
+        d.set(true, forKey: "originais_v1")
+    }
+
     /// Quantos registros diários o aparelho já tem.
     func totalDiario() async -> Int {
         await withCheckedContinuation { c in

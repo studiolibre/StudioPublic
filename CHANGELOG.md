@@ -2,6 +2,10 @@
 
 Registro dos recursos do StudioLibre, do mais recente ao mais antigo. Cada recurso novo ganha um bloco "## AAAA-MM-DD - título" com itens iniciados por hífen, acima dos anteriores. As páginas do site são geradas deste arquivo.
 
+## 2026-12-11 - Health: originais dos documentos importados trazidos ao aparelho
+
+- Depois da importação única, o app baixa uma vez o arquivo original de cada documento importado e o guarda no aparelho (iPhone e Android); sem original no servidor o documento é pulado, e falha de rede tenta de novo na abertura seguinte.
+
 ## 2026-12-11 - Health: entrada, troca e saída de aparelhos pela nuvem
 
 - O Worker passa a atender a entrada pelo Access, a troca do código e a saída de aparelhos do Health (interruptor TOKENS_SAUDE_NUVEM), com dono e convidado com o Health liberado; o Mac aceita os hashes criados pela nuvem (Controls e Health). Resposta 503, nunca 401, enquanto o Mac não conhece o aparelho novo. Versão do app Android volta a partir do piso 2.6.5.
