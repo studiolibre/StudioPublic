@@ -19,8 +19,8 @@ from pathlib import Path
 AQUI = Path(__file__).resolve().parent
 GATEWAY = "studiolibre"
 MODELO_PADRAO = "workers-ai/@cf/openai/gpt-oss-120b"
-# Perguntar dos sites: modelo mais leve e barato, sem raciocínio (o /no_think vai no prompt). STUDIO_NUVEM_PERGUNTAR_MODELO troca.
-MODELO_PERGUNTAR = "workers-ai/@cf/meta/llama-3.3-70b-instruct-fp8-fast"
+# Perguntar dos sites: o mesmo gpt-oss-120b dos apps (mais barato na saída que o Llama 70B). STUDIO_NUVEM_PERGUNTAR_MODELO troca.
+MODELO_PERGUNTAR = MODELO_PADRAO
 USER_AGENT = "StudioLibre/1.0"  # sem isto o endereço do gateway recusa o Python padrão (erro 1010)
 CHAVES = ("STUDIO_NUVEM", "STUDIO_NUVEM_MODELO", "STUDIO_NUVEM_PERGUNTAR_MODELO", "CLOUDFLARE_API_TOKEN", "CLOUDFLARE_ACCOUNT_ID")
 ultimo_erro = ""

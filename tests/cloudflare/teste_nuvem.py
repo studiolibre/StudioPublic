@@ -66,16 +66,16 @@ confere("modelo padrão é o gpt-oss-120b", visto["corpo"]["model"] == "workers-
 confere("dá folga de tokens para o raciocínio", visto["corpo"]["max_tokens"] == 1500, visto["corpo"]["max_tokens"])
 confere("modelo trocável pelo .env", True if nv.chat("s", "u", env={**LIGADO, "STUDIO_NUVEM_MODELO": "workers-ai/@cf/meta/llama-3.3-70b-instruct-fp8-fast"}, abrir=abrir_ok) and visto["corpo"]["model"].endswith("llama-3.3-70b-instruct-fp8-fast") else False)
 
-confere("modelo do Perguntar: Llama 3.3 70B por padrão, trocável pelo .env", nv.modelo_perguntar(LIGADO) == "workers-ai/@cf/meta/llama-3.3-70b-instruct-fp8-fast" and nv.modelo_perguntar({**LIGADO, "STUDIO_NUVEM_PERGUNTAR_MODELO": "x/y"}) == "x/y")
+confere("modelo do Perguntar: gpt-oss-120b por padrão, trocável pelo .env", nv.modelo_perguntar(LIGADO) == "workers-ai/@cf/openai/gpt-oss-120b" and nv.modelo_perguntar({**LIGADO, "STUDIO_NUVEM_PERGUNTAR_MODELO": "x/y"}) == "x/y")
 nv.chat("s", "u", max_tokens=500, env=LIGADO, abrir=abrir_ok, modelo=nv.modelo_perguntar(LIGADO), folga=300)
-confere("modelo e folga escolhidos por quem chama (sem raciocínio, folga menor)", visto["corpo"]["model"].endswith("llama-3.3-70b-instruct-fp8-fast") and visto["corpo"]["max_tokens"] == 800, visto["corpo"])
+confere("modelo e folga escolhidos por quem chama", visto["corpo"]["model"].endswith("gpt-oss-120b") and visto["corpo"]["max_tokens"] == 800, visto["corpo"])
 import studio_perguntar as _pg
 _vistos = []
 _orig = (_pg.nuvem.ativo, _pg.nuvem.chat)
 _pg.nuvem.ativo = lambda *a, **k: True
 _pg.nuvem.chat = lambda sistema, usuario, **kw: (_vistos.append((sistema, kw)) or "<think>pensando</think>Resposta limpa.")
 _t = _pg.responder("ctx", "pergunta?", "SIS")
-confere("responder usa o modelo leve e tira o raciocínio do texto", _t["texto"] == "Resposta limpa." and _vistos[0][1]["modelo"].endswith("llama-3.3-70b-instruct-fp8-fast") and _vistos[0][1]["folga"] == 300, _vistos)
+confere("responder usa o modelo do Perguntar e tira o raciocínio do texto", _t["texto"] == "Resposta limpa." and _vistos[0][1]["modelo"].endswith("gpt-oss-120b") and "folga" not in _vistos[0][1], _vistos)
 _pg.nuvem.ativo, _pg.nuvem.chat = _orig
 confere("forcar liga a nuvem só nesta chamada, mesmo com o interruptor em 0", nv.chat("s", "u", env={**LIGADO, "STUDIO_NUVEM": "0"}, abrir=abrir_ok, forcar=True) == "resposta")
 try:

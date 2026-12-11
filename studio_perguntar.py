@@ -48,13 +48,13 @@ _LEVE = contextvars.ContextVar("perguntar_leve", default=False)
 
 
 def chamar_local(sistema: str, usuario: str, modelo: str = "", max_tokens: int = 700, timeout: int = 240, usar_nuvem: bool = True) -> str:
-    """Dentro de responder() (o Perguntar), a nuvem usa o modelo leve (Llama 3.3 70B) com /no_think, sem raciocínio; nos demais usos, o gpt-oss de sempre.
+    """Dentro de responder() (o Perguntar), a nuvem usa o modelo do Perguntar (gpt-oss-120b, o mesmo dos apps); o texto sai sem o raciocínio.
     O modelo local de volta é o mesmo nos dois casos."""
     leve = _LEVE.get()
     if usar_nuvem and nuvem.ativo():
         try:
             if leve:
-                return _sem_raciocinio(nuvem.chat(sistema, usuario, max_tokens=max_tokens, timeout=min(timeout, 120), modelo=nuvem.modelo_perguntar(), folga=300))
+                return _sem_raciocinio(nuvem.chat(sistema, usuario, max_tokens=max_tokens, timeout=min(timeout, 120), modelo=nuvem.modelo_perguntar()))
             return nuvem.chat(sistema, usuario, max_tokens=max_tokens, timeout=min(timeout, 120))
         except RuntimeError as ex:
             print(f"[perguntar] nuvem falhou ({ex}); usando o modelo local.", file=sys.stderr)
@@ -68,7 +68,7 @@ def chamar_local(sistema: str, usuario: str, modelo: str = "", max_tokens: int =
 
 
 def chamar_leve(sistema: str, usuario: str, max_tokens: int = 200) -> str:
-    """Chamada curta ao modelo leve (Llama 3.3 70B sem raciocínio) para etapas de busca; sem conferência de valores."""
+    """Chamada curta ao modelo do Perguntar para etapas de busca; sem conferência de valores."""
     marca = _LEVE.set(True)
     try:
         return chamar_local(sistema, usuario, max_tokens=max_tokens, timeout=60)
