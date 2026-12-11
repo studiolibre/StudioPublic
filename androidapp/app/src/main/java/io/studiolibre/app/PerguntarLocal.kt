@@ -8,7 +8,7 @@ import java.time.format.DateTimeFormatter
 
 /**
  * Perguntar sem o servidor: quando o servidor não responde, o aparelho monta o contexto com os relatórios que ele mesmo calculou
- * (Hoje, Semana, Sono, Atividade, Recuperação, Coração, Oxigênio, Alertas) e a nuvem só redige a resposta. Documentos e exames não entram.
+ * (Hoje, Semana, Sono, Atividade, Recuperação, Coração, Oxigênio, Alertas) e a nuvem só redige a resposta.
  */
 object PerguntarLocal {
     private const val PREFS = "perguntar_local"
@@ -20,6 +20,9 @@ object PerguntarLocal {
             val t = try { Painel.relatorioPrimeiro(c, k).optString("texto").trim() } catch (_: Exception) { "" }
             if (t.isNotEmpty()) partes.add("## ${k.uppercase()}\n$t")
         }
+        // Documentos e exames já conferidos, lidos do banco do aparelho (sem servidor).
+        val docs = try { BancoLocal.rota(c, "perguntar_documentos", null).optString("texto").trim() } catch (_: Exception) { "" }
+        if (docs.isNotEmpty()) partes.add("# DOCUMENTOS E EXAMES CONFERIDOS\n" + docs.take(9000))
         return partes.joinToString("\n\n").take(23000)
     }
 
@@ -37,7 +40,7 @@ object PerguntarLocal {
         if (texto.isEmpty()) throw ErroPainel(502, "O modelo não devolveu resposta. Tente de novo.")
         val aviso = if (Redator.numerosConferem(texto, ctx + " " + pergunta)) "" else "Confira os valores desta resposta: alguns números não estão nos seus dados e podem ser conta ou erro do modelo."
         val item = JSONObject().put("pergunta", pergunta).put("texto", texto)
-            .put("avisos", aviso.ifEmpty { "Respondido $onde, com os dados deste aparelho; documentos e exames não entram." })
+            .put("avisos", aviso.ifEmpty { "Respondido $onde, com os dados deste aparelho; inclui os documentos e exames já conferidos." })
             .put("quando", LocalDateTime.now().format(DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm")))
         val p = c.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
         val lista = JSONArray().put(item)

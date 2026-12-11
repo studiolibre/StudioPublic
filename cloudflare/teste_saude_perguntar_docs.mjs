@@ -1,0 +1,22 @@
+// Contexto de documentos do Perguntar no aparelho: só dados confirmados, em texto enxuto.
+import { readFileSync } from "node:fs";
+import { DatabaseSync } from "node:sqlite";
+import { rotaCompleta } from "./continuity/saude_acompanhamento.js";
+const db = new DatabaseSync(":memory:");
+db.exec(readFileSync(new URL("../iosapp/StudioLibre/SaudeLocal.sql", import.meta.url), "utf8"));
+const adapt = { prepare(sql) { return { sql, a: [], bind(...a) { this.a = a; return this; }, async all() { return { results: db.prepare(this.sql).all(...this.a) }; }, async run() { db.prepare(this.sql).run(...this.a); return {}; } }; } };
+let falhas = 0; const ok = (c, m) => { if (!c) { falhas++; console.log("FALHA:", m); } };
+const agora = new Date("2026-12-09T15:00:00Z");
+let r = await rotaCompleta(adapt, "t", "perguntar_documentos", null, agora, -180);
+ok(r.texto === "", "sem dados, texto vazio");
+db.exec("INSERT INTO receitas (pessoa, dia, medicamento, posologia) VALUES ('t','2026-11-02','Sertralina 50 mg','1 comprimido ao dia')");
+db.exec("INSERT INTO consultas (pessoa, dia, especialidade, medico) VALUES ('t','2026-10-10','Cardiologia','Dra. Ana')");
+db.exec("INSERT INTO exames_resultados (pessoa, documento_id, dia, chave, nome, valor, unidade, ref_texto, sinal) VALUES ('t',1,'2026-11-20','ferritina','Ferritina',8,'ng/mL','15 a 150','abaixo')");
+r = await rotaCompleta(adapt, "t", "perguntar_documentos", null, agora, -180);
+ok(r.texto.includes("## RECEITAS\n02/11/2026 Sertralina 50 mg; 1 comprimido ao dia"), "receita");
+ok(r.texto.includes("## CONSULTAS\n10/10/2026 Cardiologia; Dra. Ana"), "consulta");
+ok(r.texto.includes("Ferritina: 8 ng/mL (referência 15 a 150), abaixo da faixa"), "exame");
+const o = await rotaCompleta(adapt, "outra", "perguntar_documentos", null, agora, -180);
+ok(o.texto === "", "isolado por pessoa");
+console.log(falhas ? `${falhas} falha(s)` : "Tudo certo.");
+process.exit(falhas ? 1 : 0);

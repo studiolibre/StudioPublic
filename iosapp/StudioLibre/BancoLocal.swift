@@ -78,7 +78,7 @@ final class BancoLocal: @unchecked Sendable {
     }
 
     /// Rotas do painel que o aparelho atende sozinho (registros da própria pessoa): o mesmo JSON do servidor, calculado e gravado no banco local.
-    static let rotasLocais: Set<String> = ["sugestoes", "agenda", "habitos", "humor", "perfil", "ciclo", "sintomas", "lembretes", "remedios", "alimentacao", "metas", "conferir", "categorias"]
+    static let rotasLocais: Set<String> = ["sugestoes", "agenda", "habitos", "humor", "perfil", "ciclo", "sintomas", "lembretes", "remedios", "alimentacao", "metas", "conferir", "categorias", "perguntar_documentos"]
 
     func rota(_ caminho: String, corpo: [String: Any]?) async throws -> Data {
         var json: Any = NSNull()

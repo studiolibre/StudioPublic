@@ -54,6 +54,7 @@ jobs:
           node scripts/empacotar_saude_js.mjs --conferir
           node --no-warnings cloudflare/teste_saude_local.mjs
           node --no-warnings cloudflare/teste_saude_registros.mjs
+          node --no-warnings cloudflare/teste_saude_perguntar_docs.mjs
           node --no-warnings cloudflare/teste_saude_acompanhamento.mjs
           node --no-warnings cloudflare/teste_saude_documentos.mjs
           node --no-warnings cloudflare/teste_saude_leitor.mjs
