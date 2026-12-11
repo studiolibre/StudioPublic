@@ -2,6 +2,10 @@
 
 Registro dos recursos do StudioLibre, do mais recente ao mais antigo. Cada recurso novo ganha um bloco "## AAAA-MM-DD - título" com itens iniciados por hífen, acima dos anteriores. As páginas do site são geradas deste arquivo.
 
+## 2026-12-11 - Health: documentos lidos no próprio aparelho
+
+- Adicionar um exame, receita, encaminhamento ou outro documento lê o texto no aparelho (PDF com texto; reconhecimento de imagem em fotos e PDFs digitalizados) e guarda o documento como pendente; a conferência, o prontuário de exames e o arquivo original passam a ser atendidos pelo banco do aparelho nos dois apps.
+
 ## 2026-12-11 - Health: sugestões e agenda no próprio aparelho
 - Sugestões de hábito, andamento dos hábitos aceitos, lista e ações das sugestões (aceitar, adiar, recusar) e a agenda de consultas e renovações de receita são calculados e gravados no aparelho (iPhone e Android), com o mesmo resultado do servidor.
 

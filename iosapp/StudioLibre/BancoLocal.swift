@@ -78,7 +78,7 @@ final class BancoLocal: @unchecked Sendable {
     }
 
     /// Rotas do painel que o aparelho atende sozinho (registros da própria pessoa): o mesmo JSON do servidor, calculado e gravado no banco local.
-    static let rotasLocais: Set<String> = ["sugestoes", "agenda", "habitos", "humor", "perfil", "ciclo", "sintomas", "lembretes", "remedios", "alimentacao", "metas"]
+    static let rotasLocais: Set<String> = ["sugestoes", "agenda", "habitos", "humor", "perfil", "ciclo", "sintomas", "lembretes", "remedios", "alimentacao", "metas", "conferir", "categorias"]
 
     func rota(_ caminho: String, corpo: [String: Any]?) async throws -> Data {
         var json: Any = NSNull()
@@ -88,6 +88,13 @@ final class BancoLocal: @unchecked Sendable {
         return try JSONSerialization.data(withJSONObject: r)
     }
 
+
+    /// Guarda como pendente um documento já lido (texto do PDF ou reconhecimento de imagem); o mesmo arquivo não entra duas vezes. Devolve id e se era repetido.
+    func registrarDocumento(hash: String, nome: String, texto: String, ocr: Bool) async throws -> (id: Int, duplicado: Bool) {
+        let minutos = TimeZone.current.secondsFromGMT() / 60
+        guard let r = try await rodar("documento", [Self.pessoa, hash, nome, texto, ocr, "iphone", Self.agoraISO(), minutos]) as? [String: Any] else { throw Erro.motor("sem resposta") }
+        return ((r["id"] as? Int) ?? Int((r["id"] as? Double) ?? 0), (r["duplicado"] as? Bool) ?? false)
+    }
 
     // MARK: importação única do servidor
 

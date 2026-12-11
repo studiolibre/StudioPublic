@@ -11,7 +11,7 @@
       "Mais opções de fase da vida para homens e mulheres, e atividade sexual com a opção Assexual.",
       "Os textos das permissões do sistema citam o Studio Health."
     ],
-    "tipo": "recurso"
+    "tipo": "correcao"
   },
   {
     "id": 2,
@@ -21,7 +21,7 @@
       "Depois de cada atualização o app mostra o que mudou.",
       "O botão Novidades, em Conta, guarda o histórico de mudanças."
     ],
-    "tipo": "recurso"
+    "tipo": "correcao"
   },
   {
     "id": 3,
@@ -52,7 +52,7 @@
       "Cada medida mostra também o seu dia típico, para comparar.",
       "Para adicionar, toque e segure a tela inicial, escolha o botão de adicionar widget e procure Painel de Saúde."
     ],
-    "tipo": "recurso"
+    "tipo": "correcao"
   },
   {
     "id": 6,
@@ -64,7 +64,7 @@
       "Novo: Ajuda, com perguntas frequentes e um formulário para escrever ao suporte.",
       "No Perfil, o sexo passa a se chamar Sexo biológico e há a Identidade de gênero, que muda o tratamento nas análises e no Perguntar."
     ],
-    "tipo": "recurso"
+    "tipo": "correcao"
   },
   {
     "id": 7,
@@ -110,7 +110,7 @@
       "A coleta passa a trazer os eletrocardiogramas do Apple Watch e os avisos de frequência cardíaca alta, baixa e ritmo irregular, sem precisar de outro aplicativo.",
       "Para ativar, abra Ajustes, Coleta, Rever permissões do app Saúde e permita também Eletrocardiograma e Avisos de frequência cardíaca."
     ],
-    "tipo": "recurso"
+    "tipo": "correcao"
   },
   {
     "id": 12,
@@ -120,7 +120,7 @@
       "A coleta passa a trazer os sintomas, o estado de ânimo, o ciclo e os medicamentos registrados no app Saúde, sem precisar de outro aplicativo.",
       "Para ativar, abra Ajustes, Coleta, Rever permissões do app Saúde e permita também esses itens; nos medicamentos, o app Saúde pede a permissão medicamento por medicamento (iOS 26)."
     ],
-    "tipo": "recurso"
+    "tipo": "correcao"
   },
   {
     "id": 13,
@@ -150,7 +150,7 @@
       "Nova subaba Atestados em Prontuário, com encaminhamentos, atestados e laudos; Receitas fica só com as receitas.",
       "Os sintomas e o estado de ânimo coletados do app Saúde aparecem em Hábitos, e o estado dos medicamentos passa a ser escrito por extenso, como \"sem registro\"."
     ],
-    "tipo": "recurso"
+    "tipo": "correcao"
   },
   {
     "id": 16,
@@ -160,7 +160,7 @@
       "Medicamentos: cada remédio aparece uma só vez, juntando a receita do Prontuário, o que você marca e as doses do app Saúde; o botão Adicionar abre o tipo (medicamento, suplemento ou procedimento), o nome, a dose e a frequência.",
       "As sugestões de acompanhamento saem da subaba e ficam num botão logo abaixo do título, acima das subabas, em todas as abas."
     ],
-    "tipo": "recurso"
+    "tipo": "correcao"
   },
   {
     "id": 17,
@@ -169,7 +169,7 @@
     "itens": [
       "O Studio Health guarda os seus dados de saúde também no aparelho e, se o servidor não responder, mostra no aparelho os relatórios (Hoje, Semana, Alertas, Sono e os demais) com os dados já coletados."
     ],
-    "tipo": "recurso"
+    "tipo": "correcao"
   },
   {
     "id": 18,
@@ -179,7 +179,7 @@
       "Os relatórios agora são lidos primeiro do aparelho, e o servidor só é consultado quando falta dado local.",
       "O resumo do dia e o alerta de sinal fora do seu normal passam a ser avisados pelo próprio aparelho, entre 7h e 21h, uma vez por dia cada, mesmo sem o servidor."
     ],
-    "tipo": "recurso"
+    "tipo": "correcao"
   },
   {
     "id": 19,
@@ -189,7 +189,7 @@
       "Em Ajustes, Dados, você escolhe uma pasta do app Arquivos (iCloud Drive, Google Drive ou outra) e uma senha; o app guarda ali, uma vez por dia, uma cópia cifrada dos seus dados de saúde.",
       "Também é possível restaurar a cópia neste ou em outro aparelho, com a mesma senha."
     ],
-    "tipo": "recurso"
+    "tipo": "correcao"
   },
   {
     "id": 20,
@@ -199,7 +199,7 @@
       "A cópia de segurança dos seus dados de saúde agora é automática: o app a guarda uma vez por dia na área própria dele no seu iCloud, sem senha e sem escolher pasta.",
       "Em Ajustes, Dados, você vê a data da última cópia, pode desligar a cópia e restaurar do iCloud, inclusive em um aparelho novo."
     ],
-    "tipo": "recurso"
+    "tipo": "correcao"
   },
   {
     "id": 21,
@@ -208,7 +208,7 @@
     "itens": [
       "O Perguntar passa a funcionar mesmo com o servidor fora do ar: o app usa os relatórios guardados no aparelho e a nuvem só redige a resposta. Documentos e exames não entram nesse caso."
     ],
-    "tipo": "recurso"
+    "tipo": "correcao"
   },
   {
     "id": 22,
@@ -217,7 +217,7 @@
     "itens": [
       "Com a IA do aparelho ligada em Ajustes, o Perguntar sem o servidor responde no próprio aparelho, sem enviar nada à nuvem; sem ela, a nuvem redige como antes."
     ],
-    "tipo": "recurso"
+    "tipo": "correcao"
   },
   {
     "id": 23,
@@ -226,7 +226,7 @@
     "itens": [
       "O resumo do dia pode ser redigido pela IA do aparelho (Apple Intelligence ou Gemini Nano), com a conferência dos números; sem ela, vale o texto das regras. O mesmo resumo vale para todas as pessoas."
     ],
-    "tipo": "recurso"
+    "tipo": "correcao"
   },
   {
     "id": 24,
@@ -287,6 +287,16 @@
     ],
     "tipo": "correcao",
     "id": 29,
+    "data": "2026-12-11"
+  },
+  {
+    "titulo": "Documentos lidos no próprio aparelho",
+    "itens": [
+      "Ao adicionar um exame, receita, encaminhamento ou outro documento, o texto é lido no próprio aparelho, sem enviar o arquivo a nenhum servidor.",
+      "A conferência dos documentos, o prontuário de exames e o original do arquivo agora ficam no aparelho."
+    ],
+    "tipo": "correcao",
+    "id": 30,
     "data": "2026-12-11"
   }
 ]

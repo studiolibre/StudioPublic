@@ -153,33 +153,17 @@ object Painel {
         }
     }
 
-    /** Envia um exame, receita ou encaminhamento (PDF ou imagem, até 25 MB) ao prontuário. */
-    suspend fun adicionarDocumento(c: Context, dados: ByteArray, nome: String): Unit = withContext(Dispatchers.IO) {
+    /** Adiciona um exame, receita ou encaminhamento (PDF ou imagem, até 25 MB): o texto é lido no aparelho e o documento fica no prontuário, sem servidor. */
+    suspend fun adicionarDocumento(c: Context, dados: ByteArray, nome: String): Unit {
         if (dados.size > 25 * 1024 * 1024) throw ErroPainel(413, "O arquivo passa de 25 MB. Escolha um arquivo menor.")
-        val con = URL("$ENDERECO/api/app/v1/documento").openConnection() as HttpURLConnection
-        try {
-            con.connectTimeout = 120_000; con.readTimeout = 120_000
-            con.requestMethod = "POST"; con.doOutput = true
-            con.setRequestProperty("Authorization", "Bearer " + exigir(c))
-            con.setRequestProperty("Content-Type", "application/octet-stream")
-            con.setRequestProperty("X-Studio-Nome", java.net.URLEncoder.encode(nome, "UTF-8").replace("+", "%20"))
-            con.outputStream.use { it.write(dados) }
-            val codigo = con.responseCode
-            val texto = (if (codigo in 200..299) con.inputStream else con.errorStream)?.bufferedReader()?.use { it.readText() } ?: ""
-            val motivo = try { JSONObject(texto).optString("motivo") } catch (_: Exception) { "" }
-            when {
-                codigo == 401 -> { Sessao.limpar(c); throw ErroPainel(401, "O servidor não reconheceu este aparelho. Entre de novo.") }
-                codigo == 403 -> throw ErroPainel(403, "Adicionar documentos ainda não está disponível para a sua conta.")
-                codigo == 413 -> throw ErroPainel(413, "O arquivo passa de 25 MB. Escolha um arquivo menor.")
-                codigo == 400 && motivo.isNotEmpty() -> throw ErroPainel(400, motivo)
-                codigo !in 200..299 -> throw ErroPainel(codigo, "O servidor não respondeu como esperado (código $codigo). Tente de novo mais tarde.")
-                else -> Unit
-            }
-        } finally { con.disconnect() }
+        val lido = LeitorDocumento.texto(c, dados, nome)
+        val (id, repetido) = BancoLocal.registrarDocumento(c, LeitorDocumento.hash(dados), nome, lido.texto, lido.ocr)
+        if (!repetido) LeitorDocumento.guardarOriginal(c, dados, id, nome)
     }
 
-    /** Baixa o arquivo original que o servidor guardou. */
+    /** O arquivo original: o que o aparelho guardou; só os documentos que vieram do servidor na importação são baixados de lá. */
     suspend fun original(c: Context, id: Int): ByteArray = withContext(Dispatchers.IO) {
+        LeitorDocumento.original(c, id)?.let { return@withContext it }
         val con = URL("$ENDERECO/api/app/v1/original?id=$id").openConnection() as HttpURLConnection
         try {
             con.connectTimeout = 60_000; con.readTimeout = 60_000

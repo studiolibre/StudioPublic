@@ -100,7 +100,7 @@ object BancoLocal {
     }
 
     /** Rotas do painel que o aparelho atende sozinho (registros da própria pessoa): o mesmo JSON do servidor, calculado e gravado no banco local. */
-    val ROTAS_LOCAIS = setOf("sugestoes", "agenda", "habitos", "humor", "perfil", "ciclo", "sintomas", "lembretes", "remedios", "alimentacao", "metas")
+    val ROTAS_LOCAIS = setOf("sugestoes", "agenda", "habitos", "humor", "perfil", "ciclo", "sintomas", "lembretes", "remedios", "alimentacao", "metas", "conferir", "categorias")
 
     suspend fun rota(c: Context, caminho: String, corpo: JSONObject?): JSONObject {
         iniciar(c)
@@ -113,6 +113,19 @@ object BancoLocal {
         }
     }
 
+
+    /** Guarda como pendente um documento já lido (texto do PDF ou reconhecimento de imagem); o mesmo arquivo não entra duas vezes. Devolve o id e se era repetido. */
+    suspend fun registrarDocumento(c: Context, hash: String, nome: String, texto: String, ocr: Boolean): Pair<Int, Boolean> {
+        iniciar(c)
+        val minutos = java.util.TimeZone.getDefault().getOffset(System.currentTimeMillis()) / 60000
+        try {
+            val r = rodar("documento", JSONArray().put(PESSOA).put(hash).put(nome).put(texto).put(ocr).put("android").put(agoraISO()).put(minutos)) as? JSONObject
+                ?: throw ErroBanco("Sem resposta ao ler o documento no aparelho.")
+            return Pair(r.optInt("id"), r.optBoolean("duplicado"))
+        } catch (e: ErroBanco) {
+            throw ErroPainel(400, e.message.orEmpty().removePrefix("Erro ao calcular no aparelho: "))
+        }
+    }
 
     /** Tabelas que a importação única traz do servidor (as linhas da própria pessoa) para o banco do aparelho. */
     private val IMPORTAVEIS = listOf("humor_diario", "humor_leituras", "sintomas_registro", "alimentacao_diaria", "ciclo_menstrual", "remedios_manuais", "remedios_tomados", "remedios_doses", "lembretes",

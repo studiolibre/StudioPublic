@@ -602,5 +602,8 @@ struct CompartilharView: UIViewControllerRepresentable {
 }
 
 extension Painel {
-    static func original(_ id: Int) async throws -> Data { try await chamar("original?id=\(id)") }
+    static func original(_ id: Int) async throws -> Data {
+        if let d = LeitorDocumento.original(id: id) { return d }
+        return try await chamar("original?id=\(id)")   // só os documentos que vieram do servidor na importação
+    }
 }

@@ -114,24 +114,12 @@ enum Painel {
         _ = try? await URLSession.shared.data(for: pedido)
     }
 
-    /// Adiciona um exame, receita ou encaminhamento (PDF ou imagem, até 25 MB) ao prontuário.
+    /// Adiciona um exame, receita ou encaminhamento (PDF ou imagem, até 25 MB): o texto é lido no aparelho e o documento fica no prontuário, sem servidor.
     static func adicionarDocumento(_ dados: Data, nome: String) async throws {
-        guard let token = await Estado.compartilhado.tokenPainel else { throw ErroPainel.semToken }
-        guard let url = URL(string: Estado.enderecoPainelPadrao + "/api/app/v1/documento") else { throw ErroPainel.formato }
         guard dados.count <= 25 * 1024 * 1024 else { throw ErroPainel.arquivoGrande }
-        var pedido = URLRequest(url: url, timeoutInterval: 120)
-        pedido.httpMethod = "POST"
-        pedido.setValue("Bearer " + token, forHTTPHeaderField: "Authorization")
-        pedido.setValue("application/octet-stream", forHTTPHeaderField: "Content-Type")
-        pedido.setValue(nome.addingPercentEncoding(withAllowedCharacters: .alphanumerics) ?? "documento", forHTTPHeaderField: "X-Studio-Nome")
-        pedido.httpBody = dados
-        let (corpo, resposta) = try await URLSession.shared.data(for: pedido)
-        let c = (resposta as? HTTPURLResponse)?.statusCode ?? 0
-        if c == 401 { throw ErroPainel.tokenRecusado }
-        if c == 403 { throw ErroPainel.naoDisponivel }
-        if c == 413 { throw ErroPainel.arquivoGrande }
-        if c == 400, let j = try? JSONSerialization.jsonObject(with: corpo) as? [String: Any], let m = j["motivo"] as? String { throw ErroPainel.recusado(m) }
-        guard (200..<300).contains(c) else { throw ErroPainel.servidor(c) }
+        let lido = try await LeitorDocumento.texto(de: dados, nome: nome)
+        let r = try await BancoLocal.compartilhado.registrarDocumento(hash: LeitorDocumento.hash(dados), nome: nome, texto: lido.texto, ocr: lido.ocr)
+        if !r.duplicado { LeitorDocumento.guardarOriginal(dados, id: r.id, nome: nome) }
     }
 
     /// Documentos lidos que aguardam a conferência da pessoa.
@@ -139,14 +127,7 @@ enum Painel {
 
     /// Documentos a conferir e documentos descartados (que podem ser reabertos).
     static func conferencia() async throws -> RespostaConferir {
-        guard let token = await Estado.compartilhado.tokenPainel else { throw ErroPainel.semToken }
-        guard let url = URL(string: Estado.enderecoPainelPadrao + "/api/app/v1/conferir") else { throw ErroPainel.formato }
-        var pedido = URLRequest(url: url, timeoutInterval: 30)
-        pedido.setValue("Bearer " + token, forHTTPHeaderField: "Authorization")
-        let (dados, resposta) = try await URLSession.shared.data(for: pedido)
-        let c = (resposta as? HTTPURLResponse)?.statusCode ?? 0
-        if c == 401 { throw ErroPainel.tokenRecusado }
-        guard (200..<300).contains(c) else { throw ErroPainel.servidor(c) }
+        let dados = try await chamar("conferir")
         guard let r = try? JSONDecoder().decode(RespostaConferir.self, from: dados) else { throw ErroPainel.formato }
         return r
     }
@@ -169,18 +150,7 @@ enum Painel {
     }
 
     private static func enviarDecisao(_ id: Int, acao: String, dia: String, sem: [Int], item: Int, campos: [String: String]) async throws {
-        guard let token = await Estado.compartilhado.tokenPainel else { throw ErroPainel.semToken }
-        guard let url = URL(string: Estado.enderecoPainelPadrao + "/api/app/v1/conferir") else { throw ErroPainel.formato }
-        var pedido = URLRequest(url: url, timeoutInterval: 60)
-        pedido.httpMethod = "POST"
-        pedido.setValue("Bearer " + token, forHTTPHeaderField: "Authorization")
-        pedido.setValue("application/json", forHTTPHeaderField: "Content-Type")
-        pedido.httpBody = try JSONSerialization.data(withJSONObject: ["id": id, "acao": acao, "dia": dia, "sem": sem, "item": item, "campos": campos] as [String: Any])
-        let (corpo, resposta) = try await URLSession.shared.data(for: pedido)
-        let c = (resposta as? HTTPURLResponse)?.statusCode ?? 0
-        if c == 401 { throw ErroPainel.tokenRecusado }
-        if c == 400, let j = try? JSONSerialization.jsonObject(with: corpo) as? [String: Any], let m = j["motivo"] as? String { throw ErroPainel.recusado(m) }
-        guard (200..<300).contains(c) else { throw ErroPainel.servidor(c) }
+        _ = try await chamar("conferir", corpo: ["id": id, "acao": acao, "dia": dia, "sem": sem, "item": item, "campos": campos] as [String: Any])
     }
 
     static func conta() async throws -> ContaApp {
