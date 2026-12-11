@@ -156,6 +156,24 @@ object BancoLocal {
         prefs.edit().putBoolean("importacao_unica_v1", true).apply()
     }
 
+    /** Traz do servidor, uma só vez, o arquivo original dos documentos importados. Sem original no servidor, o documento é pulado; falha de rede tenta de novo na próxima abertura. */
+    suspend fun importarOriginais(c: Context) {
+        val prefs = c.getSharedPreferences("banco_local", Context.MODE_PRIVATE)
+        if (!prefs.getBoolean("importacao_unica_v1", false) || prefs.getBoolean("originais_v1", false) || Sessao.token(c) == null) return
+        iniciar(c)
+        val docs = withContext(fila) { try { abrirSePreciso(); consultar("SELECT id, arquivo FROM documentos_saude WHERE pessoa = ? ORDER BY id", JSONArray().put(PESSOA)) } catch (_: Exception) { JSONArray() } }
+        for (i in 0 until docs.length()) {
+            val d = docs.getJSONObject(i); val id = d.optInt("id")
+            if (LeitorDocumento.original(c, id) != null) continue
+            try {
+                val b = Painel.original(c, id)
+                if (b.isNotEmpty()) LeitorDocumento.guardarOriginal(c, b, id, d.optString("arquivo"))
+            } catch (e: ErroPainel) { if (e.codigo == 404 || e.codigo == 400) continue else return }
+            catch (_: Exception) { return }
+        }
+        prefs.edit().putBoolean("originais_v1", true).apply()
+    }
+
     /** Quantos registros diários o aparelho já tem. */
     suspend fun totalDiario(): Int = withContext(fila) {
         try {
