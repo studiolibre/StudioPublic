@@ -2,6 +2,10 @@
 
 Registro dos recursos do StudioLibre, do mais recente ao mais antigo. Cada recurso novo ganha um bloco "## AAAA-MM-DD - título" com itens iniciados por hífen, acima dos anteriores. As páginas do site são geradas deste arquivo.
 
+## 2026-12-11 - Jackbridge: estado dos botões que abrem e fecham
+
+- Ao abrir ou fechar, o leitor de tela anuncia o novo estado e a seta gira para quem enxerga.
+
 ## 2026-12-11 - Jackbridge: botões que abrem e fecham sem título
 
 - Onde limpar, tabela e objetos do mapa, áreas fora dos cômodos e perguntas frequentes passam a ser só botões que abrem e fecham, com o estado dito ao leitor de tela.

@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 
 /// Botão que abre e fecha o conteúdo logo abaixo, como o accordion do Android e da web. É só um botão: o leitor de tela diz o nome, o resumo e se está expandido ou recolhido, nunca como título. Dentro de uma lista, o conteúdo entra como linhas seguintes.
 struct Acordeao<Conteudo: View>: View {
@@ -9,13 +10,18 @@ struct Acordeao<Conteudo: View>: View {
 
     var body: some View {
         Group {
-            Button { aberto.toggle() } label: {
+            Button {
+                withAnimation(.easeInOut(duration: 0.2)) { aberto.toggle() }
+                // O leitor de tela não relê o valor sozinho depois do toque: avisa o novo estado.
+                UIAccessibility.post(notification: .announcement, argument: aberto ? "Expandido" : "Recolhido")
+            } label: {
                 HStack {
                     Text(titulo).foregroundColor(Cor.texto)
                     Spacer()
                     if !resumo.isEmpty { Text(resumo).foregroundColor(Cor.suave) }
-                    Image(systemName: aberto ? "chevron.up" : "chevron.down").foregroundColor(Cor.suave).accessibilityHidden(true)
+                    Image(systemName: "chevron.down").rotationEffect(.degrees(aberto ? 180 : 0)).foregroundColor(Cor.suave).accessibilityHidden(true)
                 }
+                .frame(minHeight: 44)
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)

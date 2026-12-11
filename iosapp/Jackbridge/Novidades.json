@@ -911,5 +911,14 @@
       "Onde limpar, a tabela e os objetos do mapa, as áreas fora dos cômodos e as perguntas frequentes passam a ser só botões que abrem e fecham, sem título, e o leitor de tela diz se estão expandidos ou recolhidos."
     ],
     "tipo": "correcao"
+  },
+  {
+    "id": 96,
+    "data": "2026-12-11",
+    "titulo": "Estado dos botões que abrem e fecham",
+    "itens": [
+      "Ao abrir ou fechar Onde limpar, a tabela, os objetos e as perguntas frequentes, o leitor de tela anuncia se ficou expandido ou recolhido, e a seta gira para quem enxerga."
+    ],
+    "tipo": "correcao"
   }
 ]
