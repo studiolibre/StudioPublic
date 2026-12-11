@@ -651,5 +651,14 @@
       "A consulta à conta Xiaomi agora abre a verificação de segurança da Xiaomi quando ela é pedida e continua sozinha depois que você a conclui."
     ],
     "tipo": "correcao"
+  },
+  {
+    "id": 69,
+    "data": "2026-12-10",
+    "titulo": "Aspirador: consulta ao mapa aproveita a entrada na conta",
+    "itens": [
+      "A consulta ao mapa pela conta Xiaomi passa a usar a entrada feita em Entrar na conta Xiaomi, sem pedir a senha nem a verificação de novo."
+    ],
+    "tipo": "correcao"
   }
 ]

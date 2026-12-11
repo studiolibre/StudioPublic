@@ -133,35 +133,8 @@ struct InformacoesTecnicasXiaomiView: View {
     @State private var lendoMapa = false
     @State private var nuvemLinhas: [String] = []
     @State private var lendoNuvem = false
-    @State private var usuarioNuvem = ""
-    @State private var senhaNuvem = ""
     @State private var copiouNuvem = false
-    @State private var verificandoNuvem = false
-    @State private var urlNuvem: URL?
-    @State private var jaVerificouNuvem = false
-    @State private var consultaNuvem = 0
-    @State private var avisoNuvem = ""
 
-    private func consultarNuvem() {
-        lendoNuvem = true; copiouNuvem = false
-        let u = usuarioNuvem.trimmingCharacters(in: .whitespaces), s = senhaNuvem, depois = jaVerificouNuvem
-        Task {
-            let r = await XiaomiNuvem.explorarMapa(usuario: u, senha: s, ip: aspirador.ip, depoisDaVerificacao: depois)
-            nuvemLinhas = r.linhas
-            lendoNuvem = false
-            if let url = r.verificacao, !depois {
-                urlNuvem = url; verificandoNuvem = true
-                UIAccessibility.post(notification: .announcement, argument: "A Xiaomi pediu verificação. Conclua na janela que abriu.")
-            } else {
-                senhaNuvem = ""; jaVerificouNuvem = false
-                UIAccessibility.post(notification: .announcement, argument: "Consulta à nuvem concluída.")
-            }
-        }
-    }
-    @State private var lendo = false
-    @State private var copiado = false
-    @State private var copiouHistorico = false
-    @State private var confirmandoApagar = false
     @ObservedObject private var historico = HistoricoXiaomi.shared
 
     var body: some View {
@@ -189,12 +162,16 @@ struct InformacoesTecnicasXiaomiView: View {
                 ForEach(Array(mapaLinhas.enumerated()), id: \.offset) { _, l in Text(l).foregroundColor(Cor.texto) }
             }.grupoStudio()
             Section("Mapa pela nuvem da Xiaomi") {
-                Text("Só leitura: entra na sua conta Xiaomi uma vez e pergunta à nuvem se ela entrega o mapa e os cômodos. A senha não é guardada e o aspirador não se move.").foregroundColor(Cor.suave)
-                TextField("E-mail ou número da conta Xiaomi", text: $usuarioNuvem)
-                    .textContentType(.username).textInputAutocapitalization(.never).autocorrectionDisabled()
-                SecureField("Senha da conta Xiaomi", text: $senhaNuvem).textContentType(.password)
-                Button(lendoNuvem ? "Consultando a nuvem" : "Explorar a nuvem") { consultarNuvem() }
-                    .botaoStudio(.secundario).disabled(lendoNuvem || usuarioNuvem.isEmpty || senhaNuvem.isEmpty).listRowBackground(Color.clear)
+                Text("Só leitura: pergunta à nuvem da Xiaomi se ela entrega o mapa e os cômodos. Usa a entrada feita em Entrar na conta Xiaomi, sem guardar a senha. Entre na conta e volte aqui sem fechar o app. O aspirador não se move.").foregroundColor(Cor.suave)
+                NavigationLink("Entrar na conta Xiaomi") { ContaXiaomiView() }
+                Button(lendoNuvem ? "Consultando a nuvem" : "Explorar a nuvem") {
+                    lendoNuvem = true; copiouNuvem = false
+                    Task {
+                        nuvemLinhas = await XiaomiNuvem.explorarMapa(ip: aspirador.ip)
+                        lendoNuvem = false
+                        UIAccessibility.post(notification: .announcement, argument: "Consulta à nuvem concluída.")
+                    }
+                }.botaoStudio(.secundario).disabled(lendoNuvem).listRowBackground(Color.clear)
                 if !nuvemLinhas.isEmpty {
                     Button(copiouNuvem ? "Copiado" : "Copiar resultado da nuvem") {
                         UIPasteboard.general.string = nuvemLinhas.joined(separator: "\n"); copiouNuvem = true
@@ -226,31 +203,6 @@ struct InformacoesTecnicasXiaomiView: View {
             Button("Cancelar", role: .cancel) {}
         }
         .temaStudio()
-        .sheet(isPresented: $verificandoNuvem) {
-            NavigationStack {
-                if let u = urlNuvem {
-                    VStack(spacing: 0) {
-                        if !avisoNuvem.isEmpty {
-                            Text(avisoNuvem).foregroundColor(Cor.erro).padding().accessibilityAddTraits(.updatesFrequently)
-                        }
-                        VerificacaoXiaomiWeb(url: u, usuario: usuarioNuvem.trimmingCharacters(in: .whitespaces), pedirConsulta: consultaNuvem, aoConcluir: {
-                            verificandoNuvem = false; avisoNuvem = ""; jaVerificouNuvem = true
-                            UIAccessibility.post(notification: .announcement, argument: "Verificação concluída. Continuando a consulta.")
-                            consultarNuvem()
-                        }, aoFalhar: { texto in
-                            avisoNuvem = texto
-                            UIAccessibility.post(notification: .announcement, argument: texto)
-                        })
-                    }
-                    .navigationTitle("Verificação da Xiaomi")
-                    .navigationBarTitleDisplayMode(.inline)
-                    .toolbar {
-                        ToolbarItem(placement: .cancellationAction) { Button("Cancelar") { verificandoNuvem = false; avisoNuvem = "" } }
-                        ToolbarItem(placement: .confirmationAction) { Button("Concluí a verificação") { avisoNuvem = ""; consultaNuvem += 1 } }
-                    }
-                }
-            }
-        }
         .navigationTitle("Informações técnicas")
         .navigationBarTitleDisplayMode(.inline)
     }
