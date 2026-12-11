@@ -2,6 +2,7 @@
 // studio_habitos.py, das partes de studio_clinico.py que cuidam da lista e do aceite, de studio_metas.em_andamento e da agenda de studio_exames.py.
 // Mesmas regras e mesmas respostas da API do app; roda no aparelho (SQLite) e na nuvem (D1); conferido por teste contra o Python.
 // As sugestões que nascem dos documentos (consulta, exame) chegam pela importação e, depois, pela leitura dos documentos no aparelho.
+import { ROTAS_DOCUMENTOS, rotaDocumentos } from "./saude_documentos.js";
 import { Relogio, ErroRegistro, somaDias, diffDias, erro, brData, chaveNome, ler, exec, remediosOpcoes, serieMeta, ajuste, definirAjuste, metasDefinidas, fmtMeta, arred, f1, milhar, rotaApp } from "./saude_registros.js";
 
 const txt = (v) => (v === undefined || v === null ? "" : String(v));
@@ -444,7 +445,7 @@ async function agendaMarcar(db, p, R, chave) {
 }
 
 // ------------------------------------------------------------------------------------------------ rotas do app
-export const ROTAS_ACOMPANHAMENTO = ["sugestoes", "agenda"];
+export const ROTAS_ACOMPANHAMENTO = ["sugestoes", "agenda", "conferir", "categorias"];
 export async function rotaAcompanhamento(db, p, caminho, corpo, agora = new Date(), offMin = -180) {
   const R = new Relogio(agora, offMin);
   if (caminho === "sugestoes" && !corpo) {
@@ -480,9 +481,10 @@ export async function rotaAcompanhamento(db, p, caminho, corpo, agora = new Date
 
 // Entrada única do app: as rotas dos registros e as do acompanhamento (hábitos com o andamento, sugestões e agenda).
 export async function rotaCompleta(db, p, caminho, corpo, agora = new Date(), offMin = -180) {
+  if (ROTAS_DOCUMENTOS.includes(caminho)) return rotaDocumentos(db, p, caminho, corpo, agora, offMin);
   if (ROTAS_ACOMPANHAMENTO.includes(caminho)) return rotaAcompanhamento(db, p, caminho, corpo, agora, offMin);
   const r = await rotaApp(db, p, caminho, corpo, agora, offMin);
   if (caminho === "habitos" && !corpo) r.andamento = await emAndamento(db, p, new Relogio(agora, offMin));
   return r;
 }
-export const ROTAS_COMPLETAS = ["habitos", "humor", "perfil", "ciclo", "sintomas", "lembretes", "remedios", "alimentacao", "metas", "sugestoes", "agenda"];
+export const ROTAS_COMPLETAS = ["habitos", "humor", "perfil", "ciclo", "sintomas", "lembretes", "remedios", "alimentacao", "metas", "sugestoes", "agenda", "conferir", "categorias"];
