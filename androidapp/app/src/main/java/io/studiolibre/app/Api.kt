@@ -74,6 +74,7 @@ object Painel {
     private fun exigir(c: Context): String = Sessao.token(c) ?: throw ErroPainel(401, "Entre com a sua senha e o código do autenticador para ver os relatórios.")
 
     private suspend fun chamar(c: Context, caminho: String, corpo: JSONObject? = null, tempo: Int = 30_000): JSONObject {
+        if (caminho in BancoLocal.ROTAS_LOCAIS) return BancoLocal.rota(c, caminho, corpo)   // registros da pessoa: ficam no aparelho, sem servidor
         try {
             return requisitar(caminho, exigir(c), corpo, tempo)
         } catch (e: ErroPainel) {

@@ -1,0 +1,7728 @@
+{
+ "seed": {
+  "saude_diaria": [
+   {
+    "dia": "2026-12-08",
+    "metrica": "passos",
+    "valor": 4733.0,
+    "unidade": "count",
+    "atualizado": ""
+   },
+   {
+    "dia": "2026-12-08",
+    "metrica": "sono_total",
+    "valor": 397.0,
+    "unidade": "min",
+    "atualizado": ""
+   },
+   {
+    "dia": "2026-12-08",
+    "metrica": "x:dietary_water",
+    "valor": 1290.0,
+    "unidade": "mL",
+    "atualizado": ""
+   },
+   {
+    "dia": "2026-12-07",
+    "metrica": "passos",
+    "valor": 5466.0,
+    "unidade": "count",
+    "atualizado": ""
+   },
+   {
+    "dia": "2026-12-07",
+    "metrica": "sono_total",
+    "valor": 414.0,
+    "unidade": "min",
+    "atualizado": ""
+   },
+   {
+    "dia": "2026-12-06",
+    "metrica": "passos",
+    "valor": 6199.0,
+    "unidade": "count",
+    "atualizado": ""
+   },
+   {
+    "dia": "2026-12-06",
+    "metrica": "sono_total",
+    "valor": 431.0,
+    "unidade": "min",
+    "atualizado": ""
+   },
+   {
+    "dia": "2026-12-06",
+    "metrica": "x:dietary_water",
+    "valor": 1470.0,
+    "unidade": "mL",
+    "atualizado": ""
+   },
+   {
+    "dia": "2026-12-05",
+    "metrica": "passos",
+    "valor": 6932.0,
+    "unidade": "count",
+    "atualizado": ""
+   },
+   {
+    "dia": "2026-12-05",
+    "metrica": "sono_total",
+    "valor": 448.0,
+    "unidade": "min",
+    "atualizado": ""
+   },
+   {
+    "dia": "2026-12-04",
+    "metrica": "passos",
+    "valor": 7665.0,
+    "unidade": "count",
+    "atualizado": ""
+   },
+   {
+    "dia": "2026-12-04",
+    "metrica": "sono_total",
+    "valor": 465.0,
+    "unidade": "min",
+    "atualizado": ""
+   },
+   {
+    "dia": "2026-12-04",
+    "metrica": "x:dietary_water",
+    "valor": 1650.0,
+    "unidade": "mL",
+    "atualizado": ""
+   },
+   {
+    "dia": "2026-12-03",
+    "metrica": "passos",
+    "valor": 8398.0,
+    "unidade": "count",
+    "atualizado": ""
+   },
+   {
+    "dia": "2026-12-03",
+    "metrica": "sono_total",
+    "valor": 482.0,
+    "unidade": "min",
+    "atualizado": ""
+   },
+   {
+    "dia": "2026-12-02",
+    "metrica": "passos",
+    "valor": 9131.0,
+    "unidade": "count",
+    "atualizado": ""
+   },
+   {
+    "dia": "2026-12-02",
+    "metrica": "sono_total",
+    "valor": 499.0,
+    "unidade": "min",
+    "atualizado": ""
+   },
+   {
+    "dia": "2026-12-02",
+    "metrica": "x:dietary_water",
+    "valor": 1830.0,
+    "unidade": "mL",
+    "atualizado": ""
+   },
+   {
+    "dia": "2026-12-01",
+    "metrica": "passos",
+    "valor": 9864.0,
+    "unidade": "count",
+    "atualizado": ""
+   },
+   {
+    "dia": "2026-12-01",
+    "metrica": "sono_total",
+    "valor": 396.0,
+    "unidade": "min",
+    "atualizado": ""
+   },
+   {
+    "dia": "2026-11-30",
+    "metrica": "passos",
+    "valor": 10597.0,
+    "unidade": "count",
+    "atualizado": ""
+   },
+   {
+    "dia": "2026-11-30",
+    "metrica": "sono_total",
+    "valor": 150.0,
+    "unidade": "min",
+    "atualizado": ""
+   },
+   {
+    "dia": "2026-11-30",
+    "metrica": "x:dietary_water",
+    "valor": 2010.0,
+    "unidade": "mL",
+    "atualizado": ""
+   },
+   {
+    "dia": "2026-11-29",
+    "metrica": "passos",
+    "valor": 4330.0,
+    "unidade": "count",
+    "atualizado": ""
+   },
+   {
+    "dia": "2026-11-29",
+    "metrica": "sono_total",
+    "valor": 430.0,
+    "unidade": "min",
+    "atualizado": ""
+   },
+   {
+    "dia": "2026-11-28",
+    "metrica": "passos",
+    "valor": 5063.0,
+    "unidade": "count",
+    "atualizado": ""
+   },
+   {
+    "dia": "2026-11-28",
+    "metrica": "sono_total",
+    "valor": 447.0,
+    "unidade": "min",
+    "atualizado": ""
+   },
+   {
+    "dia": "2026-11-28",
+    "metrica": "x:dietary_water",
+    "valor": 1290.0,
+    "unidade": "mL",
+    "atualizado": ""
+   },
+   {
+    "dia": "2026-11-27",
+    "metrica": "passos",
+    "valor": 5796.0,
+    "unidade": "count",
+    "atualizado": ""
+   },
+   {
+    "dia": "2026-11-27",
+    "metrica": "sono_total",
+    "valor": 464.0,
+    "unidade": "min",
+    "atualizado": ""
+   },
+   {
+    "dia": "2026-11-26",
+    "metrica": "passos",
+    "valor": 6529.0,
+    "unidade": "count",
+    "atualizado": ""
+   },
+   {
+    "dia": "2026-11-26",
+    "metrica": "sono_total",
+    "valor": 481.0,
+    "unidade": "min",
+    "atualizado": ""
+   },
+   {
+    "dia": "2026-11-26",
+    "metrica": "x:dietary_water",
+    "valor": 1470.0,
+    "unidade": "mL",
+    "atualizado": ""
+   },
+   {
+    "dia": "2026-11-25",
+    "metrica": "passos",
+    "valor": 7262.0,
+    "unidade": "count",
+    "atualizado": ""
+   },
+   {
+    "dia": "2026-11-25",
+    "metrica": "sono_total",
+    "valor": 498.0,
+    "unidade": "min",
+    "atualizado": ""
+   },
+   {
+    "dia": "2026-11-24",
+    "metrica": "passos",
+    "valor": 7995.0,
+    "unidade": "count",
+    "atualizado": ""
+   },
+   {
+    "dia": "2026-11-24",
+    "metrica": "sono_total",
+    "valor": 395.0,
+    "unidade": "min",
+    "atualizado": ""
+   },
+   {
+    "dia": "2026-11-24",
+    "metrica": "x:dietary_water",
+    "valor": 1650.0,
+    "unidade": "mL",
+    "atualizado": ""
+   },
+   {
+    "dia": "2026-11-23",
+    "metrica": "passos",
+    "valor": 8728.0,
+    "unidade": "count",
+    "atualizado": ""
+   },
+   {
+    "dia": "2026-11-23",
+    "metrica": "sono_total",
+    "valor": 412.0,
+    "unidade": "min",
+    "atualizado": ""
+   },
+   {
+    "dia": "2026-11-22",
+    "metrica": "passos",
+    "valor": 9461.0,
+    "unidade": "count",
+    "atualizado": ""
+   },
+   {
+    "dia": "2026-11-22",
+    "metrica": "sono_total",
+    "valor": 429.0,
+    "unidade": "min",
+    "atualizado": ""
+   },
+   {
+    "dia": "2026-11-22",
+    "metrica": "x:dietary_water",
+    "valor": 1830.0,
+    "unidade": "mL",
+    "atualizado": ""
+   },
+   {
+    "dia": "2026-11-21",
+    "metrica": "passos",
+    "valor": 10194.0,
+    "unidade": "count",
+    "atualizado": ""
+   },
+   {
+    "dia": "2026-11-21",
+    "metrica": "sono_total",
+    "valor": 150.0,
+    "unidade": "min",
+    "atualizado": ""
+   },
+   {
+    "dia": "2026-11-20",
+    "metrica": "passos",
+    "valor": 10927.0,
+    "unidade": "count",
+    "atualizado": ""
+   },
+   {
+    "dia": "2026-11-20",
+    "metrica": "sono_total",
+    "valor": 463.0,
+    "unidade": "min",
+    "atualizado": ""
+   },
+   {
+    "dia": "2026-11-20",
+    "metrica": "x:dietary_water",
+    "valor": 2010.0,
+    "unidade": "mL",
+    "atualizado": ""
+   },
+   {
+    "dia": "2026-11-19",
+    "metrica": "passos",
+    "valor": 4660.0,
+    "unidade": "count",
+    "atualizado": ""
+   },
+   {
+    "dia": "2026-11-19",
+    "metrica": "sono_total",
+    "valor": 480.0,
+    "unidade": "min",
+    "atualizado": ""
+   },
+   {
+    "dia": "2026-11-18",
+    "metrica": "passos",
+    "valor": 5393.0,
+    "unidade": "count",
+    "atualizado": ""
+   },
+   {
+    "dia": "2026-11-18",
+    "metrica": "sono_total",
+    "valor": 497.0,
+    "unidade": "min",
+    "atualizado": ""
+   },
+   {
+    "dia": "2026-11-18",
+    "metrica": "x:dietary_water",
+    "valor": 1290.0,
+    "unidade": "mL",
+    "atualizado": ""
+   },
+   {
+    "dia": "2026-11-17",
+    "metrica": "passos",
+    "valor": 6126.0,
+    "unidade": "count",
+    "atualizado": ""
+   },
+   {
+    "dia": "2026-11-17",
+    "metrica": "sono_total",
+    "valor": 394.0,
+    "unidade": "min",
+    "atualizado": ""
+   },
+   {
+    "dia": "2026-11-16",
+    "metrica": "passos",
+    "valor": 6859.0,
+    "unidade": "count",
+    "atualizado": ""
+   },
+   {
+    "dia": "2026-11-16",
+    "metrica": "sono_total",
+    "valor": 411.0,
+    "unidade": "min",
+    "atualizado": ""
+   },
+   {
+    "dia": "2026-11-16",
+    "metrica": "x:dietary_water",
+    "valor": 1470.0,
+    "unidade": "mL",
+    "atualizado": ""
+   },
+   {
+    "dia": "2026-11-15",
+    "metrica": "passos",
+    "valor": 7592.0,
+    "unidade": "count",
+    "atualizado": ""
+   },
+   {
+    "dia": "2026-11-15",
+    "metrica": "sono_total",
+    "valor": 428.0,
+    "unidade": "min",
+    "atualizado": ""
+   },
+   {
+    "dia": "2026-11-14",
+    "metrica": "passos",
+    "valor": 8325.0,
+    "unidade": "count",
+    "atualizado": ""
+   },
+   {
+    "dia": "2026-11-14",
+    "metrica": "sono_total",
+    "valor": 445.0,
+    "unidade": "min",
+    "atualizado": ""
+   },
+   {
+    "dia": "2026-11-14",
+    "metrica": "x:dietary_water",
+    "valor": 1650.0,
+    "unidade": "mL",
+    "atualizado": ""
+   },
+   {
+    "dia": "2026-11-13",
+    "metrica": "passos",
+    "valor": 9058.0,
+    "unidade": "count",
+    "atualizado": ""
+   },
+   {
+    "dia": "2026-11-13",
+    "metrica": "sono_total",
+    "valor": 462.0,
+    "unidade": "min",
+    "atualizado": ""
+   },
+   {
+    "dia": "2026-11-12",
+    "metrica": "passos",
+    "valor": 9791.0,
+    "unidade": "count",
+    "atualizado": ""
+   },
+   {
+    "dia": "2026-11-12",
+    "metrica": "sono_total",
+    "valor": 150.0,
+    "unidade": "min",
+    "atualizado": ""
+   },
+   {
+    "dia": "2026-11-12",
+    "metrica": "x:dietary_water",
+    "valor": 1830.0,
+    "unidade": "mL",
+    "atualizado": ""
+   },
+   {
+    "dia": "2026-11-11",
+    "metrica": "passos",
+    "valor": 10524.0,
+    "unidade": "count",
+    "atualizado": ""
+   },
+   {
+    "dia": "2026-11-11",
+    "metrica": "sono_total",
+    "valor": 496.0,
+    "unidade": "min",
+    "atualizado": ""
+   },
+   {
+    "dia": "2026-11-10",
+    "metrica": "passos",
+    "valor": 4257.0,
+    "unidade": "count",
+    "atualizado": ""
+   },
+   {
+    "dia": "2026-11-10",
+    "metrica": "sono_total",
+    "valor": 393.0,
+    "unidade": "min",
+    "atualizado": ""
+   },
+   {
+    "dia": "2026-11-10",
+    "metrica": "x:dietary_water",
+    "valor": 2010.0,
+    "unidade": "mL",
+    "atualizado": ""
+   }
+  ],
+  "receitas": [
+   {
+    "id": 1,
+    "documento_id": 1,
+    "dia": "2026-11-19",
+    "medicamento": "Losartana Potássica (Cozaar)",
+    "dose": "50 mg",
+    "posologia": "1 comprimido de segunda a sexta",
+    "duracao": "",
+    "prescritor": "",
+    "validade": "2026-12-19",
+    "quantidade": ""
+   },
+   {
+    "id": 2,
+    "documento_id": 1,
+    "dia": "2026-11-19",
+    "medicamento": "Vitamina D3",
+    "dose": "",
+    "posologia": "aos sábados e domingos",
+    "duracao": "",
+    "prescritor": "",
+    "validade": "2026-10-30",
+    "quantidade": ""
+   },
+   {
+    "id": 3,
+    "documento_id": 2,
+    "dia": "2025-07-27",
+    "medicamento": "Antigo",
+    "dose": "",
+    "posologia": "",
+    "duracao": "",
+    "prescritor": "",
+    "validade": "",
+    "quantidade": ""
+   }
+  ],
+  "saude_eventos": [
+   {
+    "id": "med0",
+    "tipo": "medicamento",
+    "dia": "2026-12-06",
+    "inicio": "2026-12-06T08:00:00",
+    "titulo": "Losartana",
+    "valor": null,
+    "texto": "tomadas 1",
+    "extra": "{}",
+    "atualizado": ""
+   },
+   {
+    "id": "med1",
+    "tipo": "medicamento",
+    "dia": "2026-12-05",
+    "inicio": "2026-12-05T08:00:00",
+    "titulo": "Losartana",
+    "valor": null,
+    "texto": "ignoradas",
+    "extra": "{}",
+    "atualizado": ""
+   },
+   {
+    "id": "med2",
+    "tipo": "medicamento",
+    "dia": "2026-12-04",
+    "inicio": "2026-12-04T08:00:00",
+    "titulo": "Omeprazol",
+    "valor": null,
+    "texto": "tomadas",
+    "extra": "{}",
+    "atualizado": ""
+   },
+   {
+    "id": "med3",
+    "tipo": "medicamento",
+    "dia": "2026-12-03",
+    "inicio": "2026-12-03T08:00:00",
+    "titulo": "Omeprazol",
+    "valor": null,
+    "texto": "Interagido, sem registro",
+    "extra": "{}",
+    "atualizado": ""
+   }
+  ]
+ },
+ "passos": [
+  {
+   "caminho": "humor",
+   "corpo": null,
+   "esperado": {
+    "ok": true,
+    "dia": "2026-12-09",
+    "nivel": 0,
+    "niveis": [
+     {
+      "nivel": 1,
+      "rotulo": "Muito baixo"
+     },
+     {
+      "nivel": 2,
+      "rotulo": "Baixo"
+     },
+     {
+      "nivel": 3,
+      "rotulo": "Regular"
+     },
+     {
+      "nivel": 4,
+      "rotulo": "Bom"
+     },
+     {
+      "nivel": 5,
+      "rotulo": "Muito bom"
+     }
+    ],
+    "semana": [
+     {
+      "dia": "2026-12-03",
+      "nivel": 0,
+      "rotulo": "sem registro"
+     },
+     {
+      "dia": "2026-12-04",
+      "nivel": 0,
+      "rotulo": "sem registro"
+     },
+     {
+      "dia": "2026-12-05",
+      "nivel": 0,
+      "rotulo": "sem registro"
+     },
+     {
+      "dia": "2026-12-06",
+      "nivel": 0,
+      "rotulo": "sem registro"
+     },
+     {
+      "dia": "2026-12-07",
+      "nivel": 0,
+      "rotulo": "sem registro"
+     },
+     {
+      "dia": "2026-12-08",
+      "nivel": 0,
+      "rotulo": "sem registro"
+     },
+     {
+      "dia": "2026-12-09",
+      "nivel": 0,
+      "rotulo": "sem registro"
+     }
+    ]
+   }
+  },
+  {
+   "caminho": "sintomas",
+   "corpo": null,
+   "esperado": {
+    "ok": true,
+    "dia": "2026-12-09",
+    "catalogo": [
+     "Dor de cabeça",
+     "Dor nas costas",
+     "Dor no corpo",
+     "Dor abdominal",
+     "Cansaço",
+     "Tontura",
+     "Náusea",
+     "Febre",
+     "Tosse",
+     "Falta de ar",
+     "Dor de garganta",
+     "Congestão nasal",
+     "Insônia",
+     "Ansiedade",
+     "Palpitação",
+     "Inchaço",
+     "Azia",
+     "Diarreia",
+     "Cólica",
+     "Dor no peito"
+    ],
+    "intensidades": [
+     {
+      "nivel": 1,
+      "rotulo": "Leve"
+     },
+     {
+      "nivel": 2,
+      "rotulo": "Moderada"
+     },
+     {
+      "nivel": 3,
+      "rotulo": "Forte"
+     }
+    ],
+    "semana": []
+   }
+  },
+  {
+   "caminho": "alimentacao",
+   "corpo": null,
+   "esperado": {
+    "ok": true,
+    "dia": "2026-12-09",
+    "grupos": [
+     {
+      "chave": "frutas",
+      "rotulo": "Frutas",
+      "porcoes": 0
+     },
+     {
+      "chave": "legumes",
+      "rotulo": "Legumes e verduras",
+      "porcoes": 0
+     },
+     {
+      "chave": "integrais",
+      "rotulo": "Alimentos integrais",
+      "porcoes": 0
+     },
+     {
+      "chave": "agua",
+      "rotulo": "Copos de água",
+      "porcoes": 0
+     }
+    ],
+    "semana": [
+     {
+      "dia": "2026-12-03",
+      "frutas": 0,
+      "legumes": 0,
+      "integrais": 0,
+      "agua": 0
+     },
+     {
+      "dia": "2026-12-04",
+      "frutas": 0,
+      "legumes": 0,
+      "integrais": 0,
+      "agua": 0
+     },
+     {
+      "dia": "2026-12-05",
+      "frutas": 0,
+      "legumes": 0,
+      "integrais": 0,
+      "agua": 0
+     },
+     {
+      "dia": "2026-12-06",
+      "frutas": 0,
+      "legumes": 0,
+      "integrais": 0,
+      "agua": 0
+     },
+     {
+      "dia": "2026-12-07",
+      "frutas": 0,
+      "legumes": 0,
+      "integrais": 0,
+      "agua": 0
+     },
+     {
+      "dia": "2026-12-08",
+      "frutas": 0,
+      "legumes": 0,
+      "integrais": 0,
+      "agua": 0
+     },
+     {
+      "dia": "2026-12-09",
+      "frutas": 0,
+      "legumes": 0,
+      "integrais": 0,
+      "agua": 0
+     }
+    ]
+   }
+  },
+  {
+   "caminho": "remedios",
+   "corpo": null,
+   "esperado": {
+    "ok": true,
+    "dia": "2026-12-09",
+    "remedios": [
+     {
+      "chave": "vitamina-d3",
+      "nome": "Vitamina D3",
+      "origem": "receita",
+      "detalhe": "receita de 19/11/2026",
+      "id": 0,
+      "tomado": false,
+      "tipo": "medicamento",
+      "doses": 0,
+      "tomado_texto": "",
+      "resumo": "receita de 19/11/2026, validade 30/10/2026 (vencida); nenhuma dose registrada no período"
+     },
+     {
+      "chave": "losartana-potassica",
+      "nome": "Losartana Potássica (Cozaar)",
+      "origem": "receita",
+      "detalhe": "receita de 19/11/2026",
+      "id": 0,
+      "tomado": false,
+      "tipo": "medicamento",
+      "doses": 0,
+      "tomado_texto": "",
+      "resumo": "receita de 19/11/2026, validade 19/12/2026; app Saúde: 1 tomada(s), 1 ignorada(s), a última em 06/12/2026"
+     },
+     {
+      "chave": "saude-omeprazol",
+      "nome": "Omeprazol",
+      "origem": "saude",
+      "detalhe": "só no app Saúde, sem receita no Prontuário",
+      "id": 0,
+      "tomado": false,
+      "tipo": "medicamento",
+      "doses": 0,
+      "tomado_texto": "",
+      "resumo": "só no app Saúde, sem receita no Prontuário; 1 tomada(s), 0 ignorada(s), 1 sem registro"
+     }
+    ]
+   }
+  },
+  {
+   "caminho": "habitos",
+   "corpo": null,
+   "esperado": {
+    "ok": true,
+    "metas": [
+     {
+      "chave": "agua",
+      "rotulo": "Água",
+      "unidade": "copos por dia",
+      "minimo": 1,
+      "maximo": 30,
+      "passo": 1,
+      "sugerida": 8,
+      "meta": null,
+      "dias_com_dado": 4,
+      "dias_na_meta": null,
+      "progresso": "Sem meta definida."
+     },
+     {
+      "chave": "frutas_legumes",
+      "rotulo": "Frutas e legumes",
+      "unidade": "porções por dia",
+      "minimo": 1,
+      "maximo": 20,
+      "passo": 1,
+      "sugerida": 5,
+      "meta": null,
+      "dias_com_dado": 0,
+      "dias_na_meta": null,
+      "progresso": "Sem meta definida."
+     },
+     {
+      "chave": "passos",
+      "rotulo": "Passos",
+      "unidade": "passos por dia",
+      "minimo": 1000,
+      "maximo": 50000,
+      "passo": 500,
+      "sugerida": 6000,
+      "meta": null,
+      "dias_com_dado": 7,
+      "dias_na_meta": null,
+      "progresso": "Sem meta definida."
+     },
+     {
+      "chave": "sono",
+      "rotulo": "Sono",
+      "unidade": "horas por noite",
+      "minimo": 4,
+      "maximo": 12,
+      "passo": 0.5,
+      "sugerida": 7,
+      "meta": null,
+      "dias_com_dado": 7,
+      "dias_na_meta": null,
+      "progresso": "Sem meta definida."
+     }
+    ],
+    "andamento": []
+   }
+  },
+  {
+   "caminho": "perfil",
+   "corpo": null,
+   "esperado": {
+    "ok": true,
+    "perfil": {
+     "nome": "",
+     "sexo": "nao_informado",
+     "genero": "nao_informado",
+     "ciclo": "0",
+     "nascimento": "",
+     "sangue": "",
+     "atividade": "nao_informado",
+     "fase": "nenhuma"
+    },
+    "idade": 0,
+    "ciclo_ativo": false,
+    "opcoes": {
+     "mostrar_caixa_ciclo": true,
+     "fases": [
+      {
+       "valor": "nenhuma",
+       "rotulo": "Nenhuma"
+      },
+      {
+       "valor": "adulto_jovem",
+       "rotulo": "Adulto jovem"
+      },
+      {
+       "valor": "meia_idade",
+       "rotulo": "Meia-idade"
+      },
+      {
+       "valor": "terceira_idade",
+       "rotulo": "Terceira idade"
+      },
+      {
+       "valor": "planejando",
+       "rotulo": "Planejando ter filhos"
+      },
+      {
+       "valor": "terapia_hormonal",
+       "rotulo": "Em terapia hormonal"
+      },
+      {
+       "valor": "gestante",
+       "rotulo": "Gestante"
+      },
+      {
+       "valor": "pos_parto",
+       "rotulo": "Pós-parto"
+      },
+      {
+       "valor": "amamentando",
+       "rotulo": "Amamentando"
+      },
+      {
+       "valor": "climaterio",
+       "rotulo": "Climatério"
+      },
+      {
+       "valor": "menopausa",
+       "rotulo": "Menopausa"
+      },
+      {
+       "valor": "pos_menopausa",
+       "rotulo": "Pós-menopausa"
+      },
+      {
+       "valor": "paternidade_recente",
+       "rotulo": "Paternidade recente"
+      },
+      {
+       "valor": "andropausa",
+       "rotulo": "Andropausa"
+      }
+     ],
+     "sexos": [
+      {
+       "valor": "feminino",
+       "rotulo": "Feminino"
+      },
+      {
+       "valor": "masculino",
+       "rotulo": "Masculino"
+      },
+      {
+       "valor": "nao_informado",
+       "rotulo": "Prefiro não dizer"
+      }
+     ],
+     "generos": [
+      {
+       "valor": "mulher",
+       "rotulo": "Mulher"
+      },
+      {
+       "valor": "homem",
+       "rotulo": "Homem"
+      },
+      {
+       "valor": "nao_binario",
+       "rotulo": "Não binário"
+      },
+      {
+       "valor": "nao_informado",
+       "rotulo": "Prefiro não dizer"
+      }
+     ],
+     "atividade": [
+      {
+       "valor": "nao_informado",
+       "rotulo": "Prefiro não informar"
+      },
+      {
+       "valor": "assexual",
+       "rotulo": "Assexual"
+      },
+      {
+       "valor": "nao",
+       "rotulo": "Sem atividade sexual no momento"
+      },
+      {
+       "valor": "fixa",
+       "rotulo": "Com parceria fixa"
+      },
+      {
+       "valor": "varias",
+       "rotulo": "Com mais de uma parceria"
+      }
+     ],
+     "sangue": [
+      "A+",
+      "A-",
+      "B+",
+      "B-",
+      "AB+",
+      "AB-",
+      "O+",
+      "O-"
+     ]
+    },
+    "itens": [],
+    "tipos": [
+     {
+      "valor": "condicao",
+      "rotulo": "Condição ou doença"
+     },
+     {
+      "valor": "cirurgia",
+      "rotulo": "Cirurgia ou procedimento"
+     },
+     {
+      "valor": "alergia",
+      "rotulo": "Alergia"
+     },
+     {
+      "valor": "convenio",
+      "rotulo": "Convênio ou plano"
+     },
+     {
+      "valor": "medico",
+      "rotulo": "Médico ou serviço de confiança"
+     },
+     {
+      "valor": "outro",
+      "rotulo": "Outra informação"
+     }
+    ]
+   }
+  },
+  {
+   "caminho": "ciclo",
+   "corpo": null,
+   "esperado": {
+    "ok": true,
+    "ativo": false,
+    "fluxos": [
+     {
+      "nivel": 1,
+      "rotulo": "Leve"
+     },
+     {
+      "nivel": 2,
+      "rotulo": "Moderado"
+     },
+     {
+      "nivel": 3,
+      "rotulo": "Intenso"
+     }
+    ],
+    "resumo": {
+     "inicios": [],
+     "duracoes": [],
+     "media": 0,
+     "ultimo_inicio": "",
+     "proximo_previsto": "",
+     "dias_desde_o_ultimo": 0
+    },
+    "dias": []
+   }
+  },
+  {
+   "caminho": "lembretes",
+   "corpo": null,
+   "esperado": {
+    "ok": true,
+    "lembretes": [
+     {
+      "tipo": "remedio",
+      "alvo": "vitamina-d3",
+      "rotulo": "Vitamina D3",
+      "grupo": "Remédio",
+      "ativo": false,
+      "horarios": [],
+      "dias": "56",
+      "dias_sugeridos": "56",
+      "mostrar_nome": true,
+      "maximo": 6,
+      "contagem": false
+     },
+     {
+      "tipo": "remedio",
+      "alvo": "losartana-potassica",
+      "rotulo": "Losartana Potássica (Cozaar)",
+      "grupo": "Remédio",
+      "ativo": false,
+      "horarios": [],
+      "dias": "01234",
+      "dias_sugeridos": "01234",
+      "mostrar_nome": true,
+      "maximo": 6,
+      "contagem": false
+     },
+     {
+      "tipo": "humor",
+      "alvo": "",
+      "rotulo": "Humor",
+      "grupo": "Humor",
+      "ativo": false,
+      "horarios": [],
+      "dias": "0123456",
+      "dias_sugeridos": "",
+      "mostrar_nome": true,
+      "maximo": 3,
+      "contagem": true
+     }
+    ],
+    "proximos": [],
+    "dias": [
+     "segunda",
+     "terça",
+     "quarta",
+     "quinta",
+     "sexta",
+     "sábado",
+     "domingo"
+    ]
+   }
+  },
+  {
+   "caminho": "perfil",
+   "corpo": {
+    "campo": "sexo",
+    "valor": "feminino"
+   },
+   "esperado": {
+    "ok": true
+   }
+  },
+  {
+   "caminho": "perfil",
+   "corpo": null,
+   "esperado": {
+    "ok": true,
+    "perfil": {
+     "nome": "",
+     "sexo": "feminino",
+     "genero": "nao_informado",
+     "ciclo": "1",
+     "nascimento": "",
+     "sangue": "",
+     "atividade": "nao_informado",
+     "fase": "nenhuma"
+    },
+    "idade": 0,
+    "ciclo_ativo": true,
+    "opcoes": {
+     "mostrar_caixa_ciclo": false,
+     "fases": [
+      {
+       "valor": "nenhuma",
+       "rotulo": "Nenhuma"
+      },
+      {
+       "valor": "adulto_jovem",
+       "rotulo": "Adulto jovem"
+      },
+      {
+       "valor": "meia_idade",
+       "rotulo": "Meia-idade"
+      },
+      {
+       "valor": "terceira_idade",
+       "rotulo": "Terceira idade"
+      },
+      {
+       "valor": "planejando",
+       "rotulo": "Planejando ter filhos"
+      },
+      {
+       "valor": "terapia_hormonal",
+       "rotulo": "Em terapia hormonal"
+      },
+      {
+       "valor": "gestante",
+       "rotulo": "Gestante"
+      },
+      {
+       "valor": "pos_parto",
+       "rotulo": "Pós-parto"
+      },
+      {
+       "valor": "amamentando",
+       "rotulo": "Amamentando"
+      },
+      {
+       "valor": "climaterio",
+       "rotulo": "Climatério"
+      },
+      {
+       "valor": "menopausa",
+       "rotulo": "Menopausa"
+      },
+      {
+       "valor": "pos_menopausa",
+       "rotulo": "Pós-menopausa"
+      }
+     ],
+     "sexos": [
+      {
+       "valor": "feminino",
+       "rotulo": "Feminino"
+      },
+      {
+       "valor": "masculino",
+       "rotulo": "Masculino"
+      },
+      {
+       "valor": "nao_informado",
+       "rotulo": "Prefiro não dizer"
+      }
+     ],
+     "generos": [
+      {
+       "valor": "mulher",
+       "rotulo": "Mulher"
+      },
+      {
+       "valor": "homem",
+       "rotulo": "Homem"
+      },
+      {
+       "valor": "nao_binario",
+       "rotulo": "Não binário"
+      },
+      {
+       "valor": "nao_informado",
+       "rotulo": "Prefiro não dizer"
+      }
+     ],
+     "atividade": [
+      {
+       "valor": "nao_informado",
+       "rotulo": "Prefiro não informar"
+      },
+      {
+       "valor": "assexual",
+       "rotulo": "Assexual"
+      },
+      {
+       "valor": "nao",
+       "rotulo": "Sem atividade sexual no momento"
+      },
+      {
+       "valor": "fixa",
+       "rotulo": "Com parceria fixa"
+      },
+      {
+       "valor": "varias",
+       "rotulo": "Com mais de uma parceria"
+      }
+     ],
+     "sangue": [
+      "A+",
+      "A-",
+      "B+",
+      "B-",
+      "AB+",
+      "AB-",
+      "O+",
+      "O-"
+     ]
+    },
+    "itens": [],
+    "tipos": [
+     {
+      "valor": "condicao",
+      "rotulo": "Condição ou doença"
+     },
+     {
+      "valor": "cirurgia",
+      "rotulo": "Cirurgia ou procedimento"
+     },
+     {
+      "valor": "alergia",
+      "rotulo": "Alergia"
+     },
+     {
+      "valor": "convenio",
+      "rotulo": "Convênio ou plano"
+     },
+     {
+      "valor": "medico",
+      "rotulo": "Médico ou serviço de confiança"
+     },
+     {
+      "valor": "outro",
+      "rotulo": "Outra informação"
+     }
+    ]
+   }
+  },
+  {
+   "caminho": "perfil",
+   "corpo": {
+    "campo": "nascimento",
+    "valor": "1990-12-10"
+   },
+   "esperado": {
+    "ok": true
+   }
+  },
+  {
+   "caminho": "perfil",
+   "corpo": null,
+   "esperado": {
+    "ok": true,
+    "perfil": {
+     "nome": "",
+     "sexo": "feminino",
+     "genero": "nao_informado",
+     "ciclo": "1",
+     "nascimento": "1990-12-10",
+     "sangue": "",
+     "atividade": "nao_informado",
+     "fase": "nenhuma"
+    },
+    "idade": 35,
+    "ciclo_ativo": true,
+    "opcoes": {
+     "mostrar_caixa_ciclo": false,
+     "fases": [
+      {
+       "valor": "nenhuma",
+       "rotulo": "Nenhuma"
+      },
+      {
+       "valor": "adulto_jovem",
+       "rotulo": "Adulto jovem"
+      },
+      {
+       "valor": "meia_idade",
+       "rotulo": "Meia-idade"
+      },
+      {
+       "valor": "terceira_idade",
+       "rotulo": "Terceira idade"
+      },
+      {
+       "valor": "planejando",
+       "rotulo": "Planejando ter filhos"
+      },
+      {
+       "valor": "terapia_hormonal",
+       "rotulo": "Em terapia hormonal"
+      },
+      {
+       "valor": "gestante",
+       "rotulo": "Gestante"
+      },
+      {
+       "valor": "pos_parto",
+       "rotulo": "Pós-parto"
+      },
+      {
+       "valor": "amamentando",
+       "rotulo": "Amamentando"
+      },
+      {
+       "valor": "climaterio",
+       "rotulo": "Climatério"
+      },
+      {
+       "valor": "menopausa",
+       "rotulo": "Menopausa"
+      },
+      {
+       "valor": "pos_menopausa",
+       "rotulo": "Pós-menopausa"
+      }
+     ],
+     "sexos": [
+      {
+       "valor": "feminino",
+       "rotulo": "Feminino"
+      },
+      {
+       "valor": "masculino",
+       "rotulo": "Masculino"
+      },
+      {
+       "valor": "nao_informado",
+       "rotulo": "Prefiro não dizer"
+      }
+     ],
+     "generos": [
+      {
+       "valor": "mulher",
+       "rotulo": "Mulher"
+      },
+      {
+       "valor": "homem",
+       "rotulo": "Homem"
+      },
+      {
+       "valor": "nao_binario",
+       "rotulo": "Não binário"
+      },
+      {
+       "valor": "nao_informado",
+       "rotulo": "Prefiro não dizer"
+      }
+     ],
+     "atividade": [
+      {
+       "valor": "nao_informado",
+       "rotulo": "Prefiro não informar"
+      },
+      {
+       "valor": "assexual",
+       "rotulo": "Assexual"
+      },
+      {
+       "valor": "nao",
+       "rotulo": "Sem atividade sexual no momento"
+      },
+      {
+       "valor": "fixa",
+       "rotulo": "Com parceria fixa"
+      },
+      {
+       "valor": "varias",
+       "rotulo": "Com mais de uma parceria"
+      }
+     ],
+     "sangue": [
+      "A+",
+      "A-",
+      "B+",
+      "B-",
+      "AB+",
+      "AB-",
+      "O+",
+      "O-"
+     ]
+    },
+    "itens": [],
+    "tipos": [
+     {
+      "valor": "condicao",
+      "rotulo": "Condição ou doença"
+     },
+     {
+      "valor": "cirurgia",
+      "rotulo": "Cirurgia ou procedimento"
+     },
+     {
+      "valor": "alergia",
+      "rotulo": "Alergia"
+     },
+     {
+      "valor": "convenio",
+      "rotulo": "Convênio ou plano"
+     },
+     {
+      "valor": "medico",
+      "rotulo": "Médico ou serviço de confiança"
+     },
+     {
+      "valor": "outro",
+      "rotulo": "Outra informação"
+     }
+    ]
+   }
+  },
+  {
+   "caminho": "perfil",
+   "corpo": {
+    "campo": "nome",
+    "valor": "  Ana   Souza "
+   },
+   "esperado": {
+    "ok": true
+   }
+  },
+  {
+   "caminho": "perfil",
+   "corpo": null,
+   "esperado": {
+    "ok": true,
+    "perfil": {
+     "nome": "Ana Souza",
+     "sexo": "feminino",
+     "genero": "nao_informado",
+     "ciclo": "1",
+     "nascimento": "1990-12-10",
+     "sangue": "",
+     "atividade": "nao_informado",
+     "fase": "nenhuma"
+    },
+    "idade": 35,
+    "ciclo_ativo": true,
+    "opcoes": {
+     "mostrar_caixa_ciclo": false,
+     "fases": [
+      {
+       "valor": "nenhuma",
+       "rotulo": "Nenhuma"
+      },
+      {
+       "valor": "adulto_jovem",
+       "rotulo": "Adulto jovem"
+      },
+      {
+       "valor": "meia_idade",
+       "rotulo": "Meia-idade"
+      },
+      {
+       "valor": "terceira_idade",
+       "rotulo": "Terceira idade"
+      },
+      {
+       "valor": "planejando",
+       "rotulo": "Planejando ter filhos"
+      },
+      {
+       "valor": "terapia_hormonal",
+       "rotulo": "Em terapia hormonal"
+      },
+      {
+       "valor": "gestante",
+       "rotulo": "Gestante"
+      },
+      {
+       "valor": "pos_parto",
+       "rotulo": "Pós-parto"
+      },
+      {
+       "valor": "amamentando",
+       "rotulo": "Amamentando"
+      },
+      {
+       "valor": "climaterio",
+       "rotulo": "Climatério"
+      },
+      {
+       "valor": "menopausa",
+       "rotulo": "Menopausa"
+      },
+      {
+       "valor": "pos_menopausa",
+       "rotulo": "Pós-menopausa"
+      }
+     ],
+     "sexos": [
+      {
+       "valor": "feminino",
+       "rotulo": "Feminino"
+      },
+      {
+       "valor": "masculino",
+       "rotulo": "Masculino"
+      },
+      {
+       "valor": "nao_informado",
+       "rotulo": "Prefiro não dizer"
+      }
+     ],
+     "generos": [
+      {
+       "valor": "mulher",
+       "rotulo": "Mulher"
+      },
+      {
+       "valor": "homem",
+       "rotulo": "Homem"
+      },
+      {
+       "valor": "nao_binario",
+       "rotulo": "Não binário"
+      },
+      {
+       "valor": "nao_informado",
+       "rotulo": "Prefiro não dizer"
+      }
+     ],
+     "atividade": [
+      {
+       "valor": "nao_informado",
+       "rotulo": "Prefiro não informar"
+      },
+      {
+       "valor": "assexual",
+       "rotulo": "Assexual"
+      },
+      {
+       "valor": "nao",
+       "rotulo": "Sem atividade sexual no momento"
+      },
+      {
+       "valor": "fixa",
+       "rotulo": "Com parceria fixa"
+      },
+      {
+       "valor": "varias",
+       "rotulo": "Com mais de uma parceria"
+      }
+     ],
+     "sangue": [
+      "A+",
+      "A-",
+      "B+",
+      "B-",
+      "AB+",
+      "AB-",
+      "O+",
+      "O-"
+     ]
+    },
+    "itens": [],
+    "tipos": [
+     {
+      "valor": "condicao",
+      "rotulo": "Condição ou doença"
+     },
+     {
+      "valor": "cirurgia",
+      "rotulo": "Cirurgia ou procedimento"
+     },
+     {
+      "valor": "alergia",
+      "rotulo": "Alergia"
+     },
+     {
+      "valor": "convenio",
+      "rotulo": "Convênio ou plano"
+     },
+     {
+      "valor": "medico",
+      "rotulo": "Médico ou serviço de confiança"
+     },
+     {
+      "valor": "outro",
+      "rotulo": "Outra informação"
+     }
+    ]
+   }
+  },
+  {
+   "caminho": "perfil",
+   "corpo": {
+    "campo": "fase",
+    "valor": "paternidade_recente"
+   },
+   "erro": "Essa opção não se aplica ao sexo informado."
+  },
+  {
+   "caminho": "perfil",
+   "corpo": null,
+   "esperado": {
+    "ok": true,
+    "perfil": {
+     "nome": "Ana Souza",
+     "sexo": "feminino",
+     "genero": "nao_informado",
+     "ciclo": "1",
+     "nascimento": "1990-12-10",
+     "sangue": "",
+     "atividade": "nao_informado",
+     "fase": "nenhuma"
+    },
+    "idade": 35,
+    "ciclo_ativo": true,
+    "opcoes": {
+     "mostrar_caixa_ciclo": false,
+     "fases": [
+      {
+       "valor": "nenhuma",
+       "rotulo": "Nenhuma"
+      },
+      {
+       "valor": "adulto_jovem",
+       "rotulo": "Adulto jovem"
+      },
+      {
+       "valor": "meia_idade",
+       "rotulo": "Meia-idade"
+      },
+      {
+       "valor": "terceira_idade",
+       "rotulo": "Terceira idade"
+      },
+      {
+       "valor": "planejando",
+       "rotulo": "Planejando ter filhos"
+      },
+      {
+       "valor": "terapia_hormonal",
+       "rotulo": "Em terapia hormonal"
+      },
+      {
+       "valor": "gestante",
+       "rotulo": "Gestante"
+      },
+      {
+       "valor": "pos_parto",
+       "rotulo": "Pós-parto"
+      },
+      {
+       "valor": "amamentando",
+       "rotulo": "Amamentando"
+      },
+      {
+       "valor": "climaterio",
+       "rotulo": "Climatério"
+      },
+      {
+       "valor": "menopausa",
+       "rotulo": "Menopausa"
+      },
+      {
+       "valor": "pos_menopausa",
+       "rotulo": "Pós-menopausa"
+      }
+     ],
+     "sexos": [
+      {
+       "valor": "feminino",
+       "rotulo": "Feminino"
+      },
+      {
+       "valor": "masculino",
+       "rotulo": "Masculino"
+      },
+      {
+       "valor": "nao_informado",
+       "rotulo": "Prefiro não dizer"
+      }
+     ],
+     "generos": [
+      {
+       "valor": "mulher",
+       "rotulo": "Mulher"
+      },
+      {
+       "valor": "homem",
+       "rotulo": "Homem"
+      },
+      {
+       "valor": "nao_binario",
+       "rotulo": "Não binário"
+      },
+      {
+       "valor": "nao_informado",
+       "rotulo": "Prefiro não dizer"
+      }
+     ],
+     "atividade": [
+      {
+       "valor": "nao_informado",
+       "rotulo": "Prefiro não informar"
+      },
+      {
+       "valor": "assexual",
+       "rotulo": "Assexual"
+      },
+      {
+       "valor": "nao",
+       "rotulo": "Sem atividade sexual no momento"
+      },
+      {
+       "valor": "fixa",
+       "rotulo": "Com parceria fixa"
+      },
+      {
+       "valor": "varias",
+       "rotulo": "Com mais de uma parceria"
+      }
+     ],
+     "sangue": [
+      "A+",
+      "A-",
+      "B+",
+      "B-",
+      "AB+",
+      "AB-",
+      "O+",
+      "O-"
+     ]
+    },
+    "itens": [],
+    "tipos": [
+     {
+      "valor": "condicao",
+      "rotulo": "Condição ou doença"
+     },
+     {
+      "valor": "cirurgia",
+      "rotulo": "Cirurgia ou procedimento"
+     },
+     {
+      "valor": "alergia",
+      "rotulo": "Alergia"
+     },
+     {
+      "valor": "convenio",
+      "rotulo": "Convênio ou plano"
+     },
+     {
+      "valor": "medico",
+      "rotulo": "Médico ou serviço de confiança"
+     },
+     {
+      "valor": "outro",
+      "rotulo": "Outra informação"
+     }
+    ]
+   }
+  },
+  {
+   "caminho": "perfil",
+   "corpo": {
+    "campo": "fase",
+    "valor": "gestante"
+   },
+   "esperado": {
+    "ok": true
+   }
+  },
+  {
+   "caminho": "perfil",
+   "corpo": null,
+   "esperado": {
+    "ok": true,
+    "perfil": {
+     "nome": "Ana Souza",
+     "sexo": "feminino",
+     "genero": "nao_informado",
+     "ciclo": "1",
+     "nascimento": "1990-12-10",
+     "sangue": "",
+     "atividade": "nao_informado",
+     "fase": "gestante"
+    },
+    "idade": 35,
+    "ciclo_ativo": true,
+    "opcoes": {
+     "mostrar_caixa_ciclo": false,
+     "fases": [
+      {
+       "valor": "nenhuma",
+       "rotulo": "Nenhuma"
+      },
+      {
+       "valor": "adulto_jovem",
+       "rotulo": "Adulto jovem"
+      },
+      {
+       "valor": "meia_idade",
+       "rotulo": "Meia-idade"
+      },
+      {
+       "valor": "terceira_idade",
+       "rotulo": "Terceira idade"
+      },
+      {
+       "valor": "planejando",
+       "rotulo": "Planejando ter filhos"
+      },
+      {
+       "valor": "terapia_hormonal",
+       "rotulo": "Em terapia hormonal"
+      },
+      {
+       "valor": "gestante",
+       "rotulo": "Gestante"
+      },
+      {
+       "valor": "pos_parto",
+       "rotulo": "Pós-parto"
+      },
+      {
+       "valor": "amamentando",
+       "rotulo": "Amamentando"
+      },
+      {
+       "valor": "climaterio",
+       "rotulo": "Climatério"
+      },
+      {
+       "valor": "menopausa",
+       "rotulo": "Menopausa"
+      },
+      {
+       "valor": "pos_menopausa",
+       "rotulo": "Pós-menopausa"
+      }
+     ],
+     "sexos": [
+      {
+       "valor": "feminino",
+       "rotulo": "Feminino"
+      },
+      {
+       "valor": "masculino",
+       "rotulo": "Masculino"
+      },
+      {
+       "valor": "nao_informado",
+       "rotulo": "Prefiro não dizer"
+      }
+     ],
+     "generos": [
+      {
+       "valor": "mulher",
+       "rotulo": "Mulher"
+      },
+      {
+       "valor": "homem",
+       "rotulo": "Homem"
+      },
+      {
+       "valor": "nao_binario",
+       "rotulo": "Não binário"
+      },
+      {
+       "valor": "nao_informado",
+       "rotulo": "Prefiro não dizer"
+      }
+     ],
+     "atividade": [
+      {
+       "valor": "nao_informado",
+       "rotulo": "Prefiro não informar"
+      },
+      {
+       "valor": "assexual",
+       "rotulo": "Assexual"
+      },
+      {
+       "valor": "nao",
+       "rotulo": "Sem atividade sexual no momento"
+      },
+      {
+       "valor": "fixa",
+       "rotulo": "Com parceria fixa"
+      },
+      {
+       "valor": "varias",
+       "rotulo": "Com mais de uma parceria"
+      }
+     ],
+     "sangue": [
+      "A+",
+      "A-",
+      "B+",
+      "B-",
+      "AB+",
+      "AB-",
+      "O+",
+      "O-"
+     ]
+    },
+    "itens": [],
+    "tipos": [
+     {
+      "valor": "condicao",
+      "rotulo": "Condição ou doença"
+     },
+     {
+      "valor": "cirurgia",
+      "rotulo": "Cirurgia ou procedimento"
+     },
+     {
+      "valor": "alergia",
+      "rotulo": "Alergia"
+     },
+     {
+      "valor": "convenio",
+      "rotulo": "Convênio ou plano"
+     },
+     {
+      "valor": "medico",
+      "rotulo": "Médico ou serviço de confiança"
+     },
+     {
+      "valor": "outro",
+      "rotulo": "Outra informação"
+     }
+    ]
+   }
+  },
+  {
+   "caminho": "perfil",
+   "corpo": {
+    "campo": "sangue",
+    "valor": "X+"
+   },
+   "erro": "Escolha uma das opções da lista."
+  },
+  {
+   "caminho": "perfil",
+   "corpo": null,
+   "esperado": {
+    "ok": true,
+    "perfil": {
+     "nome": "Ana Souza",
+     "sexo": "feminino",
+     "genero": "nao_informado",
+     "ciclo": "1",
+     "nascimento": "1990-12-10",
+     "sangue": "",
+     "atividade": "nao_informado",
+     "fase": "gestante"
+    },
+    "idade": 35,
+    "ciclo_ativo": true,
+    "opcoes": {
+     "mostrar_caixa_ciclo": false,
+     "fases": [
+      {
+       "valor": "nenhuma",
+       "rotulo": "Nenhuma"
+      },
+      {
+       "valor": "adulto_jovem",
+       "rotulo": "Adulto jovem"
+      },
+      {
+       "valor": "meia_idade",
+       "rotulo": "Meia-idade"
+      },
+      {
+       "valor": "terceira_idade",
+       "rotulo": "Terceira idade"
+      },
+      {
+       "valor": "planejando",
+       "rotulo": "Planejando ter filhos"
+      },
+      {
+       "valor": "terapia_hormonal",
+       "rotulo": "Em terapia hormonal"
+      },
+      {
+       "valor": "gestante",
+       "rotulo": "Gestante"
+      },
+      {
+       "valor": "pos_parto",
+       "rotulo": "Pós-parto"
+      },
+      {
+       "valor": "amamentando",
+       "rotulo": "Amamentando"
+      },
+      {
+       "valor": "climaterio",
+       "rotulo": "Climatério"
+      },
+      {
+       "valor": "menopausa",
+       "rotulo": "Menopausa"
+      },
+      {
+       "valor": "pos_menopausa",
+       "rotulo": "Pós-menopausa"
+      }
+     ],
+     "sexos": [
+      {
+       "valor": "feminino",
+       "rotulo": "Feminino"
+      },
+      {
+       "valor": "masculino",
+       "rotulo": "Masculino"
+      },
+      {
+       "valor": "nao_informado",
+       "rotulo": "Prefiro não dizer"
+      }
+     ],
+     "generos": [
+      {
+       "valor": "mulher",
+       "rotulo": "Mulher"
+      },
+      {
+       "valor": "homem",
+       "rotulo": "Homem"
+      },
+      {
+       "valor": "nao_binario",
+       "rotulo": "Não binário"
+      },
+      {
+       "valor": "nao_informado",
+       "rotulo": "Prefiro não dizer"
+      }
+     ],
+     "atividade": [
+      {
+       "valor": "nao_informado",
+       "rotulo": "Prefiro não informar"
+      },
+      {
+       "valor": "assexual",
+       "rotulo": "Assexual"
+      },
+      {
+       "valor": "nao",
+       "rotulo": "Sem atividade sexual no momento"
+      },
+      {
+       "valor": "fixa",
+       "rotulo": "Com parceria fixa"
+      },
+      {
+       "valor": "varias",
+       "rotulo": "Com mais de uma parceria"
+      }
+     ],
+     "sangue": [
+      "A+",
+      "A-",
+      "B+",
+      "B-",
+      "AB+",
+      "AB-",
+      "O+",
+      "O-"
+     ]
+    },
+    "itens": [],
+    "tipos": [
+     {
+      "valor": "condicao",
+      "rotulo": "Condição ou doença"
+     },
+     {
+      "valor": "cirurgia",
+      "rotulo": "Cirurgia ou procedimento"
+     },
+     {
+      "valor": "alergia",
+      "rotulo": "Alergia"
+     },
+     {
+      "valor": "convenio",
+      "rotulo": "Convênio ou plano"
+     },
+     {
+      "valor": "medico",
+      "rotulo": "Médico ou serviço de confiança"
+     },
+     {
+      "valor": "outro",
+      "rotulo": "Outra informação"
+     }
+    ]
+   }
+  },
+  {
+   "caminho": "perfil",
+   "corpo": {
+    "aparelho": {
+     "sexo": "masculino",
+     "sangue": "O+",
+     "nascimento": "1985-02-03"
+    }
+   },
+   "esperado": {
+    "ok": true,
+    "aplicados": [
+     "sangue"
+    ]
+   }
+  },
+  {
+   "caminho": "perfil",
+   "corpo": null,
+   "esperado": {
+    "ok": true,
+    "perfil": {
+     "nome": "Ana Souza",
+     "sexo": "feminino",
+     "genero": "nao_informado",
+     "ciclo": "1",
+     "nascimento": "1990-12-10",
+     "sangue": "O+",
+     "atividade": "nao_informado",
+     "fase": "gestante"
+    },
+    "idade": 35,
+    "ciclo_ativo": true,
+    "opcoes": {
+     "mostrar_caixa_ciclo": false,
+     "fases": [
+      {
+       "valor": "nenhuma",
+       "rotulo": "Nenhuma"
+      },
+      {
+       "valor": "adulto_jovem",
+       "rotulo": "Adulto jovem"
+      },
+      {
+       "valor": "meia_idade",
+       "rotulo": "Meia-idade"
+      },
+      {
+       "valor": "terceira_idade",
+       "rotulo": "Terceira idade"
+      },
+      {
+       "valor": "planejando",
+       "rotulo": "Planejando ter filhos"
+      },
+      {
+       "valor": "terapia_hormonal",
+       "rotulo": "Em terapia hormonal"
+      },
+      {
+       "valor": "gestante",
+       "rotulo": "Gestante"
+      },
+      {
+       "valor": "pos_parto",
+       "rotulo": "Pós-parto"
+      },
+      {
+       "valor": "amamentando",
+       "rotulo": "Amamentando"
+      },
+      {
+       "valor": "climaterio",
+       "rotulo": "Climatério"
+      },
+      {
+       "valor": "menopausa",
+       "rotulo": "Menopausa"
+      },
+      {
+       "valor": "pos_menopausa",
+       "rotulo": "Pós-menopausa"
+      }
+     ],
+     "sexos": [
+      {
+       "valor": "feminino",
+       "rotulo": "Feminino"
+      },
+      {
+       "valor": "masculino",
+       "rotulo": "Masculino"
+      },
+      {
+       "valor": "nao_informado",
+       "rotulo": "Prefiro não dizer"
+      }
+     ],
+     "generos": [
+      {
+       "valor": "mulher",
+       "rotulo": "Mulher"
+      },
+      {
+       "valor": "homem",
+       "rotulo": "Homem"
+      },
+      {
+       "valor": "nao_binario",
+       "rotulo": "Não binário"
+      },
+      {
+       "valor": "nao_informado",
+       "rotulo": "Prefiro não dizer"
+      }
+     ],
+     "atividade": [
+      {
+       "valor": "nao_informado",
+       "rotulo": "Prefiro não informar"
+      },
+      {
+       "valor": "assexual",
+       "rotulo": "Assexual"
+      },
+      {
+       "valor": "nao",
+       "rotulo": "Sem atividade sexual no momento"
+      },
+      {
+       "valor": "fixa",
+       "rotulo": "Com parceria fixa"
+      },
+      {
+       "valor": "varias",
+       "rotulo": "Com mais de uma parceria"
+      }
+     ],
+     "sangue": [
+      "A+",
+      "A-",
+      "B+",
+      "B-",
+      "AB+",
+      "AB-",
+      "O+",
+      "O-"
+     ]
+    },
+    "itens": [],
+    "tipos": [
+     {
+      "valor": "condicao",
+      "rotulo": "Condição ou doença"
+     },
+     {
+      "valor": "cirurgia",
+      "rotulo": "Cirurgia ou procedimento"
+     },
+     {
+      "valor": "alergia",
+      "rotulo": "Alergia"
+     },
+     {
+      "valor": "convenio",
+      "rotulo": "Convênio ou plano"
+     },
+     {
+      "valor": "medico",
+      "rotulo": "Médico ou serviço de confiança"
+     },
+     {
+      "valor": "outro",
+      "rotulo": "Outra informação"
+     }
+    ]
+   }
+  },
+  {
+   "caminho": "perfil",
+   "corpo": {
+    "acao": "adicionar_item",
+    "tipo": "alergia",
+    "texto": "Dipirona",
+    "desde": "2015"
+   },
+   "esperado": {
+    "ok": true
+   }
+  },
+  {
+   "caminho": "perfil",
+   "corpo": null,
+   "esperado": {
+    "ok": true,
+    "perfil": {
+     "nome": "Ana Souza",
+     "sexo": "feminino",
+     "genero": "nao_informado",
+     "ciclo": "1",
+     "nascimento": "1990-12-10",
+     "sangue": "O+",
+     "atividade": "nao_informado",
+     "fase": "gestante"
+    },
+    "idade": 35,
+    "ciclo_ativo": true,
+    "opcoes": {
+     "mostrar_caixa_ciclo": false,
+     "fases": [
+      {
+       "valor": "nenhuma",
+       "rotulo": "Nenhuma"
+      },
+      {
+       "valor": "adulto_jovem",
+       "rotulo": "Adulto jovem"
+      },
+      {
+       "valor": "meia_idade",
+       "rotulo": "Meia-idade"
+      },
+      {
+       "valor": "terceira_idade",
+       "rotulo": "Terceira idade"
+      },
+      {
+       "valor": "planejando",
+       "rotulo": "Planejando ter filhos"
+      },
+      {
+       "valor": "terapia_hormonal",
+       "rotulo": "Em terapia hormonal"
+      },
+      {
+       "valor": "gestante",
+       "rotulo": "Gestante"
+      },
+      {
+       "valor": "pos_parto",
+       "rotulo": "Pós-parto"
+      },
+      {
+       "valor": "amamentando",
+       "rotulo": "Amamentando"
+      },
+      {
+       "valor": "climaterio",
+       "rotulo": "Climatério"
+      },
+      {
+       "valor": "menopausa",
+       "rotulo": "Menopausa"
+      },
+      {
+       "valor": "pos_menopausa",
+       "rotulo": "Pós-menopausa"
+      }
+     ],
+     "sexos": [
+      {
+       "valor": "feminino",
+       "rotulo": "Feminino"
+      },
+      {
+       "valor": "masculino",
+       "rotulo": "Masculino"
+      },
+      {
+       "valor": "nao_informado",
+       "rotulo": "Prefiro não dizer"
+      }
+     ],
+     "generos": [
+      {
+       "valor": "mulher",
+       "rotulo": "Mulher"
+      },
+      {
+       "valor": "homem",
+       "rotulo": "Homem"
+      },
+      {
+       "valor": "nao_binario",
+       "rotulo": "Não binário"
+      },
+      {
+       "valor": "nao_informado",
+       "rotulo": "Prefiro não dizer"
+      }
+     ],
+     "atividade": [
+      {
+       "valor": "nao_informado",
+       "rotulo": "Prefiro não informar"
+      },
+      {
+       "valor": "assexual",
+       "rotulo": "Assexual"
+      },
+      {
+       "valor": "nao",
+       "rotulo": "Sem atividade sexual no momento"
+      },
+      {
+       "valor": "fixa",
+       "rotulo": "Com parceria fixa"
+      },
+      {
+       "valor": "varias",
+       "rotulo": "Com mais de uma parceria"
+      }
+     ],
+     "sangue": [
+      "A+",
+      "A-",
+      "B+",
+      "B-",
+      "AB+",
+      "AB-",
+      "O+",
+      "O-"
+     ]
+    },
+    "itens": [
+     {
+      "id": 1,
+      "tipo": "alergia",
+      "texto": "Dipirona",
+      "desde": "2015"
+     }
+    ],
+    "tipos": [
+     {
+      "valor": "condicao",
+      "rotulo": "Condição ou doença"
+     },
+     {
+      "valor": "cirurgia",
+      "rotulo": "Cirurgia ou procedimento"
+     },
+     {
+      "valor": "alergia",
+      "rotulo": "Alergia"
+     },
+     {
+      "valor": "convenio",
+      "rotulo": "Convênio ou plano"
+     },
+     {
+      "valor": "medico",
+      "rotulo": "Médico ou serviço de confiança"
+     },
+     {
+      "valor": "outro",
+      "rotulo": "Outra informação"
+     }
+    ]
+   }
+  },
+  {
+   "caminho": "perfil",
+   "corpo": {
+    "acao": "adicionar_item",
+    "tipo": "Condição",
+    "texto": "Asma"
+   },
+   "esperado": {
+    "ok": true
+   }
+  },
+  {
+   "caminho": "perfil",
+   "corpo": null,
+   "esperado": {
+    "ok": true,
+    "perfil": {
+     "nome": "Ana Souza",
+     "sexo": "feminino",
+     "genero": "nao_informado",
+     "ciclo": "1",
+     "nascimento": "1990-12-10",
+     "sangue": "O+",
+     "atividade": "nao_informado",
+     "fase": "gestante"
+    },
+    "idade": 35,
+    "ciclo_ativo": true,
+    "opcoes": {
+     "mostrar_caixa_ciclo": false,
+     "fases": [
+      {
+       "valor": "nenhuma",
+       "rotulo": "Nenhuma"
+      },
+      {
+       "valor": "adulto_jovem",
+       "rotulo": "Adulto jovem"
+      },
+      {
+       "valor": "meia_idade",
+       "rotulo": "Meia-idade"
+      },
+      {
+       "valor": "terceira_idade",
+       "rotulo": "Terceira idade"
+      },
+      {
+       "valor": "planejando",
+       "rotulo": "Planejando ter filhos"
+      },
+      {
+       "valor": "terapia_hormonal",
+       "rotulo": "Em terapia hormonal"
+      },
+      {
+       "valor": "gestante",
+       "rotulo": "Gestante"
+      },
+      {
+       "valor": "pos_parto",
+       "rotulo": "Pós-parto"
+      },
+      {
+       "valor": "amamentando",
+       "rotulo": "Amamentando"
+      },
+      {
+       "valor": "climaterio",
+       "rotulo": "Climatério"
+      },
+      {
+       "valor": "menopausa",
+       "rotulo": "Menopausa"
+      },
+      {
+       "valor": "pos_menopausa",
+       "rotulo": "Pós-menopausa"
+      }
+     ],
+     "sexos": [
+      {
+       "valor": "feminino",
+       "rotulo": "Feminino"
+      },
+      {
+       "valor": "masculino",
+       "rotulo": "Masculino"
+      },
+      {
+       "valor": "nao_informado",
+       "rotulo": "Prefiro não dizer"
+      }
+     ],
+     "generos": [
+      {
+       "valor": "mulher",
+       "rotulo": "Mulher"
+      },
+      {
+       "valor": "homem",
+       "rotulo": "Homem"
+      },
+      {
+       "valor": "nao_binario",
+       "rotulo": "Não binário"
+      },
+      {
+       "valor": "nao_informado",
+       "rotulo": "Prefiro não dizer"
+      }
+     ],
+     "atividade": [
+      {
+       "valor": "nao_informado",
+       "rotulo": "Prefiro não informar"
+      },
+      {
+       "valor": "assexual",
+       "rotulo": "Assexual"
+      },
+      {
+       "valor": "nao",
+       "rotulo": "Sem atividade sexual no momento"
+      },
+      {
+       "valor": "fixa",
+       "rotulo": "Com parceria fixa"
+      },
+      {
+       "valor": "varias",
+       "rotulo": "Com mais de uma parceria"
+      }
+     ],
+     "sangue": [
+      "A+",
+      "A-",
+      "B+",
+      "B-",
+      "AB+",
+      "AB-",
+      "O+",
+      "O-"
+     ]
+    },
+    "itens": [
+     {
+      "id": 1,
+      "tipo": "alergia",
+      "texto": "Dipirona",
+      "desde": "2015"
+     },
+     {
+      "id": 2,
+      "tipo": "condicao",
+      "texto": "Asma",
+      "desde": ""
+     }
+    ],
+    "tipos": [
+     {
+      "valor": "condicao",
+      "rotulo": "Condição ou doença"
+     },
+     {
+      "valor": "cirurgia",
+      "rotulo": "Cirurgia ou procedimento"
+     },
+     {
+      "valor": "alergia",
+      "rotulo": "Alergia"
+     },
+     {
+      "valor": "convenio",
+      "rotulo": "Convênio ou plano"
+     },
+     {
+      "valor": "medico",
+      "rotulo": "Médico ou serviço de confiança"
+     },
+     {
+      "valor": "outro",
+      "rotulo": "Outra informação"
+     }
+    ]
+   }
+  },
+  {
+   "caminho": "perfil",
+   "corpo": {
+    "acao": "adicionar_item",
+    "tipo": "xyz",
+    "texto": "Asma"
+   },
+   "erro": "Tipo inválido. Use: condicao, cirurgia, alergia, convenio, medico, outro."
+  },
+  {
+   "caminho": "perfil",
+   "corpo": null,
+   "esperado": {
+    "ok": true,
+    "perfil": {
+     "nome": "Ana Souza",
+     "sexo": "feminino",
+     "genero": "nao_informado",
+     "ciclo": "1",
+     "nascimento": "1990-12-10",
+     "sangue": "O+",
+     "atividade": "nao_informado",
+     "fase": "gestante"
+    },
+    "idade": 35,
+    "ciclo_ativo": true,
+    "opcoes": {
+     "mostrar_caixa_ciclo": false,
+     "fases": [
+      {
+       "valor": "nenhuma",
+       "rotulo": "Nenhuma"
+      },
+      {
+       "valor": "adulto_jovem",
+       "rotulo": "Adulto jovem"
+      },
+      {
+       "valor": "meia_idade",
+       "rotulo": "Meia-idade"
+      },
+      {
+       "valor": "terceira_idade",
+       "rotulo": "Terceira idade"
+      },
+      {
+       "valor": "planejando",
+       "rotulo": "Planejando ter filhos"
+      },
+      {
+       "valor": "terapia_hormonal",
+       "rotulo": "Em terapia hormonal"
+      },
+      {
+       "valor": "gestante",
+       "rotulo": "Gestante"
+      },
+      {
+       "valor": "pos_parto",
+       "rotulo": "Pós-parto"
+      },
+      {
+       "valor": "amamentando",
+       "rotulo": "Amamentando"
+      },
+      {
+       "valor": "climaterio",
+       "rotulo": "Climatério"
+      },
+      {
+       "valor": "menopausa",
+       "rotulo": "Menopausa"
+      },
+      {
+       "valor": "pos_menopausa",
+       "rotulo": "Pós-menopausa"
+      }
+     ],
+     "sexos": [
+      {
+       "valor": "feminino",
+       "rotulo": "Feminino"
+      },
+      {
+       "valor": "masculino",
+       "rotulo": "Masculino"
+      },
+      {
+       "valor": "nao_informado",
+       "rotulo": "Prefiro não dizer"
+      }
+     ],
+     "generos": [
+      {
+       "valor": "mulher",
+       "rotulo": "Mulher"
+      },
+      {
+       "valor": "homem",
+       "rotulo": "Homem"
+      },
+      {
+       "valor": "nao_binario",
+       "rotulo": "Não binário"
+      },
+      {
+       "valor": "nao_informado",
+       "rotulo": "Prefiro não dizer"
+      }
+     ],
+     "atividade": [
+      {
+       "valor": "nao_informado",
+       "rotulo": "Prefiro não informar"
+      },
+      {
+       "valor": "assexual",
+       "rotulo": "Assexual"
+      },
+      {
+       "valor": "nao",
+       "rotulo": "Sem atividade sexual no momento"
+      },
+      {
+       "valor": "fixa",
+       "rotulo": "Com parceria fixa"
+      },
+      {
+       "valor": "varias",
+       "rotulo": "Com mais de uma parceria"
+      }
+     ],
+     "sangue": [
+      "A+",
+      "A-",
+      "B+",
+      "B-",
+      "AB+",
+      "AB-",
+      "O+",
+      "O-"
+     ]
+    },
+    "itens": [
+     {
+      "id": 1,
+      "tipo": "alergia",
+      "texto": "Dipirona",
+      "desde": "2015"
+     },
+     {
+      "id": 2,
+      "tipo": "condicao",
+      "texto": "Asma",
+      "desde": ""
+     }
+    ],
+    "tipos": [
+     {
+      "valor": "condicao",
+      "rotulo": "Condição ou doença"
+     },
+     {
+      "valor": "cirurgia",
+      "rotulo": "Cirurgia ou procedimento"
+     },
+     {
+      "valor": "alergia",
+      "rotulo": "Alergia"
+     },
+     {
+      "valor": "convenio",
+      "rotulo": "Convênio ou plano"
+     },
+     {
+      "valor": "medico",
+      "rotulo": "Médico ou serviço de confiança"
+     },
+     {
+      "valor": "outro",
+      "rotulo": "Outra informação"
+     }
+    ]
+   }
+  },
+  {
+   "caminho": "perfil",
+   "corpo": {
+    "acao": "adicionar_item",
+    "tipo": "convenio",
+    "texto": "A",
+    "desde": ""
+   },
+   "erro": "Escreva a informação (por exemplo: asma, uma alergia ou o nome do convênio)."
+  },
+  {
+   "caminho": "perfil",
+   "corpo": null,
+   "esperado": {
+    "ok": true,
+    "perfil": {
+     "nome": "Ana Souza",
+     "sexo": "feminino",
+     "genero": "nao_informado",
+     "ciclo": "1",
+     "nascimento": "1990-12-10",
+     "sangue": "O+",
+     "atividade": "nao_informado",
+     "fase": "gestante"
+    },
+    "idade": 35,
+    "ciclo_ativo": true,
+    "opcoes": {
+     "mostrar_caixa_ciclo": false,
+     "fases": [
+      {
+       "valor": "nenhuma",
+       "rotulo": "Nenhuma"
+      },
+      {
+       "valor": "adulto_jovem",
+       "rotulo": "Adulto jovem"
+      },
+      {
+       "valor": "meia_idade",
+       "rotulo": "Meia-idade"
+      },
+      {
+       "valor": "terceira_idade",
+       "rotulo": "Terceira idade"
+      },
+      {
+       "valor": "planejando",
+       "rotulo": "Planejando ter filhos"
+      },
+      {
+       "valor": "terapia_hormonal",
+       "rotulo": "Em terapia hormonal"
+      },
+      {
+       "valor": "gestante",
+       "rotulo": "Gestante"
+      },
+      {
+       "valor": "pos_parto",
+       "rotulo": "Pós-parto"
+      },
+      {
+       "valor": "amamentando",
+       "rotulo": "Amamentando"
+      },
+      {
+       "valor": "climaterio",
+       "rotulo": "Climatério"
+      },
+      {
+       "valor": "menopausa",
+       "rotulo": "Menopausa"
+      },
+      {
+       "valor": "pos_menopausa",
+       "rotulo": "Pós-menopausa"
+      }
+     ],
+     "sexos": [
+      {
+       "valor": "feminino",
+       "rotulo": "Feminino"
+      },
+      {
+       "valor": "masculino",
+       "rotulo": "Masculino"
+      },
+      {
+       "valor": "nao_informado",
+       "rotulo": "Prefiro não dizer"
+      }
+     ],
+     "generos": [
+      {
+       "valor": "mulher",
+       "rotulo": "Mulher"
+      },
+      {
+       "valor": "homem",
+       "rotulo": "Homem"
+      },
+      {
+       "valor": "nao_binario",
+       "rotulo": "Não binário"
+      },
+      {
+       "valor": "nao_informado",
+       "rotulo": "Prefiro não dizer"
+      }
+     ],
+     "atividade": [
+      {
+       "valor": "nao_informado",
+       "rotulo": "Prefiro não informar"
+      },
+      {
+       "valor": "assexual",
+       "rotulo": "Assexual"
+      },
+      {
+       "valor": "nao",
+       "rotulo": "Sem atividade sexual no momento"
+      },
+      {
+       "valor": "fixa",
+       "rotulo": "Com parceria fixa"
+      },
+      {
+       "valor": "varias",
+       "rotulo": "Com mais de uma parceria"
+      }
+     ],
+     "sangue": [
+      "A+",
+      "A-",
+      "B+",
+      "B-",
+      "AB+",
+      "AB-",
+      "O+",
+      "O-"
+     ]
+    },
+    "itens": [
+     {
+      "id": 1,
+      "tipo": "alergia",
+      "texto": "Dipirona",
+      "desde": "2015"
+     },
+     {
+      "id": 2,
+      "tipo": "condicao",
+      "texto": "Asma",
+      "desde": ""
+     }
+    ],
+    "tipos": [
+     {
+      "valor": "condicao",
+      "rotulo": "Condição ou doença"
+     },
+     {
+      "valor": "cirurgia",
+      "rotulo": "Cirurgia ou procedimento"
+     },
+     {
+      "valor": "alergia",
+      "rotulo": "Alergia"
+     },
+     {
+      "valor": "convenio",
+      "rotulo": "Convênio ou plano"
+     },
+     {
+      "valor": "medico",
+      "rotulo": "Médico ou serviço de confiança"
+     },
+     {
+      "valor": "outro",
+      "rotulo": "Outra informação"
+     }
+    ]
+   }
+  },
+  {
+   "caminho": "perfil",
+   "corpo": {
+    "acao": "remover_item",
+    "id": 99
+   },
+   "erro": "Não há item 99 no perfil."
+  },
+  {
+   "caminho": "perfil",
+   "corpo": null,
+   "esperado": {
+    "ok": true,
+    "perfil": {
+     "nome": "Ana Souza",
+     "sexo": "feminino",
+     "genero": "nao_informado",
+     "ciclo": "1",
+     "nascimento": "1990-12-10",
+     "sangue": "O+",
+     "atividade": "nao_informado",
+     "fase": "gestante"
+    },
+    "idade": 35,
+    "ciclo_ativo": true,
+    "opcoes": {
+     "mostrar_caixa_ciclo": false,
+     "fases": [
+      {
+       "valor": "nenhuma",
+       "rotulo": "Nenhuma"
+      },
+      {
+       "valor": "adulto_jovem",
+       "rotulo": "Adulto jovem"
+      },
+      {
+       "valor": "meia_idade",
+       "rotulo": "Meia-idade"
+      },
+      {
+       "valor": "terceira_idade",
+       "rotulo": "Terceira idade"
+      },
+      {
+       "valor": "planejando",
+       "rotulo": "Planejando ter filhos"
+      },
+      {
+       "valor": "terapia_hormonal",
+       "rotulo": "Em terapia hormonal"
+      },
+      {
+       "valor": "gestante",
+       "rotulo": "Gestante"
+      },
+      {
+       "valor": "pos_parto",
+       "rotulo": "Pós-parto"
+      },
+      {
+       "valor": "amamentando",
+       "rotulo": "Amamentando"
+      },
+      {
+       "valor": "climaterio",
+       "rotulo": "Climatério"
+      },
+      {
+       "valor": "menopausa",
+       "rotulo": "Menopausa"
+      },
+      {
+       "valor": "pos_menopausa",
+       "rotulo": "Pós-menopausa"
+      }
+     ],
+     "sexos": [
+      {
+       "valor": "feminino",
+       "rotulo": "Feminino"
+      },
+      {
+       "valor": "masculino",
+       "rotulo": "Masculino"
+      },
+      {
+       "valor": "nao_informado",
+       "rotulo": "Prefiro não dizer"
+      }
+     ],
+     "generos": [
+      {
+       "valor": "mulher",
+       "rotulo": "Mulher"
+      },
+      {
+       "valor": "homem",
+       "rotulo": "Homem"
+      },
+      {
+       "valor": "nao_binario",
+       "rotulo": "Não binário"
+      },
+      {
+       "valor": "nao_informado",
+       "rotulo": "Prefiro não dizer"
+      }
+     ],
+     "atividade": [
+      {
+       "valor": "nao_informado",
+       "rotulo": "Prefiro não informar"
+      },
+      {
+       "valor": "assexual",
+       "rotulo": "Assexual"
+      },
+      {
+       "valor": "nao",
+       "rotulo": "Sem atividade sexual no momento"
+      },
+      {
+       "valor": "fixa",
+       "rotulo": "Com parceria fixa"
+      },
+      {
+       "valor": "varias",
+       "rotulo": "Com mais de uma parceria"
+      }
+     ],
+     "sangue": [
+      "A+",
+      "A-",
+      "B+",
+      "B-",
+      "AB+",
+      "AB-",
+      "O+",
+      "O-"
+     ]
+    },
+    "itens": [
+     {
+      "id": 1,
+      "tipo": "alergia",
+      "texto": "Dipirona",
+      "desde": "2015"
+     },
+     {
+      "id": 2,
+      "tipo": "condicao",
+      "texto": "Asma",
+      "desde": ""
+     }
+    ],
+    "tipos": [
+     {
+      "valor": "condicao",
+      "rotulo": "Condição ou doença"
+     },
+     {
+      "valor": "cirurgia",
+      "rotulo": "Cirurgia ou procedimento"
+     },
+     {
+      "valor": "alergia",
+      "rotulo": "Alergia"
+     },
+     {
+      "valor": "convenio",
+      "rotulo": "Convênio ou plano"
+     },
+     {
+      "valor": "medico",
+      "rotulo": "Médico ou serviço de confiança"
+     },
+     {
+      "valor": "outro",
+      "rotulo": "Outra informação"
+     }
+    ]
+   }
+  },
+  {
+   "caminho": "humor",
+   "corpo": {
+    "nivel": 4
+   },
+   "esperado": {
+    "ok": true,
+    "dia": "2026-12-09",
+    "nivel": 4,
+    "rotulo": "Bom",
+    "leituras": 1
+   }
+  },
+  {
+   "caminho": "humor",
+   "corpo": null,
+   "esperado": {
+    "ok": true,
+    "dia": "2026-12-09",
+    "nivel": 4,
+    "niveis": [
+     {
+      "nivel": 1,
+      "rotulo": "Muito baixo"
+     },
+     {
+      "nivel": 2,
+      "rotulo": "Baixo"
+     },
+     {
+      "nivel": 3,
+      "rotulo": "Regular"
+     },
+     {
+      "nivel": 4,
+      "rotulo": "Bom"
+     },
+     {
+      "nivel": 5,
+      "rotulo": "Muito bom"
+     }
+    ],
+    "semana": [
+     {
+      "dia": "2026-12-03",
+      "nivel": 0,
+      "rotulo": "sem registro"
+     },
+     {
+      "dia": "2026-12-04",
+      "nivel": 0,
+      "rotulo": "sem registro"
+     },
+     {
+      "dia": "2026-12-05",
+      "nivel": 0,
+      "rotulo": "sem registro"
+     },
+     {
+      "dia": "2026-12-06",
+      "nivel": 0,
+      "rotulo": "sem registro"
+     },
+     {
+      "dia": "2026-12-07",
+      "nivel": 0,
+      "rotulo": "sem registro"
+     },
+     {
+      "dia": "2026-12-08",
+      "nivel": 0,
+      "rotulo": "sem registro"
+     },
+     {
+      "dia": "2026-12-09",
+      "nivel": 4,
+      "rotulo": "Bom"
+     }
+    ]
+   }
+  },
+  {
+   "caminho": "humor",
+   "corpo": {
+    "nivel": 9
+   },
+   "erro": "Escolha uma nota de humor de 1 a 5."
+  },
+  {
+   "caminho": "humor",
+   "corpo": null,
+   "esperado": {
+    "ok": true,
+    "dia": "2026-12-09",
+    "nivel": 4,
+    "niveis": [
+     {
+      "nivel": 1,
+      "rotulo": "Muito baixo"
+     },
+     {
+      "nivel": 2,
+      "rotulo": "Baixo"
+     },
+     {
+      "nivel": 3,
+      "rotulo": "Regular"
+     },
+     {
+      "nivel": 4,
+      "rotulo": "Bom"
+     },
+     {
+      "nivel": 5,
+      "rotulo": "Muito bom"
+     }
+    ],
+    "semana": [
+     {
+      "dia": "2026-12-03",
+      "nivel": 0,
+      "rotulo": "sem registro"
+     },
+     {
+      "dia": "2026-12-04",
+      "nivel": 0,
+      "rotulo": "sem registro"
+     },
+     {
+      "dia": "2026-12-05",
+      "nivel": 0,
+      "rotulo": "sem registro"
+     },
+     {
+      "dia": "2026-12-06",
+      "nivel": 0,
+      "rotulo": "sem registro"
+     },
+     {
+      "dia": "2026-12-07",
+      "nivel": 0,
+      "rotulo": "sem registro"
+     },
+     {
+      "dia": "2026-12-08",
+      "nivel": 0,
+      "rotulo": "sem registro"
+     },
+     {
+      "dia": "2026-12-09",
+      "nivel": 4,
+      "rotulo": "Bom"
+     }
+    ]
+   }
+  },
+  {
+   "caminho": "humor",
+   "corpo": {
+    "nivel": 2,
+    "dia": "2026-12-07"
+   },
+   "esperado": {
+    "ok": true,
+    "dia": "2026-12-07",
+    "nivel": 2,
+    "rotulo": "Baixo",
+    "leituras": 1
+   }
+  },
+  {
+   "caminho": "humor",
+   "corpo": null,
+   "esperado": {
+    "ok": true,
+    "dia": "2026-12-09",
+    "nivel": 4,
+    "niveis": [
+     {
+      "nivel": 1,
+      "rotulo": "Muito baixo"
+     },
+     {
+      "nivel": 2,
+      "rotulo": "Baixo"
+     },
+     {
+      "nivel": 3,
+      "rotulo": "Regular"
+     },
+     {
+      "nivel": 4,
+      "rotulo": "Bom"
+     },
+     {
+      "nivel": 5,
+      "rotulo": "Muito bom"
+     }
+    ],
+    "semana": [
+     {
+      "dia": "2026-12-03",
+      "nivel": 0,
+      "rotulo": "sem registro"
+     },
+     {
+      "dia": "2026-12-04",
+      "nivel": 0,
+      "rotulo": "sem registro"
+     },
+     {
+      "dia": "2026-12-05",
+      "nivel": 0,
+      "rotulo": "sem registro"
+     },
+     {
+      "dia": "2026-12-06",
+      "nivel": 0,
+      "rotulo": "sem registro"
+     },
+     {
+      "dia": "2026-12-07",
+      "nivel": 2,
+      "rotulo": "Baixo"
+     },
+     {
+      "dia": "2026-12-08",
+      "nivel": 0,
+      "rotulo": "sem registro"
+     },
+     {
+      "dia": "2026-12-09",
+      "nivel": 4,
+      "rotulo": "Bom"
+     }
+    ]
+   }
+  },
+  {
+   "caminho": "humor",
+   "corpo": {
+    "nivel": 3,
+    "dia": "2026-11-09"
+   },
+   "erro": "Só dá para registrar o dia de hoje e os 7 dias anteriores."
+  },
+  {
+   "caminho": "humor",
+   "corpo": null,
+   "esperado": {
+    "ok": true,
+    "dia": "2026-12-09",
+    "nivel": 4,
+    "niveis": [
+     {
+      "nivel": 1,
+      "rotulo": "Muito baixo"
+     },
+     {
+      "nivel": 2,
+      "rotulo": "Baixo"
+     },
+     {
+      "nivel": 3,
+      "rotulo": "Regular"
+     },
+     {
+      "nivel": 4,
+      "rotulo": "Bom"
+     },
+     {
+      "nivel": 5,
+      "rotulo": "Muito bom"
+     }
+    ],
+    "semana": [
+     {
+      "dia": "2026-12-03",
+      "nivel": 0,
+      "rotulo": "sem registro"
+     },
+     {
+      "dia": "2026-12-04",
+      "nivel": 0,
+      "rotulo": "sem registro"
+     },
+     {
+      "dia": "2026-12-05",
+      "nivel": 0,
+      "rotulo": "sem registro"
+     },
+     {
+      "dia": "2026-12-06",
+      "nivel": 0,
+      "rotulo": "sem registro"
+     },
+     {
+      "dia": "2026-12-07",
+      "nivel": 2,
+      "rotulo": "Baixo"
+     },
+     {
+      "dia": "2026-12-08",
+      "nivel": 0,
+      "rotulo": "sem registro"
+     },
+     {
+      "dia": "2026-12-09",
+      "nivel": 4,
+      "rotulo": "Bom"
+     }
+    ]
+   }
+  },
+  {
+   "caminho": "humor",
+   "corpo": {
+    "nivel": 3,
+    "dia": "2026-12-10"
+   },
+   "erro": "Só dá para registrar o dia de hoje e os 7 dias anteriores."
+  },
+  {
+   "caminho": "humor",
+   "corpo": null,
+   "esperado": {
+    "ok": true,
+    "dia": "2026-12-09",
+    "nivel": 4,
+    "niveis": [
+     {
+      "nivel": 1,
+      "rotulo": "Muito baixo"
+     },
+     {
+      "nivel": 2,
+      "rotulo": "Baixo"
+     },
+     {
+      "nivel": 3,
+      "rotulo": "Regular"
+     },
+     {
+      "nivel": 4,
+      "rotulo": "Bom"
+     },
+     {
+      "nivel": 5,
+      "rotulo": "Muito bom"
+     }
+    ],
+    "semana": [
+     {
+      "dia": "2026-12-03",
+      "nivel": 0,
+      "rotulo": "sem registro"
+     },
+     {
+      "dia": "2026-12-04",
+      "nivel": 0,
+      "rotulo": "sem registro"
+     },
+     {
+      "dia": "2026-12-05",
+      "nivel": 0,
+      "rotulo": "sem registro"
+     },
+     {
+      "dia": "2026-12-06",
+      "nivel": 0,
+      "rotulo": "sem registro"
+     },
+     {
+      "dia": "2026-12-07",
+      "nivel": 2,
+      "rotulo": "Baixo"
+     },
+     {
+      "dia": "2026-12-08",
+      "nivel": 0,
+      "rotulo": "sem registro"
+     },
+     {
+      "dia": "2026-12-09",
+      "nivel": 4,
+      "rotulo": "Bom"
+     }
+    ]
+   }
+  },
+  {
+   "caminho": "sintomas",
+   "corpo": {
+    "sintoma": "dor no peito",
+    "intensidade": 3
+   },
+   "esperado": {
+    "ok": true,
+    "dia": "2026-12-09",
+    "sintoma": "Dor no peito",
+    "intensidade": 3,
+    "rotulo": "Forte",
+    "alerta": "Dor no peito, falta de ar forte ou que começou de repente precisam de atendimento de urgência: procure um serviço de saúde ou ligue 192."
+   }
+  },
+  {
+   "caminho": "sintomas",
+   "corpo": {
+    "sintoma": "  coceira   no olho ",
+    "intensidade": 1,
+    "dia": "2026-12-08"
+   },
+   "esperado": {
+    "ok": true,
+    "dia": "2026-12-08",
+    "sintoma": "Coceira no olho",
+    "intensidade": 1,
+    "rotulo": "Leve",
+    "alerta": ""
+   }
+  },
+  {
+   "caminho": "sintomas",
+   "corpo": {
+    "sintoma": "",
+    "intensidade": 1
+   },
+   "erro": "Escolha ou escreva o sintoma."
+  },
+  {
+   "caminho": "sintomas",
+   "corpo": {
+    "sintoma": "Tosse",
+    "intensidade": 7
+   },
+   "erro": "Escolha a intensidade: leve, moderada ou forte."
+  },
+  {
+   "caminho": "sintomas",
+   "corpo": {
+    "sintoma": "Tosse",
+    "intensidade": 2
+   },
+   "esperado": {
+    "ok": true,
+    "dia": "2026-12-09",
+    "sintoma": "Tosse",
+    "intensidade": 2,
+    "rotulo": "Moderada",
+    "alerta": ""
+   }
+  },
+  {
+   "caminho": "sintomas",
+   "corpo": {
+    "sintoma": "Tosse",
+    "intensidade": 3
+   },
+   "esperado": {
+    "ok": true,
+    "dia": "2026-12-09",
+    "sintoma": "Tosse",
+    "intensidade": 3,
+    "rotulo": "Forte",
+    "alerta": ""
+   }
+  },
+  {
+   "caminho": "alimentacao",
+   "corpo": {
+    "grupo": "frutas",
+    "porcoes": 3
+   },
+   "esperado": {
+    "ok": true,
+    "dia": "2026-12-09",
+    "grupo": "frutas",
+    "porcoes": 3
+   }
+  },
+  {
+   "caminho": "alimentacao",
+   "corpo": {
+    "grupo": "agua",
+    "porcoes": 6
+   },
+   "esperado": {
+    "ok": true,
+    "dia": "2026-12-09",
+    "grupo": "agua",
+    "porcoes": 6
+   }
+  },
+  {
+   "caminho": "alimentacao",
+   "corpo": {
+    "grupo": "agua",
+    "porcoes": 99
+   },
+   "erro": "Informe de 0 a 20 porções."
+  },
+  {
+   "caminho": "alimentacao",
+   "corpo": {
+    "grupo": "x",
+    "porcoes": 1
+   },
+   "erro": "Grupo inválido."
+  },
+  {
+   "caminho": "alimentacao",
+   "corpo": {
+    "grupo": "legumes",
+    "porcoes": 2,
+    "dia": "2026-12-08"
+   },
+   "esperado": {
+    "ok": true,
+    "dia": "2026-12-08",
+    "grupo": "legumes",
+    "porcoes": 2
+   }
+  },
+  {
+   "caminho": "alimentacao",
+   "corpo": {
+    "grupo": "frutas",
+    "porcoes": 4,
+    "dia": "2026-12-08"
+   },
+   "esperado": {
+    "ok": true,
+    "dia": "2026-12-08",
+    "grupo": "frutas",
+    "porcoes": 4
+   }
+  },
+  {
+   "caminho": "remedios",
+   "corpo": {
+    "acao": "adicionar",
+    "nome": "Ômega 3",
+    "tipo": "suplemento",
+    "dose": "1 cápsula",
+    "frequencia": "ao dia"
+   },
+   "esperado": {
+    "ok": true,
+    "nome": "Ômega 3",
+    "chave": "omega-3",
+    "tipo": "suplemento"
+   }
+  },
+  {
+   "caminho": "remedios",
+   "corpo": null,
+   "esperado": {
+    "ok": true,
+    "dia": "2026-12-09",
+    "remedios": [
+     {
+      "chave": "vitamina-d3",
+      "nome": "Vitamina D3",
+      "origem": "receita",
+      "detalhe": "receita de 19/11/2026",
+      "id": 0,
+      "tomado": false,
+      "tipo": "medicamento",
+      "doses": 0,
+      "tomado_texto": "",
+      "resumo": "receita de 19/11/2026, validade 30/10/2026 (vencida); nenhuma dose registrada no período"
+     },
+     {
+      "chave": "losartana-potassica",
+      "nome": "Losartana Potássica (Cozaar)",
+      "origem": "receita",
+      "detalhe": "receita de 19/11/2026",
+      "id": 0,
+      "tomado": false,
+      "tipo": "medicamento",
+      "doses": 0,
+      "tomado_texto": "",
+      "resumo": "receita de 19/11/2026, validade 19/12/2026; app Saúde: 1 tomada(s), 1 ignorada(s), a última em 06/12/2026"
+     },
+     {
+      "chave": "omega-3",
+      "nome": "Ômega 3",
+      "origem": "manual",
+      "detalhe": "suplemento, sem receita, 1 cápsula, ao dia",
+      "id": 1,
+      "tomado": false,
+      "tipo": "suplemento",
+      "doses": 0,
+      "tomado_texto": "",
+      "resumo": "suplemento, sem receita, 1 cápsula, ao dia; nenhuma dose registrada no período"
+     },
+     {
+      "chave": "saude-omeprazol",
+      "nome": "Omeprazol",
+      "origem": "saude",
+      "detalhe": "só no app Saúde, sem receita no Prontuário",
+      "id": 0,
+      "tomado": false,
+      "tipo": "medicamento",
+      "doses": 0,
+      "tomado_texto": "",
+      "resumo": "só no app Saúde, sem receita no Prontuário; 1 tomada(s), 0 ignorada(s), 1 sem registro"
+     }
+    ]
+   }
+  },
+  {
+   "caminho": "remedios",
+   "corpo": {
+    "acao": "adicionar",
+    "nome": "Ômega 3"
+   },
+   "erro": "Esse item já está na lista."
+  },
+  {
+   "caminho": "remedios",
+   "corpo": null,
+   "esperado": {
+    "ok": true,
+    "dia": "2026-12-09",
+    "remedios": [
+     {
+      "chave": "vitamina-d3",
+      "nome": "Vitamina D3",
+      "origem": "receita",
+      "detalhe": "receita de 19/11/2026",
+      "id": 0,
+      "tomado": false,
+      "tipo": "medicamento",
+      "doses": 0,
+      "tomado_texto": "",
+      "resumo": "receita de 19/11/2026, validade 30/10/2026 (vencida); nenhuma dose registrada no período"
+     },
+     {
+      "chave": "losartana-potassica",
+      "nome": "Losartana Potássica (Cozaar)",
+      "origem": "receita",
+      "detalhe": "receita de 19/11/2026",
+      "id": 0,
+      "tomado": false,
+      "tipo": "medicamento",
+      "doses": 0,
+      "tomado_texto": "",
+      "resumo": "receita de 19/11/2026, validade 19/12/2026; app Saúde: 1 tomada(s), 1 ignorada(s), a última em 06/12/2026"
+     },
+     {
+      "chave": "omega-3",
+      "nome": "Ômega 3",
+      "origem": "manual",
+      "detalhe": "suplemento, sem receita, 1 cápsula, ao dia",
+      "id": 1,
+      "tomado": false,
+      "tipo": "suplemento",
+      "doses": 0,
+      "tomado_texto": "",
+      "resumo": "suplemento, sem receita, 1 cápsula, ao dia; nenhuma dose registrada no período"
+     },
+     {
+      "chave": "saude-omeprazol",
+      "nome": "Omeprazol",
+      "origem": "saude",
+      "detalhe": "só no app Saúde, sem receita no Prontuário",
+      "id": 0,
+      "tomado": false,
+      "tipo": "medicamento",
+      "doses": 0,
+      "tomado_texto": "",
+      "resumo": "só no app Saúde, sem receita no Prontuário; 1 tomada(s), 0 ignorada(s), 1 sem registro"
+     }
+    ]
+   }
+  },
+  {
+   "caminho": "remedios",
+   "corpo": {
+    "acao": "adicionar",
+    "nome": "Fisioterapia",
+    "tipo": "procedimento"
+   },
+   "esperado": {
+    "ok": true,
+    "nome": "Fisioterapia",
+    "chave": "fisioterapia",
+    "tipo": "procedimento"
+   }
+  },
+  {
+   "caminho": "remedios",
+   "corpo": null,
+   "esperado": {
+    "ok": true,
+    "dia": "2026-12-09",
+    "remedios": [
+     {
+      "chave": "vitamina-d3",
+      "nome": "Vitamina D3",
+      "origem": "receita",
+      "detalhe": "receita de 19/11/2026",
+      "id": 0,
+      "tomado": false,
+      "tipo": "medicamento",
+      "doses": 0,
+      "tomado_texto": "",
+      "resumo": "receita de 19/11/2026, validade 30/10/2026 (vencida); nenhuma dose registrada no período"
+     },
+     {
+      "chave": "losartana-potassica",
+      "nome": "Losartana Potássica (Cozaar)",
+      "origem": "receita",
+      "detalhe": "receita de 19/11/2026",
+      "id": 0,
+      "tomado": false,
+      "tipo": "medicamento",
+      "doses": 0,
+      "tomado_texto": "",
+      "resumo": "receita de 19/11/2026, validade 19/12/2026; app Saúde: 1 tomada(s), 1 ignorada(s), a última em 06/12/2026"
+     },
+     {
+      "chave": "fisioterapia",
+      "nome": "Fisioterapia",
+      "origem": "manual",
+      "detalhe": "procedimento, sem receita",
+      "id": 2,
+      "tomado": false,
+      "tipo": "procedimento",
+      "doses": 0,
+      "tomado_texto": "",
+      "resumo": "procedimento, sem receita; nenhuma dose registrada no período"
+     },
+     {
+      "chave": "omega-3",
+      "nome": "Ômega 3",
+      "origem": "manual",
+      "detalhe": "suplemento, sem receita, 1 cápsula, ao dia",
+      "id": 1,
+      "tomado": false,
+      "tipo": "suplemento",
+      "doses": 0,
+      "tomado_texto": "",
+      "resumo": "suplemento, sem receita, 1 cápsula, ao dia; nenhuma dose registrada no período"
+     },
+     {
+      "chave": "saude-omeprazol",
+      "nome": "Omeprazol",
+      "origem": "saude",
+      "detalhe": "só no app Saúde, sem receita no Prontuário",
+      "id": 0,
+      "tomado": false,
+      "tipo": "medicamento",
+      "doses": 0,
+      "tomado_texto": "",
+      "resumo": "só no app Saúde, sem receita no Prontuário; 1 tomada(s), 0 ignorada(s), 1 sem registro"
+     }
+    ]
+   }
+  },
+  {
+   "caminho": "remedios",
+   "corpo": {
+    "acao": "adicionar",
+    "nome": "Coisa",
+    "tipo": "outro"
+   },
+   "erro": "Escolha o tipo: medicamento, suplemento ou procedimento."
+  },
+  {
+   "caminho": "remedios",
+   "corpo": null,
+   "esperado": {
+    "ok": true,
+    "dia": "2026-12-09",
+    "remedios": [
+     {
+      "chave": "vitamina-d3",
+      "nome": "Vitamina D3",
+      "origem": "receita",
+      "detalhe": "receita de 19/11/2026",
+      "id": 0,
+      "tomado": false,
+      "tipo": "medicamento",
+      "doses": 0,
+      "tomado_texto": "",
+      "resumo": "receita de 19/11/2026, validade 30/10/2026 (vencida); nenhuma dose registrada no período"
+     },
+     {
+      "chave": "losartana-potassica",
+      "nome": "Losartana Potássica (Cozaar)",
+      "origem": "receita",
+      "detalhe": "receita de 19/11/2026",
+      "id": 0,
+      "tomado": false,
+      "tipo": "medicamento",
+      "doses": 0,
+      "tomado_texto": "",
+      "resumo": "receita de 19/11/2026, validade 19/12/2026; app Saúde: 1 tomada(s), 1 ignorada(s), a última em 06/12/2026"
+     },
+     {
+      "chave": "fisioterapia",
+      "nome": "Fisioterapia",
+      "origem": "manual",
+      "detalhe": "procedimento, sem receita",
+      "id": 2,
+      "tomado": false,
+      "tipo": "procedimento",
+      "doses": 0,
+      "tomado_texto": "",
+      "resumo": "procedimento, sem receita; nenhuma dose registrada no período"
+     },
+     {
+      "chave": "omega-3",
+      "nome": "Ômega 3",
+      "origem": "manual",
+      "detalhe": "suplemento, sem receita, 1 cápsula, ao dia",
+      "id": 1,
+      "tomado": false,
+      "tipo": "suplemento",
+      "doses": 0,
+      "tomado_texto": "",
+      "resumo": "suplemento, sem receita, 1 cápsula, ao dia; nenhuma dose registrada no período"
+     },
+     {
+      "chave": "saude-omeprazol",
+      "nome": "Omeprazol",
+      "origem": "saude",
+      "detalhe": "só no app Saúde, sem receita no Prontuário",
+      "id": 0,
+      "tomado": false,
+      "tipo": "medicamento",
+      "doses": 0,
+      "tomado_texto": "",
+      "resumo": "só no app Saúde, sem receita no Prontuário; 1 tomada(s), 0 ignorada(s), 1 sem registro"
+     }
+    ]
+   }
+  },
+  {
+   "caminho": "remedios",
+   "corpo": {
+    "chave": "losartana-potassica",
+    "tomado": true
+   },
+   "esperado": {
+    "ok": true,
+    "dia": "2026-12-09",
+    "chave": "losartana-potassica",
+    "nome": "Losartana Potássica (Cozaar)",
+    "tomado": true,
+    "doses": 1
+   }
+  },
+  {
+   "caminho": "remedios",
+   "corpo": null,
+   "esperado": {
+    "ok": true,
+    "dia": "2026-12-09",
+    "remedios": [
+     {
+      "chave": "vitamina-d3",
+      "nome": "Vitamina D3",
+      "origem": "receita",
+      "detalhe": "receita de 19/11/2026",
+      "id": 0,
+      "tomado": false,
+      "tipo": "medicamento",
+      "doses": 0,
+      "tomado_texto": "",
+      "resumo": "receita de 19/11/2026, validade 30/10/2026 (vencida); nenhuma dose registrada no período"
+     },
+     {
+      "chave": "losartana-potassica",
+      "nome": "Losartana Potássica (Cozaar)",
+      "origem": "receita",
+      "detalhe": "receita de 19/11/2026",
+      "id": 0,
+      "tomado": true,
+      "tipo": "medicamento",
+      "doses": 1,
+      "tomado_texto": "tomado às 14h30",
+      "resumo": "receita de 19/11/2026, validade 19/12/2026; 1 dia(s) marcados por você nos últimos 30 dias; app Saúde: 1 tomada(s), 1 ignorada(s), a última em 06/12/2026"
+     },
+     {
+      "chave": "fisioterapia",
+      "nome": "Fisioterapia",
+      "origem": "manual",
+      "detalhe": "procedimento, sem receita",
+      "id": 2,
+      "tomado": false,
+      "tipo": "procedimento",
+      "doses": 0,
+      "tomado_texto": "",
+      "resumo": "procedimento, sem receita; nenhuma dose registrada no período"
+     },
+     {
+      "chave": "omega-3",
+      "nome": "Ômega 3",
+      "origem": "manual",
+      "detalhe": "suplemento, sem receita, 1 cápsula, ao dia",
+      "id": 1,
+      "tomado": false,
+      "tipo": "suplemento",
+      "doses": 0,
+      "tomado_texto": "",
+      "resumo": "suplemento, sem receita, 1 cápsula, ao dia; nenhuma dose registrada no período"
+     },
+     {
+      "chave": "saude-omeprazol",
+      "nome": "Omeprazol",
+      "origem": "saude",
+      "detalhe": "só no app Saúde, sem receita no Prontuário",
+      "id": 0,
+      "tomado": false,
+      "tipo": "medicamento",
+      "doses": 0,
+      "tomado_texto": "",
+      "resumo": "só no app Saúde, sem receita no Prontuário; 1 tomada(s), 0 ignorada(s), 1 sem registro"
+     }
+    ]
+   }
+  },
+  {
+   "caminho": "remedios",
+   "corpo": {
+    "chave": "losartana-potassica",
+    "tomado": true
+   },
+   "esperado": {
+    "ok": true,
+    "dia": "2026-12-09",
+    "chave": "losartana-potassica",
+    "nome": "Losartana Potássica (Cozaar)",
+    "tomado": true,
+    "doses": 2
+   }
+  },
+  {
+   "caminho": "remedios",
+   "corpo": null,
+   "esperado": {
+    "ok": true,
+    "dia": "2026-12-09",
+    "remedios": [
+     {
+      "chave": "vitamina-d3",
+      "nome": "Vitamina D3",
+      "origem": "receita",
+      "detalhe": "receita de 19/11/2026",
+      "id": 0,
+      "tomado": false,
+      "tipo": "medicamento",
+      "doses": 0,
+      "tomado_texto": "",
+      "resumo": "receita de 19/11/2026, validade 30/10/2026 (vencida); nenhuma dose registrada no período"
+     },
+     {
+      "chave": "losartana-potassica",
+      "nome": "Losartana Potássica (Cozaar)",
+      "origem": "receita",
+      "detalhe": "receita de 19/11/2026",
+      "id": 0,
+      "tomado": true,
+      "tipo": "medicamento",
+      "doses": 2,
+      "tomado_texto": "tomado às 14h30 e 14h30",
+      "resumo": "receita de 19/11/2026, validade 19/12/2026; 1 dia(s) marcados por você nos últimos 30 dias; app Saúde: 1 tomada(s), 1 ignorada(s), a última em 06/12/2026"
+     },
+     {
+      "chave": "fisioterapia",
+      "nome": "Fisioterapia",
+      "origem": "manual",
+      "detalhe": "procedimento, sem receita",
+      "id": 2,
+      "tomado": false,
+      "tipo": "procedimento",
+      "doses": 0,
+      "tomado_texto": "",
+      "resumo": "procedimento, sem receita; nenhuma dose registrada no período"
+     },
+     {
+      "chave": "omega-3",
+      "nome": "Ômega 3",
+      "origem": "manual",
+      "detalhe": "suplemento, sem receita, 1 cápsula, ao dia",
+      "id": 1,
+      "tomado": false,
+      "tipo": "suplemento",
+      "doses": 0,
+      "tomado_texto": "",
+      "resumo": "suplemento, sem receita, 1 cápsula, ao dia; nenhuma dose registrada no período"
+     },
+     {
+      "chave": "saude-omeprazol",
+      "nome": "Omeprazol",
+      "origem": "saude",
+      "detalhe": "só no app Saúde, sem receita no Prontuário",
+      "id": 0,
+      "tomado": false,
+      "tipo": "medicamento",
+      "doses": 0,
+      "tomado_texto": "",
+      "resumo": "só no app Saúde, sem receita no Prontuário; 1 tomada(s), 0 ignorada(s), 1 sem registro"
+     }
+    ]
+   }
+  },
+  {
+   "caminho": "remedios",
+   "corpo": {
+    "chave": "vitamina-d3",
+    "tomado": true,
+    "dia": "2026-12-08"
+   },
+   "esperado": {
+    "ok": true,
+    "dia": "2026-12-08",
+    "chave": "vitamina-d3",
+    "nome": "Vitamina D3",
+    "tomado": true,
+    "doses": 1
+   }
+  },
+  {
+   "caminho": "remedios",
+   "corpo": null,
+   "esperado": {
+    "ok": true,
+    "dia": "2026-12-09",
+    "remedios": [
+     {
+      "chave": "vitamina-d3",
+      "nome": "Vitamina D3",
+      "origem": "receita",
+      "detalhe": "receita de 19/11/2026",
+      "id": 0,
+      "tomado": false,
+      "tipo": "medicamento",
+      "doses": 0,
+      "tomado_texto": "",
+      "resumo": "receita de 19/11/2026, validade 30/10/2026 (vencida); 1 dia(s) marcados por você nos últimos 30 dias"
+     },
+     {
+      "chave": "losartana-potassica",
+      "nome": "Losartana Potássica (Cozaar)",
+      "origem": "receita",
+      "detalhe": "receita de 19/11/2026",
+      "id": 0,
+      "tomado": true,
+      "tipo": "medicamento",
+      "doses": 2,
+      "tomado_texto": "tomado às 14h30 e 14h30",
+      "resumo": "receita de 19/11/2026, validade 19/12/2026; 1 dia(s) marcados por você nos últimos 30 dias; app Saúde: 1 tomada(s), 1 ignorada(s), a última em 06/12/2026"
+     },
+     {
+      "chave": "fisioterapia",
+      "nome": "Fisioterapia",
+      "origem": "manual",
+      "detalhe": "procedimento, sem receita",
+      "id": 2,
+      "tomado": false,
+      "tipo": "procedimento",
+      "doses": 0,
+      "tomado_texto": "",
+      "resumo": "procedimento, sem receita; nenhuma dose registrada no período"
+     },
+     {
+      "chave": "omega-3",
+      "nome": "Ômega 3",
+      "origem": "manual",
+      "detalhe": "suplemento, sem receita, 1 cápsula, ao dia",
+      "id": 1,
+      "tomado": false,
+      "tipo": "suplemento",
+      "doses": 0,
+      "tomado_texto": "",
+      "resumo": "suplemento, sem receita, 1 cápsula, ao dia; nenhuma dose registrada no período"
+     },
+     {
+      "chave": "saude-omeprazol",
+      "nome": "Omeprazol",
+      "origem": "saude",
+      "detalhe": "só no app Saúde, sem receita no Prontuário",
+      "id": 0,
+      "tomado": false,
+      "tipo": "medicamento",
+      "doses": 0,
+      "tomado_texto": "",
+      "resumo": "só no app Saúde, sem receita no Prontuário; 1 tomada(s), 0 ignorada(s), 1 sem registro"
+     }
+    ]
+   }
+  },
+  {
+   "caminho": "remedios",
+   "corpo": {
+    "chave": "nada",
+    "tomado": true
+   },
+   "erro": "Remédio não encontrado na lista."
+  },
+  {
+   "caminho": "remedios",
+   "corpo": null,
+   "esperado": {
+    "ok": true,
+    "dia": "2026-12-09",
+    "remedios": [
+     {
+      "chave": "vitamina-d3",
+      "nome": "Vitamina D3",
+      "origem": "receita",
+      "detalhe": "receita de 19/11/2026",
+      "id": 0,
+      "tomado": false,
+      "tipo": "medicamento",
+      "doses": 0,
+      "tomado_texto": "",
+      "resumo": "receita de 19/11/2026, validade 30/10/2026 (vencida); 1 dia(s) marcados por você nos últimos 30 dias"
+     },
+     {
+      "chave": "losartana-potassica",
+      "nome": "Losartana Potássica (Cozaar)",
+      "origem": "receita",
+      "detalhe": "receita de 19/11/2026",
+      "id": 0,
+      "tomado": true,
+      "tipo": "medicamento",
+      "doses": 2,
+      "tomado_texto": "tomado às 14h30 e 14h30",
+      "resumo": "receita de 19/11/2026, validade 19/12/2026; 1 dia(s) marcados por você nos últimos 30 dias; app Saúde: 1 tomada(s), 1 ignorada(s), a última em 06/12/2026"
+     },
+     {
+      "chave": "fisioterapia",
+      "nome": "Fisioterapia",
+      "origem": "manual",
+      "detalhe": "procedimento, sem receita",
+      "id": 2,
+      "tomado": false,
+      "tipo": "procedimento",
+      "doses": 0,
+      "tomado_texto": "",
+      "resumo": "procedimento, sem receita; nenhuma dose registrada no período"
+     },
+     {
+      "chave": "omega-3",
+      "nome": "Ômega 3",
+      "origem": "manual",
+      "detalhe": "suplemento, sem receita, 1 cápsula, ao dia",
+      "id": 1,
+      "tomado": false,
+      "tipo": "suplemento",
+      "doses": 0,
+      "tomado_texto": "",
+      "resumo": "suplemento, sem receita, 1 cápsula, ao dia; nenhuma dose registrada no período"
+     },
+     {
+      "chave": "saude-omeprazol",
+      "nome": "Omeprazol",
+      "origem": "saude",
+      "detalhe": "só no app Saúde, sem receita no Prontuário",
+      "id": 0,
+      "tomado": false,
+      "tipo": "medicamento",
+      "doses": 0,
+      "tomado_texto": "",
+      "resumo": "só no app Saúde, sem receita no Prontuário; 1 tomada(s), 0 ignorada(s), 1 sem registro"
+     }
+    ]
+   }
+  },
+  {
+   "caminho": "remedios",
+   "corpo": {
+    "chave": "omega-3",
+    "tomado": true
+   },
+   "esperado": {
+    "ok": true,
+    "dia": "2026-12-09",
+    "chave": "omega-3",
+    "nome": "Ômega 3",
+    "tomado": true,
+    "doses": 1
+   }
+  },
+  {
+   "caminho": "remedios",
+   "corpo": null,
+   "esperado": {
+    "ok": true,
+    "dia": "2026-12-09",
+    "remedios": [
+     {
+      "chave": "vitamina-d3",
+      "nome": "Vitamina D3",
+      "origem": "receita",
+      "detalhe": "receita de 19/11/2026",
+      "id": 0,
+      "tomado": false,
+      "tipo": "medicamento",
+      "doses": 0,
+      "tomado_texto": "",
+      "resumo": "receita de 19/11/2026, validade 30/10/2026 (vencida); 1 dia(s) marcados por você nos últimos 30 dias"
+     },
+     {
+      "chave": "losartana-potassica",
+      "nome": "Losartana Potássica (Cozaar)",
+      "origem": "receita",
+      "detalhe": "receita de 19/11/2026",
+      "id": 0,
+      "tomado": true,
+      "tipo": "medicamento",
+      "doses": 2,
+      "tomado_texto": "tomado às 14h30 e 14h30",
+      "resumo": "receita de 19/11/2026, validade 19/12/2026; 1 dia(s) marcados por você nos últimos 30 dias; app Saúde: 1 tomada(s), 1 ignorada(s), a última em 06/12/2026"
+     },
+     {
+      "chave": "fisioterapia",
+      "nome": "Fisioterapia",
+      "origem": "manual",
+      "detalhe": "procedimento, sem receita",
+      "id": 2,
+      "tomado": false,
+      "tipo": "procedimento",
+      "doses": 0,
+      "tomado_texto": "",
+      "resumo": "procedimento, sem receita; nenhuma dose registrada no período"
+     },
+     {
+      "chave": "omega-3",
+      "nome": "Ômega 3",
+      "origem": "manual",
+      "detalhe": "suplemento, sem receita, 1 cápsula, ao dia",
+      "id": 1,
+      "tomado": true,
+      "tipo": "suplemento",
+      "doses": 1,
+      "tomado_texto": "tomado às 14h30",
+      "resumo": "suplemento, sem receita, 1 cápsula, ao dia; 1 dia(s) marcados por você nos últimos 30 dias"
+     },
+     {
+      "chave": "saude-omeprazol",
+      "nome": "Omeprazol",
+      "origem": "saude",
+      "detalhe": "só no app Saúde, sem receita no Prontuário",
+      "id": 0,
+      "tomado": false,
+      "tipo": "medicamento",
+      "doses": 0,
+      "tomado_texto": "",
+      "resumo": "só no app Saúde, sem receita no Prontuário; 1 tomada(s), 0 ignorada(s), 1 sem registro"
+     }
+    ]
+   }
+  },
+  {
+   "caminho": "remedios",
+   "corpo": {
+    "chave": "omega-3",
+    "tomado": false
+   },
+   "esperado": {
+    "ok": true,
+    "dia": "2026-12-09",
+    "chave": "omega-3",
+    "nome": "Ômega 3",
+    "tomado": false,
+    "doses": 0
+   }
+  },
+  {
+   "caminho": "remedios",
+   "corpo": null,
+   "esperado": {
+    "ok": true,
+    "dia": "2026-12-09",
+    "remedios": [
+     {
+      "chave": "vitamina-d3",
+      "nome": "Vitamina D3",
+      "origem": "receita",
+      "detalhe": "receita de 19/11/2026",
+      "id": 0,
+      "tomado": false,
+      "tipo": "medicamento",
+      "doses": 0,
+      "tomado_texto": "",
+      "resumo": "receita de 19/11/2026, validade 30/10/2026 (vencida); 1 dia(s) marcados por você nos últimos 30 dias"
+     },
+     {
+      "chave": "losartana-potassica",
+      "nome": "Losartana Potássica (Cozaar)",
+      "origem": "receita",
+      "detalhe": "receita de 19/11/2026",
+      "id": 0,
+      "tomado": true,
+      "tipo": "medicamento",
+      "doses": 2,
+      "tomado_texto": "tomado às 14h30 e 14h30",
+      "resumo": "receita de 19/11/2026, validade 19/12/2026; 1 dia(s) marcados por você nos últimos 30 dias; app Saúde: 1 tomada(s), 1 ignorada(s), a última em 06/12/2026"
+     },
+     {
+      "chave": "fisioterapia",
+      "nome": "Fisioterapia",
+      "origem": "manual",
+      "detalhe": "procedimento, sem receita",
+      "id": 2,
+      "tomado": false,
+      "tipo": "procedimento",
+      "doses": 0,
+      "tomado_texto": "",
+      "resumo": "procedimento, sem receita; nenhuma dose registrada no período"
+     },
+     {
+      "chave": "omega-3",
+      "nome": "Ômega 3",
+      "origem": "manual",
+      "detalhe": "suplemento, sem receita, 1 cápsula, ao dia",
+      "id": 1,
+      "tomado": false,
+      "tipo": "suplemento",
+      "doses": 0,
+      "tomado_texto": "",
+      "resumo": "suplemento, sem receita, 1 cápsula, ao dia; nenhuma dose registrada no período"
+     },
+     {
+      "chave": "saude-omeprazol",
+      "nome": "Omeprazol",
+      "origem": "saude",
+      "detalhe": "só no app Saúde, sem receita no Prontuário",
+      "id": 0,
+      "tomado": false,
+      "tipo": "medicamento",
+      "doses": 0,
+      "tomado_texto": "",
+      "resumo": "só no app Saúde, sem receita no Prontuário; 1 tomada(s), 0 ignorada(s), 1 sem registro"
+     }
+    ]
+   }
+  },
+  {
+   "caminho": "remedios",
+   "corpo": {
+    "acao": "remover",
+    "id": 2
+   },
+   "esperado": {
+    "ok": true
+   }
+  },
+  {
+   "caminho": "remedios",
+   "corpo": null,
+   "esperado": {
+    "ok": true,
+    "dia": "2026-12-09",
+    "remedios": [
+     {
+      "chave": "vitamina-d3",
+      "nome": "Vitamina D3",
+      "origem": "receita",
+      "detalhe": "receita de 19/11/2026",
+      "id": 0,
+      "tomado": false,
+      "tipo": "medicamento",
+      "doses": 0,
+      "tomado_texto": "",
+      "resumo": "receita de 19/11/2026, validade 30/10/2026 (vencida); 1 dia(s) marcados por você nos últimos 30 dias"
+     },
+     {
+      "chave": "losartana-potassica",
+      "nome": "Losartana Potássica (Cozaar)",
+      "origem": "receita",
+      "detalhe": "receita de 19/11/2026",
+      "id": 0,
+      "tomado": true,
+      "tipo": "medicamento",
+      "doses": 2,
+      "tomado_texto": "tomado às 14h30 e 14h30",
+      "resumo": "receita de 19/11/2026, validade 19/12/2026; 1 dia(s) marcados por você nos últimos 30 dias; app Saúde: 1 tomada(s), 1 ignorada(s), a última em 06/12/2026"
+     },
+     {
+      "chave": "omega-3",
+      "nome": "Ômega 3",
+      "origem": "manual",
+      "detalhe": "suplemento, sem receita, 1 cápsula, ao dia",
+      "id": 1,
+      "tomado": false,
+      "tipo": "suplemento",
+      "doses": 0,
+      "tomado_texto": "",
+      "resumo": "suplemento, sem receita, 1 cápsula, ao dia; nenhuma dose registrada no período"
+     },
+     {
+      "chave": "saude-omeprazol",
+      "nome": "Omeprazol",
+      "origem": "saude",
+      "detalhe": "só no app Saúde, sem receita no Prontuário",
+      "id": 0,
+      "tomado": false,
+      "tipo": "medicamento",
+      "doses": 0,
+      "tomado_texto": "",
+      "resumo": "só no app Saúde, sem receita no Prontuário; 1 tomada(s), 0 ignorada(s), 1 sem registro"
+     }
+    ]
+   }
+  },
+  {
+   "caminho": "remedios",
+   "corpo": {
+    "acao": "remover",
+    "id": 77
+   },
+   "erro": "Esse remédio não está cadastrado à mão."
+  },
+  {
+   "caminho": "remedios",
+   "corpo": null,
+   "esperado": {
+    "ok": true,
+    "dia": "2026-12-09",
+    "remedios": [
+     {
+      "chave": "vitamina-d3",
+      "nome": "Vitamina D3",
+      "origem": "receita",
+      "detalhe": "receita de 19/11/2026",
+      "id": 0,
+      "tomado": false,
+      "tipo": "medicamento",
+      "doses": 0,
+      "tomado_texto": "",
+      "resumo": "receita de 19/11/2026, validade 30/10/2026 (vencida); 1 dia(s) marcados por você nos últimos 30 dias"
+     },
+     {
+      "chave": "losartana-potassica",
+      "nome": "Losartana Potássica (Cozaar)",
+      "origem": "receita",
+      "detalhe": "receita de 19/11/2026",
+      "id": 0,
+      "tomado": true,
+      "tipo": "medicamento",
+      "doses": 2,
+      "tomado_texto": "tomado às 14h30 e 14h30",
+      "resumo": "receita de 19/11/2026, validade 19/12/2026; 1 dia(s) marcados por você nos últimos 30 dias; app Saúde: 1 tomada(s), 1 ignorada(s), a última em 06/12/2026"
+     },
+     {
+      "chave": "omega-3",
+      "nome": "Ômega 3",
+      "origem": "manual",
+      "detalhe": "suplemento, sem receita, 1 cápsula, ao dia",
+      "id": 1,
+      "tomado": false,
+      "tipo": "suplemento",
+      "doses": 0,
+      "tomado_texto": "",
+      "resumo": "suplemento, sem receita, 1 cápsula, ao dia; nenhuma dose registrada no período"
+     },
+     {
+      "chave": "saude-omeprazol",
+      "nome": "Omeprazol",
+      "origem": "saude",
+      "detalhe": "só no app Saúde, sem receita no Prontuário",
+      "id": 0,
+      "tomado": false,
+      "tipo": "medicamento",
+      "doses": 0,
+      "tomado_texto": "",
+      "resumo": "só no app Saúde, sem receita no Prontuário; 1 tomada(s), 0 ignorada(s), 1 sem registro"
+     }
+    ]
+   }
+  },
+  {
+   "caminho": "ciclo",
+   "corpo": {
+    "acao": "registrar",
+    "dia": "2026-10-30",
+    "fluxo": 2
+   },
+   "esperado": {
+    "ok": true,
+    "dia": "2026-10-30",
+    "fluxo": 2,
+    "rotulo": "Moderado"
+   }
+  },
+  {
+   "caminho": "ciclo",
+   "corpo": null,
+   "esperado": {
+    "ok": true,
+    "ativo": true,
+    "fluxos": [
+     {
+      "nivel": 1,
+      "rotulo": "Leve"
+     },
+     {
+      "nivel": 2,
+      "rotulo": "Moderado"
+     },
+     {
+      "nivel": 3,
+      "rotulo": "Intenso"
+     }
+    ],
+    "resumo": {
+     "inicios": [
+      "2026-10-30"
+     ],
+     "duracoes": [],
+     "media": 0,
+     "ultimo_inicio": "2026-10-30",
+     "proximo_previsto": "",
+     "dias_desde_o_ultimo": 40
+    },
+    "dias": [
+     {
+      "dia": "2026-10-30",
+      "fluxo": 2
+     }
+    ]
+   }
+  },
+  {
+   "caminho": "ciclo",
+   "corpo": {
+    "acao": "registrar",
+    "dia": "2026-10-31",
+    "fluxo": 3
+   },
+   "esperado": {
+    "ok": true,
+    "dia": "2026-10-31",
+    "fluxo": 3,
+    "rotulo": "Intenso"
+   }
+  },
+  {
+   "caminho": "ciclo",
+   "corpo": null,
+   "esperado": {
+    "ok": true,
+    "ativo": true,
+    "fluxos": [
+     {
+      "nivel": 1,
+      "rotulo": "Leve"
+     },
+     {
+      "nivel": 2,
+      "rotulo": "Moderado"
+     },
+     {
+      "nivel": 3,
+      "rotulo": "Intenso"
+     }
+    ],
+    "resumo": {
+     "inicios": [
+      "2026-10-30"
+     ],
+     "duracoes": [],
+     "media": 0,
+     "ultimo_inicio": "2026-10-30",
+     "proximo_previsto": "",
+     "dias_desde_o_ultimo": 40
+    },
+    "dias": [
+     {
+      "dia": "2026-10-30",
+      "fluxo": 2
+     },
+     {
+      "dia": "2026-10-31",
+      "fluxo": 3
+     }
+    ]
+   }
+  },
+  {
+   "caminho": "ciclo",
+   "corpo": {
+    "acao": "registrar",
+    "dia": "2026-11-27",
+    "fluxo": 1
+   },
+   "esperado": {
+    "ok": true,
+    "dia": "2026-11-27",
+    "fluxo": 1,
+    "rotulo": "Leve"
+   }
+  },
+  {
+   "caminho": "ciclo",
+   "corpo": null,
+   "esperado": {
+    "ok": true,
+    "ativo": true,
+    "fluxos": [
+     {
+      "nivel": 1,
+      "rotulo": "Leve"
+     },
+     {
+      "nivel": 2,
+      "rotulo": "Moderado"
+     },
+     {
+      "nivel": 3,
+      "rotulo": "Intenso"
+     }
+    ],
+    "resumo": {
+     "inicios": [
+      "2026-10-30",
+      "2026-11-27"
+     ],
+     "duracoes": [
+      28
+     ],
+     "media": 28,
+     "ultimo_inicio": "2026-11-27",
+     "proximo_previsto": "2026-12-25",
+     "dias_desde_o_ultimo": 12
+    },
+    "dias": [
+     {
+      "dia": "2026-10-30",
+      "fluxo": 2
+     },
+     {
+      "dia": "2026-10-31",
+      "fluxo": 3
+     },
+     {
+      "dia": "2026-11-27",
+      "fluxo": 1
+     }
+    ]
+   }
+  },
+  {
+   "caminho": "ciclo",
+   "corpo": {
+    "acao": "registrar",
+    "dia": "2026-11-28",
+    "fluxo": 2
+   },
+   "esperado": {
+    "ok": true,
+    "dia": "2026-11-28",
+    "fluxo": 2,
+    "rotulo": "Moderado"
+   }
+  },
+  {
+   "caminho": "ciclo",
+   "corpo": null,
+   "esperado": {
+    "ok": true,
+    "ativo": true,
+    "fluxos": [
+     {
+      "nivel": 1,
+      "rotulo": "Leve"
+     },
+     {
+      "nivel": 2,
+      "rotulo": "Moderado"
+     },
+     {
+      "nivel": 3,
+      "rotulo": "Intenso"
+     }
+    ],
+    "resumo": {
+     "inicios": [
+      "2026-10-30",
+      "2026-11-27"
+     ],
+     "duracoes": [
+      28
+     ],
+     "media": 28,
+     "ultimo_inicio": "2026-11-27",
+     "proximo_previsto": "2026-12-25",
+     "dias_desde_o_ultimo": 12
+    },
+    "dias": [
+     {
+      "dia": "2026-10-30",
+      "fluxo": 2
+     },
+     {
+      "dia": "2026-10-31",
+      "fluxo": 3
+     },
+     {
+      "dia": "2026-11-27",
+      "fluxo": 1
+     },
+     {
+      "dia": "2026-11-28",
+      "fluxo": 2
+     }
+    ]
+   }
+  },
+  {
+   "caminho": "ciclo",
+   "corpo": {
+    "acao": "registrar",
+    "dia": "2026-09-30",
+    "fluxo": 2
+   },
+   "esperado": {
+    "ok": true,
+    "dia": "2026-09-30",
+    "fluxo": 2,
+    "rotulo": "Moderado"
+   }
+  },
+  {
+   "caminho": "ciclo",
+   "corpo": null,
+   "esperado": {
+    "ok": true,
+    "ativo": true,
+    "fluxos": [
+     {
+      "nivel": 1,
+      "rotulo": "Leve"
+     },
+     {
+      "nivel": 2,
+      "rotulo": "Moderado"
+     },
+     {
+      "nivel": 3,
+      "rotulo": "Intenso"
+     }
+    ],
+    "resumo": {
+     "inicios": [
+      "2026-09-30",
+      "2026-10-30",
+      "2026-11-27"
+     ],
+     "duracoes": [
+      30,
+      28
+     ],
+     "media": 29,
+     "ultimo_inicio": "2026-11-27",
+     "proximo_previsto": "2026-12-26",
+     "dias_desde_o_ultimo": 12
+    },
+    "dias": [
+     {
+      "dia": "2026-09-30",
+      "fluxo": 2
+     },
+     {
+      "dia": "2026-10-30",
+      "fluxo": 2
+     },
+     {
+      "dia": "2026-10-31",
+      "fluxo": 3
+     },
+     {
+      "dia": "2026-11-27",
+      "fluxo": 1
+     },
+     {
+      "dia": "2026-11-28",
+      "fluxo": 2
+     }
+    ]
+   }
+  },
+  {
+   "caminho": "ciclo",
+   "corpo": {
+    "acao": "registrar",
+    "dia": "2025-11-04",
+    "fluxo": 2
+   },
+   "erro": "Só dá para registrar o dia de hoje e os 365 dias anteriores."
+  },
+  {
+   "caminho": "ciclo",
+   "corpo": null,
+   "esperado": {
+    "ok": true,
+    "ativo": true,
+    "fluxos": [
+     {
+      "nivel": 1,
+      "rotulo": "Leve"
+     },
+     {
+      "nivel": 2,
+      "rotulo": "Moderado"
+     },
+     {
+      "nivel": 3,
+      "rotulo": "Intenso"
+     }
+    ],
+    "resumo": {
+     "inicios": [
+      "2026-09-30",
+      "2026-10-30",
+      "2026-11-27"
+     ],
+     "duracoes": [
+      30,
+      28
+     ],
+     "media": 29,
+     "ultimo_inicio": "2026-11-27",
+     "proximo_previsto": "2026-12-26",
+     "dias_desde_o_ultimo": 12
+    },
+    "dias": [
+     {
+      "dia": "2026-09-30",
+      "fluxo": 2
+     },
+     {
+      "dia": "2026-10-30",
+      "fluxo": 2
+     },
+     {
+      "dia": "2026-10-31",
+      "fluxo": 3
+     },
+     {
+      "dia": "2026-11-27",
+      "fluxo": 1
+     },
+     {
+      "dia": "2026-11-28",
+      "fluxo": 2
+     }
+    ]
+   }
+  },
+  {
+   "caminho": "ciclo",
+   "corpo": {
+    "acao": "registrar",
+    "dia": "2026-12-08",
+    "fluxo": 5
+   },
+   "erro": "Escolha o fluxo: leve, moderado ou intenso."
+  },
+  {
+   "caminho": "ciclo",
+   "corpo": null,
+   "esperado": {
+    "ok": true,
+    "ativo": true,
+    "fluxos": [
+     {
+      "nivel": 1,
+      "rotulo": "Leve"
+     },
+     {
+      "nivel": 2,
+      "rotulo": "Moderado"
+     },
+     {
+      "nivel": 3,
+      "rotulo": "Intenso"
+     }
+    ],
+    "resumo": {
+     "inicios": [
+      "2026-09-30",
+      "2026-10-30",
+      "2026-11-27"
+     ],
+     "duracoes": [
+      30,
+      28
+     ],
+     "media": 29,
+     "ultimo_inicio": "2026-11-27",
+     "proximo_previsto": "2026-12-26",
+     "dias_desde_o_ultimo": 12
+    },
+    "dias": [
+     {
+      "dia": "2026-09-30",
+      "fluxo": 2
+     },
+     {
+      "dia": "2026-10-30",
+      "fluxo": 2
+     },
+     {
+      "dia": "2026-10-31",
+      "fluxo": 3
+     },
+     {
+      "dia": "2026-11-27",
+      "fluxo": 1
+     },
+     {
+      "dia": "2026-11-28",
+      "fluxo": 2
+     }
+    ]
+   }
+  },
+  {
+   "caminho": "ciclo",
+   "corpo": {
+    "acao": "remover",
+    "dia": "2026-10-31"
+   },
+   "esperado": {
+    "ok": true
+   }
+  },
+  {
+   "caminho": "ciclo",
+   "corpo": null,
+   "esperado": {
+    "ok": true,
+    "ativo": true,
+    "fluxos": [
+     {
+      "nivel": 1,
+      "rotulo": "Leve"
+     },
+     {
+      "nivel": 2,
+      "rotulo": "Moderado"
+     },
+     {
+      "nivel": 3,
+      "rotulo": "Intenso"
+     }
+    ],
+    "resumo": {
+     "inicios": [
+      "2026-09-30",
+      "2026-10-30",
+      "2026-11-27"
+     ],
+     "duracoes": [
+      30,
+      28
+     ],
+     "media": 29,
+     "ultimo_inicio": "2026-11-27",
+     "proximo_previsto": "2026-12-26",
+     "dias_desde_o_ultimo": 12
+    },
+    "dias": [
+     {
+      "dia": "2026-09-30",
+      "fluxo": 2
+     },
+     {
+      "dia": "2026-10-30",
+      "fluxo": 2
+     },
+     {
+      "dia": "2026-11-27",
+      "fluxo": 1
+     },
+     {
+      "dia": "2026-11-28",
+      "fluxo": 2
+     }
+    ]
+   }
+  },
+  {
+   "caminho": "metas",
+   "corpo": {
+    "metrica": "agua",
+    "valor": 8
+   },
+   "esperado": {
+    "ok": true,
+    "metrica": "agua",
+    "valor": 8.0
+   }
+  },
+  {
+   "caminho": "metas",
+   "corpo": {
+    "metrica": "sono",
+    "valor": "7,5"
+   },
+   "esperado": {
+    "ok": true,
+    "metrica": "sono",
+    "valor": 7.5
+   }
+  },
+  {
+   "caminho": "metas",
+   "corpo": {
+    "metrica": "passos",
+    "valor": 99999
+   },
+   "erro": "A meta de passos fica entre 1000 e 50000 (passos por dia)."
+  },
+  {
+   "caminho": "metas",
+   "corpo": {
+    "metrica": "x",
+    "valor": 1
+   },
+   "erro": "Meta inválida."
+  },
+  {
+   "caminho": "metas",
+   "corpo": {
+    "metrica": "passos",
+    "valor": "abc"
+   },
+   "erro": "Informe um número para a meta de passos."
+  },
+  {
+   "caminho": "metas",
+   "corpo": {
+    "metrica": "frutas_legumes",
+    "valor": 5
+   },
+   "esperado": {
+    "ok": true,
+    "metrica": "frutas_legumes",
+    "valor": 5.0
+   }
+  },
+  {
+   "caminho": "metas",
+   "corpo": {
+    "metrica": "frutas_legumes",
+    "valor": null
+   },
+   "esperado": {
+    "ok": true,
+    "metrica": "frutas_legumes",
+    "valor": null
+   }
+  },
+  {
+   "caminho": "lembretes",
+   "corpo": {
+    "tipo": "humor",
+    "ativo": true,
+    "horarios": [
+     "09:00",
+     "21:00",
+     "09:00"
+    ],
+    "dias": "0123456"
+   },
+   "esperado": {
+    "ok": true,
+    "tipo": "humor",
+    "alvo": "",
+    "ativo": true,
+    "horarios": [
+     "09:00",
+     "21:00"
+    ],
+    "dias": "0123456"
+   }
+  },
+  {
+   "caminho": "lembretes",
+   "corpo": null,
+   "esperado": {
+    "ok": true,
+    "lembretes": [
+     {
+      "tipo": "remedio",
+      "alvo": "vitamina-d3",
+      "rotulo": "Vitamina D3",
+      "grupo": "Remédio",
+      "ativo": false,
+      "horarios": [],
+      "dias": "56",
+      "dias_sugeridos": "56",
+      "mostrar_nome": true,
+      "maximo": 6,
+      "contagem": false
+     },
+     {
+      "tipo": "remedio",
+      "alvo": "losartana-potassica",
+      "rotulo": "Losartana Potássica (Cozaar)",
+      "grupo": "Remédio",
+      "ativo": false,
+      "horarios": [],
+      "dias": "01234",
+      "dias_sugeridos": "01234",
+      "mostrar_nome": true,
+      "maximo": 6,
+      "contagem": false
+     },
+     {
+      "tipo": "remedio",
+      "alvo": "omega-3",
+      "rotulo": "Ômega 3",
+      "grupo": "Remédio",
+      "ativo": false,
+      "horarios": [],
+      "dias": "0123456",
+      "dias_sugeridos": "",
+      "mostrar_nome": true,
+      "maximo": 6,
+      "contagem": false
+     },
+     {
+      "tipo": "humor",
+      "alvo": "",
+      "rotulo": "Humor",
+      "grupo": "Humor",
+      "ativo": true,
+      "horarios": [
+       "09:00",
+       "21:00"
+      ],
+      "dias": "0123456",
+      "dias_sugeridos": "",
+      "mostrar_nome": true,
+      "maximo": 3,
+      "contagem": true
+     }
+    ],
+    "proximos": [
+     {
+      "id": "humor::2026-12-09:21:00",
+      "tipo": "humor",
+      "alvo": "",
+      "dia": "2026-12-09",
+      "hora": "21:00",
+      "titulo": "Studio Health",
+      "corpo": "Como está o seu humor agora? Registro 2/2.",
+      "n": 2,
+      "total": 2,
+      "ultima": true,
+      "destino": "habitos"
+     },
+     {
+      "id": "humor::2026-12-10:09:00",
+      "tipo": "humor",
+      "alvo": "",
+      "dia": "2026-12-10",
+      "hora": "09:00",
+      "titulo": "Studio Health",
+      "corpo": "Como está o seu humor agora? Registro 1/2.",
+      "n": 1,
+      "total": 2,
+      "ultima": false,
+      "destino": "habitos"
+     },
+     {
+      "id": "humor::2026-12-10:21:00",
+      "tipo": "humor",
+      "alvo": "",
+      "dia": "2026-12-10",
+      "hora": "21:00",
+      "titulo": "Studio Health",
+      "corpo": "Como está o seu humor agora? Registro 2/2.",
+      "n": 2,
+      "total": 2,
+      "ultima": true,
+      "destino": "habitos"
+     },
+     {
+      "id": "humor::2026-12-11:09:00",
+      "tipo": "humor",
+      "alvo": "",
+      "dia": "2026-12-11",
+      "hora": "09:00",
+      "titulo": "Studio Health",
+      "corpo": "Como está o seu humor agora? Registro 1/2.",
+      "n": 1,
+      "total": 2,
+      "ultima": false,
+      "destino": "habitos"
+     },
+     {
+      "id": "humor::2026-12-11:21:00",
+      "tipo": "humor",
+      "alvo": "",
+      "dia": "2026-12-11",
+      "hora": "21:00",
+      "titulo": "Studio Health",
+      "corpo": "Como está o seu humor agora? Registro 2/2.",
+      "n": 2,
+      "total": 2,
+      "ultima": true,
+      "destino": "habitos"
+     }
+    ],
+    "dias": [
+     "segunda",
+     "terça",
+     "quarta",
+     "quinta",
+     "sexta",
+     "sábado",
+     "domingo"
+    ]
+   }
+  },
+  {
+   "caminho": "lembretes",
+   "corpo": {
+    "tipo": "remedio",
+    "alvo": "losartana-potassica",
+    "ativo": true,
+    "horarios": [
+     "08:00",
+     "20:30"
+    ],
+    "dias": "01234",
+    "mostrar_nome": false
+   },
+   "esperado": {
+    "ok": true,
+    "tipo": "remedio",
+    "alvo": "losartana-potassica",
+    "ativo": true,
+    "horarios": [
+     "08:00",
+     "20:30"
+    ],
+    "dias": "01234"
+   }
+  },
+  {
+   "caminho": "lembretes",
+   "corpo": null,
+   "esperado": {
+    "ok": true,
+    "lembretes": [
+     {
+      "tipo": "remedio",
+      "alvo": "vitamina-d3",
+      "rotulo": "Vitamina D3",
+      "grupo": "Remédio",
+      "ativo": false,
+      "horarios": [],
+      "dias": "56",
+      "dias_sugeridos": "56",
+      "mostrar_nome": true,
+      "maximo": 6,
+      "contagem": false
+     },
+     {
+      "tipo": "remedio",
+      "alvo": "losartana-potassica",
+      "rotulo": "Losartana Potássica (Cozaar)",
+      "grupo": "Remédio",
+      "ativo": true,
+      "horarios": [
+       "08:00",
+       "20:30"
+      ],
+      "dias": "01234",
+      "dias_sugeridos": "01234",
+      "mostrar_nome": false,
+      "maximo": 6,
+      "contagem": false
+     },
+     {
+      "tipo": "remedio",
+      "alvo": "omega-3",
+      "rotulo": "Ômega 3",
+      "grupo": "Remédio",
+      "ativo": false,
+      "horarios": [],
+      "dias": "0123456",
+      "dias_sugeridos": "",
+      "mostrar_nome": true,
+      "maximo": 6,
+      "contagem": false
+     },
+     {
+      "tipo": "humor",
+      "alvo": "",
+      "rotulo": "Humor",
+      "grupo": "Humor",
+      "ativo": true,
+      "horarios": [
+       "09:00",
+       "21:00"
+      ],
+      "dias": "0123456",
+      "dias_sugeridos": "",
+      "mostrar_nome": true,
+      "maximo": 3,
+      "contagem": true
+     }
+    ],
+    "proximos": [
+     {
+      "id": "humor::2026-12-09:21:00",
+      "tipo": "humor",
+      "alvo": "",
+      "dia": "2026-12-09",
+      "hora": "21:00",
+      "titulo": "Studio Health",
+      "corpo": "Como está o seu humor agora? Registro 2/2.",
+      "n": 2,
+      "total": 2,
+      "ultima": true,
+      "destino": "habitos"
+     },
+     {
+      "id": "remedio:losartana-potassica:2026-12-10:08:00",
+      "tipo": "remedio",
+      "alvo": "losartana-potassica",
+      "dia": "2026-12-10",
+      "hora": "08:00",
+      "titulo": "Studio Health",
+      "corpo": "Está na hora de tomar seu remédio. Lembrete das 08h.",
+      "n": 1,
+      "total": 2,
+      "ultima": false,
+      "destino": "habitos"
+     },
+     {
+      "id": "humor::2026-12-10:09:00",
+      "tipo": "humor",
+      "alvo": "",
+      "dia": "2026-12-10",
+      "hora": "09:00",
+      "titulo": "Studio Health",
+      "corpo": "Como está o seu humor agora? Registro 1/2.",
+      "n": 1,
+      "total": 2,
+      "ultima": false,
+      "destino": "habitos"
+     },
+     {
+      "id": "remedio:losartana-potassica:2026-12-10:20:30",
+      "tipo": "remedio",
+      "alvo": "losartana-potassica",
+      "dia": "2026-12-10",
+      "hora": "20:30",
+      "titulo": "Studio Health",
+      "corpo": "Está na hora de tomar seu remédio. Lembrete das 20h30.",
+      "n": 2,
+      "total": 2,
+      "ultima": true,
+      "destino": "habitos"
+     },
+     {
+      "id": "humor::2026-12-10:21:00",
+      "tipo": "humor",
+      "alvo": "",
+      "dia": "2026-12-10",
+      "hora": "21:00",
+      "titulo": "Studio Health",
+      "corpo": "Como está o seu humor agora? Registro 2/2.",
+      "n": 2,
+      "total": 2,
+      "ultima": true,
+      "destino": "habitos"
+     },
+     {
+      "id": "remedio:losartana-potassica:2026-12-11:08:00",
+      "tipo": "remedio",
+      "alvo": "losartana-potassica",
+      "dia": "2026-12-11",
+      "hora": "08:00",
+      "titulo": "Studio Health",
+      "corpo": "Está na hora de tomar seu remédio. Lembrete das 08h.",
+      "n": 1,
+      "total": 2,
+      "ultima": false,
+      "destino": "habitos"
+     },
+     {
+      "id": "humor::2026-12-11:09:00",
+      "tipo": "humor",
+      "alvo": "",
+      "dia": "2026-12-11",
+      "hora": "09:00",
+      "titulo": "Studio Health",
+      "corpo": "Como está o seu humor agora? Registro 1/2.",
+      "n": 1,
+      "total": 2,
+      "ultima": false,
+      "destino": "habitos"
+     },
+     {
+      "id": "remedio:losartana-potassica:2026-12-11:20:30",
+      "tipo": "remedio",
+      "alvo": "losartana-potassica",
+      "dia": "2026-12-11",
+      "hora": "20:30",
+      "titulo": "Studio Health",
+      "corpo": "Está na hora de tomar seu remédio. Lembrete das 20h30.",
+      "n": 2,
+      "total": 2,
+      "ultima": true,
+      "destino": "habitos"
+     },
+     {
+      "id": "humor::2026-12-11:21:00",
+      "tipo": "humor",
+      "alvo": "",
+      "dia": "2026-12-11",
+      "hora": "21:00",
+      "titulo": "Studio Health",
+      "corpo": "Como está o seu humor agora? Registro 2/2.",
+      "n": 2,
+      "total": 2,
+      "ultima": true,
+      "destino": "habitos"
+     }
+    ],
+    "dias": [
+     "segunda",
+     "terça",
+     "quarta",
+     "quinta",
+     "sexta",
+     "sábado",
+     "domingo"
+    ]
+   }
+  },
+  {
+   "caminho": "lembretes",
+   "corpo": {
+    "tipo": "remedio",
+    "alvo": "vitamina-d3",
+    "ativo": true,
+    "horarios": [
+     "25:00"
+    ]
+   },
+   "erro": "Horário inválido. Use horas e minutos, como 08:00."
+  },
+  {
+   "caminho": "lembretes",
+   "corpo": null,
+   "esperado": {
+    "ok": true,
+    "lembretes": [
+     {
+      "tipo": "remedio",
+      "alvo": "vitamina-d3",
+      "rotulo": "Vitamina D3",
+      "grupo": "Remédio",
+      "ativo": false,
+      "horarios": [],
+      "dias": "56",
+      "dias_sugeridos": "56",
+      "mostrar_nome": true,
+      "maximo": 6,
+      "contagem": false
+     },
+     {
+      "tipo": "remedio",
+      "alvo": "losartana-potassica",
+      "rotulo": "Losartana Potássica (Cozaar)",
+      "grupo": "Remédio",
+      "ativo": true,
+      "horarios": [
+       "08:00",
+       "20:30"
+      ],
+      "dias": "01234",
+      "dias_sugeridos": "01234",
+      "mostrar_nome": false,
+      "maximo": 6,
+      "contagem": false
+     },
+     {
+      "tipo": "remedio",
+      "alvo": "omega-3",
+      "rotulo": "Ômega 3",
+      "grupo": "Remédio",
+      "ativo": false,
+      "horarios": [],
+      "dias": "0123456",
+      "dias_sugeridos": "",
+      "mostrar_nome": true,
+      "maximo": 6,
+      "contagem": false
+     },
+     {
+      "tipo": "humor",
+      "alvo": "",
+      "rotulo": "Humor",
+      "grupo": "Humor",
+      "ativo": true,
+      "horarios": [
+       "09:00",
+       "21:00"
+      ],
+      "dias": "0123456",
+      "dias_sugeridos": "",
+      "mostrar_nome": true,
+      "maximo": 3,
+      "contagem": true
+     }
+    ],
+    "proximos": [
+     {
+      "id": "humor::2026-12-09:21:00",
+      "tipo": "humor",
+      "alvo": "",
+      "dia": "2026-12-09",
+      "hora": "21:00",
+      "titulo": "Studio Health",
+      "corpo": "Como está o seu humor agora? Registro 2/2.",
+      "n": 2,
+      "total": 2,
+      "ultima": true,
+      "destino": "habitos"
+     },
+     {
+      "id": "remedio:losartana-potassica:2026-12-10:08:00",
+      "tipo": "remedio",
+      "alvo": "losartana-potassica",
+      "dia": "2026-12-10",
+      "hora": "08:00",
+      "titulo": "Studio Health",
+      "corpo": "Está na hora de tomar seu remédio. Lembrete das 08h.",
+      "n": 1,
+      "total": 2,
+      "ultima": false,
+      "destino": "habitos"
+     },
+     {
+      "id": "humor::2026-12-10:09:00",
+      "tipo": "humor",
+      "alvo": "",
+      "dia": "2026-12-10",
+      "hora": "09:00",
+      "titulo": "Studio Health",
+      "corpo": "Como está o seu humor agora? Registro 1/2.",
+      "n": 1,
+      "total": 2,
+      "ultima": false,
+      "destino": "habitos"
+     },
+     {
+      "id": "remedio:losartana-potassica:2026-12-10:20:30",
+      "tipo": "remedio",
+      "alvo": "losartana-potassica",
+      "dia": "2026-12-10",
+      "hora": "20:30",
+      "titulo": "Studio Health",
+      "corpo": "Está na hora de tomar seu remédio. Lembrete das 20h30.",
+      "n": 2,
+      "total": 2,
+      "ultima": true,
+      "destino": "habitos"
+     },
+     {
+      "id": "humor::2026-12-10:21:00",
+      "tipo": "humor",
+      "alvo": "",
+      "dia": "2026-12-10",
+      "hora": "21:00",
+      "titulo": "Studio Health",
+      "corpo": "Como está o seu humor agora? Registro 2/2.",
+      "n": 2,
+      "total": 2,
+      "ultima": true,
+      "destino": "habitos"
+     },
+     {
+      "id": "remedio:losartana-potassica:2026-12-11:08:00",
+      "tipo": "remedio",
+      "alvo": "losartana-potassica",
+      "dia": "2026-12-11",
+      "hora": "08:00",
+      "titulo": "Studio Health",
+      "corpo": "Está na hora de tomar seu remédio. Lembrete das 08h.",
+      "n": 1,
+      "total": 2,
+      "ultima": false,
+      "destino": "habitos"
+     },
+     {
+      "id": "humor::2026-12-11:09:00",
+      "tipo": "humor",
+      "alvo": "",
+      "dia": "2026-12-11",
+      "hora": "09:00",
+      "titulo": "Studio Health",
+      "corpo": "Como está o seu humor agora? Registro 1/2.",
+      "n": 1,
+      "total": 2,
+      "ultima": false,
+      "destino": "habitos"
+     },
+     {
+      "id": "remedio:losartana-potassica:2026-12-11:20:30",
+      "tipo": "remedio",
+      "alvo": "losartana-potassica",
+      "dia": "2026-12-11",
+      "hora": "20:30",
+      "titulo": "Studio Health",
+      "corpo": "Está na hora de tomar seu remédio. Lembrete das 20h30.",
+      "n": 2,
+      "total": 2,
+      "ultima": true,
+      "destino": "habitos"
+     },
+     {
+      "id": "humor::2026-12-11:21:00",
+      "tipo": "humor",
+      "alvo": "",
+      "dia": "2026-12-11",
+      "hora": "21:00",
+      "titulo": "Studio Health",
+      "corpo": "Como está o seu humor agora? Registro 2/2.",
+      "n": 2,
+      "total": 2,
+      "ultima": true,
+      "destino": "habitos"
+     }
+    ],
+    "dias": [
+     "segunda",
+     "terça",
+     "quarta",
+     "quinta",
+     "sexta",
+     "sábado",
+     "domingo"
+    ]
+   }
+  },
+  {
+   "caminho": "lembretes",
+   "corpo": {
+    "tipo": "remedio",
+    "alvo": "vitamina-d3",
+    "ativo": true,
+    "horarios": []
+   },
+   "erro": "Escolha ao menos um horário para ligar o lembrete."
+  },
+  {
+   "caminho": "lembretes",
+   "corpo": null,
+   "esperado": {
+    "ok": true,
+    "lembretes": [
+     {
+      "tipo": "remedio",
+      "alvo": "vitamina-d3",
+      "rotulo": "Vitamina D3",
+      "grupo": "Remédio",
+      "ativo": false,
+      "horarios": [],
+      "dias": "56",
+      "dias_sugeridos": "56",
+      "mostrar_nome": true,
+      "maximo": 6,
+      "contagem": false
+     },
+     {
+      "tipo": "remedio",
+      "alvo": "losartana-potassica",
+      "rotulo": "Losartana Potássica (Cozaar)",
+      "grupo": "Remédio",
+      "ativo": true,
+      "horarios": [
+       "08:00",
+       "20:30"
+      ],
+      "dias": "01234",
+      "dias_sugeridos": "01234",
+      "mostrar_nome": false,
+      "maximo": 6,
+      "contagem": false
+     },
+     {
+      "tipo": "remedio",
+      "alvo": "omega-3",
+      "rotulo": "Ômega 3",
+      "grupo": "Remédio",
+      "ativo": false,
+      "horarios": [],
+      "dias": "0123456",
+      "dias_sugeridos": "",
+      "mostrar_nome": true,
+      "maximo": 6,
+      "contagem": false
+     },
+     {
+      "tipo": "humor",
+      "alvo": "",
+      "rotulo": "Humor",
+      "grupo": "Humor",
+      "ativo": true,
+      "horarios": [
+       "09:00",
+       "21:00"
+      ],
+      "dias": "0123456",
+      "dias_sugeridos": "",
+      "mostrar_nome": true,
+      "maximo": 3,
+      "contagem": true
+     }
+    ],
+    "proximos": [
+     {
+      "id": "humor::2026-12-09:21:00",
+      "tipo": "humor",
+      "alvo": "",
+      "dia": "2026-12-09",
+      "hora": "21:00",
+      "titulo": "Studio Health",
+      "corpo": "Como está o seu humor agora? Registro 2/2.",
+      "n": 2,
+      "total": 2,
+      "ultima": true,
+      "destino": "habitos"
+     },
+     {
+      "id": "remedio:losartana-potassica:2026-12-10:08:00",
+      "tipo": "remedio",
+      "alvo": "losartana-potassica",
+      "dia": "2026-12-10",
+      "hora": "08:00",
+      "titulo": "Studio Health",
+      "corpo": "Está na hora de tomar seu remédio. Lembrete das 08h.",
+      "n": 1,
+      "total": 2,
+      "ultima": false,
+      "destino": "habitos"
+     },
+     {
+      "id": "humor::2026-12-10:09:00",
+      "tipo": "humor",
+      "alvo": "",
+      "dia": "2026-12-10",
+      "hora": "09:00",
+      "titulo": "Studio Health",
+      "corpo": "Como está o seu humor agora? Registro 1/2.",
+      "n": 1,
+      "total": 2,
+      "ultima": false,
+      "destino": "habitos"
+     },
+     {
+      "id": "remedio:losartana-potassica:2026-12-10:20:30",
+      "tipo": "remedio",
+      "alvo": "losartana-potassica",
+      "dia": "2026-12-10",
+      "hora": "20:30",
+      "titulo": "Studio Health",
+      "corpo": "Está na hora de tomar seu remédio. Lembrete das 20h30.",
+      "n": 2,
+      "total": 2,
+      "ultima": true,
+      "destino": "habitos"
+     },
+     {
+      "id": "humor::2026-12-10:21:00",
+      "tipo": "humor",
+      "alvo": "",
+      "dia": "2026-12-10",
+      "hora": "21:00",
+      "titulo": "Studio Health",
+      "corpo": "Como está o seu humor agora? Registro 2/2.",
+      "n": 2,
+      "total": 2,
+      "ultima": true,
+      "destino": "habitos"
+     },
+     {
+      "id": "remedio:losartana-potassica:2026-12-11:08:00",
+      "tipo": "remedio",
+      "alvo": "losartana-potassica",
+      "dia": "2026-12-11",
+      "hora": "08:00",
+      "titulo": "Studio Health",
+      "corpo": "Está na hora de tomar seu remédio. Lembrete das 08h.",
+      "n": 1,
+      "total": 2,
+      "ultima": false,
+      "destino": "habitos"
+     },
+     {
+      "id": "humor::2026-12-11:09:00",
+      "tipo": "humor",
+      "alvo": "",
+      "dia": "2026-12-11",
+      "hora": "09:00",
+      "titulo": "Studio Health",
+      "corpo": "Como está o seu humor agora? Registro 1/2.",
+      "n": 1,
+      "total": 2,
+      "ultima": false,
+      "destino": "habitos"
+     },
+     {
+      "id": "remedio:losartana-potassica:2026-12-11:20:30",
+      "tipo": "remedio",
+      "alvo": "losartana-potassica",
+      "dia": "2026-12-11",
+      "hora": "20:30",
+      "titulo": "Studio Health",
+      "corpo": "Está na hora de tomar seu remédio. Lembrete das 20h30.",
+      "n": 2,
+      "total": 2,
+      "ultima": true,
+      "destino": "habitos"
+     },
+     {
+      "id": "humor::2026-12-11:21:00",
+      "tipo": "humor",
+      "alvo": "",
+      "dia": "2026-12-11",
+      "hora": "21:00",
+      "titulo": "Studio Health",
+      "corpo": "Como está o seu humor agora? Registro 2/2.",
+      "n": 2,
+      "total": 2,
+      "ultima": true,
+      "destino": "habitos"
+     }
+    ],
+    "dias": [
+     "segunda",
+     "terça",
+     "quarta",
+     "quinta",
+     "sexta",
+     "sábado",
+     "domingo"
+    ]
+   }
+  },
+  {
+   "caminho": "lembretes",
+   "corpo": {
+    "tipo": "remedio",
+    "alvo": "nada",
+    "ativo": false
+   },
+   "erro": "Esse remédio não está na lista."
+  },
+  {
+   "caminho": "lembretes",
+   "corpo": null,
+   "esperado": {
+    "ok": true,
+    "lembretes": [
+     {
+      "tipo": "remedio",
+      "alvo": "vitamina-d3",
+      "rotulo": "Vitamina D3",
+      "grupo": "Remédio",
+      "ativo": false,
+      "horarios": [],
+      "dias": "56",
+      "dias_sugeridos": "56",
+      "mostrar_nome": true,
+      "maximo": 6,
+      "contagem": false
+     },
+     {
+      "tipo": "remedio",
+      "alvo": "losartana-potassica",
+      "rotulo": "Losartana Potássica (Cozaar)",
+      "grupo": "Remédio",
+      "ativo": true,
+      "horarios": [
+       "08:00",
+       "20:30"
+      ],
+      "dias": "01234",
+      "dias_sugeridos": "01234",
+      "mostrar_nome": false,
+      "maximo": 6,
+      "contagem": false
+     },
+     {
+      "tipo": "remedio",
+      "alvo": "omega-3",
+      "rotulo": "Ômega 3",
+      "grupo": "Remédio",
+      "ativo": false,
+      "horarios": [],
+      "dias": "0123456",
+      "dias_sugeridos": "",
+      "mostrar_nome": true,
+      "maximo": 6,
+      "contagem": false
+     },
+     {
+      "tipo": "humor",
+      "alvo": "",
+      "rotulo": "Humor",
+      "grupo": "Humor",
+      "ativo": true,
+      "horarios": [
+       "09:00",
+       "21:00"
+      ],
+      "dias": "0123456",
+      "dias_sugeridos": "",
+      "mostrar_nome": true,
+      "maximo": 3,
+      "contagem": true
+     }
+    ],
+    "proximos": [
+     {
+      "id": "humor::2026-12-09:21:00",
+      "tipo": "humor",
+      "alvo": "",
+      "dia": "2026-12-09",
+      "hora": "21:00",
+      "titulo": "Studio Health",
+      "corpo": "Como está o seu humor agora? Registro 2/2.",
+      "n": 2,
+      "total": 2,
+      "ultima": true,
+      "destino": "habitos"
+     },
+     {
+      "id": "remedio:losartana-potassica:2026-12-10:08:00",
+      "tipo": "remedio",
+      "alvo": "losartana-potassica",
+      "dia": "2026-12-10",
+      "hora": "08:00",
+      "titulo": "Studio Health",
+      "corpo": "Está na hora de tomar seu remédio. Lembrete das 08h.",
+      "n": 1,
+      "total": 2,
+      "ultima": false,
+      "destino": "habitos"
+     },
+     {
+      "id": "humor::2026-12-10:09:00",
+      "tipo": "humor",
+      "alvo": "",
+      "dia": "2026-12-10",
+      "hora": "09:00",
+      "titulo": "Studio Health",
+      "corpo": "Como está o seu humor agora? Registro 1/2.",
+      "n": 1,
+      "total": 2,
+      "ultima": false,
+      "destino": "habitos"
+     },
+     {
+      "id": "remedio:losartana-potassica:2026-12-10:20:30",
+      "tipo": "remedio",
+      "alvo": "losartana-potassica",
+      "dia": "2026-12-10",
+      "hora": "20:30",
+      "titulo": "Studio Health",
+      "corpo": "Está na hora de tomar seu remédio. Lembrete das 20h30.",
+      "n": 2,
+      "total": 2,
+      "ultima": true,
+      "destino": "habitos"
+     },
+     {
+      "id": "humor::2026-12-10:21:00",
+      "tipo": "humor",
+      "alvo": "",
+      "dia": "2026-12-10",
+      "hora": "21:00",
+      "titulo": "Studio Health",
+      "corpo": "Como está o seu humor agora? Registro 2/2.",
+      "n": 2,
+      "total": 2,
+      "ultima": true,
+      "destino": "habitos"
+     },
+     {
+      "id": "remedio:losartana-potassica:2026-12-11:08:00",
+      "tipo": "remedio",
+      "alvo": "losartana-potassica",
+      "dia": "2026-12-11",
+      "hora": "08:00",
+      "titulo": "Studio Health",
+      "corpo": "Está na hora de tomar seu remédio. Lembrete das 08h.",
+      "n": 1,
+      "total": 2,
+      "ultima": false,
+      "destino": "habitos"
+     },
+     {
+      "id": "humor::2026-12-11:09:00",
+      "tipo": "humor",
+      "alvo": "",
+      "dia": "2026-12-11",
+      "hora": "09:00",
+      "titulo": "Studio Health",
+      "corpo": "Como está o seu humor agora? Registro 1/2.",
+      "n": 1,
+      "total": 2,
+      "ultima": false,
+      "destino": "habitos"
+     },
+     {
+      "id": "remedio:losartana-potassica:2026-12-11:20:30",
+      "tipo": "remedio",
+      "alvo": "losartana-potassica",
+      "dia": "2026-12-11",
+      "hora": "20:30",
+      "titulo": "Studio Health",
+      "corpo": "Está na hora de tomar seu remédio. Lembrete das 20h30.",
+      "n": 2,
+      "total": 2,
+      "ultima": true,
+      "destino": "habitos"
+     },
+     {
+      "id": "humor::2026-12-11:21:00",
+      "tipo": "humor",
+      "alvo": "",
+      "dia": "2026-12-11",
+      "hora": "21:00",
+      "titulo": "Studio Health",
+      "corpo": "Como está o seu humor agora? Registro 2/2.",
+      "n": 2,
+      "total": 2,
+      "ultima": true,
+      "destino": "habitos"
+     }
+    ],
+    "dias": [
+     "segunda",
+     "terça",
+     "quarta",
+     "quinta",
+     "sexta",
+     "sábado",
+     "domingo"
+    ]
+   }
+  },
+  {
+   "caminho": "lembretes",
+   "corpo": {
+    "tipo": "outro"
+   },
+   "erro": "Tipo de lembrete desconhecido."
+  },
+  {
+   "caminho": "lembretes",
+   "corpo": null,
+   "esperado": {
+    "ok": true,
+    "lembretes": [
+     {
+      "tipo": "remedio",
+      "alvo": "vitamina-d3",
+      "rotulo": "Vitamina D3",
+      "grupo": "Remédio",
+      "ativo": false,
+      "horarios": [],
+      "dias": "56",
+      "dias_sugeridos": "56",
+      "mostrar_nome": true,
+      "maximo": 6,
+      "contagem": false
+     },
+     {
+      "tipo": "remedio",
+      "alvo": "losartana-potassica",
+      "rotulo": "Losartana Potássica (Cozaar)",
+      "grupo": "Remédio",
+      "ativo": true,
+      "horarios": [
+       "08:00",
+       "20:30"
+      ],
+      "dias": "01234",
+      "dias_sugeridos": "01234",
+      "mostrar_nome": false,
+      "maximo": 6,
+      "contagem": false
+     },
+     {
+      "tipo": "remedio",
+      "alvo": "omega-3",
+      "rotulo": "Ômega 3",
+      "grupo": "Remédio",
+      "ativo": false,
+      "horarios": [],
+      "dias": "0123456",
+      "dias_sugeridos": "",
+      "mostrar_nome": true,
+      "maximo": 6,
+      "contagem": false
+     },
+     {
+      "tipo": "humor",
+      "alvo": "",
+      "rotulo": "Humor",
+      "grupo": "Humor",
+      "ativo": true,
+      "horarios": [
+       "09:00",
+       "21:00"
+      ],
+      "dias": "0123456",
+      "dias_sugeridos": "",
+      "mostrar_nome": true,
+      "maximo": 3,
+      "contagem": true
+     }
+    ],
+    "proximos": [
+     {
+      "id": "humor::2026-12-09:21:00",
+      "tipo": "humor",
+      "alvo": "",
+      "dia": "2026-12-09",
+      "hora": "21:00",
+      "titulo": "Studio Health",
+      "corpo": "Como está o seu humor agora? Registro 2/2.",
+      "n": 2,
+      "total": 2,
+      "ultima": true,
+      "destino": "habitos"
+     },
+     {
+      "id": "remedio:losartana-potassica:2026-12-10:08:00",
+      "tipo": "remedio",
+      "alvo": "losartana-potassica",
+      "dia": "2026-12-10",
+      "hora": "08:00",
+      "titulo": "Studio Health",
+      "corpo": "Está na hora de tomar seu remédio. Lembrete das 08h.",
+      "n": 1,
+      "total": 2,
+      "ultima": false,
+      "destino": "habitos"
+     },
+     {
+      "id": "humor::2026-12-10:09:00",
+      "tipo": "humor",
+      "alvo": "",
+      "dia": "2026-12-10",
+      "hora": "09:00",
+      "titulo": "Studio Health",
+      "corpo": "Como está o seu humor agora? Registro 1/2.",
+      "n": 1,
+      "total": 2,
+      "ultima": false,
+      "destino": "habitos"
+     },
+     {
+      "id": "remedio:losartana-potassica:2026-12-10:20:30",
+      "tipo": "remedio",
+      "alvo": "losartana-potassica",
+      "dia": "2026-12-10",
+      "hora": "20:30",
+      "titulo": "Studio Health",
+      "corpo": "Está na hora de tomar seu remédio. Lembrete das 20h30.",
+      "n": 2,
+      "total": 2,
+      "ultima": true,
+      "destino": "habitos"
+     },
+     {
+      "id": "humor::2026-12-10:21:00",
+      "tipo": "humor",
+      "alvo": "",
+      "dia": "2026-12-10",
+      "hora": "21:00",
+      "titulo": "Studio Health",
+      "corpo": "Como está o seu humor agora? Registro 2/2.",
+      "n": 2,
+      "total": 2,
+      "ultima": true,
+      "destino": "habitos"
+     },
+     {
+      "id": "remedio:losartana-potassica:2026-12-11:08:00",
+      "tipo": "remedio",
+      "alvo": "losartana-potassica",
+      "dia": "2026-12-11",
+      "hora": "08:00",
+      "titulo": "Studio Health",
+      "corpo": "Está na hora de tomar seu remédio. Lembrete das 08h.",
+      "n": 1,
+      "total": 2,
+      "ultima": false,
+      "destino": "habitos"
+     },
+     {
+      "id": "humor::2026-12-11:09:00",
+      "tipo": "humor",
+      "alvo": "",
+      "dia": "2026-12-11",
+      "hora": "09:00",
+      "titulo": "Studio Health",
+      "corpo": "Como está o seu humor agora? Registro 1/2.",
+      "n": 1,
+      "total": 2,
+      "ultima": false,
+      "destino": "habitos"
+     },
+     {
+      "id": "remedio:losartana-potassica:2026-12-11:20:30",
+      "tipo": "remedio",
+      "alvo": "losartana-potassica",
+      "dia": "2026-12-11",
+      "hora": "20:30",
+      "titulo": "Studio Health",
+      "corpo": "Está na hora de tomar seu remédio. Lembrete das 20h30.",
+      "n": 2,
+      "total": 2,
+      "ultima": true,
+      "destino": "habitos"
+     },
+     {
+      "id": "humor::2026-12-11:21:00",
+      "tipo": "humor",
+      "alvo": "",
+      "dia": "2026-12-11",
+      "hora": "21:00",
+      "titulo": "Studio Health",
+      "corpo": "Como está o seu humor agora? Registro 2/2.",
+      "n": 2,
+      "total": 2,
+      "ultima": true,
+      "destino": "habitos"
+     }
+    ],
+    "dias": [
+     "segunda",
+     "terça",
+     "quarta",
+     "quinta",
+     "sexta",
+     "sábado",
+     "domingo"
+    ]
+   }
+  },
+  {
+   "caminho": "lembretes",
+   "corpo": {
+    "tipo": "remedio",
+    "alvo": "vitamina-d3",
+    "ativo": true,
+    "horarios": [
+     "10:00",
+     "16:00",
+     "18:00",
+     "19:00",
+     "20:00",
+     "21:00",
+     "22:00"
+    ]
+   },
+   "erro": "No máximo 6 horários por dia."
+  },
+  {
+   "caminho": "lembretes",
+   "corpo": null,
+   "esperado": {
+    "ok": true,
+    "lembretes": [
+     {
+      "tipo": "remedio",
+      "alvo": "vitamina-d3",
+      "rotulo": "Vitamina D3",
+      "grupo": "Remédio",
+      "ativo": false,
+      "horarios": [],
+      "dias": "56",
+      "dias_sugeridos": "56",
+      "mostrar_nome": true,
+      "maximo": 6,
+      "contagem": false
+     },
+     {
+      "tipo": "remedio",
+      "alvo": "losartana-potassica",
+      "rotulo": "Losartana Potássica (Cozaar)",
+      "grupo": "Remédio",
+      "ativo": true,
+      "horarios": [
+       "08:00",
+       "20:30"
+      ],
+      "dias": "01234",
+      "dias_sugeridos": "01234",
+      "mostrar_nome": false,
+      "maximo": 6,
+      "contagem": false
+     },
+     {
+      "tipo": "remedio",
+      "alvo": "omega-3",
+      "rotulo": "Ômega 3",
+      "grupo": "Remédio",
+      "ativo": false,
+      "horarios": [],
+      "dias": "0123456",
+      "dias_sugeridos": "",
+      "mostrar_nome": true,
+      "maximo": 6,
+      "contagem": false
+     },
+     {
+      "tipo": "humor",
+      "alvo": "",
+      "rotulo": "Humor",
+      "grupo": "Humor",
+      "ativo": true,
+      "horarios": [
+       "09:00",
+       "21:00"
+      ],
+      "dias": "0123456",
+      "dias_sugeridos": "",
+      "mostrar_nome": true,
+      "maximo": 3,
+      "contagem": true
+     }
+    ],
+    "proximos": [
+     {
+      "id": "humor::2026-12-09:21:00",
+      "tipo": "humor",
+      "alvo": "",
+      "dia": "2026-12-09",
+      "hora": "21:00",
+      "titulo": "Studio Health",
+      "corpo": "Como está o seu humor agora? Registro 2/2.",
+      "n": 2,
+      "total": 2,
+      "ultima": true,
+      "destino": "habitos"
+     },
+     {
+      "id": "remedio:losartana-potassica:2026-12-10:08:00",
+      "tipo": "remedio",
+      "alvo": "losartana-potassica",
+      "dia": "2026-12-10",
+      "hora": "08:00",
+      "titulo": "Studio Health",
+      "corpo": "Está na hora de tomar seu remédio. Lembrete das 08h.",
+      "n": 1,
+      "total": 2,
+      "ultima": false,
+      "destino": "habitos"
+     },
+     {
+      "id": "humor::2026-12-10:09:00",
+      "tipo": "humor",
+      "alvo": "",
+      "dia": "2026-12-10",
+      "hora": "09:00",
+      "titulo": "Studio Health",
+      "corpo": "Como está o seu humor agora? Registro 1/2.",
+      "n": 1,
+      "total": 2,
+      "ultima": false,
+      "destino": "habitos"
+     },
+     {
+      "id": "remedio:losartana-potassica:2026-12-10:20:30",
+      "tipo": "remedio",
+      "alvo": "losartana-potassica",
+      "dia": "2026-12-10",
+      "hora": "20:30",
+      "titulo": "Studio Health",
+      "corpo": "Está na hora de tomar seu remédio. Lembrete das 20h30.",
+      "n": 2,
+      "total": 2,
+      "ultima": true,
+      "destino": "habitos"
+     },
+     {
+      "id": "humor::2026-12-10:21:00",
+      "tipo": "humor",
+      "alvo": "",
+      "dia": "2026-12-10",
+      "hora": "21:00",
+      "titulo": "Studio Health",
+      "corpo": "Como está o seu humor agora? Registro 2/2.",
+      "n": 2,
+      "total": 2,
+      "ultima": true,
+      "destino": "habitos"
+     },
+     {
+      "id": "remedio:losartana-potassica:2026-12-11:08:00",
+      "tipo": "remedio",
+      "alvo": "losartana-potassica",
+      "dia": "2026-12-11",
+      "hora": "08:00",
+      "titulo": "Studio Health",
+      "corpo": "Está na hora de tomar seu remédio. Lembrete das 08h.",
+      "n": 1,
+      "total": 2,
+      "ultima": false,
+      "destino": "habitos"
+     },
+     {
+      "id": "humor::2026-12-11:09:00",
+      "tipo": "humor",
+      "alvo": "",
+      "dia": "2026-12-11",
+      "hora": "09:00",
+      "titulo": "Studio Health",
+      "corpo": "Como está o seu humor agora? Registro 1/2.",
+      "n": 1,
+      "total": 2,
+      "ultima": false,
+      "destino": "habitos"
+     },
+     {
+      "id": "remedio:losartana-potassica:2026-12-11:20:30",
+      "tipo": "remedio",
+      "alvo": "losartana-potassica",
+      "dia": "2026-12-11",
+      "hora": "20:30",
+      "titulo": "Studio Health",
+      "corpo": "Está na hora de tomar seu remédio. Lembrete das 20h30.",
+      "n": 2,
+      "total": 2,
+      "ultima": true,
+      "destino": "habitos"
+     },
+     {
+      "id": "humor::2026-12-11:21:00",
+      "tipo": "humor",
+      "alvo": "",
+      "dia": "2026-12-11",
+      "hora": "21:00",
+      "titulo": "Studio Health",
+      "corpo": "Como está o seu humor agora? Registro 2/2.",
+      "n": 2,
+      "total": 2,
+      "ultima": true,
+      "destino": "habitos"
+     }
+    ],
+    "dias": [
+     "segunda",
+     "terça",
+     "quarta",
+     "quinta",
+     "sexta",
+     "sábado",
+     "domingo"
+    ]
+   }
+  },
+  {
+   "caminho": "humor",
+   "corpo": {
+    "nivel": 5
+   },
+   "esperado": {
+    "ok": true,
+    "dia": "2026-12-09",
+    "nivel": 5,
+    "rotulo": "Muito bom",
+    "leituras": 2
+   }
+  },
+  {
+   "caminho": "humor",
+   "corpo": null,
+   "esperado": {
+    "ok": true,
+    "dia": "2026-12-09",
+    "nivel": 5,
+    "niveis": [
+     {
+      "nivel": 1,
+      "rotulo": "Muito baixo"
+     },
+     {
+      "nivel": 2,
+      "rotulo": "Baixo"
+     },
+     {
+      "nivel": 3,
+      "rotulo": "Regular"
+     },
+     {
+      "nivel": 4,
+      "rotulo": "Bom"
+     },
+     {
+      "nivel": 5,
+      "rotulo": "Muito bom"
+     }
+    ],
+    "semana": [
+     {
+      "dia": "2026-12-03",
+      "nivel": 0,
+      "rotulo": "sem registro"
+     },
+     {
+      "dia": "2026-12-04",
+      "nivel": 0,
+      "rotulo": "sem registro"
+     },
+     {
+      "dia": "2026-12-05",
+      "nivel": 0,
+      "rotulo": "sem registro"
+     },
+     {
+      "dia": "2026-12-06",
+      "nivel": 0,
+      "rotulo": "sem registro"
+     },
+     {
+      "dia": "2026-12-07",
+      "nivel": 2,
+      "rotulo": "Baixo"
+     },
+     {
+      "dia": "2026-12-08",
+      "nivel": 0,
+      "rotulo": "sem registro"
+     },
+     {
+      "dia": "2026-12-09",
+      "nivel": 5,
+      "rotulo": "Muito bom"
+     }
+    ]
+   }
+  },
+  {
+   "caminho": "humor",
+   "corpo": {
+    "nivel": 1
+   },
+   "esperado": {
+    "ok": true,
+    "dia": "2026-12-09",
+    "nivel": 3,
+    "rotulo": "Regular",
+    "leituras": 3
+   }
+  },
+  {
+   "caminho": "humor",
+   "corpo": null,
+   "esperado": {
+    "ok": true,
+    "dia": "2026-12-09",
+    "nivel": 3,
+    "niveis": [
+     {
+      "nivel": 1,
+      "rotulo": "Muito baixo"
+     },
+     {
+      "nivel": 2,
+      "rotulo": "Baixo"
+     },
+     {
+      "nivel": 3,
+      "rotulo": "Regular"
+     },
+     {
+      "nivel": 4,
+      "rotulo": "Bom"
+     },
+     {
+      "nivel": 5,
+      "rotulo": "Muito bom"
+     }
+    ],
+    "semana": [
+     {
+      "dia": "2026-12-03",
+      "nivel": 0,
+      "rotulo": "sem registro"
+     },
+     {
+      "dia": "2026-12-04",
+      "nivel": 0,
+      "rotulo": "sem registro"
+     },
+     {
+      "dia": "2026-12-05",
+      "nivel": 0,
+      "rotulo": "sem registro"
+     },
+     {
+      "dia": "2026-12-06",
+      "nivel": 0,
+      "rotulo": "sem registro"
+     },
+     {
+      "dia": "2026-12-07",
+      "nivel": 2,
+      "rotulo": "Baixo"
+     },
+     {
+      "dia": "2026-12-08",
+      "nivel": 0,
+      "rotulo": "sem registro"
+     },
+     {
+      "dia": "2026-12-09",
+      "nivel": 3,
+      "rotulo": "Regular"
+     }
+    ]
+   }
+  },
+  {
+   "caminho": "humor",
+   "corpo": null,
+   "esperado": {
+    "ok": true,
+    "dia": "2026-12-09",
+    "nivel": 3,
+    "niveis": [
+     {
+      "nivel": 1,
+      "rotulo": "Muito baixo"
+     },
+     {
+      "nivel": 2,
+      "rotulo": "Baixo"
+     },
+     {
+      "nivel": 3,
+      "rotulo": "Regular"
+     },
+     {
+      "nivel": 4,
+      "rotulo": "Bom"
+     },
+     {
+      "nivel": 5,
+      "rotulo": "Muito bom"
+     }
+    ],
+    "semana": [
+     {
+      "dia": "2026-12-03",
+      "nivel": 0,
+      "rotulo": "sem registro"
+     },
+     {
+      "dia": "2026-12-04",
+      "nivel": 0,
+      "rotulo": "sem registro"
+     },
+     {
+      "dia": "2026-12-05",
+      "nivel": 0,
+      "rotulo": "sem registro"
+     },
+     {
+      "dia": "2026-12-06",
+      "nivel": 0,
+      "rotulo": "sem registro"
+     },
+     {
+      "dia": "2026-12-07",
+      "nivel": 2,
+      "rotulo": "Baixo"
+     },
+     {
+      "dia": "2026-12-08",
+      "nivel": 0,
+      "rotulo": "sem registro"
+     },
+     {
+      "dia": "2026-12-09",
+      "nivel": 3,
+      "rotulo": "Regular"
+     }
+    ]
+   }
+  },
+  {
+   "caminho": "sintomas",
+   "corpo": null,
+   "esperado": {
+    "ok": true,
+    "dia": "2026-12-09",
+    "catalogo": [
+     "Dor de cabeça",
+     "Dor nas costas",
+     "Dor no corpo",
+     "Dor abdominal",
+     "Cansaço",
+     "Tontura",
+     "Náusea",
+     "Febre",
+     "Tosse",
+     "Falta de ar",
+     "Dor de garganta",
+     "Congestão nasal",
+     "Insônia",
+     "Ansiedade",
+     "Palpitação",
+     "Inchaço",
+     "Azia",
+     "Diarreia",
+     "Cólica",
+     "Dor no peito"
+    ],
+    "intensidades": [
+     {
+      "nivel": 1,
+      "rotulo": "Leve"
+     },
+     {
+      "nivel": 2,
+      "rotulo": "Moderada"
+     },
+     {
+      "nivel": 3,
+      "rotulo": "Forte"
+     }
+    ],
+    "semana": [
+     {
+      "id": 3,
+      "dia": "2026-12-09",
+      "sintoma": "Tosse",
+      "intensidade": 3,
+      "rotulo": "Forte"
+     },
+     {
+      "id": 1,
+      "dia": "2026-12-09",
+      "sintoma": "Dor no peito",
+      "intensidade": 3,
+      "rotulo": "Forte"
+     },
+     {
+      "id": 2,
+      "dia": "2026-12-08",
+      "sintoma": "Coceira no olho",
+      "intensidade": 1,
+      "rotulo": "Leve"
+     }
+    ]
+   }
+  },
+  {
+   "caminho": "alimentacao",
+   "corpo": null,
+   "esperado": {
+    "ok": true,
+    "dia": "2026-12-09",
+    "grupos": [
+     {
+      "chave": "frutas",
+      "rotulo": "Frutas",
+      "porcoes": 3
+     },
+     {
+      "chave": "legumes",
+      "rotulo": "Legumes e verduras",
+      "porcoes": 0
+     },
+     {
+      "chave": "integrais",
+      "rotulo": "Alimentos integrais",
+      "porcoes": 0
+     },
+     {
+      "chave": "agua",
+      "rotulo": "Copos de água",
+      "porcoes": 6
+     }
+    ],
+    "semana": [
+     {
+      "dia": "2026-12-03",
+      "frutas": 0,
+      "legumes": 0,
+      "integrais": 0,
+      "agua": 0
+     },
+     {
+      "dia": "2026-12-04",
+      "frutas": 0,
+      "legumes": 0,
+      "integrais": 0,
+      "agua": 0
+     },
+     {
+      "dia": "2026-12-05",
+      "frutas": 0,
+      "legumes": 0,
+      "integrais": 0,
+      "agua": 0
+     },
+     {
+      "dia": "2026-12-06",
+      "frutas": 0,
+      "legumes": 0,
+      "integrais": 0,
+      "agua": 0
+     },
+     {
+      "dia": "2026-12-07",
+      "frutas": 0,
+      "legumes": 0,
+      "integrais": 0,
+      "agua": 0
+     },
+     {
+      "dia": "2026-12-08",
+      "frutas": 4,
+      "legumes": 2,
+      "integrais": 0,
+      "agua": 0
+     },
+     {
+      "dia": "2026-12-09",
+      "frutas": 3,
+      "legumes": 0,
+      "integrais": 0,
+      "agua": 6
+     }
+    ]
+   }
+  },
+  {
+   "caminho": "remedios",
+   "corpo": null,
+   "esperado": {
+    "ok": true,
+    "dia": "2026-12-09",
+    "remedios": [
+     {
+      "chave": "vitamina-d3",
+      "nome": "Vitamina D3",
+      "origem": "receita",
+      "detalhe": "receita de 19/11/2026",
+      "id": 0,
+      "tomado": false,
+      "tipo": "medicamento",
+      "doses": 0,
+      "tomado_texto": "",
+      "resumo": "receita de 19/11/2026, validade 30/10/2026 (vencida); 1 dia(s) marcados por você nos últimos 30 dias"
+     },
+     {
+      "chave": "losartana-potassica",
+      "nome": "Losartana Potássica (Cozaar)",
+      "origem": "receita",
+      "detalhe": "receita de 19/11/2026",
+      "id": 0,
+      "tomado": true,
+      "tipo": "medicamento",
+      "doses": 2,
+      "tomado_texto": "tomado às 14h30 e 14h30",
+      "resumo": "receita de 19/11/2026, validade 19/12/2026; 1 dia(s) marcados por você nos últimos 30 dias; app Saúde: 1 tomada(s), 1 ignorada(s), a última em 06/12/2026"
+     },
+     {
+      "chave": "omega-3",
+      "nome": "Ômega 3",
+      "origem": "manual",
+      "detalhe": "suplemento, sem receita, 1 cápsula, ao dia",
+      "id": 1,
+      "tomado": false,
+      "tipo": "suplemento",
+      "doses": 0,
+      "tomado_texto": "",
+      "resumo": "suplemento, sem receita, 1 cápsula, ao dia; nenhuma dose registrada no período"
+     },
+     {
+      "chave": "saude-omeprazol",
+      "nome": "Omeprazol",
+      "origem": "saude",
+      "detalhe": "só no app Saúde, sem receita no Prontuário",
+      "id": 0,
+      "tomado": false,
+      "tipo": "medicamento",
+      "doses": 0,
+      "tomado_texto": "",
+      "resumo": "só no app Saúde, sem receita no Prontuário; 1 tomada(s), 0 ignorada(s), 1 sem registro"
+     }
+    ]
+   }
+  },
+  {
+   "caminho": "habitos",
+   "corpo": null,
+   "esperado": {
+    "ok": true,
+    "metas": [
+     {
+      "chave": "agua",
+      "rotulo": "Água",
+      "unidade": "copos por dia",
+      "minimo": 1,
+      "maximo": 30,
+      "passo": 1,
+      "sugerida": 8,
+      "meta": 8.0,
+      "dias_com_dado": 4,
+      "dias_na_meta": 0,
+      "progresso": "Meta cumprida em 0 de 4 dias com registro (média de 6,2)."
+     },
+     {
+      "chave": "frutas_legumes",
+      "rotulo": "Frutas e legumes",
+      "unidade": "porções por dia",
+      "minimo": 1,
+      "maximo": 20,
+      "passo": 1,
+      "sugerida": 5,
+      "meta": null,
+      "dias_com_dado": 1,
+      "dias_na_meta": null,
+      "progresso": "Sem meta definida."
+     },
+     {
+      "chave": "passos",
+      "rotulo": "Passos",
+      "unidade": "passos por dia",
+      "minimo": 1000,
+      "maximo": 50000,
+      "passo": 500,
+      "sugerida": 6000,
+      "meta": null,
+      "dias_com_dado": 7,
+      "dias_na_meta": null,
+      "progresso": "Sem meta definida."
+     },
+     {
+      "chave": "sono",
+      "rotulo": "Sono",
+      "unidade": "horas por noite",
+      "minimo": 4,
+      "maximo": 12,
+      "passo": 0.5,
+      "sugerida": 7,
+      "meta": 7.5,
+      "dias_com_dado": 7,
+      "dias_na_meta": 3,
+      "progresso": "Meta cumprida em 3 de 7 dias com registro (média de 7,5)."
+     }
+    ],
+    "andamento": []
+   }
+  },
+  {
+   "caminho": "perfil",
+   "corpo": null,
+   "esperado": {
+    "ok": true,
+    "perfil": {
+     "nome": "Ana Souza",
+     "sexo": "feminino",
+     "genero": "nao_informado",
+     "ciclo": "1",
+     "nascimento": "1990-12-10",
+     "sangue": "O+",
+     "atividade": "nao_informado",
+     "fase": "gestante"
+    },
+    "idade": 35,
+    "ciclo_ativo": true,
+    "opcoes": {
+     "mostrar_caixa_ciclo": false,
+     "fases": [
+      {
+       "valor": "nenhuma",
+       "rotulo": "Nenhuma"
+      },
+      {
+       "valor": "adulto_jovem",
+       "rotulo": "Adulto jovem"
+      },
+      {
+       "valor": "meia_idade",
+       "rotulo": "Meia-idade"
+      },
+      {
+       "valor": "terceira_idade",
+       "rotulo": "Terceira idade"
+      },
+      {
+       "valor": "planejando",
+       "rotulo": "Planejando ter filhos"
+      },
+      {
+       "valor": "terapia_hormonal",
+       "rotulo": "Em terapia hormonal"
+      },
+      {
+       "valor": "gestante",
+       "rotulo": "Gestante"
+      },
+      {
+       "valor": "pos_parto",
+       "rotulo": "Pós-parto"
+      },
+      {
+       "valor": "amamentando",
+       "rotulo": "Amamentando"
+      },
+      {
+       "valor": "climaterio",
+       "rotulo": "Climatério"
+      },
+      {
+       "valor": "menopausa",
+       "rotulo": "Menopausa"
+      },
+      {
+       "valor": "pos_menopausa",
+       "rotulo": "Pós-menopausa"
+      }
+     ],
+     "sexos": [
+      {
+       "valor": "feminino",
+       "rotulo": "Feminino"
+      },
+      {
+       "valor": "masculino",
+       "rotulo": "Masculino"
+      },
+      {
+       "valor": "nao_informado",
+       "rotulo": "Prefiro não dizer"
+      }
+     ],
+     "generos": [
+      {
+       "valor": "mulher",
+       "rotulo": "Mulher"
+      },
+      {
+       "valor": "homem",
+       "rotulo": "Homem"
+      },
+      {
+       "valor": "nao_binario",
+       "rotulo": "Não binário"
+      },
+      {
+       "valor": "nao_informado",
+       "rotulo": "Prefiro não dizer"
+      }
+     ],
+     "atividade": [
+      {
+       "valor": "nao_informado",
+       "rotulo": "Prefiro não informar"
+      },
+      {
+       "valor": "assexual",
+       "rotulo": "Assexual"
+      },
+      {
+       "valor": "nao",
+       "rotulo": "Sem atividade sexual no momento"
+      },
+      {
+       "valor": "fixa",
+       "rotulo": "Com parceria fixa"
+      },
+      {
+       "valor": "varias",
+       "rotulo": "Com mais de uma parceria"
+      }
+     ],
+     "sangue": [
+      "A+",
+      "A-",
+      "B+",
+      "B-",
+      "AB+",
+      "AB-",
+      "O+",
+      "O-"
+     ]
+    },
+    "itens": [
+     {
+      "id": 1,
+      "tipo": "alergia",
+      "texto": "Dipirona",
+      "desde": "2015"
+     },
+     {
+      "id": 2,
+      "tipo": "condicao",
+      "texto": "Asma",
+      "desde": ""
+     }
+    ],
+    "tipos": [
+     {
+      "valor": "condicao",
+      "rotulo": "Condição ou doença"
+     },
+     {
+      "valor": "cirurgia",
+      "rotulo": "Cirurgia ou procedimento"
+     },
+     {
+      "valor": "alergia",
+      "rotulo": "Alergia"
+     },
+     {
+      "valor": "convenio",
+      "rotulo": "Convênio ou plano"
+     },
+     {
+      "valor": "medico",
+      "rotulo": "Médico ou serviço de confiança"
+     },
+     {
+      "valor": "outro",
+      "rotulo": "Outra informação"
+     }
+    ]
+   }
+  },
+  {
+   "caminho": "ciclo",
+   "corpo": null,
+   "esperado": {
+    "ok": true,
+    "ativo": true,
+    "fluxos": [
+     {
+      "nivel": 1,
+      "rotulo": "Leve"
+     },
+     {
+      "nivel": 2,
+      "rotulo": "Moderado"
+     },
+     {
+      "nivel": 3,
+      "rotulo": "Intenso"
+     }
+    ],
+    "resumo": {
+     "inicios": [
+      "2026-09-30",
+      "2026-10-30",
+      "2026-11-27"
+     ],
+     "duracoes": [
+      30,
+      28
+     ],
+     "media": 29,
+     "ultimo_inicio": "2026-11-27",
+     "proximo_previsto": "2026-12-26",
+     "dias_desde_o_ultimo": 12
+    },
+    "dias": [
+     {
+      "dia": "2026-09-30",
+      "fluxo": 2
+     },
+     {
+      "dia": "2026-10-30",
+      "fluxo": 2
+     },
+     {
+      "dia": "2026-11-27",
+      "fluxo": 1
+     },
+     {
+      "dia": "2026-11-28",
+      "fluxo": 2
+     }
+    ]
+   }
+  },
+  {
+   "caminho": "lembretes",
+   "corpo": null,
+   "esperado": {
+    "ok": true,
+    "lembretes": [
+     {
+      "tipo": "remedio",
+      "alvo": "vitamina-d3",
+      "rotulo": "Vitamina D3",
+      "grupo": "Remédio",
+      "ativo": false,
+      "horarios": [],
+      "dias": "56",
+      "dias_sugeridos": "56",
+      "mostrar_nome": true,
+      "maximo": 6,
+      "contagem": false
+     },
+     {
+      "tipo": "remedio",
+      "alvo": "losartana-potassica",
+      "rotulo": "Losartana Potássica (Cozaar)",
+      "grupo": "Remédio",
+      "ativo": true,
+      "horarios": [
+       "08:00",
+       "20:30"
+      ],
+      "dias": "01234",
+      "dias_sugeridos": "01234",
+      "mostrar_nome": false,
+      "maximo": 6,
+      "contagem": false
+     },
+     {
+      "tipo": "remedio",
+      "alvo": "omega-3",
+      "rotulo": "Ômega 3",
+      "grupo": "Remédio",
+      "ativo": false,
+      "horarios": [],
+      "dias": "0123456",
+      "dias_sugeridos": "",
+      "mostrar_nome": true,
+      "maximo": 6,
+      "contagem": false
+     },
+     {
+      "tipo": "humor",
+      "alvo": "",
+      "rotulo": "Humor",
+      "grupo": "Humor",
+      "ativo": true,
+      "horarios": [
+       "09:00",
+       "21:00"
+      ],
+      "dias": "0123456",
+      "dias_sugeridos": "",
+      "mostrar_nome": true,
+      "maximo": 3,
+      "contagem": true
+     }
+    ],
+    "proximos": [
+     {
+      "id": "remedio:losartana-potassica:2026-12-10:08:00",
+      "tipo": "remedio",
+      "alvo": "losartana-potassica",
+      "dia": "2026-12-10",
+      "hora": "08:00",
+      "titulo": "Studio Health",
+      "corpo": "Está na hora de tomar seu remédio. Lembrete das 08h.",
+      "n": 1,
+      "total": 2,
+      "ultima": false,
+      "destino": "habitos"
+     },
+     {
+      "id": "humor::2026-12-10:09:00",
+      "tipo": "humor",
+      "alvo": "",
+      "dia": "2026-12-10",
+      "hora": "09:00",
+      "titulo": "Studio Health",
+      "corpo": "Como está o seu humor agora? Registro 1/2.",
+      "n": 1,
+      "total": 2,
+      "ultima": false,
+      "destino": "habitos"
+     },
+     {
+      "id": "remedio:losartana-potassica:2026-12-10:20:30",
+      "tipo": "remedio",
+      "alvo": "losartana-potassica",
+      "dia": "2026-12-10",
+      "hora": "20:30",
+      "titulo": "Studio Health",
+      "corpo": "Está na hora de tomar seu remédio. Lembrete das 20h30.",
+      "n": 2,
+      "total": 2,
+      "ultima": true,
+      "destino": "habitos"
+     },
+     {
+      "id": "humor::2026-12-10:21:00",
+      "tipo": "humor",
+      "alvo": "",
+      "dia": "2026-12-10",
+      "hora": "21:00",
+      "titulo": "Studio Health",
+      "corpo": "Como está o seu humor agora? Registro 2/2.",
+      "n": 2,
+      "total": 2,
+      "ultima": true,
+      "destino": "habitos"
+     },
+     {
+      "id": "remedio:losartana-potassica:2026-12-11:08:00",
+      "tipo": "remedio",
+      "alvo": "losartana-potassica",
+      "dia": "2026-12-11",
+      "hora": "08:00",
+      "titulo": "Studio Health",
+      "corpo": "Está na hora de tomar seu remédio. Lembrete das 08h.",
+      "n": 1,
+      "total": 2,
+      "ultima": false,
+      "destino": "habitos"
+     },
+     {
+      "id": "humor::2026-12-11:09:00",
+      "tipo": "humor",
+      "alvo": "",
+      "dia": "2026-12-11",
+      "hora": "09:00",
+      "titulo": "Studio Health",
+      "corpo": "Como está o seu humor agora? Registro 1/2.",
+      "n": 1,
+      "total": 2,
+      "ultima": false,
+      "destino": "habitos"
+     },
+     {
+      "id": "remedio:losartana-potassica:2026-12-11:20:30",
+      "tipo": "remedio",
+      "alvo": "losartana-potassica",
+      "dia": "2026-12-11",
+      "hora": "20:30",
+      "titulo": "Studio Health",
+      "corpo": "Está na hora de tomar seu remédio. Lembrete das 20h30.",
+      "n": 2,
+      "total": 2,
+      "ultima": true,
+      "destino": "habitos"
+     },
+     {
+      "id": "humor::2026-12-11:21:00",
+      "tipo": "humor",
+      "alvo": "",
+      "dia": "2026-12-11",
+      "hora": "21:00",
+      "titulo": "Studio Health",
+      "corpo": "Como está o seu humor agora? Registro 2/2.",
+      "n": 2,
+      "total": 2,
+      "ultima": true,
+      "destino": "habitos"
+     }
+    ],
+    "dias": [
+     "segunda",
+     "terça",
+     "quarta",
+     "quinta",
+     "sexta",
+     "sábado",
+     "domingo"
+    ]
+   }
+  }
+ ],
+ "posologias": [
+  [
+   "segunda a sexta",
+   "01234"
+  ],
+  [
+   "aos sábados e domingos",
+   "56"
+  ],
+  [
+   "dias úteis",
+   "01234"
+  ],
+  [
+   "fins de semana",
+   "56"
+  ],
+  [
+   "terça e quinta",
+   "13"
+  ],
+  [
+   "de sexta a segunda",
+   "0456"
+  ],
+  [
+   "2ª a 6ª",
+   "01234"
+  ],
+  [
+   "tomar 1 por dia",
+   ""
+  ],
+  [
+   "",
+   ""
+  ]
+ ]
+}

@@ -1,6 +1,9 @@
 # Novidades
 
-Registro dos recursos do StudioLibre, do mais recente ao mais antigo. Cada recurso novo ganha um bloco "## 2026-12-11 - Jackbridge: consulta do mapa pede o envio do mapa
+Registro dos recursos do StudioLibre, do mais recente ao mais antigo. Cada recurso novo ganha um bloco "## 2026-12-11 - Health: registros da pessoa no próprio aparelho
+- Remédios, humor, sintomas, alimentação, ciclo, metas, lembretes e perfil são gravados e calculados no aparelho (iPhone e Android), com o mesmo resultado do servidor, e entram na cópia de segurança.
+
+## 2026-12-11 - Jackbridge: consulta do mapa pede o envio do mapa
 - A consulta de diagnóstico pede ao aspirador que envie o mapa à nuvem e verifica o arquivo.
 
 ## 2026-12-11 - Jackbridge: consulta do mapa verifica o arquivo do mapa

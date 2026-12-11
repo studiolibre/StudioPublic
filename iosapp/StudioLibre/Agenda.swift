@@ -106,6 +106,10 @@ struct RespostaAgenda: Decodable { let modo: String; let itens: [ItemAgenda] }
 
 extension Painel {
     static func chamar(_ caminho: String, corpo: [String: Any]? = nil) async throws -> Data {
+        if BancoLocal.rotasLocais.contains(caminho) {   // registros da pessoa: ficam no aparelho, sem servidor
+            do { return try await BancoLocal.compartilhado.rota(caminho, corpo: corpo) }
+            catch let e as BancoLocal.Erro { if case .motor(let m) = e { throw ErroPainel.recusado(m) }; throw ErroPainel.recusado(e.localizedDescription) }
+        }
         guard let token = await Estado.compartilhado.tokenPainel else { throw ErroPainel.semToken }
         guard let url = URL(string: Estado.enderecoPainelPadrao + "/api/app/v1/" + caminho) else { throw ErroPainel.formato }
         var pedido = URLRequest(url: url, timeoutInterval: 30)

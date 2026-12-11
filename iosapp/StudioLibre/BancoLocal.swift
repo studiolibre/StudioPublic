@@ -77,6 +77,17 @@ final class BancoLocal: @unchecked Sendable {
         return AvisoDoDia(resumo: resumo, alerta: r["alerta"] as? String, hoje: hoje, dados: (r["dados"] as? Bool) ?? false)
     }
 
+    /// Rotas do painel que o aparelho atende sozinho (registros da própria pessoa): o mesmo JSON do servidor, calculado e gravado no banco local.
+    static let rotasLocais: Set<String> = ["habitos", "humor", "perfil", "ciclo", "sintomas", "lembretes", "remedios", "alimentacao", "metas"]
+
+    func rota(_ caminho: String, corpo: [String: Any]?) async throws -> Data {
+        var json: Any = NSNull()
+        if let corpo = corpo, let d = try? JSONSerialization.data(withJSONObject: corpo), let t = String(data: d, encoding: .utf8) { json = t }
+        let minutos = TimeZone.current.secondsFromGMT() / 60
+        guard let r = try await rodar("rota", [Self.pessoa, caminho, json, Self.agoraISO(), minutos]) else { throw Erro.motor("sem resposta") }
+        return try JSONSerialization.data(withJSONObject: r)
+    }
+
     /// Quantos registros diários o aparelho já tem.
     func totalDiario() async -> Int {
         await withCheckedContinuation { c in

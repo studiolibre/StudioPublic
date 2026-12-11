@@ -109,5 +109,15 @@
       "A conversa recente (até 4 respostas) ajuda nas perguntas de continuação."
     ],
     "tipo": "correcao"
+  },
+  {
+    "id": 12,
+    "titulo": "Registros no próprio aparelho",
+    "itens": [
+      "Remédios, humor, sintomas, alimentação, ciclo, metas, lembretes e perfil agora são guardados e calculados no aparelho, sem depender do servidor.",
+      "Tudo entra na cópia de segurança do aparelho.",
+      "Receitas e sugestões de hábitos passam a aparecer aqui quando os documentos forem guardados no aparelho."
+    ],
+    "tipo": "correcao"
   }
 ]

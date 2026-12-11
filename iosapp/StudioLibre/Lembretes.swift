@@ -61,7 +61,7 @@ enum Lembretes {
 
     /// Lê o que o servidor calculou para os próximos dias e agenda no aparelho. Chamado ao abrir o app e depois de cada registro.
     static func reagendar() async {
-        guard await Estado.compartilhado.tokenPainel != nil, let r = try? await Painel.lembretes() else { return }
+        guard let r = try? await Painel.lembretes() else { return }
         let antigos = await centro.pendingNotificationRequests().map(\.identifier).filter { $0.hasPrefix(prefixo) }
         centro.removePendingNotificationRequests(withIdentifiers: antigos)
         guard r.lembretes.contains(where: { $0.ativo }) else { return }

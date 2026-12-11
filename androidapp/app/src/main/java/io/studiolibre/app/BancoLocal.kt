@@ -99,6 +99,20 @@ object BancoLocal {
         return AvisoDoDia(resumo, if (r.isNull("alerta")) null else r.optString("alerta"), hoje, r.optBoolean("dados"))
     }
 
+    /** Rotas do painel que o aparelho atende sozinho (registros da própria pessoa): o mesmo JSON do servidor, calculado e gravado no banco local. */
+    val ROTAS_LOCAIS = setOf("habitos", "humor", "perfil", "ciclo", "sintomas", "lembretes", "remedios", "alimentacao", "metas")
+
+    suspend fun rota(c: Context, caminho: String, corpo: JSONObject?): JSONObject {
+        iniciar(c)
+        val minutos = java.util.TimeZone.getDefault().getOffset(System.currentTimeMillis()) / 60000
+        try {
+            return rodar("rota", JSONArray().put(PESSOA).put(caminho).put(corpo?.toString() ?: JSONObject.NULL).put(agoraISO()).put(minutos)) as? JSONObject
+                ?: throw ErroBanco("Sem resposta ao calcular no aparelho.")
+        } catch (e: ErroBanco) {
+            throw ErroPainel(400, e.message.orEmpty().removePrefix("Erro ao calcular no aparelho: "))
+        }
+    }
+
     /** Quantos registros diários o aparelho já tem. */
     suspend fun totalDiario(): Int = withContext(fila) {
         try {

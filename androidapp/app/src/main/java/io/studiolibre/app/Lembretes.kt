@@ -54,7 +54,6 @@ object Lembretes {
 
     /** Lê o que o servidor calculou para os próximos dias e agenda no aparelho. */
     suspend fun reagendar(c: Context) {
-        if (Sessao.token(c) == null) return
         val r = try { Painel.lembretes(c) } catch (_: Exception) { return }
         val p = c.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
         val am = c.getSystemService(AlarmManager::class.java)

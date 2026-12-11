@@ -8,7 +8,7 @@ import { fileURLToPath } from "node:url";
 const raiz = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const dirJs = path.join(raiz, "cloudflare/continuity");
 const saidas = [path.join(raiz, "iosapp/StudioLibre"), path.join(raiz, "androidapp/app/src/main/assets")];
-const MODULOS = ["saude_diaria", "saude_relatorios", "saude_hae", "saude_anomalias"];
+const MODULOS = ["saude_diaria", "saude_relatorios", "saude_hae", "saude_anomalias", "saude_registros"];
 
 function converter(nome) {
   let src = fs.readFileSync(path.join(dirJs, nome + ".js"), "utf8");
@@ -56,7 +56,7 @@ const __db = {
 `;
 
 const EPILOGO = `
-const __r = __mod.saude_relatorios, __d = __mod.saude_diaria, __h = __mod.saude_hae, __a = __mod.saude_anomalias;
+const __r = __mod.saude_relatorios, __d = __mod.saude_diaria, __h = __mod.saude_hae, __a = __mod.saude_anomalias, __g = __mod.saude_registros;
 const __agora = (iso) => (iso ? new Date(iso) : new Date());
 const __acoes = {
   relatorio: (p, chave, dias, iso) => __r.responder(__db, p, chave, dias, __agora(iso)),
@@ -72,6 +72,7 @@ const __acoes = {
     const dados = (await L.ler("SELECT 1 AS x FROM saude_diaria WHERE pessoa = ? AND dia >= ? LIMIT 1", L.atras(2))).length > 0;
     return { resumo: __a.inicio(texto), alerta: motivo ? __a.inicio(motivo) : null, hoje: L.hoje, dados };
   },
+  rota: (p, caminho, corpo, iso, off) => __g.rotaApp(__db, p, caminho, corpo ? (typeof corpo === "string" ? JSON.parse(corpo) : corpo) : null, __agora(iso), off),
   anomalias: (p, iso) => __a.relatorioAnomalias(new __r.Leitor(__db, p, __agora(iso))),
   achados: async (p, iso) => { const r = await __a.analisar(new __r.Leitor(__db, p, __agora(iso))); return { achados: r.achados.length, combos: r.combos.map((c) => c.chave) }; },
   ingerir: async (p, payload, iso) => { if (typeof payload === "string") payload = JSON.parse(payload); return { diaria: await __d.ingerir(__db, p, payload, __agora(iso)), hae: await __h.ingerir(__db, p, payload, __agora(iso)) }; },
@@ -86,7 +87,7 @@ function studioRodar(acao, ...args) {
 `;
 
 const js = PROLOGO + MODULOS.map(converter).join("\n") + EPILOGO;
-const sql = ["0001_saude.sql", "0002_saude_hae.sql"].map((m) => fs.readFileSync(path.join(dirJs, "migrations", m), "utf8")).join("\n");
+const sql = ["0001_saude.sql", "0002_saude_hae.sql", "0004_saude_registros.sql"].map((m) => fs.readFileSync(path.join(dirJs, "migrations", m), "utf8")).join("\n");
 const alvos = saidas.flatMap((d) => [[path.join(d, "SaudeLocal.js"), js], [path.join(d, "SaudeLocal.sql"), sql]]);
 if (process.argv.includes("--conferir")) {
   const velhos = alvos.filter(([f, c]) => !fs.existsSync(f) || fs.readFileSync(f, "utf8") !== c);
