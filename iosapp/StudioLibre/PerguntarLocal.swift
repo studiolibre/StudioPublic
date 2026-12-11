@@ -1,7 +1,7 @@
 import Foundation
 
 /// Perguntar sem o servidor: quando o servidor não responde, o aparelho monta o contexto com os relatórios que ele mesmo calculou
-/// (Hoje, Semana, Sono, Atividade, Recuperação, Coração, Oxigênio, Alertas) e a nuvem só redige a resposta. Documentos e exames não entram.
+/// (Hoje, Semana, Sono, Atividade, Recuperação, Coração, Oxigênio, Alertas) e a nuvem só redige a resposta.
 enum PerguntarLocal {
     private static let chaves = ["hoje", "semana", "sono", "atividade", "recuperacao", "coracao", "oxigenio", "alertas"]
     private static let guarda = "perguntar_local"
@@ -14,6 +14,9 @@ enum PerguntarLocal {
                 if !t.isEmpty { partes.append("## \(k.uppercased())\n\(t)") }
             }
         }
+        // Documentos e exames já conferidos, lidos do banco do aparelho (sem servidor).
+        if let d = try? await Painel.chamar("perguntar_documentos"), let j = try? JSONSerialization.jsonObject(with: d) as? [String: Any],
+           let t = (j["texto"] as? String)?.trimmingCharacters(in: .whitespacesAndNewlines), !t.isEmpty { partes.append("# DOCUMENTOS E EXAMES CONFERIDOS\n" + String(t.prefix(9000))) }
         return String(partes.joined(separator: "\n\n").prefix(23000))
     }
 
@@ -33,7 +36,7 @@ enum PerguntarLocal {
             texto = t; onde = "pela nuvem"
         }
         let aviso = Redator.numerosConferem(texto, ctx + " " + pergunta)
-            ? "Respondido \(onde), com os dados deste aparelho; documentos e exames não entram."
+            ? "Respondido \(onde), com os dados deste aparelho; inclui os documentos e exames já conferidos."
             : "Confira os valores desta resposta: alguns números não estão nos seus dados e podem ser conta ou erro do modelo."
         let f = DateFormatter(); f.locale = Locale(identifier: "pt_BR"); f.dateFormat = "dd/MM/yyyy HH:mm"
         let item = PerguntaResposta(pergunta: pergunta, texto: texto, avisos: aviso, quando: f.string(from: Date()))

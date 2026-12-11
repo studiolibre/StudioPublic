@@ -2,6 +2,10 @@
 
 Registro dos recursos do StudioLibre, do mais recente ao mais antigo. Cada recurso novo ganha um bloco "## AAAA-MM-DD - título" com itens iniciados por hífen, acima dos anteriores. As páginas do site são geradas deste arquivo.
 
+## 2026-12-11 - Health: Perguntar com documentos e exames no aparelho
+
+- O contexto do Perguntar sem o servidor inclui os documentos e exames já conferidos, montados pelo motor local a partir do banco do aparelho (nova rota local, com teste).
+
 ## 2026-12-11 - Health: sugestões clínicas no próprio aparelho
 
 - As regras de sugestão por documentos (retorno de receita, pós-operatório, pedido sem resultado, retirada de pontos, validade de encaminhamento), por perfil (pré-natal, ciclo, consulta de rotina) e por exames fora da faixa rodam no motor local, com testes de paridade contra o Python. Os apps passam a gerar essas sugestões sem o servidor; a camada de IA continua na nuvem.

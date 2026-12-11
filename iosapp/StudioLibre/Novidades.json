@@ -308,5 +308,14 @@
       "Ao conferir um documento, as sugestões novas aparecem na hora."
     ],
     "tipo": "correcao"
+  },
+  {
+    "id": 32,
+    "data": "2026-12-11",
+    "titulo": "Perguntar com documentos e exames",
+    "itens": [
+      "O Perguntar sem o servidor agora considera também o perfil clínico, receitas, encaminhamentos, consultas, pedidos, laudos, atestados e resultados de exames já conferidos neste aparelho."
+    ],
+    "tipo": "correcao"
   }
 ]

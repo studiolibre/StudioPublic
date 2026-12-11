@@ -5184,6 +5184,27 @@ async function regrasDeConclusao(db, p, R) {
   return [...saida, ...await laudosSemConsulta(db, p, hoje)];
 }
 
+// ------------------------------------------------------------------------------------------------ contexto do Perguntar
+// Texto enxuto com o que a pessoa já confirmou (perfil, receitas, encaminhamentos, consultas, pedidos, laudos, atestados e exames). O gabarito de
+// documentos ainda pendentes nunca entra. Serve de complemento ao contexto dos relatórios; a nuvem só redige a resposta.
+const dm = (d) => (/^\d{4}-\d{2}-\d{2}$/.test(txt(d)) ? `${d.slice(8)}/${d.slice(5, 7)}/${d.slice(0, 4)}` : txt(d));
+const junta = (...xs) => xs.map((x) => txt(x).trim()).filter(Boolean).join("; ");
+async function textoParaPerguntar(db, p, R) {
+  const f = await fatos(db, p), corte = somaDias(R.hoje, -30 * MESES_VALIDOS);
+  const exames = await ler(db, "SELECT nome, dia, valor, unidade, ref_texto, sinal FROM exames_resultados WHERE pessoa = ? AND dia >= ? ORDER BY dia DESC, id LIMIT 60", p, corte);
+  const blocos = [
+    ["PERFIL CLÍNICO", f.perfil.map((x) => `${txt(x.tipo)}: ${txt(x.texto)}`)],
+    ["RECEITAS", f.receitas.slice(-15).reverse().map((x) => `${dm(x.dia)} ${junta(x.medicamento, x.posologia, x.duracao, x.validade && "validade " + dm(x.validade))}`)],
+    ["ENCAMINHAMENTOS", f.encaminhamentos.slice(-10).reverse().map((x) => `${dm(x.dia)} ${junta(x.especialidade, x.motivo, x.validade && "validade " + dm(x.validade))}`)],
+    ["CONSULTAS", f.consultas.slice(-15).reverse().map((x) => `${dm(x.dia)} ${junta(x.especialidade, x.medico)}`)],
+    ["PEDIDOS DE EXAME", f.pedidos.slice(-15).reverse().map((x) => `${dm(x.dia)} ${txt(x.exame)}`)],
+    ["LAUDOS", f.laudos.slice(-8).reverse().map((x) => `${dm(x.dia)} ${junta(x.modalidade, x.titulo)}`)],
+    ["ATESTADOS", f.atestados.slice(-5).reverse().map((x) => `${dm(x.dia)} ${junta(x.dias && x.dias + " dia(s)", x.cid_texto)}`)],
+    ["RESULTADOS DE EXAMES", exames.map((x) => `${dm(x.dia)} ${txt(x.nome)}: ${numPy(x.valor)} ${txt(x.unidade)}`.trim() + (x.ref_texto ? ` (referência ${x.ref_texto})` : "") + (x.sinal && x.sinal !== "dentro" ? `, ${x.sinal} da faixa` : ""))],
+  ];
+  return blocos.filter(([, l]) => l.length).map(([t, l]) => `## ${t}\n${l.join("\n")}`).join("\n\n");
+}
+
 // ------------------------------------------------------------------------------------------------ guardar e listar
 // Procura as sugestões (hábito, sintoma, horário do remédio e as que nascem dos documentos confirmados) e guarda as novas.
 // As famílias de regra ainda não portadas para o aparelho (perfil e conclusões de exame) ficam como estão, sem serem retiradas.
@@ -5379,14 +5400,15 @@ async function rotaCompleta(db, p, caminho, corpo, agora = new Date(), offMin = 
     const sugestoes = async (R) => { const r = await atualizarHabitos(db, p, R); return r.novas; };
     return rotaDocumentos(db, p, caminho, corpo, agora, offMin, { sugestoes });
   }
+  if (caminho === "perguntar_documentos") return { texto: await textoParaPerguntar(db, p, new Relogio(agora, offMin)) };
   if (ROTAS_ACOMPANHAMENTO.includes(caminho)) return rotaAcompanhamento(db, p, caminho, corpo, agora, offMin);
   const r = await rotaApp(db, p, caminho, corpo, agora, offMin);
   if (caminho === "habitos" && !corpo) r.andamento = await emAndamento(db, p, new Relogio(agora, offMin));
   return r;
 }
-const ROTAS_COMPLETAS = ["habitos", "humor", "perfil", "ciclo", "sintomas", "lembretes", "remedios", "alimentacao", "metas", "sugestoes", "agenda", "conferir", "categorias"];
+const ROTAS_COMPLETAS = ["habitos", "humor", "perfil", "ciclo", "sintomas", "lembretes", "remedios", "alimentacao", "metas", "sugestoes", "agenda", "conferir", "categorias", "perguntar_documentos"];
 
-return { ErroClinico, feriadosNacionais, regrasDeHabito, parecidas, semDuplicadas, regrasDePerfil, regrasDeConclusao, atualizarHabitos, listarSugestoes, emAndamento, agendaDoAparelho, ROTAS_ACOMPANHAMENTO, rotaAcompanhamento, rotaCompleta, ROTAS_COMPLETAS };
+return { ErroClinico, feriadosNacionais, regrasDeHabito, parecidas, semDuplicadas, regrasDePerfil, regrasDeConclusao, textoParaPerguntar, atualizarHabitos, listarSugestoes, emAndamento, agendaDoAparelho, ROTAS_ACOMPANHAMENTO, rotaAcompanhamento, rotaCompleta, ROTAS_COMPLETAS };
 })();
 
 const __r = __mod.saude_relatorios, __d = __mod.saude_diaria, __h = __mod.saude_hae, __a = __mod.saude_anomalias, __g = __mod.saude_registros, __ac = __mod.saude_acompanhamento, __lt = __mod.saude_leitor;
