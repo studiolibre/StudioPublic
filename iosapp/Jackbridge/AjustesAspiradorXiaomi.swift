@@ -539,7 +539,7 @@ struct EscolherComodosView: View {
 
     var body: some View {
         List {
-            Section("Locais") {
+            Section {
                 Button { c.escolhidos = [] } label: {
                     HStack { Text("Casa toda").foregroundColor(Cor.texto); Spacer(); if c.escolhidos.isEmpty { Image(systemName: "checkmark").foregroundColor(Cor.acento) } }
                 }.accessibilityAddTraits(c.escolhidos.isEmpty ? .isSelected : [])
@@ -605,7 +605,7 @@ struct AspiradorXiaomiView: View {
                     }.pickerStyle(.menu).foregroundColor(Cor.texto)
                 }.grupoStudio()
             }
-            Section("Aspirador") {
+            Section {
                 Button("Localizar o aspirador") { Task { await c.localizar() } }.botaoStudio(.secundario).listRowBackground(Color.clear)
                 if !c.voz.isEmpty { Text("Voz instalada: \(c.voz)").foregroundColor(Cor.texto) }
             }.grupoStudio()
@@ -619,7 +619,7 @@ struct AspiradorXiaomiView: View {
                 }
             }.grupoStudio()
             Section("Posição pelo trajeto (teste)") {
-                Text("Pede ao aspirador, pela rede Wi-Fi, o trajeto da limpeza atual, para ver se ele informa a posição sem ler o mapa. Rode com o aspirador limpando e copie o resultado. Não altera nada no aspirador.").foregroundColor(Cor.suave)
+                Text("Pede o trajeto da limpeza atual para testar uma posição mais rápida. Rode com o aspirador limpando e copie o resultado.").foregroundColor(Cor.suave)
                 Button(testandoTrajeto ? "Testando, aguarde" : "Testar o trajeto") {
                     testandoTrajeto = true; trajeto = []
                     Task { trajeto = await xiaomi.testarTrajeto(aspirador); testandoTrajeto = false; falar("Teste do trajeto terminado.") }

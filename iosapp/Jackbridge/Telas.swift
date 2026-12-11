@@ -200,7 +200,7 @@ private struct AdicionarAspiradorView: View {
 
     var body: some View {
         List {
-            Section("Escolha como adicionar") {
+            Section {
                 NavigationLink("Aspirador Xiaomi (rede Wi-Fi)") { AdicionarAspiradorXiaomiView() }
                 Button("Aspirador da Apple Casa (Matter e HomeKit)") { Task { if await casa.adicionarAparelho() { fechar?() } } }
             }.grupoStudio()

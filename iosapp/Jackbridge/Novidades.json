@@ -860,5 +860,15 @@
       "Em Mais ajustes do aspirador, um teste novo pede o trajeto da limpeza atual para verificar se a posição pode ser obtida mais depressa que pela leitura do mapa."
     ],
     "tipo": "correcao"
+  },
+  {
+    "id": 91,
+    "data": "2026-12-11",
+    "titulo": "Telas mais enxutas",
+    "itens": [
+      "Telas com um só grupo, como Onde limpar, Perfil e Notificações, deixam de repetir o título do assunto e ficam só com o título da tela.",
+      "Textos explicativos das telas do mapa ficaram mais curtos."
+    ],
+    "tipo": "correcao"
   }
 ]

@@ -246,10 +246,10 @@ struct PerfilView: View {
 
     var body: some View {
         Form {
-            if let erro = erro { Section("Alerta") { Text(erro).foregroundColor(Cor.erro) }.grupoStudio() }
-            if let aviso = aviso { Section("Salvo") { Text(aviso) }.grupoStudio() }
+            if let erro = erro { Section { Text(erro).foregroundColor(Cor.erro) }.grupoStudio() }
+            if let aviso = aviso { Section { Text(aviso) }.grupoStudio() }
             if let p = perfil {
-                Section("Dados pessoais") {
+                Section {
                     TextField("Nome pelo qual prefere ser chamado", text: $nome).textContentType(.name).focused($focoNome).submitLabel(.done)
                         .onSubmit { Task { await gravar("nome", nome) } }
                         .onChange(of: focoNome) { foco in if !foco && nome != p.nome { Task { await gravar("nome", nome) } } }
@@ -321,8 +321,8 @@ struct AjudaView: View {
 
     var body: some View {
         Form {
-            if let erro = erro { Section("Alerta") { Text(erro).foregroundColor(Cor.erro) }.grupoStudio() }
-            if let resultado = resultado { Section("Mensagem enviada") { Text(resultado).foregroundColor(Cor.texto) }.grupoStudio() }
+            if let erro = erro { Section { Text(erro).foregroundColor(Cor.erro) }.grupoStudio() }
+            if let resultado = resultado { Section { Text(resultado).foregroundColor(Cor.texto) }.grupoStudio() }
             Section("Sobre o app") {
                 Text("O Studio Jackbridge controla aparelhos da casa em um só lugar. Hoje ele trabalha com aparelhos da Apple Casa (Matter e HomeKit), com televisões Samsung e aspiradores Xiaomi pela rede Wi-Fi e com lâmpadas Wi-Fi pareadas pelo próprio app. Quando um aparelho não for compatível, o app avisa.")
                     .foregroundColor(Cor.texto)
@@ -423,7 +423,7 @@ struct NotificacoesView: View {
             if avisos.isEmpty {
                 Section { Text("Nenhuma notificação ainda. Os avisos de aparelho novo, fora do ar e de volta aparecem aqui, e você pode abrir cada um de novo.").foregroundColor(Cor.suave) }.grupoStudio()
             } else {
-                Section("Mais recentes primeiro") {
+                Section {
                     ForEach(avisos) { a in
                         Button {
                             destino.aba = DestinoCasa.aba(da: a.fonte)

@@ -2,6 +2,10 @@
 
 Registro dos recursos do StudioLibre, do mais recente ao mais antigo. Cada recurso novo ganha um bloco "## AAAA-MM-DD - título" com itens iniciados por hífen, acima dos anteriores. As páginas do site são geradas deste arquivo.
 
+## 2026-12-11 - Jackbridge: telas mais enxutas
+
+- Telas com um só grupo (Onde limpar, Perfil, Notificações, Procurar aparelhos, Adicionar aspirador) deixam de repetir o título do assunto, e os textos explicativos das telas do mapa ficaram mais curtos.
+
 ## 2026-12-11 - Jackbridge: teste de posição pelo trajeto
 
 - Mais ajustes do aspirador ganha um teste que pede o trajeto da limpeza atual, para avaliar uma leitura de posição mais rápida.

@@ -175,7 +175,7 @@ struct ProcurarAparelhosView: View {
 
     var body: some View {
         List {
-            Section("Procurar") {
+            Section {
                 Text("O iPhone ouve, por cerca de 15 segundos, o que os aparelhos da casa anunciam pela rede Wi-Fi e por Bluetooth, e mostra o que o Jackbridge faz com cada um.")
                     .foregroundColor(Cor.suave)
                 if d.procurando {

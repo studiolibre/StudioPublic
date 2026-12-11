@@ -250,7 +250,7 @@ struct SecaoDeLampadasTuya: View {
             Section { Text("Nenhuma lâmpada conectada.").foregroundColor(Cor.suave) }.grupoStudio()
         }
         if !tuya.aviso.isEmpty {
-            Section("Aviso") { Text(tuya.aviso).foregroundColor(Cor.texto) }.grupoStudio()
+            Section { Text(tuya.aviso).foregroundColor(Cor.texto) }.grupoStudio()
         }
         if tuya.lampadas.count > 1 {
             Section {
@@ -332,7 +332,7 @@ struct DetalheDaLampadaTuya: View {
         List {
             if let l = lampada {
                 if !tuya.aviso.isEmpty {
-                    Section("Aviso") { Text(tuya.aviso).foregroundColor(Cor.texto) }.grupoStudio()
+                    Section { Text(tuya.aviso).foregroundColor(Cor.texto) }.grupoStudio()
                 }
                 Section {
                     Text(l.nome).font(.title2.bold()).foregroundColor(Cor.texto).accessibilityAddTraits(.isHeader)

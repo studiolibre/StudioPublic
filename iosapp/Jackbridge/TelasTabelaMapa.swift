@@ -21,11 +21,7 @@ struct TabelaDoMapaView: View {
                         Text("Faixas, da base para a frente").tag(false)
                         Text("Colunas, da base para a direita").tag(true)
                     }
-                    Text(porColunas
-                         ? "Cada coluna tem 50 cm de largura e vai de trás para a frente. O mapa é descrito para a direita da base e depois para a esquerda."
-                         : "Cada faixa tem 50 cm de profundidade e vai da esquerda para a direita. O mapa é descrito para a frente da base e depois para trás.")
-                        .foregroundColor(Cor.suave)
-                    Text("Piso livre é o chão que o aspirador conhece; obstáculo é parede ou móvel. Os trechos têm a medida real, em centímetros ou metros. A orientação é a escolhida em Mapa e cômodos.").font(.footnote).foregroundColor(Cor.suave)
+                    Text("Faixas de 50 cm. Piso livre é chão conhecido; obstáculo é parede ou móvel.").foregroundColor(Cor.suave)
                 }.grupoStudio()
                 if !adiante.isEmpty {
                     Section(porColunas ? "À direita da base" : "À frente da base") {
@@ -114,10 +110,10 @@ struct ObjetosDoMapaView: View {
                 Text("Não há obstáculos conhecidos no mapa. O aspirador só marca o que o sensor dele alcança, como paredes e móveis grandes.").foregroundColor(Cor.suave)
             } else {
                 Section {
-                    Text("Cada item é um grupo de obstáculos ligados, da base para longe. Toque num item para dar um nome, como Sofá ou Escada. O aspirador pode não ver pés de móveis, tapetes ou o vão de uma escada.").foregroundColor(Cor.suave)
+                    Text("Grupos de obstáculos, do mais perto ao mais longe. Toque num para dar um nome, como Sofá ou Escada.").foregroundColor(Cor.suave)
                 }.grupoStudio()
                 if !moveis.isEmpty {
-                    Section("Objetos, do mais perto ao mais longe") { ForEach(moveis) { o in linha(o) } }.grupoStudio()
+                    Section("Objetos") { ForEach(moveis) { o in linha(o) } }.grupoStudio()
                 }
                 if !contornos.isEmpty {
                     Section("Contornos grandes") { ForEach(contornos) { o in linha(o) } }.grupoStudio()

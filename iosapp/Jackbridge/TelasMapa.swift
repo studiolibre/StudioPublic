@@ -47,7 +47,7 @@ struct MapaDoAspiradorView: View {
                     Text("Para ler o mapa, entre uma vez na conta Xiaomi. A senha não fica guardada.").foregroundColor(Cor.suave)
                     NavigationLink("Entrar na conta Xiaomi") { ContaXiaomiView() }
                 } else {
-                    Text("O aspirador envia o mapa à conta Xiaomi e o Jackbridge o lê aqui. Ler não altera nada e o aspirador não se move. A leitura leva uns 10 segundos.").foregroundColor(Cor.suave)
+                    Text("Lê o mapa pela conta Xiaomi, sem alterar nada. Leva uns 10 segundos.").foregroundColor(Cor.suave)
                     Button(m.lendo ? "Lendo o mapa, aguarde" : (m.mapa == nil ? "Ler o mapa" : "Ler o mapa de novo")) { Task { await m.ler() } }
                         .botaoStudio(.principal).disabled(m.lendo).listRowBackground(Color.clear)
                 }
@@ -79,7 +79,7 @@ struct MapaDoAspiradorView: View {
                     } label: {
                         VStack(alignment: .leading, spacing: 2) {
                             Text("Tabela do mapa").foregroundColor(Cor.texto)
-                            Text("Faixas de 50 cm a partir da base, com as medidas de piso, parede e obstáculos.").font(.footnote).foregroundColor(Cor.suave)
+                            Text("Faixas de 50 cm a partir da base.").font(.footnote).foregroundColor(Cor.suave)
                         }
                     }.accessibilityElement(children: .combine)
                     NavigationLink {
@@ -87,7 +87,7 @@ struct MapaDoAspiradorView: View {
                     } label: {
                         VStack(alignment: .leading, spacing: 2) {
                             Text("Objetos do mapa").foregroundColor(Cor.texto)
-                            Text("Grupos de obstáculos com tamanho e posição, que você pode nomear, como Sofá ou Escada.").font(.footnote).foregroundColor(Cor.suave)
+                            Text("Grupos de obstáculos que você pode nomear.").font(.footnote).foregroundColor(Cor.suave)
                         }
                     }.accessibilityElement(children: .combine)
                 }.grupoStudio()
@@ -110,16 +110,15 @@ struct MapaDoAspiradorView: View {
                     }
                     Button("Atualizar a posição") { Task { await m.ler() } }.botaoStudio(.secundario).disabled(m.lendo || acompanhar).listRowBackground(Color.clear)
                     Toggle("Acompanhar a posição do aspirador", isOn: $acompanhar)
-                    Text("Atualiza a cada poucos segundos e avisa quando o aspirador muda de cômodo. Para sozinho depois de 10 minutos ou ao sair desta tela.").font(.footnote).foregroundColor(Cor.suave)
+                    Text("Avisa quando o aspirador muda de cômodo. Para sozinho depois de 10 minutos ou ao sair desta tela.").font(.footnote).foregroundColor(Cor.suave)
                     Toggle("Avisar o cômodo durante a limpeza", isOn: $avisarNaLimpeza)
-                    Text("Enquanto o aspirador limpa, a tela Aspiradores avisa por voz em que cômodo ele está, sem precisar abrir o mapa.").font(.footnote).foregroundColor(Cor.suave)
                 }.grupoStudio()
                 Section("Orientação e leitura") {
-                    Text("A frente é a direção oposta à parede em que a base está encostada. Se as descrições vierem ao contrário do que você sente no local, ajuste aqui.").foregroundColor(Cor.suave)
+                    Text("A frente é o lado oposto à parede da base. Ajuste se vier ao contrário.").foregroundColor(Cor.suave)
                     Toggle("Inverter frente e atrás", isOn: $inverter)
                     Toggle("Inverter esquerda e direita", isOn: $espelhar)
                     Toggle("Trocar piso e obstáculo", isOn: $trocar)
-                    Text("Use a última chave só se, na tabela do mapa, o que é parede aparecer como piso livre e o contrário.").font(.footnote).foregroundColor(Cor.suave)
+                    Text("Troque piso e obstáculo só se a parede aparecer como piso livre.").font(.footnote).foregroundColor(Cor.suave)
                 }.grupoStudio()
                 Section {
                     Button(copiado ? "Copiado" : "Copiar descrição do mapa") {
