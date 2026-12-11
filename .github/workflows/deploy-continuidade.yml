@@ -54,6 +54,7 @@ jobs:
           node scripts/empacotar_saude_js.mjs --conferir
           node --no-warnings cloudflare/teste_saude_local.mjs
           node --no-warnings cloudflare/teste_saude_registros.mjs
+          node --no-warnings cloudflare/teste_saude_acompanhamento.mjs
       - name: Conferir os limites de gasto (regra do projeto)
         env:
           TOKEN: ${{ secrets.STUDIO_CF_LEITURA_TOKEN || secrets.HEIMDALL_CF_LEITURA_TOKEN }}
