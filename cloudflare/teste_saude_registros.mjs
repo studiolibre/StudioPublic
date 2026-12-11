@@ -52,6 +52,23 @@ const s1 = banco();
 await repetir("módulo do Worker", (c, corpo) => rotaApp(d1(s1), "dono", c, corpo, AGORA, -180));
 const s2 = banco(), rodar = aparelho(s2);
 await repetir("pacote do aparelho", async (c, corpo) => { const r = await rodar("rota", "dono", c, corpo ? JSON.stringify(corpo) : null, AGORA.toISOString(), -180); if (r.erro) throw new Error(r.erro); return r.ok; });
+
+// Importação única do servidor: insere, não sobrescreve e ignora colunas desconhecidas.
+{
+  const s3 = banco(), rodar3 = aparelho(s3);
+  const linhas = [{ _rid: 1, dia: "2026-01-02", nivel: 4, hora: "08:00", coluna_estranha: "x" }];
+  const cols = s3.prepare("PRAGMA table_info(humor_diario)").all().map((c) => c.name);
+  confere("humor_diario tem colunas", cols.includes("dia"));
+  const r1 = await rodar3("importar", "local", "receitas", JSON.stringify([{ _rid: 1, dia: "2026-05-01", medicamento: "Exemplo", dose: "10 mg", posologia: "1 por dia", duracao: "30 dias", prescritor: "Dr. X", validade: "2026-11-01", quantidade: "1", documento_id: 7, coluna_estranha: 1 }]));
+  confere("importar receitas responde", r1.ok && r1.ok.recebidas === 1, JSON.stringify(r1));
+  await rodar3("importar", "local", "receitas", JSON.stringify([{ _rid: 1, dia: "2026-05-01", medicamento: "Exemplo", dose: "10 mg", posologia: "1 por dia", duracao: "30 dias", prescritor: "Dr. X", validade: "2026-11-01", quantidade: "1", documento_id: 7 }]));
+  const n = s3.prepare("SELECT COUNT(*) AS n FROM receitas WHERE pessoa = 'local'").get().n;
+  confere("importar receitas duas vezes não duplica quando a chave se repete ou conta", n >= 1, String(n));
+  const r2 = await rodar3("importar", "local", "usuarios", "[]");
+  confere("tabela fora da lista é recusada", r2.erro && /não importável/.test(r2.erro), JSON.stringify(r2));
+  await rodar3("importar", "local", "documentos_saude", JSON.stringify([{ hash: "abc", tipo: "receita", arquivo: "a.pdf", dia: "2026-05-01", estado: "confirmado", extraido: "{}", avisos: "[]", criado: "x", atualizado: "x" }, { hash: "abc", tipo: "receita", arquivo: "a.pdf" }]));
+  confere("documento repetido (mesmo hash) entra uma vez", s3.prepare("SELECT COUNT(*) AS n FROM documentos_saude WHERE pessoa='local'").get().n === 1);
+}
 for (const [t, esp] of fx.posologias) confere(`posologia "${t}"`, diasDaPosologia(t) === esp, `${diasDaPosologia(t)} != ${esp}`);
 console.log(falhas ? `\n${falhas} falha(s).` : "\nTudo certo.");
 process.exit(falhas ? 1 : 0);

@@ -268,5 +268,15 @@
     ],
     "tipo": "correcao",
     "data": "2026-12-11"
+  },
+  {
+    "titulo": "Histórico trazido para o aparelho",
+    "itens": [
+      "Receitas, documentos, sugestões, remédios, humor e demais registros que já existiam na sua conta foram copiados para o aparelho uma única vez, sem apagar nada.",
+      "Depois disso, tudo isso é consultado no próprio aparelho."
+    ],
+    "tipo": "correcao",
+    "id": 28,
+    "data": "2026-12-11"
   }
 ]

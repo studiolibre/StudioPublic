@@ -73,6 +73,7 @@ const __acoes = {
     return { resumo: __a.inicio(texto), alerta: motivo ? __a.inicio(motivo) : null, hoje: L.hoje, dados };
   },
   rota: (p, caminho, corpo, iso, off) => __g.rotaApp(__db, p, caminho, corpo ? (typeof corpo === "string" ? JSON.parse(corpo) : corpo) : null, __agora(iso), off),
+  importar: (p, tabela, linhas) => __g.importarLinhas(__db, p, tabela, typeof linhas === "string" ? JSON.parse(linhas) : linhas),
   anomalias: (p, iso) => __a.relatorioAnomalias(new __r.Leitor(__db, p, __agora(iso))),
   achados: async (p, iso) => { const r = await __a.analisar(new __r.Leitor(__db, p, __agora(iso))); return { achados: r.achados.length, combos: r.combos.map((c) => c.chave) }; },
   ingerir: async (p, payload, iso) => { if (typeof payload === "string") payload = JSON.parse(payload); return { diaria: await __d.ingerir(__db, p, payload, __agora(iso)), hae: await __h.ingerir(__db, p, payload, __agora(iso)) }; },
@@ -87,7 +88,7 @@ function studioRodar(acao, ...args) {
 `;
 
 const js = PROLOGO + MODULOS.map(converter).join("\n") + EPILOGO;
-const sql = ["0001_saude.sql", "0002_saude_hae.sql", "0004_saude_registros.sql"].map((m) => fs.readFileSync(path.join(dirJs, "migrations", m), "utf8")).join("\n");
+const sql = ["0001_saude.sql", "0002_saude_hae.sql", "0004_saude_registros.sql", "0005_saude_documentos.sql"].map((m) => fs.readFileSync(path.join(dirJs, "migrations", m), "utf8")).join("\n");
 const alvos = saidas.flatMap((d) => [[path.join(d, "SaudeLocal.js"), js], [path.join(d, "SaudeLocal.sql"), sql]]);
 if (process.argv.includes("--conferir")) {
   const velhos = alvos.filter(([f, c]) => !fs.existsSync(f) || fs.readFileSync(f, "utf8") !== c);

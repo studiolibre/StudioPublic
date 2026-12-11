@@ -1,6 +1,9 @@
 # Novidades
 
-Registro dos recursos do StudioLibre, do mais recente ao mais antigo. Cada recurso novo ganha um bloco "## 2026-12-11 - Health: registros da pessoa no próprio aparelho
+Registro dos recursos do StudioLibre, do mais recente ao mais antigo. Cada recurso novo ganha um bloco "## 2026-12-11 - Health: histórico trazido para o aparelho
+- Importação única, em páginas e sem sobrescrever dados, das receitas, documentos, sugestões e registros da conta para o banco do aparelho (iPhone e Android).
+
+## 2026-12-11 - Health: registros da pessoa no próprio aparelho
 - Remédios, humor, sintomas, alimentação, ciclo, metas, lembretes e perfil são gravados e calculados no aparelho (iPhone e Android), com o mesmo resultado do servidor, e entram na cópia de segurança.
 
 ## 2026-12-11 - Jackbridge: consulta do mapa pede o envio do mapa
