@@ -39,6 +39,19 @@ enum NomesDosComodos {
     }
 }
 
+/// Cômodos do último mapa lido, guardados no iPhone por aspirador: "Onde limpar" os usa quando o aspirador não informa a lista pela rede local.
+enum ComodosGuardados {
+    private static func chave(_ ip: String) -> String { "xiaomi.comodosmapa.\(ip)" }
+    static func ler(_ ip: String) -> [ComodoXiaomi] {
+        guard let t = Cofre.ler(chave(ip)), let d = t.data(using: .utf8), let j = try? JSONDecoder().decode([String: String].self, from: d) else { return [] }
+        return j.compactMap { k, v in Int(k).map { ComodoXiaomi(id: $0, nome: v) } }.sorted { $0.id < $1.id }
+    }
+    static func gravar(_ ip: String, _ itens: [(Int, String)]) {
+        let j = Dictionary(uniqueKeysWithValues: itens.map { (String($0.0), $0.1) })
+        if let d = try? JSONEncoder().encode(j) { Cofre.gravar(chave(ip), String(decoding: d, as: UTF8.self)) }
+    }
+}
+
 /// Texto dos números e das posições do mapa, em português e sem coordenadas soltas.
 enum DescricaoDoMapa {
     static func metros(_ v: Double) -> String { String(format: "%.1f", v).replacingOccurrences(of: ".", with: ",") }
@@ -78,6 +91,10 @@ enum DescricaoDoMapa {
         var t = "cerca de \(metros(max(c.largura, c.profundidade))) m por \(metros(min(c.largura, c.profundidade))) m"
         if let a = c.area { t += ", área aproximada de \(Int(a.rounded())) metros quadrados" }
         return t
+    }
+
+    static func comodoEm(_ x: Double, _ y: Double, _ m: MapaXiaomi) -> ComodoDoMapa? {
+        m.comodos.first { x >= $0.xMin && x <= $0.xMax && y >= $0.yMin && y <= $0.yMax }
     }
 
     static func baseDentro(_ c: ComodoDoMapa, _ m: MapaXiaomi) -> Bool {
@@ -124,20 +141,39 @@ final class MapaDoAspirador: ObservableObject {
 
     func carregarNomes() { if !didDaConta.isEmpty { nomes = NomesDosComodos.ler(didDaConta) } }
 
-    /// Pede o mapa à nuvem (o aspirador o envia a ela) e abre o arquivo; só leitura.
-    func ler() async {
+    /// Nome do cômodo onde o aspirador está, quando o mapa mostra a posição dele.
+    func comodoDoAspirador() -> String? {
+        guard let m = mapa, let a = m.atual, let c = DescricaoDoMapa.comodoEm(a.x, a.y, m) else { return nil }
+        return DescricaoDoMapa.nome(c, escolhidos: nomes)
+    }
+    private var ultimoAnunciado: String?
+
+    /// Guarda a lista de cômodos (com os nomes escolhidos) para a tela Onde limpar.
+    func guardarParaLimpeza() {
+        guard let m = mapa else { return }
+        ComodosGuardados.gravar(aspirador.ip, m.comodos.map { ($0.id, DescricaoDoMapa.nome($0, escolhidos: nomes)) })
+    }
+
+    /// Pede o mapa à nuvem (o aspirador o envia a ela) e abre o arquivo; só leitura. Em modo silencioso (acompanhar a posição) só fala quando o aspirador muda de cômodo.
+    func ler(silencioso: Bool = false) async {
         guard !lendo else { return }
-        lendo = true; aviso = ""; resultado = ""
-        falar("Lendo o mapa, aguarde.")
+        lendo = true; aviso = ""
+        if !silencioso { resultado = ""; falar("Lendo o mapa, aguarde.") }
         let r = await XiaomiNuvem.lerMapa(ip: aspirador.ip)
         lendo = false
         if let m = r.mapa {
             mapa = m; didDaConta = r.did; carregarNomes()
-            guardarCopia(m.bruto)
-            falar("Mapa lido, \(m.comodos.count) cômodos.")
+            if !silencioso { guardarCopia(m.bruto) }
+            guardarParaLimpeza()
+            if silencioso {
+                if let c = comodoDoAspirador(), c != ultimoAnunciado { ultimoAnunciado = c; falar("O aspirador está em: \(c).") }
+            } else {
+                ultimoAnunciado = comodoDoAspirador()
+                falar("Mapa lido, \(m.comodos.count) cômodos.")
+            }
         } else {
             aviso = r.aviso
-            falar(r.aviso)
+            if !silencioso { falar(r.aviso) }
         }
     }
 
@@ -162,6 +198,7 @@ final class MapaDoAspirador: ObservableObject {
         if let b = mapa?.bruto { guardarCopia(b) }
         NomesDosComodos.gravar(didDaConta, c.id, nome)
         carregarNomes()
+        guardarParaLimpeza()
         HistoricoXiaomi.shared.registrar("Mapa: renomear cômodo \(c.id) para \(nome)")
         var partes = ["O nome \(nome) ficou guardado neste iPhone."]
         let local = await xiaomi.lerPropriedades(aspirador, [(10, 2)])

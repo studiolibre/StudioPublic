@@ -792,5 +792,15 @@
       "O aviso do resultado deixa de aparecer em outro cômodo."
     ],
     "tipo": "correcao"
+  },
+  {
+    "id": 84,
+    "data": "2026-12-11",
+    "titulo": "Posição do aspirador e cômodos em Onde limpar",
+    "itens": [
+      "Em Mapa e cômodos, a tela diz em que cômodo o aspirador está e pode acompanhar a posição dele, avisando por voz quando ele muda de cômodo.",
+      "Onde limpar passa a listar os cômodos do último mapa lido, com os nomes que você deu, mesmo quando o aspirador não informa a lista."
+    ],
+    "tipo": "recurso"
   }
 ]

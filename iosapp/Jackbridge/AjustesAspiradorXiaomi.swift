@@ -278,7 +278,8 @@ final class ControleDoAspirador: ObservableObject {
 
     func carregarComodos() async {
         buscandoComodos = true
-        comodos = (await xiaomi.comodos(aspirador)) ?? []
+        // O aspirador nem sempre informa a lista pela rede local (mapa ainda não salvo); nesse caso vale a do último mapa lido.
+        comodos = (await xiaomi.comodos(aspirador)) ?? ComodosGuardados.ler(aspirador.ip)
         escolhidos = escolhidos.filter { id in comodos.contains { $0.id == id } }
         buscandoComodos = false
     }

@@ -113,6 +113,7 @@ confere("a descoberta usa multicast e SSDP, com a permissão declarada", "com.ap
 
 _mapa = (RAIZ / "iosapp" / "Jackbridge" / "TelasMapa.swift").read_text(encoding="utf-8")
 confere("o mapa do aspirador lê, descreve em texto e renomeia só com confirmação", "lerMapa(ip:" in (RAIZ / "iosapp" / "Jackbridge" / "XiaomiNuvem.swift").read_text(encoding="utf-8") and "MapaDoAspiradorView(" in (RAIZ / "iosapp" / "Jackbridge" / "AjustesAspiradorXiaomi.swift").read_text(encoding="utf-8") and ".alert(\"Nome do cômodo\"" in _mapa and "accessibilityAction(named: \"Renomear\")" in _mapa and "aiid: 7" in (RAIZ / "iosapp" / "Jackbridge" / "MapaAspirador.swift").read_text(encoding="utf-8"))
+confere("Onde limpar usa os cômodos do último mapa lido e a posição pode ser acompanhada", "ComodosGuardados.ler(" in (RAIZ / "iosapp" / "Jackbridge" / "AjustesAspiradorXiaomi.swift").read_text(encoding="utf-8") and "Acompanhar a posição do aspirador" in _mapa)
 
 print("falhas: %d" % falhas)
 raise SystemExit(1 if falhas else 0)
