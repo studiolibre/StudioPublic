@@ -802,5 +802,14 @@
       "Onde limpar passa a listar os cômodos do último mapa lido, com os nomes que você deu, mesmo quando o aspirador não informa a lista."
     ],
     "tipo": "recurso"
+  },
+  {
+    "id": 85,
+    "data": "2026-12-11",
+    "titulo": "Áreas do mapa fora dos cômodos",
+    "itens": [
+      "Em Mapa e cômodos, uma nova seção lista os trechos que o aspirador conhece mas não colocou em nenhum cômodo, com tamanho e posição em relação à base, para achar cômodos pequenos como um lavabo."
+    ],
+    "tipo": "recurso"
   }
 ]

@@ -21,6 +21,18 @@ struct MapaXiaomi {
     var base: (x: Double, y: Double, angulo: Double)?
     var atual: (x: Double, y: Double)?
     var bruto: Data
+    /// Grade de células (largura por altura, linha a linha): 0 desconhecido, 127 piso e 128 obstáculo (valores observados, ainda não confirmados).
+    var grade: Data = Data()
+    var largura = 0, altura = 0
+    var minX = 0.0, minY = 0.0, maxX = 0.0, maxY = 0.0
+}
+
+/// Trecho do mapa que o aspirador conhece mas não colocou em nenhum cômodo (por exemplo, um lavabo atrás de uma porta).
+struct AreaForaDosComodos {
+    var xMin: Double, xMax: Double, yMin: Double, yMax: Double
+    var celulasDePiso: Int, celulasDeObstaculo: Int
+    var area: Double { Double(celulasDePiso) * 0.0025 }
+    var centro: (x: Double, y: Double) { ((xMin + xMax) / 2, (yMin + yMax) / 2) }
 }
 
 /// Nomes que a pessoa dá aos cômodos; ficam guardados neste iPhone, por aspirador, e valem mesmo que o aspirador não guarde o nome.
@@ -93,6 +105,47 @@ enum DescricaoDoMapa {
         return t
     }
 
+    /// Grupos de células conhecidas (piso ou obstáculo) fora dos retângulos dos cômodos, com pelo menos 8 células de piso ou 20 no total.
+    static func areasForaDosComodos(_ m: MapaXiaomi) -> [AreaForaDosComodos] {
+        guard m.largura > 0, m.altura > 0, m.grade.count >= m.largura * m.altura else { return [] }
+        let w = m.largura, h = m.altura
+        let cw = (m.maxX - m.minX) / Double(w), ch = (m.maxY - m.minY) / Double(h)
+        func x(_ c: Int) -> Double { m.minX + (Double(c) + 0.5) * cw }
+        func y(_ l: Int) -> Double { m.minY + (Double(l) + 0.5) * ch }
+        let g = [UInt8](m.grade)
+        var livre = [Bool](repeating: false, count: w * h)
+        for l in 0..<h { for c in 0..<w where g[l * w + c] != 0 {
+            let px = x(c), py = y(l)
+            livre[l * w + c] = !m.comodos.contains { px >= $0.xMin - 0.03 && px <= $0.xMax + 0.03 && py >= $0.yMin - 0.03 && py <= $0.yMax + 0.03 }
+        } }
+        var visto = [Bool](repeating: false, count: w * h)
+        var achadas: [AreaForaDosComodos] = []
+        for inicio in 0..<(w * h) where livre[inicio] && !visto[inicio] {
+            var pilha = [inicio]; visto[inicio] = true
+            var piso = 0, obst = 0, c0 = w, c1 = 0, l0 = h, l1 = 0
+            while let i = pilha.popLast() {
+                let c = i % w, l = i / w
+                if g[i] == 127 { piso += 1 } else { obst += 1 }
+                c0 = min(c0, c); c1 = max(c1, c); l0 = min(l0, l); l1 = max(l1, l)
+                for dl in -1...1 { for dc in -1...1 where dc != 0 || dl != 0 {
+                    let nc = c + dc, nl = l + dl
+                    guard nc >= 0, nc < w, nl >= 0, nl < h, livre[nl * w + nc], !visto[nl * w + nc] else { continue }
+                    visto[nl * w + nc] = true; pilha.append(nl * w + nc)
+                } }
+            }
+            guard piso >= 8 || piso + obst >= 20 else { continue }
+            achadas.append(AreaForaDosComodos(xMin: x(c0), xMax: x(c1), yMin: y(l0), yMax: y(l1), celulasDePiso: piso, celulasDeObstaculo: obst))
+        }
+        return achadas.sorted { $0.celulasDePiso > $1.celulasDePiso }
+    }
+
+    static func descricao(_ a: AreaForaDosComodos, _ m: MapaXiaomi, escolhidos: [Int: String], inverter: Bool, espelhar: Bool) -> String {
+        var t = "Trecho de cerca de \(metros(a.xMax - a.xMin)) m por \(metros(a.yMax - a.yMin)) m, com uns \(metros(a.area)) metros quadrados de piso e \(a.celulasDeObstaculo) células de parede ou obstáculo, a \(posicao(a.centro.x, a.centro.y, mapa: m, inverter: inverter, espelhar: espelhar))"
+        let perto = m.comodos.filter { c in a.xMin - 0.2 <= c.xMax && c.xMin - 0.2 <= a.xMax && a.yMin - 0.2 <= c.yMax && c.yMin - 0.2 <= a.yMax }.map { nome($0, escolhidos: escolhidos) }
+        if !perto.isEmpty { t += ", encostado em " + perto.joined(separator: " e ") }
+        return t + "."
+    }
+
     static func comodoEm(_ x: Double, _ y: Double, _ m: MapaXiaomi) -> ComodoDoMapa? {
         m.comodos.first { x >= $0.xMin && x <= $0.xMax && y >= $0.yMin && y <= $0.yMax }
     }
@@ -119,6 +172,8 @@ enum DescricaoDoMapa {
             if !v.isEmpty { s += "; encosta em " + v.joined(separator: ", ") }
             l.append(s + ".")
         }
+        let fora = areasForaDosComodos(m)
+        l.append(fora.isEmpty ? "Nenhuma área conhecida fora dos cômodos." : "Áreas fora dos cômodos: " + fora.map { descricao($0, m, escolhidos: escolhidos, inverter: inverter, espelhar: espelhar) }.joined(separator: " "))
         if let a = m.atual { l.append("Aspirador: \(posicao(a.x, a.y, mapa: m, inverter: inverter, espelhar: espelhar)).") }
         return l
     }

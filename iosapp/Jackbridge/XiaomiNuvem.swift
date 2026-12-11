@@ -753,7 +753,10 @@ enum XiaomiNuvem {
         let base: (x: Double, y: Double, angulo: Double)? = b.isEmpty ? nil : (Double(f32(achar(b, 1)?.dados ?? Data())), Double(f32(achar(b, 2)?.dados ?? Data())), Double(f32(achar(b, 3)?.dados ?? Data())))
         let atual: (x: Double, y: Double)? = a.isEmpty ? nil : (Double(f32(achar(a, 3)?.dados ?? Data())), Double(f32(achar(a, 4)?.dados ?? Data())))
         let idCab = Int(achar(cab, 1)?.valor ?? 0)
-        return MapaXiaomi(idDoMapa: idDoMapa != 0 ? idDoMapa : idCab, comodos: comodos, base: base, atual: atual, bruto: p)
+        var mapa = MapaXiaomi(idDoMapa: idDoMapa != 0 ? idDoMapa : idCab, comodos: comodos, base: base, atual: atual, bruto: p)
+        mapa.grade = achar(sub(raiz, 4), 1)?.dados ?? Data()
+        mapa.largura = Int(w); mapa.altura = Int(h); mapa.minX = minX; mapa.minY = minY; mapa.maxX = maxX; mapa.maxY = maxY
+        return mapa
     }
 
     // MARK: Criptografia do protocolo da nuvem Xiaomi
