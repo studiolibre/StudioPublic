@@ -145,7 +145,8 @@
       "A conferência dos documentos, o prontuário de exames e o original do arquivo agora ficam no aparelho."
     ],
     "tipo": "correcao",
-    "id": 15
+    "id": 15,
+    "versao_base": "2.6.5"
   },
   {
     "id": 16,

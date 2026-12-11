@@ -214,6 +214,28 @@ export async function entradaApp(request, env) {
   return new Response(null, { status: 302, headers: { Location: "studiolibre://entrada?codigo=" + codigo, "Cache-Control": "no-store" } });
 }
 
+// Entrada do app Studio Health pela nuvem (TOKENS_SAUDE_NUVEM=1): o Access aprova (dono ou convidado com o Health liberado), a nuvem gera o código e depois o token.
+const convidadosDoAccess = (env) => {
+  const r = {};
+  for (const item of String(seg(env, "CFACCESS_CONVIDADOS")).split(";")) {
+    const [e, sv] = item.split("=");
+    if (e && sv) r[e.trim().toLowerCase()] = sv.split("+").map((x) => x.trim().toLowerCase());
+  }
+  return r;
+};
+export const idDaPessoa = async (email) => "p" + (await sha256hex("heimdall-pessoa-v1\0" + String(email).trim().toLowerCase())).slice(0, 12);
+
+export async function entradaSaude(request, env) {
+  const p = await payloadAccess(request, env, env.BUSCAR || fetch);
+  const email = p && String(p.email || "").trim().toLowerCase();
+  const negar = () => new Response("Este acesso não está liberado para o Studio Health.", { status: 403, headers: { "Content-Type": "text/plain; charset=utf-8" } });
+  if (!email) return negar();
+  const ehDono = donosDoAccess(env).includes(email);
+  if (!ehDono && !(convidadosDoAccess(env)[email] || []).includes("saude")) return negar();
+  const codigo = await dono(env).criarCodigo(email, { servico: "health", pessoa: ehDono ? "dono" : await idDaPessoa(email), papel: ehDono ? "dono" : "convidado", quem: String(p.name || p.common_name || "").slice(0, 80) });
+  return new Response(null, { status: 302, headers: { Location: "studiolibre://entrada?codigo=" + codigo, "Cache-Control": "no-store" } });
+}
+
 export async function trocarApp(request, env) {
   let c = {}; try { c = await request.json(); } catch (e) { /* corpo inválido */ }
   const aparelho = String(c.aparelho || "iPhone").replace(/[^\w .-]/g, "").slice(0, 40) || "iPhone";
@@ -479,6 +501,11 @@ export default {
       if (request.method === "POST" && url.pathname === "/api/app/v1/trocar") return trocarApp(request, env);
       if (request.method === "POST" && url.pathname === "/api/app/v1/sair") return sairApp(request, env);
     }
+    if (eDados && env.TOKENS_SAUDE_NUVEM === "1") {   // entrada, troca e saída de aparelhos do Health pela nuvem
+      if (request.method === "GET" && url.pathname === "/app/entrar") return entradaSaude(request, env);
+      if (request.method === "POST" && url.pathname === "/api/app/v1/trocar") return trocarApp(request, env);
+      if (request.method === "POST" && url.pathname === "/api/app/v1/sair") return sairApp(request, env);
+    }
     if (ePainel && request.method === "POST") return fetch(request);   // o resto é do Controls do Mac
     if (eDados && request.method === "POST" && url.pathname === ROTA_COLETA && tokenDeApp(request) && !request.headers.get("X-Studio-Reenvio")) return coletaComFila(request, env, ctx, () => { foraAte = Date.now() + PAUSA_SONDA_MS; });
     if (eDados && ROTAS_CONTA[url.pathname] === request.method && tokenDeApp(request) && env.SAUDE_D1 === "1") return contaDaNuvem(request, env);
@@ -493,6 +520,11 @@ export default {
             // aparelho criado pela nuvem que o Mac ainda não conhece (a sincronização leva alguns minutos): nunca devolver 401, o app apagaria o login
             const m = (request.headers.get("Authorization") || "").match(/^Bearer\s+(sa_[A-Za-z0-9_-]{20,})$/);
             if (m && (await dono(env).tokenControls(await sha256hex(m[1])))) return json({ ok: false, motivo: "Aparelho novo ainda sincronizando com o servidor. Tente de novo em alguns minutos." }, 503);
+          }
+          if (r.status === 401 && eDados && env.TOKENS_SAUDE_NUVEM === "1" && url.pathname.startsWith("/api/app/v1/")) {
+            // aparelho do Health criado pela nuvem que o Mac ainda não conhece: nunca devolver 401, o app apagaria o login
+            const m = (request.headers.get("Authorization") || "").match(/^Bearer\s+(sa_[A-Za-z0-9_-]{20,})$/);
+            if (m && (await dono(env).tokenSaude(await sha256hex(m[1])))) return json({ ok: false, motivo: "Aparelho novo ainda sincronizando com o servidor. Tente de novo em alguns minutos." }, 503);
           }
           if (!FALHAS_DO_MAC.has(r.status)) {
             if (Date.now() - contatoGravadoEm > GRAVAR_CONTATO_A_CADA_MS) {   // registra o último contato com o Mac, sem esperar
@@ -551,10 +583,10 @@ export class Continuidade extends DurableObject {
     c.n++; await this.ctx.storage.put(k, c); return true;
   }
   async exportarTokens() { return { tokens: (await this.ctx.storage.get("tokens_controls")) || {}, revogados: (await this.ctx.storage.get("tokens_revogados")) || [] }; }
-  async criarCodigo(email) {
+  async criarCodigo(email, extra = {}) {
     const b = crypto.getRandomValues(new Uint8Array(24));
     const codigo = btoa(String.fromCharCode(...b)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
-    await this.ctx.storage.put("codigo:" + codigo, { email, exp: Date.now() + 120000 });
+    await this.ctx.storage.put("codigo:" + codigo, { email, exp: Date.now() + 120000, ...extra });
     const velhos = await this.ctx.storage.list({ prefix: "codigo:" });
     for (const [k, v] of velhos) if (v.exp < Date.now()) await this.ctx.storage.delete(k);
     return codigo;
@@ -568,7 +600,7 @@ export class Continuidade extends DurableObject {
     const token = "sa_" + btoa(String.fromCharCode(...b)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
     const hash = await sha256hex(token);
     const tokens = (await this.ctx.storage.get("tokens_controls")) || {};
-    tokens[hash] = { pessoa: "dono", servico: "controls", papel: "dono", nome: aparelho, quem: "", email: reg.email, criado: Math.floor(Date.now() / 1000), nuvem: true };
+    tokens[hash] = { pessoa: reg.pessoa || "dono", servico: reg.servico || "controls", papel: reg.papel || "dono", nome: aparelho, quem: reg.quem || "", email: reg.email, criado: Math.floor(Date.now() / 1000), nuvem: true };
     await this.ctx.storage.put("tokens_controls", tokens);
     return token;
   }
