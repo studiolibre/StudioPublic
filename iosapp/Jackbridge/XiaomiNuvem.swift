@@ -610,6 +610,136 @@ enum XiaomiNuvem {
         return l
     }
 
+    // MARK: Mapa para uso (leitura)
+
+    /// Lê o mapa guardado do aspirador: pede que ele o envie à nuvem, baixa o arquivo, decifra e interpreta. Só leitura.
+    /// Devolve o mapa, o identificador do aparelho na conta e, se falhar, um aviso para a pessoa.
+    static func lerMapa(ip: String) async -> (mapa: MapaXiaomi?, did: String, aviso: String) {
+        guard let sessao = ultimaSessao else { return (nil, "", "Entre na conta Xiaomi para ler o mapa.") }
+        var regiaoAchada: String?, did = "", aparelho: [String: Any] = [:], expirou = false
+        for r in regioes {
+            let lista: [[String: Any]]
+            do { lista = try await listaBruta(sessao, regiao: r) } catch { if case Falha.sessao = error { expirou = true }; continue }
+            if let d = lista.first(where: { ($0["localip"] as? String) == ip }) ?? lista.first(where: { (($0["model"] as? String) ?? "").contains("vacuum") }) {
+                regiaoAchada = r; did = "\(d["did"] ?? "")"; aparelho = d; break
+            }
+        }
+        guard let regiao = regiaoAchada else {
+            if expirou { ultimaSessao = nil; return (nil, "", "A entrada na conta Xiaomi expirou. Entre de novo e tente outra vez.") }
+            return (nil, "", "O aspirador não apareceu na conta Xiaomi.")
+        }
+        func acao(_ aiid: Int, _ entrada: [Any]) async -> [String: Any]? {
+            let corpo: [String: Any] = ["params": ["did": did, "siid": 10, "aiid": aiid, "in": entrada]]
+            guard let d = try? JSONSerialization.data(withJSONObject: corpo, options: [.withoutEscapingSlashes]), let t = String(data: d, encoding: .utf8) else { return nil }
+            return try? await pedir(sessao, regiao: regiao, caminho: "/miotspec/action", dados: t)
+        }
+        let lista = await acao(1, [])
+        var idDoMapa = 0
+        let texto = curto(lista, 4000)
+        if let m = texto.range(of: #"id\\?":(\d{6,})"#, options: .regularExpression) { idDoMapa = Int(texto[m].filter(\.isNumber)) ?? 0 }
+        for formato in [[idDoMapa] as [Any], [["piid": 6, "value": idDoMapa]] as [Any]] {
+            let r = await acao(2, formato)
+            if let out = ((r?["result"] as? [String: Any])?["out"]) as? [Any], !out.isEmpty { break }
+        }
+        try? await Task.sleep(nanoseconds: 4_000_000_000)
+        var baixado: Data?
+        for posicao in ["0", "1"] {
+            guard let r = try? await pedir(sessao, regiao: regiao, caminho: "/v2/home/get_interim_file_url_pro", dados: #"{"obj_name":"\#(sessao.userId)/\#(did)/\#(posicao)"}"#),
+                  let res = r["result"] as? [String: Any], let u = res["url"] as? String, let url = URL(string: u),
+                  let (d, resp) = try? await URLSession.shared.data(from: url), (resp as? HTTPURLResponse)?.statusCode == 200, !d.isEmpty else { continue }
+            baixado = d; break
+        }
+        guard let bruto = baixado else { return (nil, did, "A nuvem ainda não entregou o mapa. Confira se o aspirador está ligado e no Wi-Fi e tente de novo.") }
+        var contexto = ContextoMapa(modelo: "\(aparelho["model"] ?? "")", did: did, usuario: sessao.userId, mac: "\(aparelho["mac"] ?? "")")
+        if let t = aparelho["token"] as? String, !t.isEmpty {
+            let pedidos: [[String: Any]] = [["did": "0", "siid": 1, "piid": 5], ["did": "0", "siid": 1, "piid": 3], ["did": "0", "siid": 7, "piid": 45]]
+            if let r = try? await Miio.chamar(ip: ip, tokenHex: t, metodo: "get_properties", parametros: pedidos), let itens = r["result"] as? [[String: Any]] {
+                contexto.valores = itens.compactMap { $0["value"] as? String }
+            }
+        }
+        guard let plano = decifrarIjai(bruto, contexto) else { return (nil, did, "Não foi possível abrir o mapa deste aspirador. O iPhone precisa estar no mesmo Wi-Fi dele.") }
+        guard let mapa = interpretarMapa(plano, idDoMapa: idDoMapa) else { return (nil, did, "O mapa foi aberto, mas não tem o formato esperado.") }
+        return (mapa, did, "")
+    }
+
+    private static func decifrarIjai(_ bruto: Data, _ ctx: ContextoMapa) -> Data? {
+        let mac = ctx.mac.lowercased().split(separator: ":").joined()
+        var sufixo = String(ctx.modelo.split(separator: ".").last ?? "")
+        if sufixo.count == 2 { sufixo = "00" + sufixo } else if sufixo.count == 3 { sufixo = "0" + sufixo } else if sufixo.count > 4 { sufixo = String(sufixo.suffix(4)) }
+        let chaveTemporaria = Data((mac + sufixo).utf8)
+        func ehSerie(_ v: String) -> Bool {
+            let partes = v.split(separator: "/", maxSplits: 1, omittingEmptySubsequences: false)
+            let ok = partes.count == 2 ? (partes[0].allSatisfy(\.isNumber) && partes[1].allSatisfy { $0.isLetter || $0.isNumber }) : v.allSatisfy { $0.isLetter || $0.isNumber }
+            return (16...24).contains(v.count) && ok && v == v.uppercased()
+        }
+        var series: [String] = [], donos: [String] = [ctx.usuario]
+        for v in ctx.valores {
+            if ehSerie(v) { series.append(v) }
+            for parte in v.replacingOccurrences(of: "[", with: "").replacingOccurrences(of: "]", with: "").replacingOccurrences(of: "\"", with: "").split(separator: ",") {
+                let p = parte.split(separator: ";", omittingEmptySubsequences: false)
+                if let primeiro = p.first.map({ String($0).trimmingCharacters(in: .whitespaces) }), ehSerie(primeiro) { series.append(primeiro) }
+                if p.count > 1, let d = p.last, d.allSatisfy(\.isNumber), !d.isEmpty { donos.append(String(d)) }
+            }
+        }
+        series = Array(NSOrderedSet(array: series)) as? [String] ?? series
+        donos = Array(NSOrderedSet(array: donos)) as? [String] ?? donos
+        guard chaveTemporaria.count == 16, !series.isEmpty else { return nil }
+        for serie in series {
+            for dono in donos {
+                guard let c = aesECB(chaveTemporaria, Data([serie, dono, ctx.did].joined(separator: "+").utf8), cifrar: true, preenchimento: true) else { continue }
+                let resumo = Insecure.MD5.hash(data: Data(c.base64EncodedString().utf8)).map { String(format: "%02x", $0) }.joined()
+                for modoHex in [true, false] {
+                    let chave: Data = modoHex ? (dosHex(resumo) ?? Data()) : Data(String(resumo.dropFirst(8).dropLast(8)).uppercased().utf8)
+                    guard chave.count == 16, let claro = aesECB(chave, bruto, cifrar: false, preenchimento: false) else { continue }
+                    var util = claro
+                    if let u = claro.last, u >= 1, u <= 16, claro.count >= Int(u) { util = claro.dropLast(Int(u)) }
+                    if let p = descompactar(util) { return p }
+                }
+            }
+        }
+        return nil
+    }
+
+    /// Cômodos, base e posição do aspirador a partir do mapa já decifrado (mesmo formato descrito em detalheMapaIjai).
+    private static func interpretarMapa(_ p: Data, idDoMapa: Int) -> MapaXiaomi? {
+        guard let raiz = campos(p) else { return nil }
+        func achar(_ cs: [CampoProto], _ n: Int) -> CampoProto? { cs.first { $0.num == n } }
+        func sub(_ cs: [CampoProto], _ n: Int) -> [CampoProto] { achar(cs, n).flatMap { campos($0.dados) } ?? [] }
+        let cab = sub(raiz, 3)
+        let w = Double(achar(cab, 2)?.valor ?? 0), h = Double(achar(cab, 3)?.valor ?? 0)
+        guard w > 0, h > 0 else { return nil }
+        let minX = Double(f32(achar(cab, 4)?.dados ?? Data())), minY = Double(f32(achar(cab, 5)?.dados ?? Data()))
+        let maxX = Double(f32(achar(cab, 6)?.dados ?? Data())), maxY = Double(f32(achar(cab, 7)?.dados ?? Data()))
+        func x(_ col: Double) -> Double { minX + (col + 0.5) * (maxX - minX) / w }
+        func y(_ lin: Double) -> Double { minY + (lin + 0.5) * (maxY - minY) / h }
+        var nomes: [Int: String] = [:]
+        for item in raiz where item.num == 12 {
+            let cs = campos(item.dados) ?? []
+            if let id = achar(cs, 1)?.valor { nomes[Int(id)] = String(data: achar(cs, 2)?.dados ?? Data(), encoding: .utf8) ?? "" }
+        }
+        var comodos: [ComodoDoMapa] = []
+        for item in raiz where item.num == 14 {
+            let cs = campos(item.dados) ?? []
+            guard let id = achar(cs, 1)?.valor else { continue }
+            let pts = cs.filter { $0.num == 2 }.compactMap { campos($0.dados) }.compactMap { q -> (Double, Double)? in
+                guard let c = achar(q, 1)?.valor, let l = achar(q, 2)?.valor else { return nil }
+                return (x(Double(c)), y(Double(l)))
+            }
+            guard let x0 = pts.map({ $0.0 }).min(), let x1 = pts.map({ $0.0 }).max(), let y0 = pts.map({ $0.1 }).min(), let y1 = pts.map({ $0.1 }).max() else { continue }
+            var soma = 0.0
+            for i in pts.indices { let a = pts[i], b = pts[(i + 1) % pts.count]; soma += a.0 * b.1 - b.0 * a.1 }
+            let area = abs(soma) / 2, retangulo = (x1 - x0) * (y1 - y0)
+            comodos.append(ComodoDoMapa(id: Int(id), nomeDoAspirador: nomes[Int(id)] ?? "", xMin: x0, xMax: x1, yMin: y0, yMax: y1,
+                                        area: (area >= retangulo * 0.4 && area <= retangulo) ? area : nil))
+        }
+        comodos.sort { $0.id < $1.id }
+        let b = sub(raiz, 7), a = sub(raiz, 8)
+        let base: (x: Double, y: Double, angulo: Double)? = b.isEmpty ? nil : (Double(f32(achar(b, 1)?.dados ?? Data())), Double(f32(achar(b, 2)?.dados ?? Data())), Double(f32(achar(b, 3)?.dados ?? Data())))
+        let atual: (x: Double, y: Double)? = a.isEmpty ? nil : (Double(f32(achar(a, 3)?.dados ?? Data())), Double(f32(achar(a, 4)?.dados ?? Data())))
+        let idCab = Int(achar(cab, 1)?.valor ?? 0)
+        return MapaXiaomi(idDoMapa: idDoMapa != 0 ? idDoMapa : idCab, comodos: comodos, base: base, atual: atual, bruto: p)
+    }
+
     // MARK: Criptografia do protocolo da nuvem Xiaomi
 
     private static func gerarNonce() -> String {

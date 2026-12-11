@@ -752,5 +752,16 @@
       "A busca de aparelhos da casa passa a ter a permissão de rede multicast, para achar mais aparelhos na rede Wi-Fi."
     ],
     "tipo": "correcao"
+  },
+  {
+    "id": 80,
+    "data": "2026-12-11",
+    "titulo": "Mapa e cômodos do aspirador",
+    "itens": [
+      "Em Aspiradores, o novo item Mapa e cômodos lê o mapa guardado pelo aspirador e mostra, em texto, cada cômodo com o tamanho e a posição em relação à base de carga.",
+      "Cada cômodo pode ser renomeado, com confirmação; o nome fica guardado no iPhone e é enviado ao aspirador.",
+      "Antes de qualquer troca, uma cópia do mapa fica guardada no iPhone."
+    ],
+    "tipo": "recurso"
   }
 ]

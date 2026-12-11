@@ -111,5 +111,8 @@ confere("a descoberta declara os serviços Bonjour no Info.plist", "NSBonjourSer
 confere("a aba Outros leva à tela Procurar aparelhos da casa", "ProcurarAparelhosView()" in (RAIZ / "iosapp" / "Jackbridge" / "Telas.swift").read_text(encoding="utf-8"))
 confere("a descoberta usa multicast e SSDP, com a permissão declarada", "com.apple.developer.networking.multicast: true" in projeto and "239.255.255.250" in (RAIZ / "iosapp" / "Jackbridge" / "Multicast.swift").read_text(encoding="utf-8") and "Multicast.descobrir()" in (RAIZ / "iosapp" / "Jackbridge" / "DescobertaDaCasa.swift").read_text(encoding="utf-8"))
 
+_mapa = (RAIZ / "iosapp" / "Jackbridge" / "TelasMapa.swift").read_text(encoding="utf-8")
+confere("o mapa do aspirador lê, descreve em texto e renomeia só com confirmação", "lerMapa(ip:" in (RAIZ / "iosapp" / "Jackbridge" / "XiaomiNuvem.swift").read_text(encoding="utf-8") and "MapaDoAspiradorView(" in (RAIZ / "iosapp" / "Jackbridge" / "TelasXiaomi.swift").read_text(encoding="utf-8") and "confirmationDialog" in _mapa and "aiid: 7" in (RAIZ / "iosapp" / "Jackbridge" / "MapaAspirador.swift").read_text(encoding="utf-8"))
+
 print("falhas: %d" % falhas)
 raise SystemExit(1 if falhas else 0)
