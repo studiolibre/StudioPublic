@@ -134,7 +134,10 @@ struct InformacoesTecnicasXiaomiView: View {
     @State private var nuvemLinhas: [String] = []
     @State private var lendoNuvem = false
     @State private var copiouNuvem = false
-
+    @State private var lendo = false
+    @State private var copiado = false
+    @State private var copiouHistorico = false
+    @State private var confirmandoApagar = false
     @ObservedObject private var historico = HistoricoXiaomi.shared
 
     var body: some View {
