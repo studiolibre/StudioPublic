@@ -2,6 +2,10 @@
 
 Registro dos recursos do StudioLibre, do mais recente ao mais antigo. Cada recurso novo ganha um bloco "## AAAA-MM-DD - título" com itens iniciados por hífen, acima dos anteriores. As páginas do site são geradas deste arquivo.
 
+## 2026-12-11 - Jackbridge: renomear cômodos no padrão do app e direções mais fiéis
+
+- Renomear cômodo usa a ação Renomear do VoiceOver, o deslizar na linha e um alerta com o nome; a frente das posições passa a ser o lado oposto à parede da base; o resultado não aparece mais em outro cômodo.
+
 ## 2026-12-11 - Jackbridge: mapa e cômodos em Mais ajustes
 
 - O item Mapa e cômodos fica em Mais ajustes do aspirador, na seção Mapa da casa; a leitura do mapa aceita mais formatos do arquivo.

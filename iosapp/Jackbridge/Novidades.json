@@ -781,5 +781,16 @@
       "O item Mapa e cômodos passa a ficar em Mais ajustes do aspirador, na seção Mapa da casa, e a leitura do mapa abre mais casos."
     ],
     "tipo": "correcao"
+  },
+  {
+    "id": 83,
+    "data": "2026-12-11",
+    "titulo": "Renomear cômodos como nos aparelhos e direções mais fiéis",
+    "itens": [
+      "Renomear cômodo segue o padrão do app: ação Renomear do VoiceOver ou deslizar na linha da lista, com um alerta para digitar o nome.",
+      "As posições dos cômodos passam a usar como frente o lado oposto à parede em que a base está encostada, o que descreve melhor a casa.",
+      "O aviso do resultado deixa de aparecer em outro cômodo."
+    ],
+    "tipo": "correcao"
   }
 ]

@@ -43,10 +43,17 @@ enum NomesDosComodos {
 enum DescricaoDoMapa {
     static func metros(_ v: Double) -> String { String(format: "%.1f", v).replacingOccurrences(of: ".", with: ",") }
 
-    /// "2,1 m à frente e 1,3 m à esquerda da base": a frente é para onde a base aponta (para dentro do cômodo); as duas chaves corrigem a orientação, se preciso.
+    /// A frente é a direção oposta à parede em que a base está encostada (a base fica rente a uma parede do cômodo onde está); sem cômodo, usa o ângulo da base.
+    static func eixoDeFrente(_ m: MapaXiaomi, base b: (x: Double, y: Double, angulo: Double)) -> (Double, Double) {
+        guard let c = m.comodos.first(where: { b.x >= $0.xMin && b.x <= $0.xMax && b.y >= $0.yMin && b.y <= $0.yMax }) else { return (cos(b.angulo), sin(b.angulo)) }
+        let paredes: [(Double, (Double, Double))] = [(b.x - c.xMin, (1, 0)), (c.xMax - b.x, (-1, 0)), (b.y - c.yMin, (0, 1)), (c.yMax - b.y, (0, -1))]
+        return paredes.min { $0.0 < $1.0 }?.1 ?? (cos(b.angulo), sin(b.angulo))
+    }
+
+    /// "2,1 m à frente e 1,3 m à esquerda da base": a frente é a direção oposta à parede em que a base está encostada; as duas chaves corrigem a orientação, se preciso.
     static func posicao(_ x: Double, _ y: Double, mapa: MapaXiaomi, inverter: Bool, espelhar: Bool) -> String {
         guard let b = mapa.base else { return "sem base de carga no mapa para servir de referência" }
-        var fx = cos(b.angulo), fy = sin(b.angulo)
+        var (fx, fy) = eixoDeFrente(mapa, base: b)
         if inverter { fx = -fx; fy = -fy }
         let dx = x - b.x, dy = y - b.y
         let frente = dx * fx + dy * fy
@@ -144,6 +151,8 @@ final class MapaDoAspirador: ObservableObject {
         let todos = ((try? FileManager.default.contentsOfDirectory(at: pasta, includingPropertiesForKeys: nil)) ?? []).filter { $0.lastPathComponent.hasPrefix(didDaConta + "-") }.sorted { $0.lastPathComponent < $1.lastPathComponent }
         for velho in todos.dropLast(5) { try? FileManager.default.removeItem(at: velho) }
     }
+
+    func limparResultado() { resultado = "" }
 
     /// Renomeia um cômodo: guarda o nome neste iPhone e pede ao aspirador (ação 10.7); depois lê o mapa de novo para dizer se ele guardou.
     func renomear(_ c: ComodoDoMapa, para novo: String) async {
