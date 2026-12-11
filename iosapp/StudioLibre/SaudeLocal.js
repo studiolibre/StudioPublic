@@ -1915,7 +1915,24 @@ async function rotaApp(db, p, caminho, corpo, agora = new Date(), offMin = -180)
 // O que o aparelho cuida sozinho: as rotas acima.
 const ROTAS_LOCAIS = ["habitos", "humor", "perfil", "ciclo", "sintomas", "lembretes", "remedios", "alimentacao", "metas"];
 
-return { Relogio, ErroRegistro, textoHoras, diasDaPosologia, rotaApp, ROTAS_LOCAIS };
+// ------------------------------------------------------------------------------------------------ importação única
+// Traz para o banco do aparelho o que já estava no servidor (linhas como o servidor as exporta). Nunca sobrescreve o que já existe aqui.
+const IMPORTAVEIS = ["humor_diario", "humor_leituras", "sintomas_registro", "alimentacao_diaria", "ciclo_menstrual", "remedios_manuais", "remedios_tomados", "remedios_doses", "lembretes",
+  "perfil_ajustes", "perfil_clinico", "receitas", "documentos_saude", "exames_resultados", "encaminhamentos", "consultas", "atestados", "laudos", "pedidos_exame", "sugestoes_saude", "agenda_saude", "perguntas_saude"];
+async function importarLinhas(db, p, tabela, linhas) {
+  if (!IMPORTAVEIS.includes(tabela)) erro("tabela não importável");
+  const cols = new Set((await db.prepare(`PRAGMA table_info(${tabela})`).bind().all()).results.map((c) => c.name));
+  const cmds = [];
+  for (const l of linhas || []) {
+    const ks = Object.keys(l).filter((k) => k !== "pessoa" && k !== "_rid" && cols.has(k));
+    const sql = `INSERT OR IGNORE INTO ${tabela} (pessoa${ks.map((k) => ", " + k).join("")}) VALUES (?${ks.map(() => ", ?").join("")})`;
+    cmds.push(db.prepare(sql).bind(p, ...ks.map((k) => (l[k] === undefined ? null : l[k]))));
+  }
+  if (cmds.length) await db.batch(cmds);
+  return { recebidas: (linhas || []).length };
+}
+
+return { Relogio, ErroRegistro, textoHoras, diasDaPosologia, rotaApp, ROTAS_LOCAIS, IMPORTAVEIS, importarLinhas };
 })();
 
 const __r = __mod.saude_relatorios, __d = __mod.saude_diaria, __h = __mod.saude_hae, __a = __mod.saude_anomalias, __g = __mod.saude_registros;
@@ -1935,6 +1952,7 @@ const __acoes = {
     return { resumo: __a.inicio(texto), alerta: motivo ? __a.inicio(motivo) : null, hoje: L.hoje, dados };
   },
   rota: (p, caminho, corpo, iso, off) => __g.rotaApp(__db, p, caminho, corpo ? (typeof corpo === "string" ? JSON.parse(corpo) : corpo) : null, __agora(iso), off),
+  importar: (p, tabela, linhas) => __g.importarLinhas(__db, p, tabela, typeof linhas === "string" ? JSON.parse(linhas) : linhas),
   anomalias: (p, iso) => __a.relatorioAnomalias(new __r.Leitor(__db, p, __agora(iso))),
   achados: async (p, iso) => { const r = await __a.analisar(new __r.Leitor(__db, p, __agora(iso))); return { achados: r.achados.length, combos: r.combos.map((c) => c.chave) }; },
   ingerir: async (p, payload, iso) => { if (typeof payload === "string") payload = JSON.parse(payload); return { diaria: await __d.ingerir(__db, p, payload, __agora(iso)), hae: await __h.ingerir(__db, p, payload, __agora(iso)) }; },

@@ -550,3 +550,20 @@ export async function rotaApp(db, p, caminho, corpo, agora = new Date(), offMin 
 }
 // O que o aparelho cuida sozinho: as rotas acima.
 export const ROTAS_LOCAIS = ["habitos", "humor", "perfil", "ciclo", "sintomas", "lembretes", "remedios", "alimentacao", "metas"];
+
+// ------------------------------------------------------------------------------------------------ importação única
+// Traz para o banco do aparelho o que já estava no servidor (linhas como o servidor as exporta). Nunca sobrescreve o que já existe aqui.
+export const IMPORTAVEIS = ["humor_diario", "humor_leituras", "sintomas_registro", "alimentacao_diaria", "ciclo_menstrual", "remedios_manuais", "remedios_tomados", "remedios_doses", "lembretes",
+  "perfil_ajustes", "perfil_clinico", "receitas", "documentos_saude", "exames_resultados", "encaminhamentos", "consultas", "atestados", "laudos", "pedidos_exame", "sugestoes_saude", "agenda_saude", "perguntas_saude"];
+export async function importarLinhas(db, p, tabela, linhas) {
+  if (!IMPORTAVEIS.includes(tabela)) erro("tabela não importável");
+  const cols = new Set((await db.prepare(`PRAGMA table_info(${tabela})`).bind().all()).results.map((c) => c.name));
+  const cmds = [];
+  for (const l of linhas || []) {
+    const ks = Object.keys(l).filter((k) => k !== "pessoa" && k !== "_rid" && cols.has(k));
+    const sql = `INSERT OR IGNORE INTO ${tabela} (pessoa${ks.map((k) => ", " + k).join("")}) VALUES (?${ks.map(() => ", ?").join("")})`;
+    cmds.push(db.prepare(sql).bind(p, ...ks.map((k) => (l[k] === undefined ? null : l[k]))));
+  }
+  if (cmds.length) await db.batch(cmds);
+  return { recebidas: (linhas || []).length };
+}

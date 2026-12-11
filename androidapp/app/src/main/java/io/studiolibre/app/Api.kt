@@ -106,6 +106,8 @@ object Painel {
         }
         return relatorio(c, chave, dias)
     }
+    /** Só para a importação única do que já estava no servidor. */
+    suspend fun exportar(c: Context, tabela: String, depois: Long) = chamar(c, "exportar?t=$tabela&depois=$depois")
     suspend fun sugestoes(c: Context) = chamar(c, "sugestoes")
     suspend fun agirSugestao(c: Context, id: Int, acao: String, data: String = "", hora: String = "") =
         chamar(c, "sugestoes", JSONObject().put("id", id).put("acao", acao).put("data", data).put("hora", hora))

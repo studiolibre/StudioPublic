@@ -19,6 +19,7 @@ private val ABAS = listOf("Resumo", "Medidas", "Acompanhamento", "Prontuário")
 fun Raiz() {
     val c = contexto()
     var logado by remember { mutableStateOf(Sessao.token(c) != null) }
+    LaunchedEffect(logado) { if (logado) { try { BancoLocal.importarDoServidor(c) } catch (_: Exception) { } } }
     Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
         if (!logado) Entrar { logado = true } else Primeiros { Principal { logado = false } }
     }

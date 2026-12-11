@@ -2,6 +2,9 @@
 
 Registro dos recursos do StudioLibre, do mais recente ao mais antigo. Cada recurso novo ganha um bloco "## AAAA-MM-DD - título" com itens iniciados por hífen, acima dos anteriores. As páginas do site são geradas deste arquivo.
 
+## 2026-12-11 - Health: histórico trazido para o aparelho
+- Importação única, em páginas e sem sobrescrever dados, das receitas, documentos, sugestões e registros da conta para o banco do aparelho (iPhone e Android).
+
 ## 2026-12-11 - Health: registros da pessoa no próprio aparelho
 - Remédios, humor, sintomas, alimentação, ciclo, metas, lembretes e perfil são gravados e calculados no aparelho (iPhone e Android), com o mesmo resultado do servidor, e entram na cópia de segurança.
 

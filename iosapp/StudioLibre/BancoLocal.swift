@@ -88,6 +88,38 @@ final class BancoLocal: @unchecked Sendable {
         return try JSONSerialization.data(withJSONObject: r)
     }
 
+
+    // MARK: importação única do servidor
+
+    private static let importaveis = ["humor_diario", "humor_leituras", "sintomas_registro", "alimentacao_diaria", "ciclo_menstrual", "remedios_manuais", "remedios_tomados", "remedios_doses", "lembretes",
+        "perfil_ajustes", "perfil_clinico", "receitas", "documentos_saude", "exames_resultados", "encaminhamentos", "consultas", "atestados", "laudos", "pedidos_exame", "sugestoes_saude", "agenda_saude", "perguntas_saude"]
+
+    /// Transição: copia para o aparelho o que já estava no servidor, em páginas, sem sobrescrever nada. Guarda o ponto de cada tabela e retoma de onde parou.
+    func importarDoServidor() async {
+        let d = UserDefaults.standard
+        if d.bool(forKey: "importacao_unica_v1") { return }
+        guard await Estado.compartilhado.tokenPainel != nil else { return }
+        for t in Self.importaveis {
+            let chaveCursor = "importacao_" + t
+            var depois = d.integer(forKey: chaveCursor)
+            if depois < 0 { continue }
+            while true {
+                guard let dados = try? await Painel.chamar("exportar?t=\(t)&depois=\(depois)"),
+                      let j = try? JSONSerialization.jsonObject(with: dados) as? [String: Any], (j["ok"] as? Bool) == true else { return }
+                let linhas = (j["linhas"] as? [[String: Any]]) ?? []
+                if !linhas.isEmpty {
+                    guard let bruto = try? JSONSerialization.data(withJSONObject: linhas), let texto = String(data: bruto, encoding: .utf8),
+                          (try? await rodar("importar", [Self.pessoa, t, texto])) != nil else { return }
+                }
+                let prox = (j["proximo"] as? Int) ?? 0
+                if prox == 0 { d.set(-1, forKey: chaveCursor); break }
+                depois = prox
+                d.set(depois, forKey: chaveCursor)
+            }
+        }
+        d.set(true, forKey: "importacao_unica_v1")
+    }
+
     /// Quantos registros diários o aparelho já tem.
     func totalDiario() async -> Int {
         await withCheckedContinuation { c in

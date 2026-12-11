@@ -23,6 +23,7 @@ import json
 import os
 import re
 import secrets
+import sqlite3
 import sys
 import time
 import unicodedata
@@ -912,6 +913,11 @@ def pg_entrar(erro: str = "") -> bytes:
 # ----------------------------------------------------------------------------------------
 # Servidor
 # ----------------------------------------------------------------------------------------
+# Tabelas que o app importa uma única vez para o banco do aparelho (nome fixo: nunca vem do pedido).
+EXPORTAVEIS = ("humor_diario", "humor_leituras", "sintomas_registro", "alimentacao_diaria", "ciclo_menstrual", "remedios_manuais", "remedios_tomados", "remedios_doses", "lembretes",
+               "perfil_ajustes", "perfil_clinico", "receitas", "documentos_saude", "exames_resultados", "encaminhamentos", "consultas", "atestados", "laudos", "pedidos_exame",
+               "sugestoes_saude", "agenda_saude", "perguntas_saude")
+
 class Painel(nuvem.ManipuladorBase):
     server_version = "StudioHealth"
     sys_version = ""
@@ -1148,6 +1154,24 @@ class Painel(nuvem.ManipuladorBase):
                     return
                 if chave == "widget":
                     self._json(200, {"ok": True, **saude.resumo_widget()})
+                    return
+                if chave == "exportar":
+                    # Importação única para o aparelho: linhas brutas da tabela, em páginas, para o app guardá-las no banco local.
+                    tabela = (q.get("t") or [""])[0]
+                    if tabela not in EXPORTAVEIS:
+                        self._json(400, {"ok": False, "motivo": "tabela inválida"})
+                        return
+                    depois = (q.get("depois") or ["0"])[0]
+                    depois = int(depois) if depois.isdigit() else 0
+                    con_ = banco.conectar(somente_leitura=True)
+                    try:
+                        try:
+                            linhas_ = [dict(r) for r in con_.execute(f"SELECT rowid AS _rid, * FROM {tabela} WHERE rowid > ? ORDER BY rowid LIMIT 400", (depois,)).fetchall()]
+                        except sqlite3.OperationalError:   # tabela ainda não criada neste banco: nada a importar
+                            linhas_ = []
+                    finally:
+                        con_.close()
+                    self._json(200, {"ok": True, "linhas": linhas_, "proximo": linhas_[-1]["_rid"] if len(linhas_) == 400 else 0})
                     return
                 if chave == "sugestoes":
                     self._json(200, {"ok": True, "modo": "aparelho", "sugestoes": [

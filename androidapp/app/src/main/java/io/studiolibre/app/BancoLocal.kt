@@ -113,6 +113,33 @@ object BancoLocal {
         }
     }
 
+
+    /** Tabelas que a importação única traz do servidor (as linhas da própria pessoa) para o banco do aparelho. */
+    private val IMPORTAVEIS = listOf("humor_diario", "humor_leituras", "sintomas_registro", "alimentacao_diaria", "ciclo_menstrual", "remedios_manuais", "remedios_tomados", "remedios_doses", "lembretes",
+        "perfil_ajustes", "perfil_clinico", "receitas", "documentos_saude", "exames_resultados", "encaminhamentos", "consultas", "atestados", "laudos", "pedidos_exame", "sugestoes_saude", "agenda_saude", "perguntas_saude")
+
+    /** Importação única (transição): copia para o aparelho o que já estava no servidor, em páginas, sem sobrescrever nada. Guarda o ponto de cada tabela e refaz do ponto onde parou. */
+    suspend fun importarDoServidor(c: Context) {
+        val prefs = c.getSharedPreferences("banco_local", Context.MODE_PRIVATE)
+        if (prefs.getBoolean("importacao_unica_v1", false) || Sessao.token(c) == null) return
+        iniciar(c)
+        for (t in IMPORTAVEIS) {
+            var depois = prefs.getLong("importacao_$t", 0L)
+            if (depois < 0) continue
+            while (true) {
+                val j = try { Painel.exportar(c, t, depois) } catch (_: Exception) { return }
+                if (!j.optBoolean("ok", false)) return
+                val linhas = j.optJSONArray("linhas") ?: JSONArray()
+                if (linhas.length() > 0) { try { rodar("importar", JSONArray().put(PESSOA).put(t).put(linhas.toString())) } catch (_: Exception) { return } }
+                val prox = j.optLong("proximo", 0L)
+                if (prox == 0L) { prefs.edit().putLong("importacao_$t", -1L).apply(); break }
+                depois = prox
+                prefs.edit().putLong("importacao_$t", depois).apply()
+            }
+        }
+        prefs.edit().putBoolean("importacao_unica_v1", true).apply()
+    }
+
     /** Quantos registros diários o aparelho já tem. */
     suspend fun totalDiario(): Int = withContext(fila) {
         try {
