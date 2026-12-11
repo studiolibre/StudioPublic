@@ -2,6 +2,10 @@
 
 Registro dos recursos do StudioLibre, do mais recente ao mais antigo. Cada recurso novo ganha um bloco "## AAAA-MM-DD - título" com itens iniciados por hífen, acima dos anteriores. As páginas do site são geradas deste arquivo.
 
+## 2026-12-11 - Jackbridge: leitura do mapa mais confiável
+
+- A leitura do mapa tenta de novo quando o aspirador demora a responder, guarda no iPhone os dados já obtidos dele e diz qual passo falhou.
+
 ## 2026-12-11 - Jackbridge: mapa e cômodos do aspirador
 
 - Em Aspiradores, o item Mapa e cômodos lê o mapa guardado pelo aspirador (pela conta Xiaomi) e descreve, em texto, cada cômodo com tamanho e posição em relação à base de carga. Cada cômodo pode ser renomeado, com confirmação; o nome fica guardado no iPhone e é enviado ao aspirador, e uma cópia do mapa é guardada antes da troca.

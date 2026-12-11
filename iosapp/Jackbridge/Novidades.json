@@ -763,5 +763,14 @@
       "Antes de qualquer troca, uma cópia do mapa fica guardada no iPhone."
     ],
     "tipo": "recurso"
+  },
+  {
+    "id": 81,
+    "data": "2026-12-11",
+    "titulo": "Leitura do mapa mais confiável",
+    "itens": [
+      "A leitura do mapa do aspirador tenta de novo quando ele demora a responder, guarda no iPhone o que já descobriu dele e explica melhor o que falhou."
+    ],
+    "tipo": "correcao"
   }
 ]

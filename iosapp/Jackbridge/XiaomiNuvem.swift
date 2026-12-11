@@ -651,13 +651,28 @@ enum XiaomiNuvem {
         }
         guard let bruto = baixado else { return (nil, did, "A nuvem ainda não entregou o mapa. Confira se o aspirador está ligado e no Wi-Fi e tente de novo.") }
         var contexto = ContextoMapa(modelo: "\(aparelho["model"] ?? "")", did: did, usuario: sessao.userId, mac: "\(aparelho["mac"] ?? "")")
+        // Série e dono do aparelho vêm do próprio aspirador (rede local). Não mudam: depois do primeiro acerto ficam guardados no Keychain.
+        let chaveCache = "xiaomi.serie.\(did)"
+        var leituraLocal = false
         if let t = aparelho["token"] as? String, !t.isEmpty {
             let pedidos: [[String: Any]] = [["did": "0", "siid": 1, "piid": 5], ["did": "0", "siid": 1, "piid": 3], ["did": "0", "siid": 7, "piid": 45]]
-            if let r = try? await Miio.chamar(ip: ip, tokenHex: t, metodo: "get_properties", parametros: pedidos), let itens = r["result"] as? [[String: Any]] {
-                contexto.valores = itens.compactMap { $0["value"] as? String }
+            for tentativa in 0..<3 where !leituraLocal {
+                if tentativa > 0 { try? await Task.sleep(nanoseconds: 1_000_000_000) }
+                if let r = try? await Miio.chamar(ip: ip, tokenHex: t, metodo: "get_properties", parametros: pedidos, segundos: 6), let itens = r["result"] as? [[String: Any]] {
+                    let v = itens.compactMap { $0["value"] as? String }
+                    if !v.isEmpty { contexto.valores = v; leituraLocal = true }
+                }
             }
         }
-        guard let plano = decifrarIjai(bruto, contexto) else { return (nil, did, "Não foi possível abrir o mapa deste aspirador. O iPhone precisa estar no mesmo Wi-Fi dele.") }
+        if leituraLocal, let d = try? JSONEncoder().encode(contexto.valores) { Cofre.gravar(chaveCache, String(decoding: d, as: UTF8.self)) }
+        else if let t = Cofre.ler(chaveCache), let v = try? JSONDecoder().decode([String].self, from: Data(t.utf8)) { contexto.valores = v }
+        guard !contexto.valores.isEmpty else {
+            return (nil, did, "O aspirador não respondeu pela rede local (\(ip)), e a série dele ainda não foi guardada neste iPhone. Confira se o iPhone está no mesmo Wi-Fi que o aspirador, sem VPN, e tente de novo.")
+        }
+        guard let plano = decifrarIjai(bruto, contexto) else {
+            Cofre.apagar(chaveCache)
+            return (nil, did, "O mapa foi baixado (\(bruto.count) bytes), mas a chave não o abriu. A série guardada foi descartada; tente de novo e, se repetir, copie o resultado de Informações técnicas, Explorar a nuvem.")
+        }
         guard let mapa = interpretarMapa(plano, idDoMapa: idDoMapa) else { return (nil, did, "O mapa foi aberto, mas não tem o formato esperado.") }
         return (mapa, did, "")
     }
