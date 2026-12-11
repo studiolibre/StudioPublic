@@ -2,6 +2,10 @@
 
 Registro dos recursos do StudioLibre, do mais recente ao mais antigo. Cada recurso novo ganha um bloco "## AAAA-MM-DD - título" com itens iniciados por hífen, acima dos anteriores. As páginas do site são geradas deste arquivo.
 
+## 2026-12-11 - Jackbridge: botões que abrem e fecham sem título
+
+- Onde limpar, tabela e objetos do mapa, áreas fora dos cômodos e perguntas frequentes passam a ser só botões que abrem e fecham, com o estado dito ao leitor de tela.
+
 ## 2026-12-11 - Aviso de interações entre remédios
 
 - As sugestões de acompanhamento avisam quando remédios de receitas válidas formam uma combinação que merece atenção, ou quando o mesmo princípio ativo aparece em receitas de médicos diferentes, e orientam perguntar aos médicos que prescreveram ou a um farmacêutico, sem indicar parar ou trocar remédio.

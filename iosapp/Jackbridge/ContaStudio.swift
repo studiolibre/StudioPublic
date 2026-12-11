@@ -335,7 +335,7 @@ struct AjudaView: View {
             }.grupoStudio()
             if let a = ajuda {
                 Section("Perguntas frequentes") {
-                    ForEach(a.perguntas) { p in DisclosureGroup(p.pergunta) { Text(p.resposta).foregroundColor(Cor.texto) } }
+                    ForEach(a.perguntas) { p in AcordeaoSolto(p.pergunta) { Text(p.resposta).foregroundColor(Cor.texto) } }
                 }.grupoStudio()
                 Section("Enviar uma mensagem ao suporte") {
                     Picker("Assunto", selection: $assunto) { ForEach(a.assuntos) { Text($0.rotulo).tag($0.valor) } }

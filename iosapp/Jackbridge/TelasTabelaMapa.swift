@@ -13,7 +13,7 @@ struct TabelaDoMapaSecao: View {
     private let larguraTitulo: CGFloat = 92
 
     var body: some View {
-        DisclosureGroup("Tabela do mapa") {
+        AcordeaoSolto("Tabela do mapa") {
             if let mapa = m.mapa, let g = TabelaDoMapa.grade(mapa, inverter: inverter, espelhar: espelhar, trocar: trocar), let t = TabelaDoMapa.tabela(g) {
                 Text("Linhas: distância à frente da base, de cima para baixo. Colunas: da esquerda para a direita. Cada célula tem 50 cm.").foregroundColor(Cor.suave)
                 ScrollView(.horizontal) {
@@ -92,7 +92,7 @@ struct ObjetosDoMapaSecao: View {
     }
 
     var body: some View {
-        DisclosureGroup("Objetos do mapa") {
+        AcordeaoSolto("Objetos do mapa") {
             let objetos = lista()
             let moveis = objetos.filter { !$0.contorno }
             let contornos = objetos.filter { $0.contorno }

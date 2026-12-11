@@ -120,7 +120,9 @@ confere("a tabela do mapa tem linhas e colunas de 50 cm e os objetos podem receb
 _xi = (RAIZ / "iosapp" / "Jackbridge" / "Xiaomi.swift").read_text(encoding="utf-8")
 _ca = (RAIZ / "iosapp" / "Jackbridge" / "AjustesAspiradorXiaomi.swift").read_text(encoding="utf-8")
 confere("o vigia da limpeza roda em qualquer tela e a tela do aspirador mostra tempo, área, porcentagem e posição", "func iniciarVigia()" in _xi and "xiaomi.iniciarVigia()" in (RAIZ / "iosapp" / "Jackbridge" / "JackbridgeApp.swift").read_text(encoding="utf-8") and "var progressoDaLimpeza" in _ca and "Limpando há" in _ca and "por cento de" in _ca and "c.textoNaTela" in (RAIZ / "iosapp" / "Jackbridge" / "TelasXiaomi.swift").read_text(encoding="utf-8"))
-confere("Onde limpar abre na própria tela do aspirador, sem tela à parte", "DisclosureGroup(isExpanded: $escolhendo)" in (RAIZ / "iosapp" / "Jackbridge" / "TelasXiaomi.swift").read_text(encoding="utf-8") and "EscolherComodosView" not in _ca)
+confere("Onde limpar abre na própria tela do aspirador, sem tela à parte", "Acordeao(titulo: \"Onde limpar\"" in (RAIZ / "iosapp" / "Jackbridge" / "TelasXiaomi.swift").read_text(encoding="utf-8") and "EscolherComodosView" not in _ca)
 
 print("falhas: %d" % falhas)
 raise SystemExit(1 if falhas else 0)
+
+confere("botões que abrem e fecham são só botões, sem título (Acordeao), e nenhum DisclosureGroup sobrou", all("DisclosureGroup" not in f.read_text(encoding="utf-8") for f in (RAIZ / "iosapp" / "Jackbridge").glob("*.swift")) and "accessibilityRemoveTraits(.isHeader)" in (RAIZ / "iosapp" / "Jackbridge" / "Acordeao.swift").read_text(encoding="utf-8"))
