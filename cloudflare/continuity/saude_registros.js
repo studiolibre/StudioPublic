@@ -252,7 +252,7 @@ async function remediosLista(db, p, R, dias = 30) {
 const SEXOS = [["feminino", "Feminino"], ["masculino", "Masculino"], ["nao_informado", "Prefiro não dizer"]];
 const GENEROS = [["mulher", "Mulher"], ["homem", "Homem"], ["nao_binario", "Não binário"], ["nao_informado", "Prefiro não dizer"]];
 const ATIVIDADE = [["nao_informado", "Prefiro não informar"], ["assexual", "Assexual"], ["nao", "Sem atividade sexual no momento"], ["fixa", "Com parceria fixa"], ["varias", "Com mais de uma parceria"]];
-const FASES = [["nenhuma", "Nenhuma"], ["adulto_jovem", "Adulto jovem"], ["meia_idade", "Meia-idade"], ["terceira_idade", "Terceira idade"], ["planejando", "Planejando ter filhos"], ["terapia_hormonal", "Em terapia hormonal"],
+export const FASES = [["nenhuma", "Nenhuma"], ["adulto_jovem", "Adulto jovem"], ["meia_idade", "Meia-idade"], ["terceira_idade", "Terceira idade"], ["planejando", "Planejando ter filhos"], ["terapia_hormonal", "Em terapia hormonal"],
   ["gestante", "Gestante"], ["pos_parto", "Pós-parto"], ["amamentando", "Amamentando"], ["climaterio", "Climatério"], ["menopausa", "Menopausa"], ["pos_menopausa", "Pós-menopausa"],
   ["paternidade_recente", "Paternidade recente"], ["andropausa", "Andropausa"]];
 const FASES_DO_SEXO = { gestante: "feminino", pos_parto: "feminino", amamentando: "feminino", climaterio: "feminino", menopausa: "feminino", pos_menopausa: "feminino", paternidade_recente: "masculino", andropausa: "masculino" };
@@ -266,7 +266,7 @@ const faseServe = (fase, sexo) => { const ex = FASES_DO_SEXO[fase]; return ex ==
 export async function ajuste(db, p, chave) { const r = await ler(db, "SELECT valor FROM perfil_ajustes WHERE pessoa = ? AND chave = ?", p, chave); return r.length ? r[0].valor : ""; }
 export async function definirAjuste(db, p, chave, valor) { await exec(db, "INSERT INTO perfil_ajustes (pessoa, chave, valor) VALUES (?,?,?) ON CONFLICT(pessoa, chave) DO UPDATE SET valor = excluded.valor", p, chave, valor); }
 
-async function perfilLer(db, p) {
+export async function perfilLer(db, p) {
   const bruto = {};
   for (const r of await ler(db, "SELECT chave, valor FROM perfil_ajustes WHERE pessoa = ? AND (chave LIKE 'p\\_%' ESCAPE '\\' OR chave LIKE 'po\\_%' ESCAPE '\\')", p)) bruto[r.chave] = r.valor;
   const pf = {};
@@ -281,8 +281,8 @@ async function perfilLer(db, p) {
   pf.origem = {}; for (const c of CAMPOS) pf.origem[c] = bruto["po_" + c] || "";
   return pf;
 }
-const cicloAtivo = (pf) => pf.sexo === "feminino" || (pf.sexo === "nao_informado" && pf.ciclo === "1");
-function idade(pf, R) {
+export const cicloAtivo = (pf) => pf.sexo === "feminino" || (pf.sexo === "nao_informado" && pf.ciclo === "1");
+export function idade(pf, R) {
   const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(pf.nascimento || "");
   if (!m) return 0;
   const [a, me, d] = [+m[1], +m[2], +m[3]], [ha, hm, hd] = [+R.hoje.slice(0, 4), +R.hoje.slice(5, 7), +R.hoje.slice(8, 10)];
@@ -342,7 +342,7 @@ async function cicloRegistrar(db, p, R, dia, fluxo) {
   await exec(db, "INSERT INTO ciclo_menstrual (pessoa, dia, fluxo, atualizado) VALUES (?,?,?,?) ON CONFLICT(pessoa, dia) DO UPDATE SET fluxo=excluded.fluxo, atualizado=excluded.atualizado", p, d, n, R.stamp);
   return { dia: d, fluxo: n, rotulo: FLUXOS.find((f) => f[0] === n)[1] };
 }
-async function cicloResumo(db, p, R) {
+export async function cicloResumo(db, p, R) {
   const inicios = [];
   let anterior = null;
   for (const r of await ler(db, "SELECT dia, fluxo FROM ciclo_menstrual WHERE pessoa = ? ORDER BY dia", p)) {

@@ -1936,7 +1936,7 @@ async function importarLinhas(db, p, tabela, linhas) {
   return { recebidas: (linhas || []).length };
 }
 
-return { arred, f1, milhar, Relogio, somaDias, diffDias, diaSemana, ErroRegistro, erro, ler, exec, chaveNome, brData, textoHoras, remediosOpcoes, ajuste, definirAjuste, metasDefinidas, serieMeta, fmtMeta, diasDaPosologia, rotaApp, ROTAS_LOCAIS, IMPORTAVEIS, importarLinhas };
+return { arred, f1, milhar, Relogio, somaDias, diffDias, diaSemana, ErroRegistro, erro, ler, exec, chaveNome, brData, textoHoras, remediosOpcoes, FASES, ajuste, definirAjuste, perfilLer, cicloAtivo, idade, cicloResumo, metasDefinidas, serieMeta, fmtMeta, diasDaPosologia, rotaApp, ROTAS_LOCAIS, IMPORTAVEIS, importarLinhas };
 })();
 
 __mod.saude_catalogo = (() => {
@@ -3806,7 +3806,7 @@ async function rotaDocumentos(db, p, caminho, corpo, agora = new Date(), offMin 
     if (acao === "editar") { await editarItem(db, p, R, id, Number(c.item || 0), c.campos && typeof c.campos === "object" ? c.campos : {}); return { ok: true }; }
     if (acao === "confirmar") {
       if ((await docDe(db, p, id)).estado === "confirmado") return { ok: true, guardados: 0, sugestoes: 0, repetido: true };
-      const r = await confirmar(db, p, R, id, dia, sem); return { ok: true, guardados: r.guardados, sugestoes: r.sugestoes };
+      const r = await confirmar(db, p, R, id, dia, sem); return { ok: true, guardados: r.guardados, sugestoes: extras.sugestoes ? await extras.sugestoes(R) : r.sugestoes };
     }
     if (acao === "descartar") { if ((await docDe(db, p, id)).estado !== "descartado") await descartar(db, p, R, id); return { ok: true }; }
     if (acao === "reabrir") { await reabrir(db, p, R, id, extras.reler || null); return { ok: true }; }
@@ -4581,13 +4581,176 @@ async function registrarTexto(db, p, { hash, nome, texto, ocr = false, origem = 
 return { fixarHoje, lig, limpaOcr, posOcr, acharData, acharEmissor, acharPrescritor, acharSolicitante, MODALIDADES, classificar, registrosDoLaudo, lerResultadosRegra, extrairExames, lerReceitasRegra, extrairReceitas, ESPECIALIDADES, lerPedidoExame, lerEncaminhamentoLivre, lerEncaminhamentosRegra, extrairEncaminhamentos, lerConsultasRegra, acharValidade, lerAtestadoRegra, extrairAtestados, lerLaudoRegra, extrairLaudos, extrair, registrarTexto };
 })();
 
+__mod.saude_clinico = (() => {
+// Regras das sugestões clínicas (receita de acompanhamento, joelho e fisioterapia, pedido sem resultado, retirada de pontos, validade de encaminhamento):
+// porta de studio_clinico.py (_regras, itens 1 a 4b). Função pura: recebe os fatos (linhas dos documentos confirmados) e devolve as candidatas.
+const {norm, br, acharAnalito} = __mod.saude_documentos;
+const {somaDias, diffDias} = __mod.saude_registros;
+const ANTECEDENCIA_RETORNO = 7, IDADE_MAXIMA_DIAS = 180, RETORNO_VENCIDO_DIAS = 60, SEM_QUANTIDADE_DIAS = 30;
+const DIA = /^\d{4}-\d{2}-\d{2}$/;
+const txt = (v) => (v === undefined || v === null ? "" : String(v));
+const CLASSES = [
+  ["antidepressivo", ["escitalopram", "citalopram", "sertralina", "fluoxetina", "paroxetina", "fluvoxamina", "venlafaxina", "desvenlafaxina", "duloxetina", "bupropiona", "mirtazapina", "amitriptilina", "nortriptilina", "clomipramina", "trazodona", "vortioxetina"]],
+  ["antipsicótico", ["quetiapina", "olanzapina", "risperidona", "aripiprazol", "haloperidol", "clozapina", "ziprasidona", "lurasidona", "amissulprida"]],
+  ["ansiolítico ou calmante", ["clonazepam", "alprazolam", "diazepam", "lorazepam", "bromazepam", "buspirona"]],
+  ["estabilizador de humor ou anticonvulsivante", ["litio", "lamotrigina", "valproato", "acido valproico", "carbamazepina", "oxcarbazepina", "topiramato"]],
+  ["para atenção e hiperatividade", ["metilfenidato", "lisdexanfetamina", "atomoxetina"]],
+  ["para dormir", ["zolpidem", "zopiclona", "melatonina"]]];
+
+function classeDoMedicamento(nome) {
+  const n = norm(nome);
+  for (const [classe, nomes] of CLASSES) for (const p of nomes) if (new RegExp("(?<![a-z])" + p).test(n)) return [classe, p];
+  return [null, null];
+}
+function porDia(posologia) {
+  const p = norm(posologia);
+  let n = 1;
+  const m = /(\d+)\s*(?:cp|comprimid|capsul|caps\b)/.exec(p);
+  if (m) n = Number(m[1]);
+  if (/12\s*(?:em|\/)\s*12|2\s*x\b|2\s+vezes|duas\s+vezes/.test(p)) return n * 2;
+  if (/8\s*(?:em|\/)\s*8|3\s*x\b|3\s+vezes|tres\s+vezes/.test(p)) return n * 3;
+  if (/6\s*(?:em|\/)\s*6|4\s*x\b|4\s+vezes/.test(p)) return n * 4;
+  if (p.includes("manha") && p.includes("noite")) return n * 2;
+  return n;
+}
+function diasDeSuprimento(r) {
+  const q = txt(r.quantidade);
+  const m = /(\d+)\s*(?:embalagens?|caixas?|frascos?)/.exec(q), u = /\((\d+)\s*(?:un|comprimidos?|c[aá]psulas?)/.exec(q);
+  if (m && u) return [Math.max(1, Math.trunc(Number(m[1]) * Number(u[1]) / porDia(r.posologia))), true];
+  return [SEM_QUANTIDADE_DIAS, false];
+}
+const antigo = (dia, hoje, limite = IDADE_MAXIMA_DIAS) => (DIA.test(txt(dia)) ? diffDias(hoje, dia) > limite : false);
+const titulo = (s) => s.toLowerCase().replace(/(^|[^\p{L}])(\p{L})/gu, (_, a, b) => a + b.toUpperCase());   // str.title()
+const dataOk = (a, m, d) => { const t = new Date(Date.UTC(a, m - 1, d)); return t.getUTCFullYear() === a && t.getUTCMonth() === m - 1 && t.getUTCDate() === d ? t.toISOString().slice(0, 10) : ""; };
+const maior = (a, b) => (a >= b ? a : b);
+const cmp = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
+
+function regrasClinicas(f, hoje, cand) {
+  const cands = [];
+  // 1. remédio de acompanhamento médico: retorno e renovação antes de acabar
+  const grupos = new Map();
+  for (const r of f.receitas) {
+    const [classe, p] = classeDoMedicamento(r.medicamento);
+    if (classe) { const k = JSON.stringify([r.prescritor, r.dia]); if (!grupos.has(k)) grupos.set(k, []); grupos.get(k).push([r, classe, p]); }
+  }
+  for (const [k, itens] of grupos) {
+    const [prescritor, dia] = JSON.parse(k);
+    if (!DIA.test(dia || "")) continue;
+    const abertos = itens.filter(([, , p]) => !f.receitas.some((o) => o.dia > dia && classeDoMedicamento(o.medicamento)[1] === p));
+    if (!abertos.length) continue;
+    const calc = abertos.map(([r, c, p]) => [diasDeSuprimento(r), r, c, p]);
+    let melhor = calc[0];
+    for (const x of calc) if (x[0][0] < melhor[0][0]) melhor = x;
+    const [[dias, calculado]] = melhor;
+    const fim = somaDias(dia, dias);
+    if (fim < somaDias(hoje, -RETORNO_VENCIDO_DIAS)) continue;
+    const quando = maior(somaDias(fim, -ANTECEDENCIA_RETORNO), hoje);
+    const lista = abertos.map(([r, c]) => `${r.medicamento} ${r.dose} (${c})`.replaceAll("  ", " ")).join("; ");
+    const quem = titulo(txt(prescritor).split("(")[0].trim()) || "quem prescreveu";
+    let baseTxt = calculado
+      ? `A receita de ${br(dia)} (${lista}) cobre cerca de ${dias} dia(s), pela quantidade e pela posologia, até ${br(fim)}.`
+      : `A receita de ${br(dia)} (${lista}) não informa a quantidade de forma que dê para calcular; considerei ${dias} dias, até ${br(fim)}.`;
+    if (fim <= hoje) baseTxt += " Esse prazo já passou; se já renovou, recuse.";
+    cands.push(cand(`retorno_receita|${prescritor}|${dia}`, "consulta", `Marcar retorno com ${quem} e pedir a renovação da receita`,
+      baseTxt + " Para quê: conversar com o médico sobre a renovação e o acompanhamento, sem ficar sem o remédio.", quando, abertos.map(([r]) => r.documento_id)));
+  }
+  // 2. joelho e ortopedia
+  const fisio = f.encaminhamentos.filter((e) => e.especialidade === "Fisioterapia");
+  const joelhoCid = f.atestados.filter((a) => /^M23/i.test(a.cid || ""));
+  const posop = [...f.encaminhamentos.filter((e) => /p[oó]s[\s-]*op|cirurg|reconstru/i.test(e.motivo || "")), ...f.perfil.filter((x) => x.tipo === "cirurgia" && /joelho|lca|menisc/i.test(x.texto))];
+  if (joelhoCid.length && !fisio.length && !antigo(joelhoCid[joelhoCid.length - 1].dia, hoje)) {
+    const a = joelhoCid[joelhoCid.length - 1];
+    cands.push(cand(`joelho_fisio|${a.documento_id}`, "consulta", "Perguntar ao médico sobre fisioterapia para o joelho",
+      `O atestado de ${br(a.dia)} tem CID ${a.cid} (joelho) e ainda não há encaminhamento de fisioterapia registrado. Para quê: se houve algum procedimento no joelho, perguntar ao médico se a fisioterapia ajuda na recuperação.`,
+      hoje, [a.documento_id], "", "perguntar ao médico sobre fisioterapia"));
+  }
+  for (const e of fisio.slice(-1).filter((x) => !antigo(x.dia, hoje))) {
+    const sessoes = /(\d+)\s*sess/.exec(norm(e.motivo)), diaOk = DIA.test(e.dia || "");
+    let quando, texto;
+    if (sessoes && diaOk && Number(sessoes[1]) > 0) {
+      const total = Number(sessoes[1]), fim = somaDias(e.dia, 7 * Math.ceil(total / 2));
+      quando = maior(fim, hoje);
+      const situacao = fim < hoje ? `a previsão de término foi em ${br(fim)}` : `a previsão de término é ${br(fim)}`;
+      texto = `O último encaminhamento de fisioterapia é de ${br(e.dia)}, com ${total} sessões. Com duas sessões por semana, ${situacao}. Para quê: perguntar ao médico se há necessidade de novas sessões depois do fim do ciclo.`;
+    } else {
+      quando = diaOk ? maior(somaDias(e.dia, 30), hoje) : hoje;
+      texto = `O último encaminhamento de fisioterapia é de ${br(e.dia)} (${e.motivo}). Se as sessões terminaram, Para quê: pedir ao médico um novo encaminhamento, se ainda houver necessidade.`;
+    }
+    cands.push(cand(`fisio|${e.documento_id}`, "consulta", "Avaliar a continuação da fisioterapia", texto, quando, [e.documento_id], "", "avaliar novo encaminhamento de fisioterapia"));
+  }
+  if (posop.length && (joelhoCid.length || fisio.length)) {
+    const ultimos = [...joelhoCid, ...fisio, ...f.laudos].map((x) => x.dia).filter(Boolean);
+    const ultimo = ultimos.length ? ultimos.reduce((a, b) => (a >= b ? a : b)) : "";
+    const futura = f.consultas.some((c) => c.dia >= hoje && /ortop/i.test(c.especialidade || ""));
+    if (ultimo && !futura) {
+      const d = diffDias(hoje, ultimo);
+      if (d > 60 && d <= 365) {
+        const meses = Math.floor(d / 30);
+        cands.push(cand("joelho_retorno|" + ultimo, "consulta", "Verificar o acompanhamento ortopédico após a cirurgia no joelho",
+          `Os documentos indicam pós-operatório do joelho e o último é de ${br(ultimo)}, há cerca de ${meses} mês(es), sem consulta de ortopedia marcada. Para quê: conferir se o retorno com o ortopedista já aconteceu ou está acontecendo, se a evolução está satisfatória e se há novos procedimentos previstos, e para quando.`,
+          hoje, [...joelhoCid, ...fisio].map((x) => x.documento_id).slice(-3), "", "verificar o acompanhamento da cirurgia"));
+      }
+    }
+  }
+  // 3. pedido de exame sem resultado
+  const porDiaPed = new Map();
+  for (const p of f.pedidos) { const k = JSON.stringify([p.documento_id, p.dia]); if (!porDiaPed.has(k)) porDiaPed.set(k, []); porDiaPed.get(k).push(p); }
+  const ult = Object.fromEntries(f.resultados.map((r) => [r.chave, r.dia]));
+  const pend = [];
+  for (const [k, ps] of porDiaPed) {
+    const [doc, dia] = JSON.parse(k);
+    if (!DIA.test(dia || "") || diffDias(hoje, dia) < 14 || antigo(dia, hoje)) continue;
+    const sem = ps.filter((p) => { const ch = acharAnalito(p.exame); return ch && (ult[ch] || "") < dia; }).map((p) => p.exame);
+    if (sem.length) pend.push([dia, doc, sem]);
+  }
+  if (pend.length) {
+    pend.sort((a, b) => cmp(a[0], b[0]) || cmp(a[1], b[1]));
+    const doc = pend[pend.length - 1][1];
+    const todos = [...new Set(pend.flatMap(([, , xs]) => xs))];
+    const lista = todos.slice(0, 8).join(", ") + (todos.length > 8 ? ` e mais ${todos.length - 8}` : "");
+    const datas = [...new Set(pend.map((x) => x[0]))].sort().map(br).join(" e ");
+    cands.push(cand(`pedido_sem_resultado|${doc}`, "exame", "Fazer os exames pedidos que ainda não têm resultado",
+      `Pedido de ${datas} sem resultado registrado depois: ${lista}. Para quê: ter o resultado para o médico avaliar. Se já fez, adicione o laudo em Documentos; se não, faça os exames.`,
+      hoje, pend.map((x) => x[1]), "", "fazer os exames pedidos"));
+  }
+  // 4. retirada de pontos com data futura
+  const convenio = f.perfil.filter((x) => x.tipo === "convenio").map((x) => x.texto);
+  for (const e of f.encaminhamentos) {
+    const m = /(\d{1,2})\/(\d{1,2})\/(\d{4})/.exec(e.motivo || "");
+    if (!(m && /retirada de pontos/i.test(e.especialidade))) continue;
+    const alvo = dataOk(Number(m[3]), Number(m[2]), Number(m[1]));
+    if (!alvo || alvo < hoje) continue;
+    const extra = convenio.length ? ` Você registrou o convênio ${convenio.join(", ")}: pergunte se a rede credenciada atende esse procedimento.`
+      : " Se você tem convênio, também pode ser feito em clínica ou hospital particular; registre o convênio no perfil para eu considerar isso.";
+    cands.push(cand(`pontos|${e.documento_id}`, "consulta", `Retirada de pontos em ${br(alvo)}`,
+      `O encaminhamento pede a retirada de pontos em ${br(alvo)} e cita a UBS, mas o local pode ser outro serviço.` + extra, maior(somaDias(alvo, -3), hoje), [e.documento_id], alvo, "retirada de pontos"));
+  }
+  // 4b. encaminhamento com validade
+  for (const e of f.encaminhamentos) {
+    const esp = txt(e.especialidade).trim();
+    if (!esp || /fisioterap|retirada de pontos/i.test(esp) || antigo(e.dia, hoje)) continue;
+    const val = e.validade || "";
+    if (!DIA.test(val) || val < hoje) continue;
+    if (f.consultas.some((c) => (c.dia || "") >= e.dia && (norm(c.especialidade)).includes(norm(esp).slice(0, 6)))) continue;
+    const faltam = diffDias(val, hoje);
+    cands.push(cand(`encaminhamento_validade|${e.documento_id}|${norm(esp).slice(0, 20)}`, "consulta", `Usar o encaminhamento de ${esp} antes de vencer`,
+      `O encaminhamento de ${br(e.dia)} para ${esp} vale até ${br(val)} (faltam ${faltam} dia(s)) e não há consulta dessa especialidade registrada depois dele. Para quê: marcar a consulta dentro da validade, sem precisar pedir um novo encaminhamento.`,
+      maior(somaDias(val, -14), hoje), [e.documento_id], "", `marcar consulta de ${esp}`));
+  }
+  return cands;
+}
+
+return { classeDoMedicamento, diasDeSuprimento, antigo, regrasClinicas };
+})();
+
 __mod.saude_acompanhamento = (() => {
 // Sugestões de hábitos, sugestões em geral (listar, aceitar, adiar, recusar), agenda e andamento dos hábitos no Studio Health: porta de
 // studio_habitos.py, das partes de studio_clinico.py que cuidam da lista e do aceite, de studio_metas.em_andamento e da agenda de studio_exames.py.
 // Mesmas regras e mesmas respostas da API do app; roda no aparelho (SQLite) e na nuvem (D1); conferido por teste contra o Python.
 // As sugestões que nascem dos documentos (consulta, exame) chegam pela importação e, depois, pela leitura dos documentos no aparelho.
 const {ROTAS_DOCUMENTOS, rotaDocumentos} = __mod.saude_documentos;
-const {Relogio, ErroRegistro, somaDias, diffDias, erro, brData, chaveNome, ler, exec, remediosOpcoes, serieMeta, ajuste, definirAjuste, metasDefinidas, fmtMeta, arred, f1, milhar, rotaApp} = __mod.saude_registros;
+const {regrasClinicas, antigo} = __mod.saude_clinico;
+const {Relogio, ErroRegistro, somaDias, diffDias, erro, brData, chaveNome, ler, exec, remediosOpcoes, serieMeta, ajuste, definirAjuste, perfilLer, cicloAtivo, idade: idadeDoPerfil, cicloResumo, FASES, metasDefinidas, fmtMeta, arred, f1, milhar, rotaApp} = __mod.saude_registros;
 const txt = (v) => (v === undefined || v === null ? "" : String(v));
 const SONO_MIN = 180;
 const JANELA = 7, BASE_DIAS = 28, MINIMO_DIAS = 4, PAUSA_RECUSA = 28;
@@ -4667,6 +4830,14 @@ async function fatos(db, p) {
   return {
     horarios_historico: await ler(db, "SELECT chave, estado, atualizado FROM sugestoes_saude WHERE pessoa = ? AND chave LIKE 'habito|horario-%'", p),
     habitos_recusados: await ler(db, "SELECT chave, atualizado FROM sugestoes_saude WHERE pessoa = ? AND chave LIKE 'habito|%' AND estado = 'recusada' AND resposta = ''", p),
+    receitas: await ler(db, "SELECT * FROM receitas WHERE pessoa = ? ORDER BY dia, id", p),
+    encaminhamentos: await ler(db, "SELECT * FROM encaminhamentos WHERE pessoa = ? ORDER BY dia, id", p),
+    atestados: await ler(db, "SELECT * FROM atestados WHERE pessoa = ? ORDER BY dia, id", p),
+    laudos: await ler(db, "SELECT id, documento_id, dia, modalidade, titulo FROM laudos WHERE pessoa = ? ORDER BY dia, id", p),
+    pedidos: await ler(db, "SELECT * FROM pedidos_exame WHERE pessoa = ? ORDER BY dia, id", p),
+    consultas: await ler(db, "SELECT * FROM consultas WHERE pessoa = ? ORDER BY dia, id", p),
+    resultados: await ler(db, "SELECT chave, MAX(dia) AS dia FROM exames_resultados WHERE pessoa = ? GROUP BY chave", p),
+    perfil: await ler(db, "SELECT * FROM perfil_clinico WHERE pessoa = ? ORDER BY tipo, id", p),
   };
 }
 const emPausa = (f, habito, hoje) => { const corte = somaDias(hoje, -PAUSA_RECUSA); return f.habitos_recusados.some((r) => r.chave.startsWith(`habito|${habito}|`) && txt(r.atualizado).slice(0, 10) >= corte); };
@@ -4886,22 +5057,161 @@ function semDuplicadas(cands, existentes = []) {
   return saida.filter((c) => chaves.has(c.chave) || !existentes.some((o) => parecidas(c, o)));
 }
 
+// ------------------------------------------------------------------------------------------------ regras do perfil
+// Porta de studio_perfil.sugestoes: acompanhamento da gestação, regularidade do ciclo e consulta de rotina por sexo e fase da vida.
+function consultaRecente(f, padrao, dias, hoje) {
+  const re = new RegExp(padrao, "i");
+  return f.consultas.some((c) => re.test(txt(c.especialidade)) && /^\d{4}-\d{2}-\d{2}$/.test(txt(c.dia)) && diffDias(hoje, c.dia) <= dias);
+}
+async function regrasDePerfil(db, p, R, f) {
+  const pf = await perfilLer(db, p), hoje = R.hoje, saida = [];
+  pf.gestacao = ["gestante", "amamentando"].includes(pf.fase) ? pf.fase : "nao";
+  const sem = semanaIso(hoje).replace("-W", "-"), gineco = "ginecolog|obstetr";
+  if (pf.gestacao === "gestante" && !consultaRecente(f, gineco, 60, hoje))
+    saida.push(cand(`perfil|prenatal|${sem}`, "consulta", "Manter o acompanhamento pré-natal em dia",
+      "Você informou que está gestante e não há consulta de obstetrícia ou ginecologia registrada nos últimos 60 dias. Para quê: as consultas regulares permitem acompanhar a gestação e tirar dúvidas.", hoje, [], "", "marcar consulta de pré-natal"));
+  if (cicloAtivo(pf) && pf.gestacao === "nao" && !["menopausa", "pos_menopausa", "pos_parto", "amamentando"].includes(pf.fase)) {
+    const c = await cicloResumo(db, p, R), ult = c.duracoes.slice(-6);
+    const irregular = c.duracoes.length >= 3 && (Math.min(...ult) < 21 || Math.max(...ult) > 38 || Math.max(...ult) - Math.min(...ult) > 9);
+    const atrasado = c.duracoes.length >= 2 && c.dias_desde_o_ultimo > Math.max(45, c.media + 14);
+    if ((irregular || atrasado) && !consultaRecente(f, gineco, 90, hoje)) {
+      const motivo = irregular ? `Os últimos ciclos registrados tiveram de ${Math.min(...ult)} a ${Math.max(...ult)} dias, uma variação maior que a usual.`
+        : `Já se passaram ${c.dias_desde_o_ultimo} dias desde o início da última menstruação registrada, mais que o seu intervalo habitual de ${c.media} dias.`;
+      saida.push(cand(`perfil|ciclo|${sem}`, "consulta", "Conversar com o ginecologista sobre o ciclo menstrual", motivo + " Para quê: levar o registro dos ciclos ajuda o médico a entender o padrão e a combinar o acompanhamento.", hoje, [], "", "conversar com o ginecologista sobre o ciclo"));
+    }
+  }
+  const a = idadeDoPerfil(pf, R);
+  if (pf.sexo === "feminino" && (["climaterio", "menopausa", "pos_menopausa", "pos_parto"].includes(pf.fase) || a >= 40) && !consultaRecente(f, gineco, 365, hoje)) {
+    const rotuloFase = FASES.find((x) => x[0] === pf.fase)[1].toLowerCase();
+    saida.push(cand("perfil|ginecologia", "consulta", "Marcar a consulta ginecológica de acompanhamento",
+      "Não há consulta de ginecologia registrada no último ano" + (pf.fase !== "nenhuma" ? ` e você informou a fase ${rotuloFase}.` : ".") + " Para quê: o acompanhamento regular nesta fase da vida ajuda a cuidar de sintomas e de exames de rotina.", hoje, [], "", "marcar consulta ginecológica"));
+  }
+  if (pf.sexo === "masculino" && (pf.fase === "andropausa" || a >= 45) && !consultaRecente(f, "urolog|endocrin|clinic", 365, hoje))
+    saida.push(cand("perfil|urologia", "consulta", "Marcar a consulta de acompanhamento da saúde do homem",
+      "Não há consulta de urologia, endocrinologia ou clínica geral registrada no último ano" + (pf.fase === "andropausa" ? " e você informou andropausa." : ".") + " Para quê: a consulta regular permite conversar sobre sintomas e sobre os exames de rotina indicados para a sua idade.", hoje, [], "", "marcar consulta de rotina"));
+  return saida;
+}
+
+// ------------------------------------------------------------------------------------------------ conclusões dos exames
+// Porta de studio_conclusoes (exames fora da faixa, condutas gerais e laudo sem consulta). A camada do modelo de IA fica para a nuvem.
+const MESES_VALIDOS = 18;
+const CONDUTAS = [
+  [/ferritina|ferro/, "abaixo", "Incluir alimentos ricos em ferro no dia a dia",
+    "{nome} está abaixo da faixa ({valor}; referência {ref}). Feijão, lentilha, folhas verdes escuras e carnes ajudam a elevar o ferro, e uma fonte de vitamina C na mesma refeição (laranja, acerola, limão) melhora o aproveitamento. Evite café e chá logo depois das refeições principais. Confira o efeito no próximo exame.",
+    "incluir alimentos ricos em ferro"],
+  [/hemoglobina(?!.*glic)|hematocrito/, "abaixo", "Incluir alimentos ricos em ferro e conversar com o médico",
+    "{nome} está abaixo da faixa ({valor}; referência {ref}). Alimentos ricos em ferro (feijão, lentilha, folhas verdes escuras, carnes) com uma fonte de vitamina C ajudam; vale levar o resultado ao médico para investigar a causa.", "incluir alimentos ricos em ferro"],
+  [/vitamina_?d|25.?oh/, "abaixo", "Tomar sol da manhã e conversar sobre vitamina D",
+    "{nome} está abaixo da faixa ({valor}; referência {ref}). Alguns minutos de sol da manhã, com braços e pernas expostos, ajudam o corpo a produzir vitamina D; converse com o médico sobre a suplementação e confira o efeito no próximo exame.", "tomar sol da manhã"],
+  [/b12|cobalamina/, "abaixo", "Incluir alimentos ricos em vitamina B12",
+    "{nome} está abaixo da faixa ({valor}; referência {ref}). Ovos, laticínios, peixes e carnes são as principais fontes; converse com o médico sobre a causa e o acompanhamento.", "incluir alimentos ricos em vitamina B12"],
+  [/hemoglobina_?glicada|hba1c|glicada/, "acima", "Cuidar da alimentação e do movimento depois das refeições",
+    "{nome} está acima da faixa ({valor}; referência {ref}). Menos açúcar e farináceos refinados, mais fibras (legumes, folhas, feijão, aveia) e uma caminhada curta depois das refeições ajudam o controle. Confira o efeito no próximo exame.", "caminhar depois das refeições"],
+  [/glicose|glicemia/, "acima", "Cuidar da alimentação e do movimento depois das refeições",
+    "{nome} está acima da faixa ({valor}; referência {ref}). Menos açúcar e farináceos refinados, mais fibras e uma caminhada curta depois das refeições ajudam o controle. Vale conversar com o médico sobre esse resultado.", "caminhar depois das refeições"],
+  [/colesterol_?ldl|^ldl/, "acima", "Incluir mais fibras e menos gordura saturada",
+    "{nome} está acima da faixa ({valor}; referência {ref}). Mais fibras (aveia, feijão, frutas, legumes e castanhas) ajudam; frituras, embutidos e gordura de carne pedem moderação. Atividade física regular também ajuda. Confira o efeito no próximo exame.", "incluir mais fibras na alimentação"],
+  [/colesterol_?total/, "acima", "Incluir mais fibras e menos gordura saturada",
+    "{nome} está acima da faixa ({valor}; referência {ref}). Mais fibras (aveia, feijão, frutas, legumes e castanhas) ajudam; frituras e embutidos pedem moderação.", "incluir mais fibras na alimentação"],
+  [/triglic/, "acima", "Moderar açúcar e álcool e se movimentar mais",
+    "{nome} está acima da faixa ({valor}; referência {ref}). Menos doces, refrigerantes e bebida alcoólica, mais atividade física e mais fibras ajudam. Confira o efeito no próximo exame.", "moderar açúcar e álcool"],
+  [/hdl/, "abaixo", "Praticar atividade física regular e incluir gorduras boas",
+    "{nome} está abaixo da faixa ({valor}; referência {ref}). Atividade física regular e gorduras boas (azeite, castanhas, peixes) ajudam. Confira o efeito no próximo exame.", "fazer atividade física"],
+  [/acido_?urico/, "acima", "Beber mais água e moderar álcool e carnes vermelhas",
+    "{nome} está acima da faixa ({valor}; referência {ref}). Beber água ao longo do dia e moderar bebida alcoólica, carnes vermelhas e embutidos ajuda; converse com o médico.", "beber água"]];
+const SO_CONSULTA = [[/glicose|glicemia/, "abaixo"], [/tsh|t4|creatinina|ureia|tgo|tgp|\bast\b|\balt\b|gama|psa|plaquetas|leucocitos/, "*"]];
+const numPy = (v) => { const x = Number(v); if (v === null || v === undefined || Number.isNaN(x)) return txt(v); return x === Math.trunc(x) ? String(Math.trunc(x)) : x.toFixed(2).replace(/0+$/, "").replace(".", ","); };
+function distancia(r) {
+  const v = r.valor, lo = r.ref_min, hi = r.ref_max;
+  if (v === null || v === undefined) return 0;
+  if (r.sinal === "abaixo" && lo) return lo === null ? 0 : (lo - v) / Math.abs(lo);
+  if (r.sinal === "acima" && hi) return (v - hi) / Math.abs(hi);
+  return 0;
+}
+async function examesForaDaFaixa(db, p, hoje) {
+  const corte = somaDias(hoje, -30 * MESES_VALIDOS);
+  const todas = await ler(db, "SELECT chave, nome, dia, valor, unidade, ref_texto, ref_min, ref_max, sinal FROM exames_resultados WHERE pessoa = ? AND dia >= ? AND sinal IN ('abaixo','acima','dentro') AND valor IS NOT NULL ORDER BY dia, id", p, corte);
+  const por = new Map();
+  for (const r of todas) { if (!por.has(r.chave)) por.set(r.chave, []); por.get(r.chave).push(r); }
+  const saida = [];
+  for (const [, rs] of por) {
+    const ult = rs[rs.length - 1];
+    if (ult.sinal === "dentro") continue;
+    const ant = rs.length > 1 ? rs[rs.length - 2] : null;
+    const a = { ...ult, distancia: distancia(ult), anterior: null, tendencia: "" };
+    if (ant) {
+      a.anterior = { dia: ant.dia, valor: ant.valor, sinal: ant.sinal };
+      const d0 = distancia(ant), d1 = a.distancia;
+      a.tendencia = d1 > d0 + 0.02 ? "piorou" : d1 < d0 - 0.02 ? "melhorou" : "estável";
+      a.persistente = ant.sinal === ult.sinal;
+    }
+    saida.push(a);
+  }
+  return saida.map((a, i) => [a, i]).sort((x, y) => (y[0].distancia - x[0].distancia) || (x[1] - y[1])).map((x) => x[0]);
+}
+async function laudosSemConsulta(db, p, hoje) {
+  const saida = [], corte = somaDias(hoje, -120);
+  for (const l of await ler(db, "SELECT id, documento_id, dia, titulo FROM laudos WHERE pessoa = ? AND dia >= ? AND dia != '' ORDER BY dia, id", p, corte)) {
+    if (!(await ler(db, "SELECT 1 FROM consultas WHERE pessoa = ? AND dia >= ? LIMIT 1", p, l.dia)).length)
+      saida.push(cand(`conclusao-laudo|${l.id}`, "consulta", `Levar o laudo ${txt(l.titulo).slice(0, 80)} ao médico`,
+        `O laudo de ${l.dia.slice(8)}/${l.dia.slice(5, 7)}/${l.dia.slice(0, 4)} ainda não tem uma consulta registrada depois dele. Levar o resultado ao médico ajuda a entender o que ele significa e combinar o acompanhamento.`, hoje, [l.documento_id], "", "levar o laudo ao médico"));
+  }
+  return saida;
+}
+async function regrasDeConclusao(db, p, R) {
+  const hoje = R.hoje, saida = [];
+  for (const a of await examesForaDaFaixa(db, p, hoje)) {
+    const nomeN = `${a.chave} ${a.nome}`.toLowerCase().replace(/\s+/g, "_");
+    const valor = `${numPy(a.valor)} ${a.unidade || ""}`.trim(), ref = a.ref_texto || "sem referência informada";
+    let feita = false;
+    for (const [padrao, sinal, titulo, motivo, acao] of CONDUTAS) {
+      if (sinal === a.sinal && padrao.test(nomeN)) {
+        let extra = "";
+        if (a.tendencia === "melhorou" && a.anterior) extra = ` Em relação ao exame anterior (${numPy(a.anterior.valor)}), melhorou: vale manter o que tem feito.`;
+        else if (a.tendencia === "piorou" && a.anterior) extra = ` Em relação ao exame anterior (${numPy(a.anterior.valor)}), piorou.`;
+        saida.push(cand(`conclusao|${a.chave}|${a.dia}`, "habito", titulo, motivo.replace("{nome}", a.nome).replace("{valor}", valor).replace("{ref}", ref) + extra, hoje, [], "", acao));
+        feita = true;
+        break;
+      }
+    }
+    const soConsulta = SO_CONSULTA.some(([pad, sinal]) => (sinal === "*" || sinal === a.sinal) && pad.test(nomeN));
+    if ((!feita && (soConsulta || a.tendencia === "piorou" || a.persistente)) || (feita && a.tendencia === "piorou")) {
+      const ant = a.anterior ? ` O exame anterior foi ${numPy(a.anterior.valor)}.` : "";
+      saida.push(cand(`conclusao-consulta|${a.chave}|${a.dia}`, "consulta", `Levar o resultado de ${a.nome} ao médico`,
+        `${a.nome} está ${a.sinal === "abaixo" ? "abaixo" : "acima"} da faixa (${valor}; referência ${ref}).${ant} Vale conversar com o médico para entender o resultado e combinar o acompanhamento.`, hoje, [], "", "conversar com o médico sobre o exame"));
+    }
+  }
+  return [...saida, ...await laudosSemConsulta(db, p, hoje)];
+}
+
 // ------------------------------------------------------------------------------------------------ guardar e listar
-// Procura as sugestões de hábito (e as que nascem dos mesmos dados: sintoma e horário do remédio) e guarda as novas. As que nascem dos documentos ficam como estão.
+// Procura as sugestões (hábito, sintoma, horário do remédio e as que nascem dos documentos confirmados) e guarda as novas.
+// As famílias de regra ainda não portadas para o aparelho (perfil e conclusões de exame) ficam como estão, sem serem retiradas.
+const PORTADAS = ["conclusao|", "conclusao-consulta|", "conclusao-laudo|", "perfil|", "habito|", "retorno_receita|", "joelho_fisio|", "fisio|", "joelho_retorno|", "pedido_sem_resultado|", "pontos|", "encaminhamento_validade|"];
+const portada = (chave) => PORTADAS.some((x) => chave.startsWith(x));
 async function atualizarHabitos(db, p, R) {
-  const f = await fatos(db, p), cands0 = await regrasDeHabito(db, p, R, f);
+  const f = await fatos(db, p), hoje = R.hoje;
+  const cands0 = [...regrasClinicas(f, hoje, cand), ...await regrasDeHabito(db, p, R, f), ...await regrasDePerfil(db, p, R, f), ...await regrasDeConclusao(db, p, R)];
   const linhas = await ler(db, "SELECT chave, tipo, titulo, estado, atualizado, base, origem FROM sugestoes_saude WHERE pessoa = ?", p);
   const existentes = new Set(linhas.map((r) => r.chave));
-  const vivas0 = new Set([...cands0.map((c) => c.chave), ...linhas.filter((r) => !r.chave.startsWith("habito|")).map((r) => r.chave)]);
+  const vivas0 = new Set([...cands0.map((c) => c.chave), ...linhas.filter((r) => !portada(r.chave)).map((r) => r.chave)]);
   const recentes = linhas.filter((r) => ["aberta", "adiada"].includes(r.estado) && !(r.estado === "aberta" && r.origem.startsWith("regra") && !vivas0.has(r.chave)));
   const cands = semDuplicadas(cands0, recentes), novas = cands.filter((c) => !existentes.has(c.chave)), agora = R.stamp;
-  for (const c of cands) if (existentes.has(c.chave)) await exec(db, "UPDATE sugestoes_saude SET tipo=?, titulo=?, motivo=?, quando=?, base=?, compromisso=?, acao=?, atualizado=? WHERE pessoa = ? AND chave=? AND estado='aberta' AND origem='regra'",
+  const datas = {};
+  for (const k of ["receitas", "encaminhamentos", "atestados", "laudos", "pedidos"]) for (const x of f[k]) datas[x.documento_id] = x.dia || "";
+  for (const r of linhas) {   // sugestão da IA que nasceu de documentos que hoje já são antigos deixa de valer
+    const ids = JSON.parse(r.base || "[]");
+    if (r.estado === "aberta" && r.origem === "modelo" && ids.length && ids.every((i) => antigo(datas[i] || "", hoje)))
+      await exec(db, "UPDATE sugestoes_saude SET estado='recusada', resposta='Os documentos de origem já são antigos.', atualizado=? WHERE pessoa = ? AND chave=?", agora, p, r.chave);
+  }
+  for (const c of cands) if (existentes.has(c.chave) && c.origem === "regra") await exec(db, "UPDATE sugestoes_saude SET tipo=?, titulo=?, motivo=?, quando=?, base=?, compromisso=?, acao=?, atualizado=? WHERE pessoa = ? AND chave=? AND estado='aberta' AND origem='regra'",
     c.tipo, c.titulo, c.motivo, c.quando, JSON.stringify(c.base), c.compromisso || "", c.acao || "", agora, p, c.chave);
   for (const c of novas) await exec(db, "INSERT OR IGNORE INTO sugestoes_saude (pessoa, chave, tipo, titulo, motivo, quando, base, origem, estado, criado, atualizado, compromisso, acao) VALUES (?,?,?,?,?,?,?,?,'aberta',?,?,?,?)",
     p, c.chave, c.tipo, c.titulo, c.motivo, c.quando, JSON.stringify(c.base), c.origem, agora, agora, c.compromisso || "", c.acao || "");
+  await exec(db, "UPDATE sugestoes_saude SET estado='recusada', resposta='Substituída por sugestões que levam a uma ação.', atualizado=? WHERE pessoa = ? AND tipo='pergunta' AND estado IN ('aberta','adiada')", agora, p);
   const vivas = new Set(cands.map((c) => c.chave));
-  for (const r of await ler(db, "SELECT id, chave FROM sugestoes_saude WHERE pessoa = ? AND estado = 'aberta' AND origem LIKE 'regra%' AND chave LIKE 'habito|%'", p))
-    if (!vivas.has(r.chave)) await exec(db, "UPDATE sugestoes_saude SET estado='recusada', resposta='Não se aplica mais (os documentos mudaram).', atualizado=? WHERE pessoa = ? AND id=?", agora, p, r.id);
+  for (const r of await ler(db, "SELECT id, chave FROM sugestoes_saude WHERE pessoa = ? AND estado = 'aberta' AND origem LIKE 'regra%'", p))
+    if (portada(r.chave) && !vivas.has(r.chave)) await exec(db, "UPDATE sugestoes_saude SET estado='recusada', resposta='Não se aplica mais (os documentos mudaram).', atualizado=? WHERE pessoa = ? AND id=?", agora, p, r.id);
   return { novas: novas.length };
 }
 
@@ -4911,7 +5221,7 @@ async function origemTexto(db, p, base) {
   const marcas = ids.map(() => "?").join(","), partes = [];
   for (const [tabela, rotulo, campo] of [["receitas", "receita", "medicamento"], ["encaminhamentos", "encaminhamento", "especialidade"], ["laudos", "laudo", "titulo"], ["pedidos_exame", "pedido de exame", "exame"], ["atestados", "atestado", "''"], ["consultas", "consulta", "especialidade"]]) {
     const grupos = new Map();
-    for (const r of await ler(db, `SELECT dia, ${campo} AS x FROM ${tabela} WHERE pessoa = ? AND documento_id IN (${marcas}) ORDER BY dia`, p, ...ids)) (grupos.get(r.dia) || grupos.set(r.dia, []).get(r.dia)).push(r.x);
+    for (const r of await ler(db, `SELECT dia, ${campo} AS x FROM ${tabela} WHERE pessoa = ? AND documento_id IN (${marcas}) ORDER BY dia, ${campo}`, p, ...ids)) (grupos.get(r.dia) || grupos.set(r.dia, []).get(r.dia)).push(r.x);
     for (const [dia, xs0] of grupos) {
       const xs = [...new Set(xs0)].filter(Boolean).slice(0, 3), d = dia || "";
       partes.push([d, `${rotulo}${d ? " de " + brData(d) : ""}${xs.length ? ` (${xs.join(", ")})` : ""}`]);
@@ -5064,7 +5374,11 @@ async function rotaAcompanhamento(db, p, caminho, corpo, agora = new Date(), off
 
 // Entrada única do app: as rotas dos registros e as do acompanhamento (hábitos com o andamento, sugestões e agenda).
 async function rotaCompleta(db, p, caminho, corpo, agora = new Date(), offMin = -180) {
-  if (ROTAS_DOCUMENTOS.includes(caminho)) return rotaDocumentos(db, p, caminho, corpo, agora, offMin);
+  if (ROTAS_DOCUMENTOS.includes(caminho)) {
+    // Ao confirmar um documento o aparelho procura de novo as sugestões que nascem dele (retorno da receita, exame pedido, validade do encaminhamento).
+    const sugestoes = async (R) => { const r = await atualizarHabitos(db, p, R); return r.novas; };
+    return rotaDocumentos(db, p, caminho, corpo, agora, offMin, { sugestoes });
+  }
   if (ROTAS_ACOMPANHAMENTO.includes(caminho)) return rotaAcompanhamento(db, p, caminho, corpo, agora, offMin);
   const r = await rotaApp(db, p, caminho, corpo, agora, offMin);
   if (caminho === "habitos" && !corpo) r.andamento = await emAndamento(db, p, new Relogio(agora, offMin));
@@ -5072,7 +5386,7 @@ async function rotaCompleta(db, p, caminho, corpo, agora = new Date(), offMin = 
 }
 const ROTAS_COMPLETAS = ["habitos", "humor", "perfil", "ciclo", "sintomas", "lembretes", "remedios", "alimentacao", "metas", "sugestoes", "agenda", "conferir", "categorias"];
 
-return { ErroClinico, feriadosNacionais, regrasDeHabito, parecidas, semDuplicadas, atualizarHabitos, listarSugestoes, emAndamento, agendaDoAparelho, ROTAS_ACOMPANHAMENTO, rotaAcompanhamento, rotaCompleta, ROTAS_COMPLETAS };
+return { ErroClinico, feriadosNacionais, regrasDeHabito, parecidas, semDuplicadas, regrasDePerfil, regrasDeConclusao, atualizarHabitos, listarSugestoes, emAndamento, agendaDoAparelho, ROTAS_ACOMPANHAMENTO, rotaAcompanhamento, rotaCompleta, ROTAS_COMPLETAS };
 })();
 
 const __r = __mod.saude_relatorios, __d = __mod.saude_diaria, __h = __mod.saude_hae, __a = __mod.saude_anomalias, __g = __mod.saude_registros, __ac = __mod.saude_acompanhamento, __lt = __mod.saude_leitor;

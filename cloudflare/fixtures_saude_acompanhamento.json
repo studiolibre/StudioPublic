@@ -1568,6 +1568,102 @@
     "criado": "x",
     "atualizado": "x",
     "confirmado_em": ""
+   },
+   {
+    "id": 4,
+    "hash": "h4",
+    "tipo": "outro",
+    "arquivo": "d4.pdf",
+    "dia": "2026-11-29",
+    "emissor": "",
+    "solicitante": "",
+    "origem": "",
+    "estado": "confirmado",
+    "extraido": "{}",
+    "avisos": "[]",
+    "criado": "x",
+    "atualizado": "x",
+    "confirmado_em": ""
+   },
+   {
+    "id": 5,
+    "hash": "h5",
+    "tipo": "outro",
+    "arquivo": "d5.pdf",
+    "dia": "2026-11-29",
+    "emissor": "",
+    "solicitante": "",
+    "origem": "",
+    "estado": "confirmado",
+    "extraido": "{}",
+    "avisos": "[]",
+    "criado": "x",
+    "atualizado": "x",
+    "confirmado_em": ""
+   },
+   {
+    "id": 6,
+    "hash": "h6",
+    "tipo": "outro",
+    "arquivo": "d6.pdf",
+    "dia": "2026-11-29",
+    "emissor": "",
+    "solicitante": "",
+    "origem": "",
+    "estado": "confirmado",
+    "extraido": "{}",
+    "avisos": "[]",
+    "criado": "x",
+    "atualizado": "x",
+    "confirmado_em": ""
+   },
+   {
+    "id": 7,
+    "hash": "h7",
+    "tipo": "outro",
+    "arquivo": "d7.pdf",
+    "dia": "2026-11-29",
+    "emissor": "",
+    "solicitante": "",
+    "origem": "",
+    "estado": "confirmado",
+    "extraido": "{}",
+    "avisos": "[]",
+    "criado": "x",
+    "atualizado": "x",
+    "confirmado_em": ""
+   },
+   {
+    "id": 8,
+    "hash": "h8",
+    "tipo": "outro",
+    "arquivo": "d8.pdf",
+    "dia": "2026-11-29",
+    "emissor": "",
+    "solicitante": "",
+    "origem": "",
+    "estado": "confirmado",
+    "extraido": "{}",
+    "avisos": "[]",
+    "criado": "x",
+    "atualizado": "x",
+    "confirmado_em": ""
+   },
+   {
+    "id": 9,
+    "hash": "h9",
+    "tipo": "outro",
+    "arquivo": "d9.pdf",
+    "dia": "2026-11-29",
+    "emissor": "",
+    "solicitante": "",
+    "origem": "",
+    "estado": "confirmado",
+    "extraido": "{}",
+    "avisos": "[]",
+    "criado": "x",
+    "atualizado": "x",
+    "confirmado_em": ""
    }
   ],
   "consultas": [
@@ -1599,6 +1695,36 @@
     "motivo": "",
     "prescritor": "",
     "validade": "",
+    "cid": ""
+   },
+   {
+    "id": 2,
+    "documento_id": 5,
+    "dia": "2026-11-14",
+    "especialidade": "Fisioterapia",
+    "motivo": "12 sessões de fisioterapia",
+    "prescritor": "",
+    "validade": "",
+    "cid": ""
+   },
+   {
+    "id": 3,
+    "documento_id": 6,
+    "dia": "2026-12-06",
+    "especialidade": "Retirada de pontos",
+    "motivo": "Retirada de pontos em 15/12/2026 na UBS",
+    "prescritor": "",
+    "validade": "",
+    "cid": ""
+   },
+   {
+    "id": 4,
+    "documento_id": 7,
+    "dia": "2026-12-04",
+    "especialidade": "Dermatologia",
+    "motivo": "Manchas",
+    "prescritor": "",
+    "validade": "2026-12-29",
     "cid": ""
    }
   ],
@@ -1667,6 +1793,202 @@
     "compromisso": "",
     "acao": ""
    }
+  ],
+  "atestados": [
+   {
+    "id": 1,
+    "documento_id": 4,
+    "dia": "2026-11-09",
+    "inicio": "2026-11-09",
+    "fim": "2026-11-19",
+    "dias": 11,
+    "cid": "M23.2",
+    "cid_texto": "",
+    "medico": "Dr. Joelho",
+    "observacao": ""
+   }
+  ],
+  "perfil_clinico": [
+   {
+    "id": 1,
+    "tipo": "cirurgia",
+    "texto": "Reconstrução do LCA do joelho direito",
+    "desde": "2026-03",
+    "fonte": "usuario",
+    "criado": "x"
+   }
+  ],
+  "pedidos_exame": [
+   {
+    "id": 1,
+    "documento_id": 8,
+    "dia": "2026-11-09",
+    "exame": "Hemograma",
+    "tuss": "40304361",
+    "medico": "Dr. X"
+   },
+   {
+    "id": 2,
+    "documento_id": 8,
+    "dia": "2026-11-09",
+    "exame": "Ferritina",
+    "tuss": "40301630",
+    "medico": "Dr. X"
+   },
+   {
+    "id": 3,
+    "documento_id": 8,
+    "dia": "2026-11-09",
+    "exame": "Glicose",
+    "tuss": "40302040",
+    "medico": "Dr. X"
+   }
+  ],
+  "exames_resultados": [
+   {
+    "id": 2,
+    "documento_id": 9,
+    "dia": "2026-10-30",
+    "chave": "ferritina",
+    "nome": "Ferritina",
+    "nome_original": "",
+    "grupo": "",
+    "valor": 12.5,
+    "valor_texto": "12.5",
+    "comparador": "",
+    "unidade": "ng/mL",
+    "ref_texto": "15 a 150",
+    "ref_min": 15.0,
+    "ref_max": 150.0,
+    "sinal": "abaixo",
+    "catalogado": 0,
+    "fonte": "",
+    "ordem": 1
+   },
+   {
+    "id": 3,
+    "documento_id": 9,
+    "dia": "2026-11-09",
+    "chave": "colesterol_ldl",
+    "nome": "Colesterol LDL",
+    "nome_original": "",
+    "grupo": "",
+    "valor": 160.0,
+    "valor_texto": "160",
+    "comparador": "",
+    "unidade": "mg/dL",
+    "ref_texto": "inferior a 130",
+    "ref_min": null,
+    "ref_max": 130.0,
+    "sinal": "acima",
+    "catalogado": 0,
+    "fonte": "",
+    "ordem": 2
+   },
+   {
+    "id": 4,
+    "documento_id": 9,
+    "dia": "2026-11-09",
+    "chave": "tsh",
+    "nome": "TSH",
+    "nome_original": "",
+    "grupo": "",
+    "valor": 6.789,
+    "valor_texto": "6,789",
+    "comparador": "",
+    "unidade": "mUI/L",
+    "ref_texto": "0,4 a 4,0",
+    "ref_min": 0.4,
+    "ref_max": 4.0,
+    "sinal": "acima",
+    "catalogado": 0,
+    "fonte": "",
+    "ordem": 3
+   },
+   {
+    "id": 5,
+    "documento_id": 9,
+    "dia": "2026-11-29",
+    "chave": "glicose",
+    "nome": "Glicose",
+    "nome_original": "",
+    "grupo": "",
+    "valor": 90.0,
+    "valor_texto": "90",
+    "comparador": "",
+    "unidade": "mg/dL",
+    "ref_texto": "70 a 99",
+    "ref_min": null,
+    "ref_max": null,
+    "sinal": "",
+    "catalogado": 0,
+    "fonte": "",
+    "ordem": 0
+   }
+  ],
+  "laudos": [
+   {
+    "id": 1,
+    "documento_id": 9,
+    "dia": "2026-10-20",
+    "modalidade": "ultrassonografia",
+    "titulo": "USG de abdome total",
+    "conclusao": "x",
+    "achados": "",
+    "medico": ""
+   }
+  ],
+  "perfil_ajustes": [
+   {
+    "chave": "p_sexo",
+    "valor": "feminino"
+   },
+   {
+    "chave": "p_nascimento",
+    "valor": "1978-05-10"
+   }
+  ],
+  "ciclo_menstrual": [
+   {
+    "dia": "2026-08-01",
+    "fluxo": 2,
+    "atualizado": ""
+   },
+   {
+    "dia": "2026-08-02",
+    "fluxo": 2,
+    "atualizado": ""
+   },
+   {
+    "dia": "2026-09-05",
+    "fluxo": 2,
+    "atualizado": ""
+   },
+   {
+    "dia": "2026-09-06",
+    "fluxo": 2,
+    "atualizado": ""
+   },
+   {
+    "dia": "2026-10-02",
+    "fluxo": 2,
+    "atualizado": ""
+   },
+   {
+    "dia": "2026-10-03",
+    "fluxo": 2,
+    "atualizado": ""
+   },
+   {
+    "dia": "2026-11-12",
+    "fluxo": 2,
+    "atualizado": ""
+   },
+   {
+    "dia": "2026-11-13",
+    "fluxo": 2,
+    "atualizado": ""
+   }
   ]
  },
  "passos": [
@@ -1692,7 +2014,19 @@
       "pede_data": true
      },
      {
-      "id": 5,
+      "id": 7,
+      "tipo": "exame",
+      "titulo": "Fazer os exames pedidos que ainda não têm resultado",
+      "motivo": "Pedido de 09/11/2026 sem resultado registrado depois: Ferritina, Glicose. Para quê: ter o resultado para o médico avaliar. Se já fez, adicione o laudo em Documentos; se não, faça os exames.",
+      "quando": "2026-12-09",
+      "sugerido": "2026-12-09",
+      "compromisso": "",
+      "contexto": "pedido de exame de 09/11/2026 (Ferritina, Glicose, Hemograma)",
+      "destino": "lembrete",
+      "pede_data": true
+     },
+     {
+      "id": 10,
       "tipo": "habito",
       "titulo": "Dormir mais cedo esta semana",
       "motivo": "Nos últimos 7 dias com registro você dormiu em média 6h13min por noite. Nas 4 semanas anteriores a média era 7h20min. Antecipar a hora de deitar ajuda a recuperar o descanso. Ao aceitar, o lembrete avisa às 21h.",
@@ -1704,7 +2038,7 @@
       "pede_data": false
      },
      {
-      "id": 6,
+      "id": 11,
       "tipo": "habito",
       "titulo": "Fazer uma caminhada de 20 minutos",
       "motivo": "Nos últimos 7 dias com registro a média foi de 3.373 passos por dia. Nas 4 semanas anteriores a média era 6.200 passos. Uma caminhada curta e regular já faz diferença.",
@@ -1716,7 +2050,7 @@
       "pede_data": false
      },
      {
-      "id": 7,
+      "id": 12,
       "tipo": "habito",
       "titulo": "Beber mais água ao longo do dia",
       "motivo": "Nos últimos 7 dias com registro você bebeu em média 0,9 L de água por dia. Distribuir copos de água ao longo do dia ajuda a manter a hidratação. Ao aceitar, o lembrete avisa às 10h.",
@@ -1728,7 +2062,7 @@
       "pede_data": false
      },
      {
-      "id": 8,
+      "id": 13,
       "tipo": "habito",
       "titulo": "Incluir mais frutas e legumes nas refeições",
       "motivo": "Nos últimos 6 dias com registro você anotou em média 2,0 porções de frutas e legumes por dia. A orientação geral é de pelo menos cinco por dia; um legume no almoço e no jantar e uma fruta no lanche já aproximam disso.",
@@ -1740,7 +2074,7 @@
       "pede_data": false
      },
      {
-      "id": 9,
+      "id": 14,
       "tipo": "habito",
       "titulo": "Reservar um tempo para o bem-estar esta semana",
       "motivo": "Nos últimos 7 dias com registro o seu humor ficou em média 2,3 de 5. No mesmo período o sono também ficou curto, e dormir pouco costuma pesar no humor. Uma pausa no dia, um passeio ou uma conversa com alguém de confiança ajudam; se esse humor continuar, vale conversar com um profissional de saúde.",
@@ -1752,7 +2086,7 @@
       "pede_data": false
      },
      {
-      "id": 10,
+      "id": 15,
       "tipo": "habito",
       "titulo": "Conferir o uso de Sertralina",
       "motivo": "Nos últimos 6 dias com registro de remédios, Sertralina aparece como tomado em 1. Para quê: se foram esquecimentos, um alarme diário ajuda; se há dificuldade para tomar, vale conversar com o médico ou o farmacêutico. Não pare nem troque o remédio por conta própria.",
@@ -1764,7 +2098,7 @@
       "pede_data": false
      },
      {
-      "id": 11,
+      "id": 16,
       "tipo": "habito",
       "titulo": "Conferir o uso de Vitamina D3",
       "motivo": "Nos últimos 6 dias com registro de remédios, Vitamina D3 aparece como tomado em 0. Para quê: se foram esquecimentos, um alarme diário ajuda; se há dificuldade para tomar, vale conversar com o médico ou o farmacêutico. Não pare nem troque o remédio por conta própria.",
@@ -1776,7 +2110,7 @@
       "pede_data": false
      },
      {
-      "id": 12,
+      "id": 17,
       "tipo": "consulta",
       "titulo": "Conversar com o médico sobre dor de cabeça frequente",
       "motivo": "Nos últimos 5 dias com registro você anotou dor de cabeça, com episódios fortes. Para quê: levar ao médico o histórico dos dias e da intensidade ajuda a entender o que está acontecendo e a combinar o acompanhamento.",
@@ -1788,7 +2122,7 @@
       "pede_data": true
      },
      {
-      "id": 13,
+      "id": 18,
       "tipo": "consulta",
       "titulo": "Conversar com o médico sobre falta de ar frequente",
       "motivo": "Nos últimos 4 dias com registro você anotou falta de ar, com episódios fortes. Para quê: levar ao médico o histórico dos dias e da intensidade ajuda a entender o que está acontecendo e a combinar o acompanhamento. Dor no peito, falta de ar forte ou que começou de repente precisam de atendimento de urgência: procure um serviço de saúde ou ligue 192.",
@@ -1800,7 +2134,7 @@
       "pede_data": true
      },
      {
-      "id": 14,
+      "id": 19,
       "tipo": "consulta",
       "titulo": "Conversar com o médico sobre o horário de Sertralina",
       "motivo": "Nos últimos 14 dias, seu humor ficou em média 1.7 de manhã e 4.3 à tarde, e você costuma tomar Sertralina por volta das 12h30. Para quê: vale perguntar ao médico se tomar mais cedo no dia faz sentido. Não mude o horário nem o remédio por conta própria.",
@@ -1812,7 +2146,7 @@
       "pede_data": true
      },
      {
-      "id": 15,
+      "id": 20,
       "tipo": "habito",
       "titulo": "Fazer uma atividade física moderada",
       "motivo": "Nos últimos 7 dias com registro a média foi de 10 minutos de exercício por dia. Combinar um horário fixo na semana ajuda a manter a rotina.",
@@ -1824,10 +2158,58 @@
       "pede_data": false
      },
      {
-      "id": 16,
+      "id": 21,
       "tipo": "habito",
       "titulo": "Dar à semana um dia de descanso",
       "motivo": "Seu pulso em repouso está em média 70 bpm, acima dos 62 bpm das 4 semanas anteriores. Isso costuma acompanhar cansaço, pouco sono ou excesso de treino. Um dia mais leve ajuda a recuperar.",
+      "quando": "2026-12-09",
+      "sugerido": "2026-12-09",
+      "compromisso": "",
+      "contexto": "",
+      "destino": "lembrete",
+      "pede_data": false
+     },
+     {
+      "id": 22,
+      "tipo": "consulta",
+      "titulo": "Conversar com o ginecologista sobre o ciclo menstrual",
+      "motivo": "Os últimos ciclos registrados tiveram de 27 a 41 dias, uma variação maior que a usual. Para quê: levar o registro dos ciclos ajuda o médico a entender o padrão e a combinar o acompanhamento.",
+      "quando": "2026-12-09",
+      "sugerido": "2026-12-09",
+      "compromisso": "",
+      "contexto": "",
+      "destino": "lembrete",
+      "pede_data": true
+     },
+     {
+      "id": 23,
+      "tipo": "consulta",
+      "titulo": "Levar o resultado de TSH ao médico",
+      "motivo": "TSH está acima da faixa (6,79 mUI/L; referência 0,4 a 4,0). Vale conversar com o médico para entender o resultado e combinar o acompanhamento.",
+      "quando": "2026-12-09",
+      "sugerido": "2026-12-09",
+      "compromisso": "",
+      "contexto": "",
+      "destino": "lembrete",
+      "pede_data": true
+     },
+     {
+      "id": 24,
+      "tipo": "habito",
+      "titulo": "Incluir mais fibras e menos gordura saturada",
+      "motivo": "Colesterol LDL está acima da faixa (160 mg/dL; referência inferior a 130). Mais fibras (aveia, feijão, frutas, legumes e castanhas) ajudam; frituras, embutidos e gordura de carne pedem moderação. Atividade física regular também ajuda. Confira o efeito no próximo exame.",
+      "quando": "2026-12-09",
+      "sugerido": "2026-12-09",
+      "compromisso": "",
+      "contexto": "",
+      "destino": "lembrete",
+      "pede_data": false
+     },
+     {
+      "id": 25,
+      "tipo": "habito",
+      "titulo": "Incluir alimentos ricos em ferro no dia a dia",
+      "motivo": "Ferritina está abaixo da faixa (12,5 ng/mL; referência 15 a 150). Feijão, lentilha, folhas verdes escuras e carnes ajudam a elevar o ferro, e uma fonte de vitamina C na mesma refeição (laranja, acerola, limão) melhora o aproveitamento. Evite café e chá logo depois das refeições principais. Confira o efeito no próximo exame.",
       "quando": "2026-12-09",
       "sugerido": "2026-12-09",
       "compromisso": "",
@@ -1848,6 +2230,30 @@
       "pede_data": true
      },
      {
+      "id": 8,
+      "tipo": "consulta",
+      "titulo": "Retirada de pontos em 15/12/2026",
+      "motivo": "O encaminhamento pede a retirada de pontos em 15/12/2026 e cita a UBS, mas o local pode ser outro serviço. Se você tem convênio, também pode ser feito em clínica ou hospital particular; registre o convênio no perfil para eu considerar isso.",
+      "quando": "2026-12-12",
+      "sugerido": "2026-12-09",
+      "compromisso": "2026-12-15",
+      "contexto": "encaminhamento de 06/12/2026 (Retirada de pontos)",
+      "destino": "evento",
+      "pede_data": false
+     },
+     {
+      "id": 5,
+      "tipo": "consulta",
+      "titulo": "Marcar retorno com quem prescreveu e pedir a renovação da receita",
+      "motivo": "A receita de 20/11/2026 (Sertralina 50 mg (antidepressivo)) não informa a quantidade de forma que dê para calcular; considerei 30 dias, até 20/12/2026. Para quê: conversar com o médico sobre a renovação e o acompanhamento, sem ficar sem o remédio.",
+      "quando": "2026-12-13",
+      "sugerido": "2026-12-09",
+      "compromisso": "",
+      "contexto": "receita de 20/11/2026 (Sertralina); receita de 21/11/2026 (Losartana Potássica (Cozaar)); receita de 22/11/2026 (Dipirona)",
+      "destino": "lembrete",
+      "pede_data": true
+     },
+     {
       "id": 1,
       "tipo": "consulta",
       "titulo": "Retorno em cardiologia",
@@ -1858,6 +2264,30 @@
       "contexto": "receita de 20/11/2026 (Sertralina); receita de 21/11/2026 (Losartana Potássica (Cozaar)); receita de 22/11/2026 (Dipirona)",
       "destino": "evento",
       "pede_data": false
+     },
+     {
+      "id": 9,
+      "tipo": "consulta",
+      "titulo": "Usar o encaminhamento de Dermatologia antes de vencer",
+      "motivo": "O encaminhamento de 04/12/2026 para Dermatologia vale até 29/12/2026 (faltam 20 dia(s)) e não há consulta dessa especialidade registrada depois dele. Para quê: marcar a consulta dentro da validade, sem precisar pedir um novo encaminhamento.",
+      "quando": "2026-12-15",
+      "sugerido": "2026-12-09",
+      "compromisso": "",
+      "contexto": "encaminhamento de 04/12/2026 (Dermatologia)",
+      "destino": "lembrete",
+      "pede_data": true
+     },
+     {
+      "id": 6,
+      "tipo": "consulta",
+      "titulo": "Avaliar a continuação da fisioterapia",
+      "motivo": "O último encaminhamento de fisioterapia é de 14/11/2026, com 12 sessões. Com duas sessões por semana, a previsão de término é 26/12/2026. Para quê: perguntar ao médico se há necessidade de novas sessões depois do fim do ciclo.",
+      "quando": "2026-12-26",
+      "sugerido": "2026-12-09",
+      "compromisso": "",
+      "contexto": "encaminhamento de 14/11/2026 (Fisioterapia)",
+      "destino": "lembrete",
+      "pede_data": true
      }
     ]
    }
@@ -1985,7 +2415,7 @@
    "caminho": "sugestoes",
    "corpo": {
     "acao": "aceitar",
-    "id": 5
+    "id": 10
    },
    "por_chave": "habito|sono|",
    "esperado": {
@@ -2008,12 +2438,12 @@
    "caminho": "sugestoes",
    "corpo": {
     "acao": "concluir",
-    "id": 5
+    "id": 10
    },
    "por_chave": "habito|sono|",
    "esperado": {
     "ok": true,
-    "id": 5,
+    "id": 10,
     "estado": "aceita"
    }
   },
@@ -2022,7 +2452,7 @@
    "caminho": "sugestoes",
    "corpo": {
     "acao": "aceitar",
-    "id": 6
+    "id": 11
    },
    "por_chave": "habito|caminhada|",
    "esperado": {
@@ -2045,12 +2475,12 @@
    "caminho": "sugestoes",
    "corpo": {
     "acao": "concluir",
-    "id": 6
+    "id": 11
    },
    "por_chave": "habito|caminhada|",
    "esperado": {
     "ok": true,
-    "id": 6,
+    "id": 11,
     "estado": "aceita"
    }
   },
@@ -2149,12 +2579,12 @@
    "caminho": "sugestoes",
    "corpo": {
     "acao": "recusar",
-    "id": 7
+    "id": 12
    },
    "por_chave": "habito|agua|",
    "esperado": {
     "ok": true,
-    "id": 7,
+    "id": 12,
     "estado": "recusada"
    }
   },
@@ -2163,17 +2593,17 @@
    "caminho": "sugestoes",
    "corpo": {
     "acao": "recusar",
-    "id": 7
+    "id": 12
    },
    "por_chave": "habito|agua|",
-   "erro": "A sugestão 7 está recusada."
+   "erro": "A sugestão 12 está recusada."
   },
   {
    "dia": "2026-12-09",
    "caminho": "sugestoes",
    "corpo": {
     "acao": "voar",
-    "id": 9
+    "id": 14
    },
    "por_chave": "habito|humor|",
    "erro": "ação desconhecida"
@@ -2210,7 +2640,19 @@
       "pede_data": true
      },
      {
-      "id": 8,
+      "id": 7,
+      "tipo": "exame",
+      "titulo": "Fazer os exames pedidos que ainda não têm resultado",
+      "motivo": "Pedido de 09/11/2026 sem resultado registrado depois: Ferritina, Glicose. Para quê: ter o resultado para o médico avaliar. Se já fez, adicione o laudo em Documentos; se não, faça os exames.",
+      "quando": "2026-12-09",
+      "sugerido": "2026-12-09",
+      "compromisso": "",
+      "contexto": "pedido de exame de 09/11/2026 (Ferritina, Glicose, Hemograma)",
+      "destino": "lembrete",
+      "pede_data": true
+     },
+     {
+      "id": 13,
       "tipo": "habito",
       "titulo": "Incluir mais frutas e legumes nas refeições",
       "motivo": "Nos últimos 6 dias com registro você anotou em média 2,0 porções de frutas e legumes por dia. A orientação geral é de pelo menos cinco por dia; um legume no almoço e no jantar e uma fruta no lanche já aproximam disso.",
@@ -2222,7 +2664,7 @@
       "pede_data": false
      },
      {
-      "id": 9,
+      "id": 14,
       "tipo": "habito",
       "titulo": "Reservar um tempo para o bem-estar esta semana",
       "motivo": "Nos últimos 7 dias com registro o seu humor ficou em média 2,3 de 5. No mesmo período o sono também ficou curto, e dormir pouco costuma pesar no humor. Uma pausa no dia, um passeio ou uma conversa com alguém de confiança ajudam; se esse humor continuar, vale conversar com um profissional de saúde.",
@@ -2234,7 +2676,7 @@
       "pede_data": false
      },
      {
-      "id": 10,
+      "id": 15,
       "tipo": "habito",
       "titulo": "Conferir o uso de Sertralina",
       "motivo": "Nos últimos 6 dias com registro de remédios, Sertralina aparece como tomado em 1. Para quê: se foram esquecimentos, um alarme diário ajuda; se há dificuldade para tomar, vale conversar com o médico ou o farmacêutico. Não pare nem troque o remédio por conta própria.",
@@ -2246,7 +2688,7 @@
       "pede_data": false
      },
      {
-      "id": 11,
+      "id": 16,
       "tipo": "habito",
       "titulo": "Conferir o uso de Vitamina D3",
       "motivo": "Nos últimos 6 dias com registro de remédios, Vitamina D3 aparece como tomado em 0. Para quê: se foram esquecimentos, um alarme diário ajuda; se há dificuldade para tomar, vale conversar com o médico ou o farmacêutico. Não pare nem troque o remédio por conta própria.",
@@ -2258,7 +2700,7 @@
       "pede_data": false
      },
      {
-      "id": 12,
+      "id": 17,
       "tipo": "consulta",
       "titulo": "Conversar com o médico sobre dor de cabeça frequente",
       "motivo": "Nos últimos 5 dias com registro você anotou dor de cabeça, com episódios fortes. Para quê: levar ao médico o histórico dos dias e da intensidade ajuda a entender o que está acontecendo e a combinar o acompanhamento.",
@@ -2270,7 +2712,7 @@
       "pede_data": true
      },
      {
-      "id": 13,
+      "id": 18,
       "tipo": "consulta",
       "titulo": "Conversar com o médico sobre falta de ar frequente",
       "motivo": "Nos últimos 4 dias com registro você anotou falta de ar, com episódios fortes. Para quê: levar ao médico o histórico dos dias e da intensidade ajuda a entender o que está acontecendo e a combinar o acompanhamento. Dor no peito, falta de ar forte ou que começou de repente precisam de atendimento de urgência: procure um serviço de saúde ou ligue 192.",
@@ -2282,7 +2724,7 @@
       "pede_data": true
      },
      {
-      "id": 14,
+      "id": 19,
       "tipo": "consulta",
       "titulo": "Conversar com o médico sobre o horário de Sertralina",
       "motivo": "Nos últimos 14 dias, seu humor ficou em média 1.7 de manhã e 4.3 à tarde, e você costuma tomar Sertralina por volta das 12h30. Para quê: vale perguntar ao médico se tomar mais cedo no dia faz sentido. Não mude o horário nem o remédio por conta própria.",
@@ -2294,7 +2736,7 @@
       "pede_data": true
      },
      {
-      "id": 15,
+      "id": 20,
       "tipo": "habito",
       "titulo": "Fazer uma atividade física moderada",
       "motivo": "Nos últimos 7 dias com registro a média foi de 10 minutos de exercício por dia. Combinar um horário fixo na semana ajuda a manter a rotina.",
@@ -2306,10 +2748,58 @@
       "pede_data": false
      },
      {
-      "id": 16,
+      "id": 21,
       "tipo": "habito",
       "titulo": "Dar à semana um dia de descanso",
       "motivo": "Seu pulso em repouso está em média 70 bpm, acima dos 62 bpm das 4 semanas anteriores. Isso costuma acompanhar cansaço, pouco sono ou excesso de treino. Um dia mais leve ajuda a recuperar.",
+      "quando": "2026-12-09",
+      "sugerido": "2026-12-09",
+      "compromisso": "",
+      "contexto": "",
+      "destino": "lembrete",
+      "pede_data": false
+     },
+     {
+      "id": 22,
+      "tipo": "consulta",
+      "titulo": "Conversar com o ginecologista sobre o ciclo menstrual",
+      "motivo": "Os últimos ciclos registrados tiveram de 27 a 41 dias, uma variação maior que a usual. Para quê: levar o registro dos ciclos ajuda o médico a entender o padrão e a combinar o acompanhamento.",
+      "quando": "2026-12-09",
+      "sugerido": "2026-12-09",
+      "compromisso": "",
+      "contexto": "",
+      "destino": "lembrete",
+      "pede_data": true
+     },
+     {
+      "id": 23,
+      "tipo": "consulta",
+      "titulo": "Levar o resultado de TSH ao médico",
+      "motivo": "TSH está acima da faixa (6,79 mUI/L; referência 0,4 a 4,0). Vale conversar com o médico para entender o resultado e combinar o acompanhamento.",
+      "quando": "2026-12-09",
+      "sugerido": "2026-12-09",
+      "compromisso": "",
+      "contexto": "",
+      "destino": "lembrete",
+      "pede_data": true
+     },
+     {
+      "id": 24,
+      "tipo": "habito",
+      "titulo": "Incluir mais fibras e menos gordura saturada",
+      "motivo": "Colesterol LDL está acima da faixa (160 mg/dL; referência inferior a 130). Mais fibras (aveia, feijão, frutas, legumes e castanhas) ajudam; frituras, embutidos e gordura de carne pedem moderação. Atividade física regular também ajuda. Confira o efeito no próximo exame.",
+      "quando": "2026-12-09",
+      "sugerido": "2026-12-09",
+      "compromisso": "",
+      "contexto": "",
+      "destino": "lembrete",
+      "pede_data": false
+     },
+     {
+      "id": 25,
+      "tipo": "habito",
+      "titulo": "Incluir alimentos ricos em ferro no dia a dia",
+      "motivo": "Ferritina está abaixo da faixa (12,5 ng/mL; referência 15 a 150). Feijão, lentilha, folhas verdes escuras e carnes ajudam a elevar o ferro, e uma fonte de vitamina C na mesma refeição (laranja, acerola, limão) melhora o aproveitamento. Evite café e chá logo depois das refeições principais. Confira o efeito no próximo exame.",
       "quando": "2026-12-09",
       "sugerido": "2026-12-09",
       "compromisso": "",
@@ -2326,6 +2816,54 @@
       "sugerido": "2026-11-30",
       "compromisso": "",
       "contexto": "receita de 30/10/2026 (Vitamina D3)",
+      "destino": "lembrete",
+      "pede_data": true
+     },
+     {
+      "id": 8,
+      "tipo": "consulta",
+      "titulo": "Retirada de pontos em 15/12/2026",
+      "motivo": "O encaminhamento pede a retirada de pontos em 15/12/2026 e cita a UBS, mas o local pode ser outro serviço. Se você tem convênio, também pode ser feito em clínica ou hospital particular; registre o convênio no perfil para eu considerar isso.",
+      "quando": "2026-12-12",
+      "sugerido": "2026-12-09",
+      "compromisso": "2026-12-15",
+      "contexto": "encaminhamento de 06/12/2026 (Retirada de pontos)",
+      "destino": "evento",
+      "pede_data": false
+     },
+     {
+      "id": 5,
+      "tipo": "consulta",
+      "titulo": "Marcar retorno com quem prescreveu e pedir a renovação da receita",
+      "motivo": "A receita de 20/11/2026 (Sertralina 50 mg (antidepressivo)) não informa a quantidade de forma que dê para calcular; considerei 30 dias, até 20/12/2026. Para quê: conversar com o médico sobre a renovação e o acompanhamento, sem ficar sem o remédio.",
+      "quando": "2026-12-13",
+      "sugerido": "2026-12-09",
+      "compromisso": "",
+      "contexto": "receita de 20/11/2026 (Sertralina); receita de 21/11/2026 (Losartana Potássica (Cozaar)); receita de 22/11/2026 (Dipirona)",
+      "destino": "lembrete",
+      "pede_data": true
+     },
+     {
+      "id": 9,
+      "tipo": "consulta",
+      "titulo": "Usar o encaminhamento de Dermatologia antes de vencer",
+      "motivo": "O encaminhamento de 04/12/2026 para Dermatologia vale até 29/12/2026 (faltam 20 dia(s)) e não há consulta dessa especialidade registrada depois dele. Para quê: marcar a consulta dentro da validade, sem precisar pedir um novo encaminhamento.",
+      "quando": "2026-12-15",
+      "sugerido": "2026-12-09",
+      "compromisso": "",
+      "contexto": "encaminhamento de 04/12/2026 (Dermatologia)",
+      "destino": "lembrete",
+      "pede_data": true
+     },
+     {
+      "id": 6,
+      "tipo": "consulta",
+      "titulo": "Avaliar a continuação da fisioterapia",
+      "motivo": "O último encaminhamento de fisioterapia é de 14/11/2026, com 12 sessões. Com duas sessões por semana, a previsão de término é 26/12/2026. Para quê: perguntar ao médico se há necessidade de novas sessões depois do fim do ciclo.",
+      "quando": "2026-12-26",
+      "sugerido": "2026-12-09",
+      "compromisso": "",
+      "contexto": "encaminhamento de 14/11/2026 (Fisioterapia)",
       "destino": "lembrete",
       "pede_data": true
      }
@@ -2395,13 +2933,13 @@
     ],
     "andamento": [
      {
-      "id": 6,
+      "id": 11,
       "titulo": "Fazer uma caminhada de 20 minutos",
       "situacao": "andamento",
       "texto": "Aceito há 0 dias. A avaliação vem depois de 14 dias."
      },
      {
-      "id": 5,
+      "id": 10,
       "titulo": "Dormir mais cedo esta semana",
       "situacao": "andamento",
       "texto": "Aceito há 0 dias. A avaliação vem depois de 14 dias."
@@ -2543,13 +3081,13 @@
     ],
     "andamento": [
      {
-      "id": 6,
+      "id": 11,
       "titulo": "Fazer uma caminhada de 20 minutos",
       "situacao": "melhorou",
       "texto": "A média de passos subiu de 4.786 para 9.000 (passos por dia) depois que você aceitou."
      },
      {
-      "id": 5,
+      "id": 10,
       "titulo": "Dormir mais cedo esta semana",
       "situacao": "melhorou",
       "texto": "A média de sono subiu de 6,8 para 7,8 (horas por noite) depois que você aceitou."
@@ -2601,6 +3139,102 @@
       "contexto": "receita de 20/11/2026 (Sertralina); receita de 21/11/2026 (Losartana Potássica (Cozaar)); receita de 22/11/2026 (Dipirona)",
       "destino": "evento",
       "pede_data": false
+     },
+     {
+      "id": 5,
+      "tipo": "consulta",
+      "titulo": "Marcar retorno com quem prescreveu e pedir a renovação da receita",
+      "motivo": "A receita de 20/11/2026 (Sertralina 50 mg (antidepressivo)) não informa a quantidade de forma que dê para calcular; considerei 30 dias, até 20/12/2026. Esse prazo já passou; se já renovou, recuse. Para quê: conversar com o médico sobre a renovação e o acompanhamento, sem ficar sem o remédio.",
+      "quando": "2026-12-24",
+      "sugerido": "2026-12-09",
+      "compromisso": "",
+      "contexto": "receita de 20/11/2026 (Sertralina); receita de 21/11/2026 (Losartana Potássica (Cozaar)); receita de 22/11/2026 (Dipirona)",
+      "destino": "lembrete",
+      "pede_data": true
+     },
+     {
+      "id": 7,
+      "tipo": "exame",
+      "titulo": "Fazer os exames pedidos que ainda não têm resultado",
+      "motivo": "Pedido de 09/11/2026 sem resultado registrado depois: Ferritina, Glicose. Para quê: ter o resultado para o médico avaliar. Se já fez, adicione o laudo em Documentos; se não, faça os exames.",
+      "quando": "2026-12-24",
+      "sugerido": "2026-12-09",
+      "compromisso": "",
+      "contexto": "pedido de exame de 09/11/2026 (Ferritina, Glicose, Hemograma)",
+      "destino": "lembrete",
+      "pede_data": true
+     },
+     {
+      "id": 9,
+      "tipo": "consulta",
+      "titulo": "Usar o encaminhamento de Dermatologia antes de vencer",
+      "motivo": "O encaminhamento de 04/12/2026 para Dermatologia vale até 29/12/2026 (faltam 5 dia(s)) e não há consulta dessa especialidade registrada depois dele. Para quê: marcar a consulta dentro da validade, sem precisar pedir um novo encaminhamento.",
+      "quando": "2026-12-24",
+      "sugerido": "2026-12-09",
+      "compromisso": "",
+      "contexto": "encaminhamento de 04/12/2026 (Dermatologia)",
+      "destino": "lembrete",
+      "pede_data": true
+     },
+     {
+      "id": 23,
+      "tipo": "consulta",
+      "titulo": "Levar o resultado de TSH ao médico",
+      "motivo": "TSH está acima da faixa (6,79 mUI/L; referência 0,4 a 4,0). Vale conversar com o médico para entender o resultado e combinar o acompanhamento.",
+      "quando": "2026-12-24",
+      "sugerido": "2026-12-09",
+      "compromisso": "",
+      "contexto": "",
+      "destino": "lembrete",
+      "pede_data": true
+     },
+     {
+      "id": 24,
+      "tipo": "habito",
+      "titulo": "Incluir mais fibras e menos gordura saturada",
+      "motivo": "Colesterol LDL está acima da faixa (160 mg/dL; referência inferior a 130). Mais fibras (aveia, feijão, frutas, legumes e castanhas) ajudam; frituras, embutidos e gordura de carne pedem moderação. Atividade física regular também ajuda. Confira o efeito no próximo exame.",
+      "quando": "2026-12-24",
+      "sugerido": "2026-12-09",
+      "compromisso": "",
+      "contexto": "",
+      "destino": "lembrete",
+      "pede_data": false
+     },
+     {
+      "id": 25,
+      "tipo": "habito",
+      "titulo": "Incluir alimentos ricos em ferro no dia a dia",
+      "motivo": "Ferritina está abaixo da faixa (12,5 ng/mL; referência 15 a 150). Feijão, lentilha, folhas verdes escuras e carnes ajudam a elevar o ferro, e uma fonte de vitamina C na mesma refeição (laranja, acerola, limão) melhora o aproveitamento. Evite café e chá logo depois das refeições principais. Confira o efeito no próximo exame.",
+      "quando": "2026-12-24",
+      "sugerido": "2026-12-09",
+      "compromisso": "",
+      "contexto": "",
+      "destino": "lembrete",
+      "pede_data": false
+     },
+     {
+      "id": 26,
+      "tipo": "consulta",
+      "titulo": "Conversar com o ginecologista sobre o ciclo menstrual",
+      "motivo": "Os últimos ciclos registrados tiveram de 27 a 41 dias, uma variação maior que a usual. Para quê: levar o registro dos ciclos ajuda o médico a entender o padrão e a combinar o acompanhamento.",
+      "quando": "2026-12-24",
+      "sugerido": "2026-12-24",
+      "compromisso": "",
+      "contexto": "",
+      "destino": "lembrete",
+      "pede_data": true
+     },
+     {
+      "id": 6,
+      "tipo": "consulta",
+      "titulo": "Avaliar a continuação da fisioterapia",
+      "motivo": "O último encaminhamento de fisioterapia é de 14/11/2026, com 12 sessões. Com duas sessões por semana, a previsão de término é 26/12/2026. Para quê: perguntar ao médico se há necessidade de novas sessões depois do fim do ciclo.",
+      "quando": "2026-12-26",
+      "sugerido": "2026-12-09",
+      "compromisso": "",
+      "contexto": "encaminhamento de 14/11/2026 (Fisioterapia)",
+      "destino": "lembrete",
+      "pede_data": true
      }
     ]
    }
@@ -2635,10 +3269,10 @@
    "caminho": "sugestoes",
    "corpo": {
     "acao": "adiar",
-    "id": 9
+    "id": 14
    },
    "por_chave": "habito|humor|",
-   "erro": "A sugestão 9 está recusada."
+   "erro": "A sugestão 14 está recusada."
   }
  ]
 }

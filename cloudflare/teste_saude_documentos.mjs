@@ -11,6 +11,8 @@ const confere = (n, ok, d = "") => { if (!ok) { falhas++; console.log("FALHA " +
 const ler = (f) => fs.readFileSync(new URL(f, import.meta.url), "utf8");
 const fx = JSON.parse(ler("./fixtures_saude_documentos.json"));
 const esquema = ler("../iosapp/StudioLibre/SaudeLocal.sql");
+// A contagem de sugestões novas ao confirmar depende das regras clínicas (testadas em teste_saude_acompanhamento): aqui só vale o resto da resposta.
+const semSug = (v) => (v && typeof v === "object" && "guardados" in v ? { ...v, sugestoes: 0 } : v);
 const canon = (v) => JSON.stringify(v, (k, x) => (x && typeof x === "object" && !Array.isArray(x) ? Object.fromEntries(Object.keys(x).sort().map((c) => [c, x[c]])) : x));
 const agoraDe = (dia) => new Date(`${dia}T17:30:00Z`);   // 14h30 em Brasília
 
@@ -42,7 +44,7 @@ async function repetir(nome, sqlite, chamar) {
     try { got = { ok: await chamar(p.caminho, corpo) }; } catch (e) { got = { erro: String((e && e.message) || e) }; }
     const rot = `${nome} passo ${i} (${p.caminho} ${p.corpo ? JSON.stringify(p.corpo).slice(0, 80) : "leitura"})`;
     if (p.erro !== undefined) confere(rot + ": erro igual", got.erro === p.erro, `${got.erro}\n---\n${p.erro}`);
-    else confere(rot + ": resposta igual", got.ok !== undefined && canon(got.ok) === canon(p.esperado), `${canon(got.ok === undefined ? got.erro : got.ok).slice(0, 1500)}\n---\n${canon(p.esperado).slice(0, 1500)}`);
+    else confere(rot + ": resposta igual", got.ok !== undefined && canon(semSug(got.ok)) === canon(semSug(p.esperado)), `${canon(got.ok === undefined ? got.erro : got.ok).slice(0, 1500)}\n---\n${canon(p.esperado).slice(0, 1500)}`);
     n++;
   }
   console.log(`${nome}: ${n} passos conferidos`);

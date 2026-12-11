@@ -2,6 +2,10 @@
 
 Registro dos recursos do StudioLibre, do mais recente ao mais antigo. Cada recurso novo ganha um bloco "## AAAA-MM-DD - título" com itens iniciados por hífen, acima dos anteriores. As páginas do site são geradas deste arquivo.
 
+## 2026-12-11 - Health: sugestões clínicas no próprio aparelho
+
+- As regras de sugestão por documentos (retorno de receita, pós-operatório, pedido sem resultado, retirada de pontos, validade de encaminhamento), por perfil (pré-natal, ciclo, consulta de rotina) e por exames fora da faixa rodam no motor local, com testes de paridade contra o Python. Os apps passam a gerar essas sugestões sem o servidor; a camada de IA continua na nuvem.
+
 ## 2026-12-11 - Health: documentos lidos no próprio aparelho
 
 - Adicionar um exame, receita, encaminhamento ou outro documento lê o texto no aparelho (PDF com texto; reconhecimento de imagem em fotos e PDFs digitalizados) e guarda o documento como pendente; a conferência, o prontuário de exames e o arquivo original passam a ser atendidos pelo banco do aparelho nos dois apps.

@@ -298,5 +298,15 @@
     "tipo": "correcao",
     "id": 30,
     "data": "2026-12-11"
+  },
+  {
+    "id": 31,
+    "data": "2026-12-11",
+    "titulo": "Sugestões de acompanhamento no próprio aparelho",
+    "itens": [
+      "As sugestões de acompanhamento nascidas dos documentos, do perfil e dos exames fora da faixa agora são geradas no próprio aparelho.",
+      "Ao conferir um documento, as sugestões novas aparecem na hora."
+    ],
+    "tipo": "correcao"
   }
 ]

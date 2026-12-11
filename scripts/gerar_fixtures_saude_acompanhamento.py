@@ -45,8 +45,6 @@ for mod in (studio_remedios, studio_humor, studio_sintomas, studio_alimentacao, 
     if hasattr(mod, "datetime"):
         mod.datetime = HoraFixa
 
-# O servidor também gera as sugestões dos documentos; aqui só as de hábito, que é o que o aparelho calcula nesta etapa.
-clinico._regras = lambda f, hoje: habitos.sugestoes(f, hoje, clinico._cand)
 
 s._garantir_banco()
 exames._ler("SELECT 1")   # cria as tabelas dos documentos
@@ -102,8 +100,29 @@ for chave, tipo, titulo, motivo, quando, estado, base, origem, comp in (
         ("modelo|t-adiada", "exame", "Hemograma de rotina", "Acompanhamento.", d(1), "adiada", "[]", "modelo", ""),
         ("habito|fibras|2026-W47", "habito", "Incluir mais alimentos integrais e fibras", "x", d(11), "recusada", "[]", "regra", "")):
     ins("sugestoes_saude", {"chave": chave, "tipo": tipo, "titulo": titulo, "motivo": motivo, "quando": quando, "base": base, "origem": origem, "estado": estado, "resposta": "", "criado": d(9) + "T10:00:00", "atualizado": d(9) + "T10:00:00", "compromisso": comp, "acao": ""})
+# Documentos que geram sugestões clínicas: joelho (atestado, cirurgia, fisioterapia), pedido sem resultado, retirada de pontos e encaminhamento com validade.
+ins("atestados", {"documento_id": 4, "dia": d(30), "inicio": d(30), "fim": d(20), "dias": 11, "cid": "M23.2", "cid_texto": "", "medico": "Dr. Joelho", "observacao": ""})
+ins("perfil_clinico", {"id": 1, "tipo": "cirurgia", "texto": "Reconstrução do LCA do joelho direito", "desde": "2026-03", "criado": "x"})
+ins("encaminhamentos", {"documento_id": 5, "dia": d(25), "especialidade": "Fisioterapia", "motivo": "12 sessões de fisioterapia", "solicitante": "", "validade": ""})
+ins("encaminhamentos", {"documento_id": 6, "dia": d(3), "especialidade": "Retirada de pontos", "motivo": "Retirada de pontos em 15/12/2026 na UBS", "solicitante": "", "validade": ""})
+ins("encaminhamentos", {"documento_id": 7, "dia": d(5), "especialidade": "Dermatologia", "motivo": "Manchas", "solicitante": "", "validade": (HOJE + timedelta(days=20)).isoformat()})
+ins("pedidos_exame", {"documento_id": 8, "dia": d(30), "exame": "Hemograma", "tuss": "40304361", "medico": "Dr. X"})
+ins("pedidos_exame", {"documento_id": 8, "dia": d(30), "exame": "Ferritina", "tuss": "40301630", "medico": "Dr. X"})
+ins("pedidos_exame", {"documento_id": 8, "dia": d(30), "exame": "Glicose", "tuss": "40302040", "medico": "Dr. X"})
+for dia_, v_ in ((d(200), 8.0), (d(40), 12.5)):
+    ins("exames_resultados", {"documento_id": 9, "dia": dia_, "chave": "ferritina", "nome": "Ferritina", "valor": v_, "valor_texto": str(v_), "unidade": "ng/mL", "ref_texto": "15 a 150", "ref_min": 15, "ref_max": 150, "sinal": "abaixo", "ordem": 1})
+ins("exames_resultados", {"documento_id": 9, "dia": d(30), "chave": "colesterol_ldl", "nome": "Colesterol LDL", "valor": 160, "valor_texto": "160", "unidade": "mg/dL", "ref_texto": "inferior a 130", "ref_min": None, "ref_max": 130, "sinal": "acima", "ordem": 2})
+ins("exames_resultados", {"documento_id": 9, "dia": d(30), "chave": "tsh", "nome": "TSH", "valor": 6.789, "valor_texto": "6,789", "unidade": "mUI/L", "ref_texto": "0,4 a 4,0", "ref_min": 0.4, "ref_max": 4.0, "sinal": "acima", "ordem": 3})
+ins("laudos", {"documento_id": 9, "dia": d(50), "modalidade": "ultrassonografia", "titulo": "USG de abdome total", "conclusao": "x", "achados": "", "medico": ""})
+ins("exames_resultados", {"documento_id": 9, "dia": d(10), "chave": "glicose", "nome": "Glicose", "valor": 90, "valor_texto": "90", "unidade": "mg/dL", "ref_texto": "70 a 99", "ordem": 0})
+for i in (4, 5, 6, 7, 8, 9):
+    ins("documentos_saude", {"id": i, "hash": f"h{i}", "tipo": "outro", "arquivo": f"d{i}.pdf", "dia": d(10), "emissor": "", "solicitante": "", "origem": "", "estado": "confirmado", "extraido": "{}", "avisos": "[]", "criado": "x", "atualizado": "x"})
+ins("perfil_ajustes", {"chave": "p_sexo", "valor": "feminino"})
+ins("perfil_ajustes", {"chave": "p_nascimento", "valor": "1978-05-10"})
+for dia in ("2026-08-01", "2026-08-02", "2026-09-05", "2026-09-06", "2026-10-02", "2026-10-03", "2026-11-12", "2026-11-13"):   # ciclos de 35, 27 e 41 dias: irregular
+    ins("ciclo_menstrual", {"dia": dia, "fluxo": 2, "atualizado": ""})
 con.commit()
-TABELAS = ["saude_diaria", "humor_diario", "humor_leituras", "alimentacao_diaria", "sintomas_registro", "receitas", "remedios_tomados", "remedios_doses", "documentos_saude", "consultas", "encaminhamentos", "sugestoes_saude"]
+TABELAS = ["saude_diaria", "humor_diario", "humor_leituras", "alimentacao_diaria", "sintomas_registro", "receitas", "remedios_tomados", "remedios_doses", "documentos_saude", "consultas", "encaminhamentos", "sugestoes_saude", "atestados", "perfil_clinico", "pedidos_exame", "exames_resultados", "laudos", "perfil_ajustes", "ciclo_menstrual"]
 seed = {t: [dict(r) for r in con.execute(f"SELECT * FROM {t}")] for t in TABELAS}
 
 atualizado_em = set()
