@@ -1,6 +1,11 @@
 // Registros da própria pessoa no Studio Health (remédios, humor, sintomas, alimentação, ciclo, metas, lembretes, perfil): porta de
 // studio_remedios.py, studio_humor.py, studio_sintomas.py, studio_alimentacao.py, studio_metas.py, studio_lembretes.py e studio_perfil.py,
 // com as mesmas regras e as mesmas respostas da API do app. Roda no aparelho (SQLite) e na nuvem (D1); conferido por teste contra o Python.
+
+// Arredondamento como o do Python: empate vai para o par (round, e format com .1f sobre valores exatos como 2,25).
+export const arred = (x) => { const f = Math.floor(x), d = x - f; return d < 0.5 ? f : d > 0.5 ? f + 1 : (f % 2 === 0 ? f : f + 1); };
+export const f1 = (x) => { const t = x * 10, ex = Number.isInteger(x * 4) && (x * 4) % 2 !== 0; return ex ? (arred(t) / 10).toFixed(1) : x.toFixed(1); };
+export const milhar = (n) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ".");
 const DIAS_EDITAVEIS = 7;
 const SONO_MIN = 180;
 const COPO_ML = 250;
@@ -15,24 +20,24 @@ export class Relogio {
   get hhmm() { return this.l.toISOString().slice(11, 16); }
   get stamp() { return this.l.toISOString().slice(0, 19); }
 }
-const somaDias = (dia, n) => new Date(Date.parse(dia + "T00:00:00Z") + n * 86400000).toISOString().slice(0, 10);
-const diffDias = (a, b) => Math.round((Date.parse(a + "T00:00:00Z") - Date.parse(b + "T00:00:00Z")) / 86400000);
-const diaSemana = (dia) => (new Date(dia + "T00:00:00Z").getUTCDay() + 6) % 7;
+export const somaDias = (dia, n) => new Date(Date.parse(dia + "T00:00:00Z") + n * 86400000).toISOString().slice(0, 10);
+export const diffDias = (a, b) => Math.round((Date.parse(a + "T00:00:00Z") - Date.parse(b + "T00:00:00Z")) / 86400000);
+export const diaSemana = (dia) => (new Date(dia + "T00:00:00Z").getUTCDay() + 6) % 7;
 const diaValido = (d) => DIA.test(d) && new Date(d + "T00:00:00Z").toISOString().slice(0, 10) === d;
 
 export class ErroRegistro extends Error {}
-const erro = (m) => { throw new ErroRegistro(m); };
+export const erro = (m) => { throw new ErroRegistro(m); };
 
-async function ler(db, sql, ...p) { const { results } = await db.prepare(sql).bind(...p).all(); return results; }
-async function exec(db, sql, ...p) { await db.prepare(sql).bind(...p).run(); }
+export async function ler(db, sql, ...p) { const { results } = await db.prepare(sql).bind(...p).all(); return results; }
+export async function exec(db, sql, ...p) { await db.prepare(sql).bind(...p).run(); }
 
 // Chave de um nome: sem acento, minúsculas, sem o que vem entre parênteses (remédio) e com hífen entre as palavras.
-function chaveNome(nome, tirarParenteses) {
+export function chaveNome(nome, tirarParenteses) {
   let n = txt(nome).normalize("NFKD").replace(/[^\x00-\x7f]/g, "").toLowerCase();
   if (tirarParenteses) n = n.replace(/\([^)]*\)/g, " ");
   return n.replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 60);
 }
-const brData = (d) => (DIA.test(d || "") ? `${d.slice(8, 10)}/${d.slice(5, 7)}/${d.slice(0, 4)}` : "");
+export const brData = (d) => (DIA.test(d || "") ? `${d.slice(8, 10)}/${d.slice(5, 7)}/${d.slice(0, 4)}` : "");
 
 function dataDoRegistro(dia, R, max = DIAS_EDITAVEIS) {
   const d = dia || R.hoje;
@@ -134,7 +139,7 @@ export function textoHoras(horas) {
   return "tomado às " + (h.length === 1 ? h[0] : h.slice(0, -1).join(", ") + " e " + h[h.length - 1]);
 }
 
-async function remediosOpcoes(db, p, R) {
+export async function remediosOpcoes(db, p, R) {
   const corte = somaDias(R.hoje, -360), saida = [], vistos = new Set();
   for (const r of await ler(db, "SELECT medicamento, dia FROM receitas WHERE pessoa = ? AND dia >= ? ORDER BY dia DESC, id DESC", p, corte)) {
     const k = chaveNome(r.medicamento, true);
@@ -258,8 +263,8 @@ const PADRAO = { nome: "", sexo: "nao_informado", genero: "nao_informado", ciclo
 const PERFIL_TIPOS = { condicao: "condição ou doença", cirurgia: "cirurgia ou procedimento", alergia: "alergia", convenio: "convênio ou plano", medico: "médico ou serviço de confiança", outro: "outra informação" };
 const faseServe = (fase, sexo) => { const ex = FASES_DO_SEXO[fase]; return ex === undefined || sexo === ex || sexo === "nao_informado"; };
 
-async function ajuste(db, p, chave) { const r = await ler(db, "SELECT valor FROM perfil_ajustes WHERE pessoa = ? AND chave = ?", p, chave); return r.length ? r[0].valor : ""; }
-async function definirAjuste(db, p, chave, valor) { await exec(db, "INSERT INTO perfil_ajustes (pessoa, chave, valor) VALUES (?,?,?) ON CONFLICT(pessoa, chave) DO UPDATE SET valor = excluded.valor", p, chave, valor); }
+export async function ajuste(db, p, chave) { const r = await ler(db, "SELECT valor FROM perfil_ajustes WHERE pessoa = ? AND chave = ?", p, chave); return r.length ? r[0].valor : ""; }
+export async function definirAjuste(db, p, chave, valor) { await exec(db, "INSERT INTO perfil_ajustes (pessoa, chave, valor) VALUES (?,?,?) ON CONFLICT(pessoa, chave) DO UPDATE SET valor = excluded.valor", p, chave, valor); }
 
 async function perfilLer(db, p) {
   const bruto = {};
@@ -355,7 +360,7 @@ async function cicloResumo(db, p, R) {
 // ------------------------------------------------------------------------------------------------ metas e hábitos
 const METAS = { agua: ["Água", "copos por dia", 1, 30, 8, 1], frutas_legumes: ["Frutas e legumes", "porções por dia", 1, 20, 5, 1], passos: ["Passos", "passos por dia", 1000, 50000, 6000, 500], sono: ["Sono", "horas por noite", 4, 12, 7, 0.5] };
 const g = (v) => String(Number(v));   // formato %g para números simples
-async function metasDefinidas(db, p) {
+export async function metasDefinidas(db, p) {
   const saida = {};
   for (const m of Object.keys(METAS)) { const v = await ajuste(db, p, `meta|${m}`); if (v) { const n = Number(v); if (Number.isFinite(n)) saida[m] = n; } }
   return saida;
@@ -370,7 +375,7 @@ async function metasDefinir(db, p, metrica, valor) {
   await definirAjuste(db, p, `meta|${metrica}`, g(v));
   return { metrica, valor: v };
 }
-async function serieMeta(db, p, metrica, de) {
+export async function serieMeta(db, p, metrica, de) {
   const bruta = async (m) => new Map((await ler(db, "SELECT dia, valor FROM saude_diaria WHERE pessoa = ? AND metrica = ? AND dia >= ? ORDER BY dia", p, m, de)).map((r) => [r.dia, r.valor]));
   const copos = async (grupo) => new Map((await ler(db, "SELECT dia, porcoes FROM alimentacao_diaria WHERE pessoa = ? AND grupo = ? AND dia >= ? ORDER BY dia", p, grupo, de)).map((r) => [r.dia, r.porcoes]));
   if (metrica === "agua") {
@@ -387,10 +392,9 @@ async function serieMeta(db, p, metrica, de) {
   if (metrica === "sono") return new Map([...await bruta("sono_total")].filter(([, v]) => v >= SONO_MIN).map(([d, v]) => [d, v / 60]));
   return new Map();
 }
-function fmtMeta(metrica, v) {
-  const um = v.toFixed(1).replace(".", ",");
-  if (metrica === "sono" || metrica === "agua" || metrica === "frutas_legumes") return um;
-  return String(Math.round(v)).replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+export function fmtMeta(metrica, v) {
+  if (metrica === "sono" || metrica === "agua" || metrica === "frutas_legumes") return f1(v).replace(".", ",");
+  return milhar(arred(v));
 }
 async function metasProgresso(db, p, R) {
   const fim = somaDias(R.hoje, -1), ini = somaDias(R.hoje, -7), def = await metasDefinidas(db, p), saida = [];

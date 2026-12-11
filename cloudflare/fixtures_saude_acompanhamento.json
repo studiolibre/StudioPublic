@@ -1,0 +1,2644 @@
+{
+ "seed": {
+  "saude_diaria": [
+   {
+    "dia": "2026-12-08",
+    "metrica": "passos",
+    "valor": 3311.0,
+    "unidade": "count",
+    "atualizado": ""
+   },
+   {
+    "dia": "2026-12-08",
+    "metrica": "sono_total",
+    "valor": 372.0,
+    "unidade": "min",
+    "atualizado": ""
+   },
+   {
+    "dia": "2026-12-08",
+    "metrica": "fc_repouso",
+    "valor": 70.0,
+    "unidade": "bpm",
+    "atualizado": ""
+   },
+   {
+    "dia": "2026-12-08",
+    "metrica": "x:apple_exercise_time",
+    "valor": 9.0,
+    "unidade": "min",
+    "atualizado": ""
+   },
+   {
+    "dia": "2026-12-08",
+    "metrica": "x:dietary_water",
+    "valor": 1050.0,
+    "unidade": "mL",
+    "atualizado": ""
+   },
+   {
+    "dia": "2026-12-07",
+    "metrica": "passos",
+    "valor": 3522.0,
+    "unidade": "count",
+    "atualizado": ""
+   },
+   {
+    "dia": "2026-12-07",
+    "metrica": "sono_total",
+    "valor": 379.0,
+    "unidade": "min",
+    "atualizado": ""
+   },
+   {
+    "dia": "2026-12-07",
+    "metrica": "fc_repouso",
+    "valor": 71.0,
+    "unidade": "bpm",
+    "atualizado": ""
+   },
+   {
+    "dia": "2026-12-07",
+    "metrica": "x:apple_exercise_time",
+    "valor": 10.0,
+    "unidade": "min",
+    "atualizado": ""
+   },
+   {
+    "dia": "2026-12-06",
+    "metrica": "passos",
+    "valor": 3233.0,
+    "unidade": "count",
+    "atualizado": ""
+   },
+   {
+    "dia": "2026-12-06",
+    "metrica": "sono_total",
+    "valor": 366.0,
+    "unidade": "min",
+    "atualizado": ""
+   },
+   {
+    "dia": "2026-12-06",
+    "metrica": "fc_repouso",
+    "valor": 69.0,
+    "unidade": "bpm",
+    "atualizado": ""
+   },
+   {
+    "dia": "2026-12-06",
+    "metrica": "x:apple_exercise_time",
+    "valor": 11.0,
+    "unidade": "min",
+    "atualizado": ""
+   },
+   {
+    "dia": "2026-12-06",
+    "metrica": "x:dietary_water",
+    "valor": 1150.0,
+    "unidade": "mL",
+    "atualizado": ""
+   },
+   {
+    "dia": "2026-12-05",
+    "metrica": "passos",
+    "valor": 3444.0,
+    "unidade": "count",
+    "atualizado": ""
+   },
+   {
+    "dia": "2026-12-05",
+    "metrica": "sono_total",
+    "valor": 373.0,
+    "unidade": "min",
+    "atualizado": ""
+   },
+   {
+    "dia": "2026-12-05",
+    "metrica": "fc_repouso",
+    "valor": 70.0,
+    "unidade": "bpm",
+    "atualizado": ""
+   },
+   {
+    "dia": "2026-12-05",
+    "metrica": "x:apple_exercise_time",
+    "valor": 8.0,
+    "unidade": "min",
+    "atualizado": ""
+   },
+   {
+    "dia": "2026-12-04",
+    "metrica": "passos",
+    "valor": 3155.0,
+    "unidade": "count",
+    "atualizado": ""
+   },
+   {
+    "dia": "2026-12-04",
+    "metrica": "sono_total",
+    "valor": 380.0,
+    "unidade": "min",
+    "atualizado": ""
+   },
+   {
+    "dia": "2026-12-04",
+    "metrica": "fc_repouso",
+    "valor": 71.0,
+    "unidade": "bpm",
+    "atualizado": ""
+   },
+   {
+    "dia": "2026-12-04",
+    "metrica": "x:apple_exercise_time",
+    "valor": 9.0,
+    "unidade": "min",
+    "atualizado": ""
+   },
+   {
+    "dia": "2026-12-04",
+    "metrica": "x:dietary_water",
+    "valor": 1000.0,
+    "unidade": "mL",
+    "atualizado": ""
+   },
+   {
+    "dia": "2026-12-03",
+    "metrica": "passos",
+    "valor": 3366.0,
+    "unidade": "count",
+    "atualizado": ""
+   },
+   {
+    "dia": "2026-12-03",
+    "metrica": "sono_total",
+    "valor": 367.0,
+    "unidade": "min",
+    "atualizado": ""
+   },
+   {
+    "dia": "2026-12-03",
+    "metrica": "fc_repouso",
+    "valor": 69.0,
+    "unidade": "bpm",
+    "atualizado": ""
+   },
+   {
+    "dia": "2026-12-03",
+    "metrica": "x:apple_exercise_time",
+    "valor": 10.0,
+    "unidade": "min",
+    "atualizado": ""
+   },
+   {
+    "dia": "2026-12-02",
+    "metrica": "passos",
+    "valor": 3577.0,
+    "unidade": "count",
+    "atualizado": ""
+   },
+   {
+    "dia": "2026-12-02",
+    "metrica": "sono_total",
+    "valor": 374.0,
+    "unidade": "min",
+    "atualizado": ""
+   },
+   {
+    "dia": "2026-12-02",
+    "metrica": "fc_repouso",
+    "valor": 70.0,
+    "unidade": "bpm",
+    "atualizado": ""
+   },
+   {
+    "dia": "2026-12-02",
+    "metrica": "x:apple_exercise_time",
+    "valor": 11.0,
+    "unidade": "min",
+    "atualizado": ""
+   },
+   {
+    "dia": "2026-12-02",
+    "metrica": "x:dietary_water",
+    "valor": 1100.0,
+    "unidade": "mL",
+    "atualizado": ""
+   },
+   {
+    "dia": "2026-12-01",
+    "metrica": "passos",
+    "valor": 6200.0,
+    "unidade": "count",
+    "atualizado": ""
+   },
+   {
+    "dia": "2026-12-01",
+    "metrica": "sono_total",
+    "valor": 440.0,
+    "unidade": "min",
+    "atualizado": ""
+   },
+   {
+    "dia": "2026-12-01",
+    "metrica": "fc_repouso",
+    "valor": 62.0,
+    "unidade": "bpm",
+    "atualizado": ""
+   },
+   {
+    "dia": "2026-12-01",
+    "metrica": "x:apple_exercise_time",
+    "valor": 8.0,
+    "unidade": "min",
+    "atualizado": ""
+   },
+   {
+    "dia": "2026-11-30",
+    "metrica": "passos",
+    "valor": 6200.0,
+    "unidade": "count",
+    "atualizado": ""
+   },
+   {
+    "dia": "2026-11-30",
+    "metrica": "sono_total",
+    "valor": 440.0,
+    "unidade": "min",
+    "atualizado": ""
+   },
+   {
+    "dia": "2026-11-30",
+    "metrica": "fc_repouso",
+    "valor": 62.0,
+    "unidade": "bpm",
+    "atualizado": ""
+   },
+   {
+    "dia": "2026-11-30",
+    "metrica": "x:apple_exercise_time",
+    "valor": 9.0,
+    "unidade": "min",
+    "atualizado": ""
+   },
+   {
+    "dia": "2026-11-30",
+    "metrica": "x:dietary_water",
+    "valor": 1200.0,
+    "unidade": "mL",
+    "atualizado": ""
+   },
+   {
+    "dia": "2026-11-29",
+    "metrica": "passos",
+    "valor": 6200.0,
+    "unidade": "count",
+    "atualizado": ""
+   },
+   {
+    "dia": "2026-11-29",
+    "metrica": "sono_total",
+    "valor": 440.0,
+    "unidade": "min",
+    "atualizado": ""
+   },
+   {
+    "dia": "2026-11-29",
+    "metrica": "fc_repouso",
+    "valor": 62.0,
+    "unidade": "bpm",
+    "atualizado": ""
+   },
+   {
+    "dia": "2026-11-29",
+    "metrica": "x:apple_exercise_time",
+    "valor": 10.0,
+    "unidade": "min",
+    "atualizado": ""
+   },
+   {
+    "dia": "2026-11-28",
+    "metrica": "passos",
+    "valor": 6200.0,
+    "unidade": "count",
+    "atualizado": ""
+   },
+   {
+    "dia": "2026-11-28",
+    "metrica": "sono_total",
+    "valor": 440.0,
+    "unidade": "min",
+    "atualizado": ""
+   },
+   {
+    "dia": "2026-11-28",
+    "metrica": "fc_repouso",
+    "valor": 62.0,
+    "unidade": "bpm",
+    "atualizado": ""
+   },
+   {
+    "dia": "2026-11-28",
+    "metrica": "x:apple_exercise_time",
+    "valor": 11.0,
+    "unidade": "min",
+    "atualizado": ""
+   },
+   {
+    "dia": "2026-11-28",
+    "metrica": "x:dietary_water",
+    "valor": 1050.0,
+    "unidade": "mL",
+    "atualizado": ""
+   },
+   {
+    "dia": "2026-11-27",
+    "metrica": "passos",
+    "valor": 6200.0,
+    "unidade": "count",
+    "atualizado": ""
+   },
+   {
+    "dia": "2026-11-27",
+    "metrica": "sono_total",
+    "valor": 440.0,
+    "unidade": "min",
+    "atualizado": ""
+   },
+   {
+    "dia": "2026-11-27",
+    "metrica": "fc_repouso",
+    "valor": 62.0,
+    "unidade": "bpm",
+    "atualizado": ""
+   },
+   {
+    "dia": "2026-11-27",
+    "metrica": "x:apple_exercise_time",
+    "valor": 8.0,
+    "unidade": "min",
+    "atualizado": ""
+   },
+   {
+    "dia": "2026-11-26",
+    "metrica": "passos",
+    "valor": 6200.0,
+    "unidade": "count",
+    "atualizado": ""
+   },
+   {
+    "dia": "2026-11-26",
+    "metrica": "sono_total",
+    "valor": 440.0,
+    "unidade": "min",
+    "atualizado": ""
+   },
+   {
+    "dia": "2026-11-26",
+    "metrica": "fc_repouso",
+    "valor": 62.0,
+    "unidade": "bpm",
+    "atualizado": ""
+   },
+   {
+    "dia": "2026-11-26",
+    "metrica": "x:apple_exercise_time",
+    "valor": 9.0,
+    "unidade": "min",
+    "atualizado": ""
+   },
+   {
+    "dia": "2026-11-26",
+    "metrica": "x:dietary_water",
+    "valor": 1150.0,
+    "unidade": "mL",
+    "atualizado": ""
+   },
+   {
+    "dia": "2026-11-25",
+    "metrica": "passos",
+    "valor": 6200.0,
+    "unidade": "count",
+    "atualizado": ""
+   },
+   {
+    "dia": "2026-11-25",
+    "metrica": "sono_total",
+    "valor": 440.0,
+    "unidade": "min",
+    "atualizado": ""
+   },
+   {
+    "dia": "2026-11-25",
+    "metrica": "fc_repouso",
+    "valor": 62.0,
+    "unidade": "bpm",
+    "atualizado": ""
+   },
+   {
+    "dia": "2026-11-25",
+    "metrica": "x:apple_exercise_time",
+    "valor": 10.0,
+    "unidade": "min",
+    "atualizado": ""
+   },
+   {
+    "dia": "2026-11-24",
+    "metrica": "passos",
+    "valor": 6200.0,
+    "unidade": "count",
+    "atualizado": ""
+   },
+   {
+    "dia": "2026-11-24",
+    "metrica": "sono_total",
+    "valor": 440.0,
+    "unidade": "min",
+    "atualizado": ""
+   },
+   {
+    "dia": "2026-11-24",
+    "metrica": "fc_repouso",
+    "valor": 62.0,
+    "unidade": "bpm",
+    "atualizado": ""
+   },
+   {
+    "dia": "2026-11-24",
+    "metrica": "x:apple_exercise_time",
+    "valor": 11.0,
+    "unidade": "min",
+    "atualizado": ""
+   },
+   {
+    "dia": "2026-11-24",
+    "metrica": "x:dietary_water",
+    "valor": 1000.0,
+    "unidade": "mL",
+    "atualizado": ""
+   },
+   {
+    "dia": "2026-11-23",
+    "metrica": "passos",
+    "valor": 6200.0,
+    "unidade": "count",
+    "atualizado": ""
+   },
+   {
+    "dia": "2026-11-23",
+    "metrica": "sono_total",
+    "valor": 440.0,
+    "unidade": "min",
+    "atualizado": ""
+   },
+   {
+    "dia": "2026-11-23",
+    "metrica": "fc_repouso",
+    "valor": 62.0,
+    "unidade": "bpm",
+    "atualizado": ""
+   },
+   {
+    "dia": "2026-11-23",
+    "metrica": "x:apple_exercise_time",
+    "valor": 8.0,
+    "unidade": "min",
+    "atualizado": ""
+   },
+   {
+    "dia": "2026-11-22",
+    "metrica": "passos",
+    "valor": 6200.0,
+    "unidade": "count",
+    "atualizado": ""
+   },
+   {
+    "dia": "2026-11-22",
+    "metrica": "sono_total",
+    "valor": 440.0,
+    "unidade": "min",
+    "atualizado": ""
+   },
+   {
+    "dia": "2026-11-22",
+    "metrica": "fc_repouso",
+    "valor": 62.0,
+    "unidade": "bpm",
+    "atualizado": ""
+   },
+   {
+    "dia": "2026-11-22",
+    "metrica": "x:apple_exercise_time",
+    "valor": 9.0,
+    "unidade": "min",
+    "atualizado": ""
+   },
+   {
+    "dia": "2026-11-22",
+    "metrica": "x:dietary_water",
+    "valor": 1100.0,
+    "unidade": "mL",
+    "atualizado": ""
+   },
+   {
+    "dia": "2026-11-21",
+    "metrica": "passos",
+    "valor": 6200.0,
+    "unidade": "count",
+    "atualizado": ""
+   },
+   {
+    "dia": "2026-11-21",
+    "metrica": "sono_total",
+    "valor": 440.0,
+    "unidade": "min",
+    "atualizado": ""
+   },
+   {
+    "dia": "2026-11-21",
+    "metrica": "fc_repouso",
+    "valor": 62.0,
+    "unidade": "bpm",
+    "atualizado": ""
+   },
+   {
+    "dia": "2026-11-21",
+    "metrica": "x:apple_exercise_time",
+    "valor": 10.0,
+    "unidade": "min",
+    "atualizado": ""
+   },
+   {
+    "dia": "2026-11-20",
+    "metrica": "passos",
+    "valor": 6200.0,
+    "unidade": "count",
+    "atualizado": ""
+   },
+   {
+    "dia": "2026-11-20",
+    "metrica": "sono_total",
+    "valor": 440.0,
+    "unidade": "min",
+    "atualizado": ""
+   },
+   {
+    "dia": "2026-11-20",
+    "metrica": "fc_repouso",
+    "valor": 62.0,
+    "unidade": "bpm",
+    "atualizado": ""
+   },
+   {
+    "dia": "2026-11-20",
+    "metrica": "x:apple_exercise_time",
+    "valor": 11.0,
+    "unidade": "min",
+    "atualizado": ""
+   },
+   {
+    "dia": "2026-11-20",
+    "metrica": "x:dietary_water",
+    "valor": 1200.0,
+    "unidade": "mL",
+    "atualizado": ""
+   },
+   {
+    "dia": "2026-11-19",
+    "metrica": "passos",
+    "valor": 6200.0,
+    "unidade": "count",
+    "atualizado": ""
+   },
+   {
+    "dia": "2026-11-19",
+    "metrica": "sono_total",
+    "valor": 440.0,
+    "unidade": "min",
+    "atualizado": ""
+   },
+   {
+    "dia": "2026-11-19",
+    "metrica": "fc_repouso",
+    "valor": 62.0,
+    "unidade": "bpm",
+    "atualizado": ""
+   },
+   {
+    "dia": "2026-11-19",
+    "metrica": "x:apple_exercise_time",
+    "valor": 8.0,
+    "unidade": "min",
+    "atualizado": ""
+   },
+   {
+    "dia": "2026-11-18",
+    "metrica": "passos",
+    "valor": 6200.0,
+    "unidade": "count",
+    "atualizado": ""
+   },
+   {
+    "dia": "2026-11-18",
+    "metrica": "sono_total",
+    "valor": 440.0,
+    "unidade": "min",
+    "atualizado": ""
+   },
+   {
+    "dia": "2026-11-18",
+    "metrica": "fc_repouso",
+    "valor": 62.0,
+    "unidade": "bpm",
+    "atualizado": ""
+   },
+   {
+    "dia": "2026-11-18",
+    "metrica": "x:apple_exercise_time",
+    "valor": 9.0,
+    "unidade": "min",
+    "atualizado": ""
+   },
+   {
+    "dia": "2026-11-18",
+    "metrica": "x:dietary_water",
+    "valor": 1050.0,
+    "unidade": "mL",
+    "atualizado": ""
+   },
+   {
+    "dia": "2026-11-17",
+    "metrica": "passos",
+    "valor": 6200.0,
+    "unidade": "count",
+    "atualizado": ""
+   },
+   {
+    "dia": "2026-11-17",
+    "metrica": "sono_total",
+    "valor": 440.0,
+    "unidade": "min",
+    "atualizado": ""
+   },
+   {
+    "dia": "2026-11-17",
+    "metrica": "fc_repouso",
+    "valor": 62.0,
+    "unidade": "bpm",
+    "atualizado": ""
+   },
+   {
+    "dia": "2026-11-17",
+    "metrica": "x:apple_exercise_time",
+    "valor": 10.0,
+    "unidade": "min",
+    "atualizado": ""
+   },
+   {
+    "dia": "2026-11-16",
+    "metrica": "passos",
+    "valor": 6200.0,
+    "unidade": "count",
+    "atualizado": ""
+   },
+   {
+    "dia": "2026-11-16",
+    "metrica": "sono_total",
+    "valor": 440.0,
+    "unidade": "min",
+    "atualizado": ""
+   },
+   {
+    "dia": "2026-11-16",
+    "metrica": "fc_repouso",
+    "valor": 62.0,
+    "unidade": "bpm",
+    "atualizado": ""
+   },
+   {
+    "dia": "2026-11-16",
+    "metrica": "x:apple_exercise_time",
+    "valor": 11.0,
+    "unidade": "min",
+    "atualizado": ""
+   },
+   {
+    "dia": "2026-11-16",
+    "metrica": "x:dietary_water",
+    "valor": 1150.0,
+    "unidade": "mL",
+    "atualizado": ""
+   },
+   {
+    "dia": "2026-11-15",
+    "metrica": "passos",
+    "valor": 6200.0,
+    "unidade": "count",
+    "atualizado": ""
+   },
+   {
+    "dia": "2026-11-15",
+    "metrica": "sono_total",
+    "valor": 440.0,
+    "unidade": "min",
+    "atualizado": ""
+   },
+   {
+    "dia": "2026-11-15",
+    "metrica": "fc_repouso",
+    "valor": 62.0,
+    "unidade": "bpm",
+    "atualizado": ""
+   },
+   {
+    "dia": "2026-11-15",
+    "metrica": "x:apple_exercise_time",
+    "valor": 8.0,
+    "unidade": "min",
+    "atualizado": ""
+   },
+   {
+    "dia": "2026-11-14",
+    "metrica": "passos",
+    "valor": 6200.0,
+    "unidade": "count",
+    "atualizado": ""
+   },
+   {
+    "dia": "2026-11-14",
+    "metrica": "sono_total",
+    "valor": 440.0,
+    "unidade": "min",
+    "atualizado": ""
+   },
+   {
+    "dia": "2026-11-14",
+    "metrica": "fc_repouso",
+    "valor": 62.0,
+    "unidade": "bpm",
+    "atualizado": ""
+   },
+   {
+    "dia": "2026-11-14",
+    "metrica": "x:apple_exercise_time",
+    "valor": 9.0,
+    "unidade": "min",
+    "atualizado": ""
+   },
+   {
+    "dia": "2026-11-14",
+    "metrica": "x:dietary_water",
+    "valor": 1000.0,
+    "unidade": "mL",
+    "atualizado": ""
+   },
+   {
+    "dia": "2026-11-13",
+    "metrica": "passos",
+    "valor": 6200.0,
+    "unidade": "count",
+    "atualizado": ""
+   },
+   {
+    "dia": "2026-11-13",
+    "metrica": "sono_total",
+    "valor": 440.0,
+    "unidade": "min",
+    "atualizado": ""
+   },
+   {
+    "dia": "2026-11-13",
+    "metrica": "fc_repouso",
+    "valor": 62.0,
+    "unidade": "bpm",
+    "atualizado": ""
+   },
+   {
+    "dia": "2026-11-13",
+    "metrica": "x:apple_exercise_time",
+    "valor": 10.0,
+    "unidade": "min",
+    "atualizado": ""
+   },
+   {
+    "dia": "2026-11-12",
+    "metrica": "passos",
+    "valor": 6200.0,
+    "unidade": "count",
+    "atualizado": ""
+   },
+   {
+    "dia": "2026-11-12",
+    "metrica": "sono_total",
+    "valor": 440.0,
+    "unidade": "min",
+    "atualizado": ""
+   },
+   {
+    "dia": "2026-11-12",
+    "metrica": "fc_repouso",
+    "valor": 62.0,
+    "unidade": "bpm",
+    "atualizado": ""
+   },
+   {
+    "dia": "2026-11-12",
+    "metrica": "x:apple_exercise_time",
+    "valor": 11.0,
+    "unidade": "min",
+    "atualizado": ""
+   },
+   {
+    "dia": "2026-11-12",
+    "metrica": "x:dietary_water",
+    "valor": 1100.0,
+    "unidade": "mL",
+    "atualizado": ""
+   },
+   {
+    "dia": "2026-11-11",
+    "metrica": "passos",
+    "valor": 6200.0,
+    "unidade": "count",
+    "atualizado": ""
+   },
+   {
+    "dia": "2026-11-11",
+    "metrica": "sono_total",
+    "valor": 440.0,
+    "unidade": "min",
+    "atualizado": ""
+   },
+   {
+    "dia": "2026-11-11",
+    "metrica": "fc_repouso",
+    "valor": 62.0,
+    "unidade": "bpm",
+    "atualizado": ""
+   },
+   {
+    "dia": "2026-11-11",
+    "metrica": "x:apple_exercise_time",
+    "valor": 8.0,
+    "unidade": "min",
+    "atualizado": ""
+   },
+   {
+    "dia": "2026-11-10",
+    "metrica": "passos",
+    "valor": 6200.0,
+    "unidade": "count",
+    "atualizado": ""
+   },
+   {
+    "dia": "2026-11-10",
+    "metrica": "sono_total",
+    "valor": 440.0,
+    "unidade": "min",
+    "atualizado": ""
+   },
+   {
+    "dia": "2026-11-10",
+    "metrica": "fc_repouso",
+    "valor": 62.0,
+    "unidade": "bpm",
+    "atualizado": ""
+   },
+   {
+    "dia": "2026-11-10",
+    "metrica": "x:apple_exercise_time",
+    "valor": 9.0,
+    "unidade": "min",
+    "atualizado": ""
+   },
+   {
+    "dia": "2026-11-10",
+    "metrica": "x:dietary_water",
+    "valor": 1200.0,
+    "unidade": "mL",
+    "atualizado": ""
+   },
+   {
+    "dia": "2026-11-09",
+    "metrica": "passos",
+    "valor": 6200.0,
+    "unidade": "count",
+    "atualizado": ""
+   },
+   {
+    "dia": "2026-11-09",
+    "metrica": "sono_total",
+    "valor": 440.0,
+    "unidade": "min",
+    "atualizado": ""
+   },
+   {
+    "dia": "2026-11-09",
+    "metrica": "fc_repouso",
+    "valor": 62.0,
+    "unidade": "bpm",
+    "atualizado": ""
+   },
+   {
+    "dia": "2026-11-09",
+    "metrica": "x:apple_exercise_time",
+    "valor": 10.0,
+    "unidade": "min",
+    "atualizado": ""
+   },
+   {
+    "dia": "2026-11-08",
+    "metrica": "passos",
+    "valor": 6200.0,
+    "unidade": "count",
+    "atualizado": ""
+   },
+   {
+    "dia": "2026-11-08",
+    "metrica": "sono_total",
+    "valor": 440.0,
+    "unidade": "min",
+    "atualizado": ""
+   },
+   {
+    "dia": "2026-11-08",
+    "metrica": "fc_repouso",
+    "valor": 62.0,
+    "unidade": "bpm",
+    "atualizado": ""
+   },
+   {
+    "dia": "2026-11-08",
+    "metrica": "x:apple_exercise_time",
+    "valor": 11.0,
+    "unidade": "min",
+    "atualizado": ""
+   },
+   {
+    "dia": "2026-11-08",
+    "metrica": "x:dietary_water",
+    "valor": 1050.0,
+    "unidade": "mL",
+    "atualizado": ""
+   },
+   {
+    "dia": "2026-11-07",
+    "metrica": "passos",
+    "valor": 6200.0,
+    "unidade": "count",
+    "atualizado": ""
+   },
+   {
+    "dia": "2026-11-07",
+    "metrica": "sono_total",
+    "valor": 440.0,
+    "unidade": "min",
+    "atualizado": ""
+   },
+   {
+    "dia": "2026-11-07",
+    "metrica": "fc_repouso",
+    "valor": 62.0,
+    "unidade": "bpm",
+    "atualizado": ""
+   },
+   {
+    "dia": "2026-11-07",
+    "metrica": "x:apple_exercise_time",
+    "valor": 8.0,
+    "unidade": "min",
+    "atualizado": ""
+   },
+   {
+    "dia": "2026-11-06",
+    "metrica": "passos",
+    "valor": 6200.0,
+    "unidade": "count",
+    "atualizado": ""
+   },
+   {
+    "dia": "2026-11-06",
+    "metrica": "sono_total",
+    "valor": 440.0,
+    "unidade": "min",
+    "atualizado": ""
+   },
+   {
+    "dia": "2026-11-06",
+    "metrica": "fc_repouso",
+    "valor": 62.0,
+    "unidade": "bpm",
+    "atualizado": ""
+   },
+   {
+    "dia": "2026-11-06",
+    "metrica": "x:apple_exercise_time",
+    "valor": 9.0,
+    "unidade": "min",
+    "atualizado": ""
+   },
+   {
+    "dia": "2026-11-06",
+    "metrica": "x:dietary_water",
+    "valor": 1150.0,
+    "unidade": "mL",
+    "atualizado": ""
+   },
+   {
+    "dia": "2026-11-05",
+    "metrica": "passos",
+    "valor": 6200.0,
+    "unidade": "count",
+    "atualizado": ""
+   },
+   {
+    "dia": "2026-11-05",
+    "metrica": "sono_total",
+    "valor": 440.0,
+    "unidade": "min",
+    "atualizado": ""
+   },
+   {
+    "dia": "2026-11-05",
+    "metrica": "fc_repouso",
+    "valor": 62.0,
+    "unidade": "bpm",
+    "atualizado": ""
+   },
+   {
+    "dia": "2026-11-05",
+    "metrica": "x:apple_exercise_time",
+    "valor": 10.0,
+    "unidade": "min",
+    "atualizado": ""
+   },
+   {
+    "dia": "2026-11-04",
+    "metrica": "passos",
+    "valor": 6200.0,
+    "unidade": "count",
+    "atualizado": ""
+   },
+   {
+    "dia": "2026-11-04",
+    "metrica": "sono_total",
+    "valor": 440.0,
+    "unidade": "min",
+    "atualizado": ""
+   },
+   {
+    "dia": "2026-11-04",
+    "metrica": "fc_repouso",
+    "valor": 62.0,
+    "unidade": "bpm",
+    "atualizado": ""
+   },
+   {
+    "dia": "2026-11-04",
+    "metrica": "x:apple_exercise_time",
+    "valor": 11.0,
+    "unidade": "min",
+    "atualizado": ""
+   },
+   {
+    "dia": "2026-11-04",
+    "metrica": "x:dietary_water",
+    "valor": 1000.0,
+    "unidade": "mL",
+    "atualizado": ""
+   }
+  ],
+  "humor_diario": [
+   {
+    "dia": "2026-12-08",
+    "nivel": 2,
+    "atualizado": ""
+   },
+   {
+    "dia": "2026-12-07",
+    "nivel": 3,
+    "atualizado": ""
+   },
+   {
+    "dia": "2026-12-06",
+    "nivel": 2,
+    "atualizado": ""
+   },
+   {
+    "dia": "2026-12-05",
+    "nivel": 2,
+    "atualizado": ""
+   },
+   {
+    "dia": "2026-12-04",
+    "nivel": 3,
+    "atualizado": ""
+   },
+   {
+    "dia": "2026-12-03",
+    "nivel": 2,
+    "atualizado": ""
+   },
+   {
+    "dia": "2026-12-02",
+    "nivel": 2,
+    "atualizado": ""
+   },
+   {
+    "dia": "2026-12-01",
+    "nivel": 2,
+    "atualizado": ""
+   }
+  ],
+  "humor_leituras": [
+   {
+    "id": 1,
+    "dia": "2026-12-08",
+    "nivel": 2,
+    "criado": "2026-12-08T08:10:00"
+   },
+   {
+    "id": 2,
+    "dia": "2026-12-07",
+    "nivel": 2,
+    "criado": "2026-12-07T09:10:00"
+   },
+   {
+    "id": 3,
+    "dia": "2026-12-06",
+    "nivel": 1,
+    "criado": "2026-12-06T08:10:00"
+   },
+   {
+    "id": 4,
+    "dia": "2026-12-05",
+    "nivel": 4,
+    "criado": "2026-12-05T14:10:00"
+   },
+   {
+    "id": 5,
+    "dia": "2026-12-04",
+    "nivel": 4,
+    "criado": "2026-12-04T15:10:00"
+   },
+   {
+    "id": 6,
+    "dia": "2026-12-03",
+    "nivel": 5,
+    "criado": "2026-12-03T16:10:00"
+   }
+  ],
+  "alimentacao_diaria": [
+   {
+    "dia": "2026-12-08",
+    "grupo": "frutas",
+    "porcoes": 1,
+    "atualizado": ""
+   },
+   {
+    "dia": "2026-12-08",
+    "grupo": "legumes",
+    "porcoes": 1,
+    "atualizado": ""
+   },
+   {
+    "dia": "2026-12-08",
+    "grupo": "integrais",
+    "porcoes": 1,
+    "atualizado": ""
+   },
+   {
+    "dia": "2026-12-08",
+    "grupo": "agua",
+    "porcoes": 3,
+    "atualizado": ""
+   },
+   {
+    "dia": "2026-12-07",
+    "grupo": "frutas",
+    "porcoes": 1,
+    "atualizado": ""
+   },
+   {
+    "dia": "2026-12-07",
+    "grupo": "legumes",
+    "porcoes": 1,
+    "atualizado": ""
+   },
+   {
+    "dia": "2026-12-07",
+    "grupo": "integrais",
+    "porcoes": 1,
+    "atualizado": ""
+   },
+   {
+    "dia": "2026-12-07",
+    "grupo": "agua",
+    "porcoes": 3,
+    "atualizado": ""
+   },
+   {
+    "dia": "2026-12-06",
+    "grupo": "frutas",
+    "porcoes": 1,
+    "atualizado": ""
+   },
+   {
+    "dia": "2026-12-06",
+    "grupo": "legumes",
+    "porcoes": 1,
+    "atualizado": ""
+   },
+   {
+    "dia": "2026-12-06",
+    "grupo": "integrais",
+    "porcoes": 1,
+    "atualizado": ""
+   },
+   {
+    "dia": "2026-12-06",
+    "grupo": "agua",
+    "porcoes": 3,
+    "atualizado": ""
+   },
+   {
+    "dia": "2026-12-05",
+    "grupo": "frutas",
+    "porcoes": 1,
+    "atualizado": ""
+   },
+   {
+    "dia": "2026-12-05",
+    "grupo": "legumes",
+    "porcoes": 1,
+    "atualizado": ""
+   },
+   {
+    "dia": "2026-12-05",
+    "grupo": "integrais",
+    "porcoes": 1,
+    "atualizado": ""
+   },
+   {
+    "dia": "2026-12-05",
+    "grupo": "agua",
+    "porcoes": 3,
+    "atualizado": ""
+   },
+   {
+    "dia": "2026-12-04",
+    "grupo": "frutas",
+    "porcoes": 1,
+    "atualizado": ""
+   },
+   {
+    "dia": "2026-12-04",
+    "grupo": "legumes",
+    "porcoes": 1,
+    "atualizado": ""
+   },
+   {
+    "dia": "2026-12-04",
+    "grupo": "integrais",
+    "porcoes": 1,
+    "atualizado": ""
+   },
+   {
+    "dia": "2026-12-04",
+    "grupo": "agua",
+    "porcoes": 3,
+    "atualizado": ""
+   },
+   {
+    "dia": "2026-12-03",
+    "grupo": "frutas",
+    "porcoes": 1,
+    "atualizado": ""
+   },
+   {
+    "dia": "2026-12-03",
+    "grupo": "legumes",
+    "porcoes": 1,
+    "atualizado": ""
+   },
+   {
+    "dia": "2026-12-03",
+    "grupo": "integrais",
+    "porcoes": 1,
+    "atualizado": ""
+   },
+   {
+    "dia": "2026-12-03",
+    "grupo": "agua",
+    "porcoes": 3,
+    "atualizado": ""
+   }
+  ],
+  "sintomas_registro": [
+   {
+    "id": 1,
+    "dia": "2026-12-08",
+    "chave": "dor-de-cabeca",
+    "sintoma": "Dor de cabeça",
+    "intensidade": 3,
+    "atualizado": ""
+   },
+   {
+    "id": 2,
+    "dia": "2026-12-07",
+    "chave": "dor-de-cabeca",
+    "sintoma": "Dor de cabeça",
+    "intensidade": 2,
+    "atualizado": ""
+   },
+   {
+    "id": 3,
+    "dia": "2026-12-06",
+    "chave": "dor-de-cabeca",
+    "sintoma": "Dor de cabeça",
+    "intensidade": 3,
+    "atualizado": ""
+   },
+   {
+    "id": 4,
+    "dia": "2026-12-05",
+    "chave": "dor-de-cabeca",
+    "sintoma": "Dor de cabeça",
+    "intensidade": 2,
+    "atualizado": ""
+   },
+   {
+    "id": 5,
+    "dia": "2026-12-04",
+    "chave": "dor-de-cabeca",
+    "sintoma": "Dor de cabeça",
+    "intensidade": 3,
+    "atualizado": ""
+   },
+   {
+    "id": 6,
+    "dia": "2026-12-08",
+    "chave": "falta-de-ar",
+    "sintoma": "Falta de ar",
+    "intensidade": 3,
+    "atualizado": ""
+   },
+   {
+    "id": 7,
+    "dia": "2026-12-07",
+    "chave": "falta-de-ar",
+    "sintoma": "Falta de ar",
+    "intensidade": 3,
+    "atualizado": ""
+   },
+   {
+    "id": 8,
+    "dia": "2026-12-06",
+    "chave": "falta-de-ar",
+    "sintoma": "Falta de ar",
+    "intensidade": 3,
+    "atualizado": ""
+   },
+   {
+    "id": 9,
+    "dia": "2026-12-05",
+    "chave": "falta-de-ar",
+    "sintoma": "Falta de ar",
+    "intensidade": 3,
+    "atualizado": ""
+   }
+  ],
+  "receitas": [
+   {
+    "id": 1,
+    "documento_id": 1,
+    "dia": "2026-11-20",
+    "medicamento": "Sertralina",
+    "dose": "50 mg",
+    "posologia": "1 comprimido por dia",
+    "duracao": "",
+    "prescritor": "",
+    "validade": "2027-01-08",
+    "quantidade": ""
+   },
+   {
+    "id": 2,
+    "documento_id": 1,
+    "dia": "2026-11-21",
+    "medicamento": "Losartana Potássica (Cozaar)",
+    "dose": "50 mg",
+    "posologia": "1 comprimido por dia",
+    "duracao": "",
+    "prescritor": "",
+    "validade": "2027-01-08",
+    "quantidade": ""
+   },
+   {
+    "id": 3,
+    "documento_id": 1,
+    "dia": "2026-11-22",
+    "medicamento": "Dipirona",
+    "dose": "",
+    "posologia": "se dor",
+    "duracao": "",
+    "prescritor": "",
+    "validade": "2027-01-08",
+    "quantidade": ""
+   },
+   {
+    "id": 4,
+    "documento_id": 2,
+    "dia": "2026-10-30",
+    "medicamento": "Vitamina D3",
+    "dose": "",
+    "posologia": "1 por semana",
+    "duracao": "",
+    "prescritor": "",
+    "validade": "2026-12-12",
+    "quantidade": ""
+   }
+  ],
+  "remedios_tomados": [
+   {
+    "dia": "2026-12-08",
+    "chave": "losartana-potassica",
+    "nome": "",
+    "atualizado": ""
+   },
+   {
+    "dia": "2026-12-07",
+    "chave": "losartana-potassica",
+    "nome": "",
+    "atualizado": ""
+   },
+   {
+    "dia": "2026-12-06",
+    "chave": "losartana-potassica",
+    "nome": "",
+    "atualizado": ""
+   },
+   {
+    "dia": "2026-12-05",
+    "chave": "losartana-potassica",
+    "nome": "",
+    "atualizado": ""
+   },
+   {
+    "dia": "2026-12-04",
+    "chave": "losartana-potassica",
+    "nome": "",
+    "atualizado": ""
+   },
+   {
+    "dia": "2026-12-03",
+    "chave": "losartana-potassica",
+    "nome": "",
+    "atualizado": ""
+   },
+   {
+    "dia": "2026-12-07",
+    "chave": "sertralina",
+    "nome": "",
+    "atualizado": ""
+   }
+  ],
+  "remedios_doses": [
+   {
+    "id": 1,
+    "dia": "2026-12-08",
+    "chave": "sertralina",
+    "nome": "",
+    "hora": "12:30",
+    "criado": ""
+   },
+   {
+    "id": 2,
+    "dia": "2026-12-06",
+    "chave": "sertralina",
+    "nome": "",
+    "hora": "12:30",
+    "criado": ""
+   },
+   {
+    "id": 3,
+    "dia": "2026-12-04",
+    "chave": "sertralina",
+    "nome": "",
+    "hora": "12:30",
+    "criado": ""
+   },
+   {
+    "id": 4,
+    "dia": "2026-12-02",
+    "chave": "sertralina",
+    "nome": "",
+    "hora": "12:30",
+    "criado": ""
+   }
+  ],
+  "documentos_saude": [
+   {
+    "id": 1,
+    "hash": "h1",
+    "tipo": "receita",
+    "arquivo": "r.pdf",
+    "dia": "2026-11-20",
+    "emissor": "",
+    "solicitante": "",
+    "origem": "",
+    "estado": "confirmado",
+    "extraido": "{}",
+    "avisos": "[]",
+    "criado": "x",
+    "atualizado": "x",
+    "confirmado_em": ""
+   },
+   {
+    "id": 2,
+    "hash": "h2",
+    "tipo": "receita",
+    "arquivo": "r2.pdf",
+    "dia": "2026-10-30",
+    "emissor": "",
+    "solicitante": "",
+    "origem": "",
+    "estado": "confirmado",
+    "extraido": "{}",
+    "avisos": "[]",
+    "criado": "x",
+    "atualizado": "x",
+    "confirmado_em": ""
+   }
+  ],
+  "consultas": [
+   {
+    "id": 1,
+    "documento_id": 3,
+    "dia": "2026-12-21",
+    "hora": "09:30",
+    "medico": "Dra. Ana",
+    "especialidade": "Cardiologia",
+    "local": "Clínica Central"
+   },
+   {
+    "id": 2,
+    "documento_id": 3,
+    "dia": "2026-12-05",
+    "hora": "10:00",
+    "medico": "Dr. Passado",
+    "especialidade": "Ortopedia",
+    "local": ""
+   }
+  ],
+  "encaminhamentos": [
+   {
+    "id": 1,
+    "documento_id": 3,
+    "dia": "2026-11-29",
+    "especialidade": "Cardiologia",
+    "motivo": "",
+    "prescritor": "",
+    "validade": "",
+    "cid": ""
+   }
+  ],
+  "sugestoes_saude": [
+   {
+    "id": 1,
+    "chave": "modelo|t-cons",
+    "tipo": "consulta",
+    "titulo": "Retorno em cardiologia",
+    "motivo": "Documento de origem.",
+    "quando": "2026-12-14",
+    "base": "[1]",
+    "origem": "modelo",
+    "estado": "aberta",
+    "resposta": "",
+    "criado": "2026-11-30T10:00:00",
+    "atualizado": "2026-11-30T10:00:00",
+    "compromisso": "2026-12-29",
+    "acao": ""
+   },
+   {
+    "id": 2,
+    "chave": "modelo|t-exame",
+    "tipo": "exame",
+    "titulo": "Repetir ferritina",
+    "motivo": "Resultado alterado.",
+    "quando": "2026-12-11",
+    "base": "[2]",
+    "origem": "modelo",
+    "estado": "aberta",
+    "resposta": "",
+    "criado": "2026-11-30T10:00:00",
+    "atualizado": "2026-11-30T10:00:00",
+    "compromisso": "",
+    "acao": ""
+   },
+   {
+    "id": 3,
+    "chave": "modelo|t-adiada",
+    "tipo": "exame",
+    "titulo": "Hemograma de rotina",
+    "motivo": "Acompanhamento.",
+    "quando": "2026-12-08",
+    "base": "[]",
+    "origem": "modelo",
+    "estado": "adiada",
+    "resposta": "",
+    "criado": "2026-11-30T10:00:00",
+    "atualizado": "2026-11-30T10:00:00",
+    "compromisso": "",
+    "acao": ""
+   },
+   {
+    "id": 4,
+    "chave": "habito|fibras|2026-W47",
+    "tipo": "habito",
+    "titulo": "Incluir mais alimentos integrais e fibras",
+    "motivo": "x",
+    "quando": "2026-11-28",
+    "base": "[]",
+    "origem": "regra",
+    "estado": "recusada",
+    "resposta": "",
+    "criado": "2026-11-30T10:00:00",
+    "atualizado": "2026-11-30T10:00:00",
+    "compromisso": "",
+    "acao": ""
+   }
+  ]
+ },
+ "passos": [
+  {
+   "dia": "2026-12-09",
+   "caminho": "sugestoes",
+   "corpo": null,
+   "por_chave": null,
+   "esperado": {
+    "ok": true,
+    "modo": "aparelho",
+    "sugestoes": [
+     {
+      "id": 3,
+      "tipo": "exame",
+      "titulo": "Hemograma de rotina",
+      "motivo": "Acompanhamento.",
+      "quando": "2026-12-08",
+      "sugerido": "2026-11-30",
+      "compromisso": "",
+      "contexto": "",
+      "destino": "lembrete",
+      "pede_data": true
+     },
+     {
+      "id": 5,
+      "tipo": "habito",
+      "titulo": "Dormir mais cedo esta semana",
+      "motivo": "Nos últimos 7 dias com registro você dormiu em média 6h13min por noite. Nas 4 semanas anteriores a média era 7h20min. Antecipar a hora de deitar ajuda a recuperar o descanso. Ao aceitar, o lembrete avisa às 21h.",
+      "quando": "2026-12-09",
+      "sugerido": "2026-12-09",
+      "compromisso": "",
+      "contexto": "",
+      "destino": "lembrete",
+      "pede_data": false
+     },
+     {
+      "id": 6,
+      "tipo": "habito",
+      "titulo": "Fazer uma caminhada de 20 minutos",
+      "motivo": "Nos últimos 7 dias com registro a média foi de 3.373 passos por dia. Nas 4 semanas anteriores a média era 6.200 passos. Uma caminhada curta e regular já faz diferença.",
+      "quando": "2026-12-09",
+      "sugerido": "2026-12-09",
+      "compromisso": "",
+      "contexto": "",
+      "destino": "lembrete",
+      "pede_data": false
+     },
+     {
+      "id": 7,
+      "tipo": "habito",
+      "titulo": "Beber mais água ao longo do dia",
+      "motivo": "Nos últimos 7 dias com registro você bebeu em média 0,9 L de água por dia. Distribuir copos de água ao longo do dia ajuda a manter a hidratação. Ao aceitar, o lembrete avisa às 10h.",
+      "quando": "2026-12-09",
+      "sugerido": "2026-12-09",
+      "compromisso": "",
+      "contexto": "",
+      "destino": "lembrete",
+      "pede_data": false
+     },
+     {
+      "id": 8,
+      "tipo": "habito",
+      "titulo": "Incluir mais frutas e legumes nas refeições",
+      "motivo": "Nos últimos 6 dias com registro você anotou em média 2,0 porções de frutas e legumes por dia. A orientação geral é de pelo menos cinco por dia; um legume no almoço e no jantar e uma fruta no lanche já aproximam disso.",
+      "quando": "2026-12-09",
+      "sugerido": "2026-12-09",
+      "compromisso": "",
+      "contexto": "",
+      "destino": "lembrete",
+      "pede_data": false
+     },
+     {
+      "id": 9,
+      "tipo": "habito",
+      "titulo": "Reservar um tempo para o bem-estar esta semana",
+      "motivo": "Nos últimos 7 dias com registro o seu humor ficou em média 2,3 de 5. No mesmo período o sono também ficou curto, e dormir pouco costuma pesar no humor. Uma pausa no dia, um passeio ou uma conversa com alguém de confiança ajudam; se esse humor continuar, vale conversar com um profissional de saúde.",
+      "quando": "2026-12-09",
+      "sugerido": "2026-12-09",
+      "compromisso": "",
+      "contexto": "",
+      "destino": "lembrete",
+      "pede_data": false
+     },
+     {
+      "id": 10,
+      "tipo": "habito",
+      "titulo": "Conferir o uso de Sertralina",
+      "motivo": "Nos últimos 6 dias com registro de remédios, Sertralina aparece como tomado em 1. Para quê: se foram esquecimentos, um alarme diário ajuda; se há dificuldade para tomar, vale conversar com o médico ou o farmacêutico. Não pare nem troque o remédio por conta própria.",
+      "quando": "2026-12-09",
+      "sugerido": "2026-12-09",
+      "compromisso": "",
+      "contexto": "",
+      "destino": "lembrete",
+      "pede_data": false
+     },
+     {
+      "id": 11,
+      "tipo": "habito",
+      "titulo": "Conferir o uso de Vitamina D3",
+      "motivo": "Nos últimos 6 dias com registro de remédios, Vitamina D3 aparece como tomado em 0. Para quê: se foram esquecimentos, um alarme diário ajuda; se há dificuldade para tomar, vale conversar com o médico ou o farmacêutico. Não pare nem troque o remédio por conta própria.",
+      "quando": "2026-12-09",
+      "sugerido": "2026-12-09",
+      "compromisso": "",
+      "contexto": "",
+      "destino": "lembrete",
+      "pede_data": false
+     },
+     {
+      "id": 12,
+      "tipo": "consulta",
+      "titulo": "Conversar com o médico sobre dor de cabeça frequente",
+      "motivo": "Nos últimos 5 dias com registro você anotou dor de cabeça, com episódios fortes. Para quê: levar ao médico o histórico dos dias e da intensidade ajuda a entender o que está acontecendo e a combinar o acompanhamento.",
+      "quando": "2026-12-09",
+      "sugerido": "2026-12-09",
+      "compromisso": "",
+      "contexto": "",
+      "destino": "lembrete",
+      "pede_data": true
+     },
+     {
+      "id": 13,
+      "tipo": "consulta",
+      "titulo": "Conversar com o médico sobre falta de ar frequente",
+      "motivo": "Nos últimos 4 dias com registro você anotou falta de ar, com episódios fortes. Para quê: levar ao médico o histórico dos dias e da intensidade ajuda a entender o que está acontecendo e a combinar o acompanhamento. Dor no peito, falta de ar forte ou que começou de repente precisam de atendimento de urgência: procure um serviço de saúde ou ligue 192.",
+      "quando": "2026-12-09",
+      "sugerido": "2026-12-09",
+      "compromisso": "",
+      "contexto": "",
+      "destino": "lembrete",
+      "pede_data": true
+     },
+     {
+      "id": 14,
+      "tipo": "consulta",
+      "titulo": "Conversar com o médico sobre o horário de Sertralina",
+      "motivo": "Nos últimos 14 dias, seu humor ficou em média 1.7 de manhã e 4.3 à tarde, e você costuma tomar Sertralina por volta das 12h30. Para quê: vale perguntar ao médico se tomar mais cedo no dia faz sentido. Não mude o horário nem o remédio por conta própria.",
+      "quando": "2026-12-09",
+      "sugerido": "2026-12-09",
+      "compromisso": "",
+      "contexto": "",
+      "destino": "lembrete",
+      "pede_data": true
+     },
+     {
+      "id": 15,
+      "tipo": "habito",
+      "titulo": "Fazer uma atividade física moderada",
+      "motivo": "Nos últimos 7 dias com registro a média foi de 10 minutos de exercício por dia. Combinar um horário fixo na semana ajuda a manter a rotina.",
+      "quando": "2026-12-09",
+      "sugerido": "2026-12-09",
+      "compromisso": "",
+      "contexto": "",
+      "destino": "lembrete",
+      "pede_data": false
+     },
+     {
+      "id": 16,
+      "tipo": "habito",
+      "titulo": "Dar à semana um dia de descanso",
+      "motivo": "Seu pulso em repouso está em média 70 bpm, acima dos 62 bpm das 4 semanas anteriores. Isso costuma acompanhar cansaço, pouco sono ou excesso de treino. Um dia mais leve ajuda a recuperar.",
+      "quando": "2026-12-09",
+      "sugerido": "2026-12-09",
+      "compromisso": "",
+      "contexto": "",
+      "destino": "lembrete",
+      "pede_data": false
+     },
+     {
+      "id": 2,
+      "tipo": "exame",
+      "titulo": "Repetir ferritina",
+      "motivo": "Resultado alterado.",
+      "quando": "2026-12-11",
+      "sugerido": "2026-11-30",
+      "compromisso": "",
+      "contexto": "receita de 30/10/2026 (Vitamina D3)",
+      "destino": "lembrete",
+      "pede_data": true
+     },
+     {
+      "id": 1,
+      "tipo": "consulta",
+      "titulo": "Retorno em cardiologia",
+      "motivo": "Documento de origem.",
+      "quando": "2026-12-14",
+      "sugerido": "2026-11-30",
+      "compromisso": "2026-12-29",
+      "contexto": "receita de 20/11/2026 (Sertralina); receita de 21/11/2026 (Losartana Potássica (Cozaar)); receita de 22/11/2026 (Dipirona)",
+      "destino": "evento",
+      "pede_data": false
+     }
+    ]
+   }
+  },
+  {
+   "dia": "2026-12-09",
+   "caminho": "agenda",
+   "corpo": null,
+   "por_chave": null,
+   "esperado": {
+    "ok": true,
+    "modo": "aparelho",
+    "itens": [
+     {
+      "chave": "consulta|1|2026-12-21",
+      "tipo": "consulta",
+      "titulo": "Consulta médica: Cardiologia, Dra. Ana",
+      "dia": "2026-12-21",
+      "hora": "09:30",
+      "local": "Clínica Central",
+      "duracao_min": 60,
+      "alertas_min_antes": [
+       60,
+       1440
+      ],
+      "alerta_dias_antes": 0,
+      "notas": "Criado pelo StudioLibre.",
+      "evento": true
+     },
+     {
+      "chave": "renovacao_receita|2|2026-12-12",
+      "tipo": "renovacao_receita",
+      "titulo": "Pedir renovação de receita: Vitamina D3",
+      "dia": "2026-12-09",
+      "hora": "",
+      "local": "",
+      "duracao_min": 60,
+      "alertas_min_antes": [],
+      "alerta_dias_antes": 1,
+      "notas": "Criado pelo StudioLibre. A receita vence em 12/12/2026.",
+      "evento": true
+     },
+     {
+      "chave": "renovacao_receita|1|2027-01-08",
+      "tipo": "renovacao_receita",
+      "titulo": "Pedir renovação de receita: Sertralina, Losartana Potássica (Cozaar), Dipirona",
+      "dia": "2027-01-01",
+      "hora": "",
+      "local": "",
+      "duracao_min": 60,
+      "alertas_min_antes": [],
+      "alerta_dias_antes": 1,
+      "notas": "Criado pelo StudioLibre. A receita vence em 08/01/2027.",
+      "evento": true
+     }
+    ]
+   }
+  },
+  {
+   "dia": "2026-12-09",
+   "caminho": "habitos",
+   "corpo": null,
+   "por_chave": null,
+   "esperado": {
+    "ok": true,
+    "metas": [
+     {
+      "chave": "agua",
+      "rotulo": "Água",
+      "unidade": "copos por dia",
+      "minimo": 1,
+      "maximo": 30,
+      "passo": 1,
+      "sugerida": 8,
+      "meta": null,
+      "dias_com_dado": 7,
+      "dias_na_meta": null,
+      "progresso": "Sem meta definida."
+     },
+     {
+      "chave": "frutas_legumes",
+      "rotulo": "Frutas e legumes",
+      "unidade": "porções por dia",
+      "minimo": 1,
+      "maximo": 20,
+      "passo": 1,
+      "sugerida": 5,
+      "meta": null,
+      "dias_com_dado": 6,
+      "dias_na_meta": null,
+      "progresso": "Sem meta definida."
+     },
+     {
+      "chave": "passos",
+      "rotulo": "Passos",
+      "unidade": "passos por dia",
+      "minimo": 1000,
+      "maximo": 50000,
+      "passo": 500,
+      "sugerida": 6000,
+      "meta": null,
+      "dias_com_dado": 7,
+      "dias_na_meta": null,
+      "progresso": "Sem meta definida."
+     },
+     {
+      "chave": "sono",
+      "rotulo": "Sono",
+      "unidade": "horas por noite",
+      "minimo": 4,
+      "maximo": 12,
+      "passo": 0.5,
+      "sugerida": 7,
+      "meta": null,
+      "dias_com_dado": 7,
+      "dias_na_meta": null,
+      "progresso": "Sem meta definida."
+     }
+    ],
+    "andamento": []
+   }
+  },
+  {
+   "dia": "2026-12-09",
+   "caminho": "sugestoes",
+   "corpo": {
+    "acao": "aceitar",
+    "id": 5
+   },
+   "por_chave": "habito|sono|",
+   "esperado": {
+    "ok": true,
+    "modo": "aparelho",
+    "texto": "Lembrete criado para 09/12/2026.",
+    "criar": {
+     "destino": "lembrete",
+     "titulo": "Studio Health: dormir mais cedo",
+     "dia": "2026-12-09",
+     "hora": "21:00",
+     "notas": "Criado pelo StudioLibre a partir de uma sugestão que você aceitou.",
+     "duracao_min": 60,
+     "alertas_min_antes": []
+    }
+   }
+  },
+  {
+   "dia": "2026-12-09",
+   "caminho": "sugestoes",
+   "corpo": {
+    "acao": "concluir",
+    "id": 5
+   },
+   "por_chave": "habito|sono|",
+   "esperado": {
+    "ok": true,
+    "id": 5,
+    "estado": "aceita"
+   }
+  },
+  {
+   "dia": "2026-12-09",
+   "caminho": "sugestoes",
+   "corpo": {
+    "acao": "aceitar",
+    "id": 6
+   },
+   "por_chave": "habito|caminhada|",
+   "esperado": {
+    "ok": true,
+    "modo": "aparelho",
+    "texto": "Lembrete criado para 09/12/2026.",
+    "criar": {
+     "destino": "lembrete",
+     "titulo": "Studio Health: caminhar 20 minutos",
+     "dia": "2026-12-09",
+     "hora": "09:00",
+     "notas": "Criado pelo StudioLibre a partir de uma sugestão que você aceitou.",
+     "duracao_min": 60,
+     "alertas_min_antes": []
+    }
+   }
+  },
+  {
+   "dia": "2026-12-09",
+   "caminho": "sugestoes",
+   "corpo": {
+    "acao": "concluir",
+    "id": 6
+   },
+   "por_chave": "habito|caminhada|",
+   "esperado": {
+    "ok": true,
+    "id": 6,
+    "estado": "aceita"
+   }
+  },
+  {
+   "dia": "2026-12-09",
+   "caminho": "sugestoes",
+   "corpo": {
+    "acao": "aceitar",
+    "data": "2026-12-30",
+    "hora": "14:30",
+    "id": 2
+   },
+   "por_chave": "modelo|t-exame",
+   "esperado": {
+    "ok": true,
+    "modo": "aparelho",
+    "texto": "Evento criado no Calendário para 30/12/2026 às 14:30.",
+    "criar": {
+     "destino": "evento",
+     "titulo": "Studio Health: fazer exame",
+     "dia": "2026-12-30",
+     "hora": "14:30",
+     "notas": "Criado pelo StudioLibre a partir de uma sugestão que você aceitou.",
+     "duracao_min": 60,
+     "alertas_min_antes": [
+      60,
+      1440
+     ]
+    }
+   }
+  },
+  {
+   "dia": "2026-12-09",
+   "caminho": "sugestoes",
+   "corpo": {
+    "acao": "aceitar",
+    "data": "2020-01-01",
+    "id": 2
+   },
+   "por_chave": "modelo|t-exame",
+   "erro": "A data informada já passou."
+  },
+  {
+   "dia": "2026-12-09",
+   "caminho": "sugestoes",
+   "corpo": {
+    "acao": "aceitar",
+    "hora": "25:99",
+    "id": 2
+   },
+   "por_chave": "modelo|t-exame",
+   "erro": "A hora é HH:MM, por exemplo 14:30."
+  },
+  {
+   "dia": "2026-12-09",
+   "caminho": "sugestoes",
+   "corpo": {
+    "acao": "aceitar",
+    "id": 1
+   },
+   "por_chave": "modelo|t-cons",
+   "esperado": {
+    "ok": true,
+    "modo": "aparelho",
+    "texto": "Evento criado no Calendário para 29/12/2026 (dia inteiro).",
+    "criar": {
+     "destino": "evento",
+     "titulo": "Studio Health: marcar consulta",
+     "dia": "2026-12-29",
+     "hora": "",
+     "notas": "Criado pelo StudioLibre a partir de uma sugestão que você aceitou.",
+     "duracao_min": 60,
+     "alertas_min_antes": [
+      60,
+      1440
+     ]
+    }
+   }
+  },
+  {
+   "dia": "2026-12-09",
+   "caminho": "sugestoes",
+   "corpo": {
+    "acao": "adiar",
+    "id": 1
+   },
+   "por_chave": "modelo|t-cons",
+   "esperado": {
+    "ok": true,
+    "id": 1,
+    "volta_em": "2026-12-23"
+   }
+  },
+  {
+   "dia": "2026-12-09",
+   "caminho": "sugestoes",
+   "corpo": {
+    "acao": "recusar",
+    "id": 7
+   },
+   "por_chave": "habito|agua|",
+   "esperado": {
+    "ok": true,
+    "id": 7,
+    "estado": "recusada"
+   }
+  },
+  {
+   "dia": "2026-12-09",
+   "caminho": "sugestoes",
+   "corpo": {
+    "acao": "recusar",
+    "id": 7
+   },
+   "por_chave": "habito|agua|",
+   "erro": "A sugestão 7 está recusada."
+  },
+  {
+   "dia": "2026-12-09",
+   "caminho": "sugestoes",
+   "corpo": {
+    "acao": "voar",
+    "id": 9
+   },
+   "por_chave": "habito|humor|",
+   "erro": "ação desconhecida"
+  },
+  {
+   "dia": "2026-12-09",
+   "caminho": "sugestoes",
+   "corpo": {
+    "acao": "recusar",
+    "id": 99999
+   },
+   "por_chave": "inexistente|",
+   "erro": "Não há sugestão 99999."
+  },
+  {
+   "dia": "2026-12-09",
+   "caminho": "sugestoes",
+   "corpo": null,
+   "por_chave": null,
+   "esperado": {
+    "ok": true,
+    "modo": "aparelho",
+    "sugestoes": [
+     {
+      "id": 3,
+      "tipo": "exame",
+      "titulo": "Hemograma de rotina",
+      "motivo": "Acompanhamento.",
+      "quando": "2026-12-08",
+      "sugerido": "2026-11-30",
+      "compromisso": "",
+      "contexto": "",
+      "destino": "lembrete",
+      "pede_data": true
+     },
+     {
+      "id": 8,
+      "tipo": "habito",
+      "titulo": "Incluir mais frutas e legumes nas refeições",
+      "motivo": "Nos últimos 6 dias com registro você anotou em média 2,0 porções de frutas e legumes por dia. A orientação geral é de pelo menos cinco por dia; um legume no almoço e no jantar e uma fruta no lanche já aproximam disso.",
+      "quando": "2026-12-09",
+      "sugerido": "2026-12-09",
+      "compromisso": "",
+      "contexto": "",
+      "destino": "lembrete",
+      "pede_data": false
+     },
+     {
+      "id": 9,
+      "tipo": "habito",
+      "titulo": "Reservar um tempo para o bem-estar esta semana",
+      "motivo": "Nos últimos 7 dias com registro o seu humor ficou em média 2,3 de 5. No mesmo período o sono também ficou curto, e dormir pouco costuma pesar no humor. Uma pausa no dia, um passeio ou uma conversa com alguém de confiança ajudam; se esse humor continuar, vale conversar com um profissional de saúde.",
+      "quando": "2026-12-09",
+      "sugerido": "2026-12-09",
+      "compromisso": "",
+      "contexto": "",
+      "destino": "lembrete",
+      "pede_data": false
+     },
+     {
+      "id": 10,
+      "tipo": "habito",
+      "titulo": "Conferir o uso de Sertralina",
+      "motivo": "Nos últimos 6 dias com registro de remédios, Sertralina aparece como tomado em 1. Para quê: se foram esquecimentos, um alarme diário ajuda; se há dificuldade para tomar, vale conversar com o médico ou o farmacêutico. Não pare nem troque o remédio por conta própria.",
+      "quando": "2026-12-09",
+      "sugerido": "2026-12-09",
+      "compromisso": "",
+      "contexto": "",
+      "destino": "lembrete",
+      "pede_data": false
+     },
+     {
+      "id": 11,
+      "tipo": "habito",
+      "titulo": "Conferir o uso de Vitamina D3",
+      "motivo": "Nos últimos 6 dias com registro de remédios, Vitamina D3 aparece como tomado em 0. Para quê: se foram esquecimentos, um alarme diário ajuda; se há dificuldade para tomar, vale conversar com o médico ou o farmacêutico. Não pare nem troque o remédio por conta própria.",
+      "quando": "2026-12-09",
+      "sugerido": "2026-12-09",
+      "compromisso": "",
+      "contexto": "",
+      "destino": "lembrete",
+      "pede_data": false
+     },
+     {
+      "id": 12,
+      "tipo": "consulta",
+      "titulo": "Conversar com o médico sobre dor de cabeça frequente",
+      "motivo": "Nos últimos 5 dias com registro você anotou dor de cabeça, com episódios fortes. Para quê: levar ao médico o histórico dos dias e da intensidade ajuda a entender o que está acontecendo e a combinar o acompanhamento.",
+      "quando": "2026-12-09",
+      "sugerido": "2026-12-09",
+      "compromisso": "",
+      "contexto": "",
+      "destino": "lembrete",
+      "pede_data": true
+     },
+     {
+      "id": 13,
+      "tipo": "consulta",
+      "titulo": "Conversar com o médico sobre falta de ar frequente",
+      "motivo": "Nos últimos 4 dias com registro você anotou falta de ar, com episódios fortes. Para quê: levar ao médico o histórico dos dias e da intensidade ajuda a entender o que está acontecendo e a combinar o acompanhamento. Dor no peito, falta de ar forte ou que começou de repente precisam de atendimento de urgência: procure um serviço de saúde ou ligue 192.",
+      "quando": "2026-12-09",
+      "sugerido": "2026-12-09",
+      "compromisso": "",
+      "contexto": "",
+      "destino": "lembrete",
+      "pede_data": true
+     },
+     {
+      "id": 14,
+      "tipo": "consulta",
+      "titulo": "Conversar com o médico sobre o horário de Sertralina",
+      "motivo": "Nos últimos 14 dias, seu humor ficou em média 1.7 de manhã e 4.3 à tarde, e você costuma tomar Sertralina por volta das 12h30. Para quê: vale perguntar ao médico se tomar mais cedo no dia faz sentido. Não mude o horário nem o remédio por conta própria.",
+      "quando": "2026-12-09",
+      "sugerido": "2026-12-09",
+      "compromisso": "",
+      "contexto": "",
+      "destino": "lembrete",
+      "pede_data": true
+     },
+     {
+      "id": 15,
+      "tipo": "habito",
+      "titulo": "Fazer uma atividade física moderada",
+      "motivo": "Nos últimos 7 dias com registro a média foi de 10 minutos de exercício por dia. Combinar um horário fixo na semana ajuda a manter a rotina.",
+      "quando": "2026-12-09",
+      "sugerido": "2026-12-09",
+      "compromisso": "",
+      "contexto": "",
+      "destino": "lembrete",
+      "pede_data": false
+     },
+     {
+      "id": 16,
+      "tipo": "habito",
+      "titulo": "Dar à semana um dia de descanso",
+      "motivo": "Seu pulso em repouso está em média 70 bpm, acima dos 62 bpm das 4 semanas anteriores. Isso costuma acompanhar cansaço, pouco sono ou excesso de treino. Um dia mais leve ajuda a recuperar.",
+      "quando": "2026-12-09",
+      "sugerido": "2026-12-09",
+      "compromisso": "",
+      "contexto": "",
+      "destino": "lembrete",
+      "pede_data": false
+     },
+     {
+      "id": 2,
+      "tipo": "exame",
+      "titulo": "Repetir ferritina",
+      "motivo": "Resultado alterado.",
+      "quando": "2026-12-11",
+      "sugerido": "2026-11-30",
+      "compromisso": "",
+      "contexto": "receita de 30/10/2026 (Vitamina D3)",
+      "destino": "lembrete",
+      "pede_data": true
+     }
+    ]
+   }
+  },
+  {
+   "dia": "2026-12-09",
+   "caminho": "habitos",
+   "corpo": null,
+   "por_chave": null,
+   "esperado": {
+    "ok": true,
+    "metas": [
+     {
+      "chave": "agua",
+      "rotulo": "Água",
+      "unidade": "copos por dia",
+      "minimo": 1,
+      "maximo": 30,
+      "passo": 1,
+      "sugerida": 8,
+      "meta": null,
+      "dias_com_dado": 7,
+      "dias_na_meta": null,
+      "progresso": "Sem meta definida."
+     },
+     {
+      "chave": "frutas_legumes",
+      "rotulo": "Frutas e legumes",
+      "unidade": "porções por dia",
+      "minimo": 1,
+      "maximo": 20,
+      "passo": 1,
+      "sugerida": 5,
+      "meta": null,
+      "dias_com_dado": 6,
+      "dias_na_meta": null,
+      "progresso": "Sem meta definida."
+     },
+     {
+      "chave": "passos",
+      "rotulo": "Passos",
+      "unidade": "passos por dia",
+      "minimo": 1000,
+      "maximo": 50000,
+      "passo": 500,
+      "sugerida": 6000,
+      "meta": null,
+      "dias_com_dado": 7,
+      "dias_na_meta": null,
+      "progresso": "Sem meta definida."
+     },
+     {
+      "chave": "sono",
+      "rotulo": "Sono",
+      "unidade": "horas por noite",
+      "minimo": 4,
+      "maximo": 12,
+      "passo": 0.5,
+      "sugerida": 7,
+      "meta": null,
+      "dias_com_dado": 7,
+      "dias_na_meta": null,
+      "progresso": "Sem meta definida."
+     }
+    ],
+    "andamento": [
+     {
+      "id": 6,
+      "titulo": "Fazer uma caminhada de 20 minutos",
+      "situacao": "andamento",
+      "texto": "Aceito há 0 dias. A avaliação vem depois de 14 dias."
+     },
+     {
+      "id": 5,
+      "titulo": "Dormir mais cedo esta semana",
+      "situacao": "andamento",
+      "texto": "Aceito há 0 dias. A avaliação vem depois de 14 dias."
+     }
+    ]
+   }
+  },
+  {
+   "dia": "2026-12-09",
+   "caminho": "agenda",
+   "corpo": {
+    "acao": "concluir",
+    "chave": "consulta|1|2026-12-21"
+   },
+   "por_chave": null,
+   "esperado": {
+    "ok": true,
+    "chave": "consulta|1|2026-12-21",
+    "estado": "feito"
+   }
+  },
+  {
+   "dia": "2026-12-09",
+   "caminho": "agenda",
+   "corpo": {
+    "acao": "concluir",
+    "chave": "consulta|99|2030-01-01"
+   },
+   "por_chave": null,
+   "erro": "Esse item não está mais na agenda."
+  },
+  {
+   "dia": "2026-12-09",
+   "caminho": "agenda",
+   "corpo": {
+    "acao": "voar"
+   },
+   "por_chave": null,
+   "erro": "ação desconhecida"
+  },
+  {
+   "dia": "2026-12-09",
+   "caminho": "agenda",
+   "corpo": null,
+   "por_chave": null,
+   "esperado": {
+    "ok": true,
+    "modo": "aparelho",
+    "itens": [
+     {
+      "chave": "renovacao_receita|2|2026-12-12",
+      "tipo": "renovacao_receita",
+      "titulo": "Pedir renovação de receita: Vitamina D3",
+      "dia": "2026-12-09",
+      "hora": "",
+      "local": "",
+      "duracao_min": 60,
+      "alertas_min_antes": [],
+      "alerta_dias_antes": 1,
+      "notas": "Criado pelo StudioLibre. A receita vence em 12/12/2026.",
+      "evento": true
+     },
+     {
+      "chave": "renovacao_receita|1|2027-01-08",
+      "tipo": "renovacao_receita",
+      "titulo": "Pedir renovação de receita: Sertralina, Losartana Potássica (Cozaar), Dipirona",
+      "dia": "2027-01-01",
+      "hora": "",
+      "local": "",
+      "duracao_min": 60,
+      "alertas_min_antes": [],
+      "alerta_dias_antes": 1,
+      "notas": "Criado pelo StudioLibre. A receita vence em 08/01/2027.",
+      "evento": true
+     }
+    ]
+   }
+  },
+  {
+   "dia": "2026-12-24",
+   "caminho": "habitos",
+   "corpo": null,
+   "por_chave": null,
+   "esperado": {
+    "ok": true,
+    "metas": [
+     {
+      "chave": "agua",
+      "rotulo": "Água",
+      "unidade": "copos por dia",
+      "minimo": 1,
+      "maximo": 30,
+      "passo": 1,
+      "sugerida": 8,
+      "meta": null,
+      "dias_com_dado": 0,
+      "dias_na_meta": null,
+      "progresso": "Sem meta definida."
+     },
+     {
+      "chave": "frutas_legumes",
+      "rotulo": "Frutas e legumes",
+      "unidade": "porções por dia",
+      "minimo": 1,
+      "maximo": 20,
+      "passo": 1,
+      "sugerida": 5,
+      "meta": null,
+      "dias_com_dado": 0,
+      "dias_na_meta": null,
+      "progresso": "Sem meta definida."
+     },
+     {
+      "chave": "passos",
+      "rotulo": "Passos",
+      "unidade": "passos por dia",
+      "minimo": 1000,
+      "maximo": 50000,
+      "passo": 500,
+      "sugerida": 6000,
+      "meta": null,
+      "dias_com_dado": 7,
+      "dias_na_meta": null,
+      "progresso": "Sem meta definida."
+     },
+     {
+      "chave": "sono",
+      "rotulo": "Sono",
+      "unidade": "horas por noite",
+      "minimo": 4,
+      "maximo": 12,
+      "passo": 0.5,
+      "sugerida": 7,
+      "meta": null,
+      "dias_com_dado": 7,
+      "dias_na_meta": null,
+      "progresso": "Sem meta definida."
+     }
+    ],
+    "andamento": [
+     {
+      "id": 6,
+      "titulo": "Fazer uma caminhada de 20 minutos",
+      "situacao": "melhorou",
+      "texto": "A média de passos subiu de 4.786 para 9.000 (passos por dia) depois que você aceitou."
+     },
+     {
+      "id": 5,
+      "titulo": "Dormir mais cedo esta semana",
+      "situacao": "melhorou",
+      "texto": "A média de sono subiu de 6,8 para 7,8 (horas por noite) depois que você aceitou."
+     }
+    ]
+   }
+  },
+  {
+   "dia": "2026-12-24",
+   "caminho": "sugestoes",
+   "corpo": null,
+   "por_chave": null,
+   "esperado": {
+    "ok": true,
+    "modo": "aparelho",
+    "sugestoes": [
+     {
+      "id": 3,
+      "tipo": "exame",
+      "titulo": "Hemograma de rotina",
+      "motivo": "Acompanhamento.",
+      "quando": "2026-12-08",
+      "sugerido": "2026-11-30",
+      "compromisso": "",
+      "contexto": "",
+      "destino": "lembrete",
+      "pede_data": true
+     },
+     {
+      "id": 2,
+      "tipo": "exame",
+      "titulo": "Repetir ferritina",
+      "motivo": "Resultado alterado.",
+      "quando": "2026-12-11",
+      "sugerido": "2026-11-30",
+      "compromisso": "",
+      "contexto": "receita de 30/10/2026 (Vitamina D3)",
+      "destino": "lembrete",
+      "pede_data": true
+     },
+     {
+      "id": 1,
+      "tipo": "consulta",
+      "titulo": "Retorno em cardiologia",
+      "motivo": "Documento de origem.",
+      "quando": "2026-12-23",
+      "sugerido": "2026-11-30",
+      "compromisso": "2026-12-29",
+      "contexto": "receita de 20/11/2026 (Sertralina); receita de 21/11/2026 (Losartana Potássica (Cozaar)); receita de 22/11/2026 (Dipirona)",
+      "destino": "evento",
+      "pede_data": false
+     }
+    ]
+   }
+  },
+  {
+   "dia": "2026-12-24",
+   "caminho": "agenda",
+   "corpo": null,
+   "por_chave": null,
+   "esperado": {
+    "ok": true,
+    "modo": "aparelho",
+    "itens": [
+     {
+      "chave": "renovacao_receita|1|2027-01-08",
+      "tipo": "renovacao_receita",
+      "titulo": "Pedir renovação de receita: Sertralina, Losartana Potássica (Cozaar), Dipirona",
+      "dia": "2027-01-01",
+      "hora": "",
+      "local": "",
+      "duracao_min": 60,
+      "alertas_min_antes": [],
+      "alerta_dias_antes": 1,
+      "notas": "Criado pelo StudioLibre. A receita vence em 08/01/2027.",
+      "evento": true
+     }
+    ]
+   }
+  },
+  {
+   "dia": "2026-12-24",
+   "caminho": "sugestoes",
+   "corpo": {
+    "acao": "adiar",
+    "id": 9
+   },
+   "por_chave": "habito|humor|",
+   "erro": "A sugestão 9 está recusada."
+  }
+ ]
+}

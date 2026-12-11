@@ -278,5 +278,15 @@
     "tipo": "correcao",
     "id": 28,
     "data": "2026-12-11"
+  },
+  {
+    "titulo": "Sugestões e agenda no próprio aparelho",
+    "itens": [
+      "As sugestões de hábitos, o andamento dos hábitos aceitos e a agenda de consultas e renovações de receita agora são calculados no aparelho, sem depender do servidor.",
+      "Aceitar, adiar ou recusar uma sugestão também é gravado no aparelho."
+    ],
+    "tipo": "correcao",
+    "id": 29,
+    "data": "2026-12-11"
   }
 ]
