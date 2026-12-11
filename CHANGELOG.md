@@ -1,7 +1,12 @@
 # Novidades
 
-Registro dos recursos do StudioLibre, do mais recente ao mais antigo. Cada recurso novo ganha um bloco "## 2026-12-11 - Health: registros da pessoa no próprio aparelho
+Registro dos recursos do StudioLibre, do mais recente ao mais antigo. Cada recurso novo ganha um bloco "## AAAA-MM-DD - título" com itens iniciados por hífen, acima dos anteriores. As páginas do site são geradas deste arquivo.
+
+## 2026-12-11 - Health: registros da pessoa no próprio aparelho
 - Remédios, humor, sintomas, alimentação, ciclo, metas, lembretes e perfil são gravados e calculados no aparelho (iPhone e Android), com o mesmo resultado do servidor, e entram na cópia de segurança.
+
+## 2026-12-11 - Jackbridge: consulta do mapa testa mais nomes do arquivo
+- A consulta de diagnóstico testa mais formas de localizar o arquivo do mapa na nuvem.
 
 ## 2026-12-11 - Jackbridge: consulta do mapa pede o envio do mapa
 - A consulta de diagnóstico pede ao aspirador que envie o mapa à nuvem e verifica o arquivo.
@@ -62,8 +67,6 @@ Registro dos recursos do StudioLibre, do mais recente ao mais antigo. Cada recur
 - Banco SQLite no aparelho com o mesmo motor de cálculo do iPhone (QuickJS), relatórios locais e subaba Alertas.
 - Avisos diários de resumo e de sinal fora do normal, e coleta periódica em segundo plano.
 - Cópia diária pelo backup automático do Android (Google Drive), com restauração.
-
-## AAAA-MM-DD - título" com itens iniciados por hífen, acima dos anteriores. As páginas do site são geradas deste arquivo.
 
 ## 2026-12-10 - Jackbridge: renomear e remover aspirador em Mais ajustes
 - Renomear e Remover aspirador ficam em Mais ajustes.

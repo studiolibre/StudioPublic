@@ -316,17 +316,24 @@ enum XiaomiNuvem {
         _ = await ler("propriedades de envio do mapa (10.4, 10.6, 10.7, 10.8)", "/miotspec/prop/get",
                       ["params": [["did": did, "siid": 10, "piid": 4], ["did": did, "siid": 10, "piid": 6], ["did": did, "siid": 10, "piid": 7], ["did": did, "siid": 10, "piid": 8]]])
         var nomes: [String] = []
+        var carimbo = ""
         for formato in [[["piid": 6, "value": mapa]] as [[String: Any]], [mapa] as [Any]] {
             let r = await ler("envio do mapa à nuvem (ação 10.2)", "/miotspec/action", ["params": ["did": did, "siid": 10, "aiid": 2, "in": formato]])
-            if let out = ((r?["result"] as? [String: Any])?["out"]) as? [Any] {
+            if let out = ((r?["result"] as? [String: Any])?["out"]) as? [Any], !out.isEmpty {
                 for x in out { if let t = x as? String, !t.isEmpty { nomes.append(t) } }
+                if out.count >= 3 { carimbo = "\(out[2])" }
+                break
             }
-            if !nomes.isEmpty { break }
         }
         try? await Task.sleep(nanoseconds: 4_000_000_000)
-        nomes += ["\(sessao.userId)/\(did)/\(mapa)", "\(did)/\(mapa)"]
+        let u = sessao.userId, modelo = "\(aparelho["model"] ?? "")"
+        if !carimbo.isEmpty {
+            nomes += ["\(u)/\(did)/\(mapa)_\(carimbo)", "\(u)/\(did)/\(carimbo)", "\(did)/\(mapa)_\(carimbo)", "\(did)/\(carimbo)",
+                      "\(u)/\(did)/\(mapa)/\(carimbo)", "\(did)/\(mapa)/\(carimbo)", "\(u)/\(did)/\(mapa)\(carimbo)"]
+        }
+        nomes += ["\(modelo)/\(u)/\(did)/\(mapa)", "\(u)/\(did)/\(mapa)/\(mapa)", "\(u)/\(mapa)", "\(mapa)", "\(u)/\(did)/\(mapa)", "\(did)/\(mapa)"]
         for nome in nomes {
-            let r = await ler("arquivo do mapa (\(nome.count > 60 ? "nome longo" : nome.replacingOccurrences(of: sessao.userId, with: "uid")))", "/home/getmapfileurl", ["obj_name": nome])
+            let r = await ler("arquivo do mapa (\(nome.replacingOccurrences(of: sessao.userId, with: "uid").replacingOccurrences(of: did, with: "did")))", "/home/getmapfileurl", ["obj_name": nome])
             var enderecoTexto = ""
             if let r, let res = r["result"] as? [String: Any], let u = res["url"] as? String { enderecoTexto = u }
             if !enderecoTexto.isEmpty, let url = URL(string: enderecoTexto) {
