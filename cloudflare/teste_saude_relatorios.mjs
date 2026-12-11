@@ -2,6 +2,7 @@
 // (cloudflare/fixtures_saude_relatorios.json, gerado por scripts/gerar_fixtures_saude_relatorios.py; data fixa 2026-12-09).
 import fs from "node:fs";
 import { DatabaseSync } from "node:sqlite";
+import { serieGrafico, ultimaNoite } from "./continuity/saude_graficos.js";
 import { Leitor, relatorioHoje, relatorioEstadoAtual, relatorioTendencias, relatorioSono, relatorioAtividade, relatorioRecuperacao, relatorioFc, relatorioEcg, relatorioTreinos, relatorioEventos, relatorioOxigenio, resumoWidget, relatorio, responder, CHAVES_NUVEM, num, dur } from "./continuity/saude_relatorios.js";
 const fx = JSON.parse(fs.readFileSync(new URL("./fixtures_saude_relatorios.json", import.meta.url), "utf8"));
 let falhas = 0;
@@ -31,6 +32,12 @@ for (const [nome, [f, args]] of Object.entries(fx.casos)) {
   const esp = fx.esperado[nome];
   confere(`relatório ${nome}`, r === esp, `--- JS\n${r}\n--- Python\n${esp}`);
 }
+for (const [k, esp] of Object.entries(fx.series)) {
+  const [met, dias] = k.split("|"); const r = await serieGrafico(db, "dono", met, +dias, AGORA);
+  confere(`série ${k}`, JSON.stringify(r) === JSON.stringify(esp), JSON.stringify(r) + "\n" + JSON.stringify(esp));
+}
+{ const n = await ultimaNoite(db, "dono", AGORA); confere("resumo da última noite", JSON.stringify(n) === JSON.stringify(fx.noite), JSON.stringify(n) + "\n" + JSON.stringify(fx.noite)); }
+confere("última noite sem dados é vazia", JSON.stringify(await ultimaNoite(db, "ninguem", AGORA)) === "{}");
 const w = await resumoWidget(L());
 confere("widget traz a hora local de geração", w.gerado === "2026-12-09T14:30");
 delete w.gerado;

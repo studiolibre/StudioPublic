@@ -2,6 +2,10 @@
 
 Registro dos recursos do StudioLibre, do mais recente ao mais antigo. Cada recurso novo ganha um bloco "## AAAA-MM-DD - título" com itens iniciados por hífen, acima dos anteriores. As páginas do site são geradas deste arquivo.
 
+## 2026-12-11 - Health: gráficos, noite, ajuda e suporte sem o servidor principal
+
+- Séries dos gráficos e resumo da última noite passam a rodar no motor local (porta de studio_graficos e studio_sono, com teste de paridade contra o Python). A Ajuda é empacotada nos apps (AjudaSaude.json, conferido por teste). A nuvem responde conta, avisos enviados e mensagens ao suporte (tabelas avisos_app e suporte_mensagens no D1, migração 0006); o envio por e-mail do suporte só ocorre com os segredos do suporte configurados na nuvem. O perfil comum do Android lê o banco do aparelho.
+
 ## 2026-12-11 - Health: Perguntar com documentos e exames no aparelho
 
 - O contexto do Perguntar sem o servidor inclui os documentos e exames já conferidos, montados pelo motor local a partir do banco do aparelho (nova rota local, com teste).

@@ -3,6 +3,7 @@
 // Mesmas regras e mesmas respostas da API do app; roda no aparelho (SQLite) e na nuvem (D1); conferido por teste contra o Python.
 // As sugestões que nascem dos documentos (consulta, exame) chegam pela importação e, depois, pela leitura dos documentos no aparelho.
 import { ROTAS_DOCUMENTOS, rotaDocumentos } from "./saude_documentos.js";
+import { serieGrafico, ultimaNoite } from "./saude_graficos.js";
 import { regrasClinicas, antigo } from "./saude_clinico.js";
 import { Relogio, ErroRegistro, somaDias, diffDias, erro, brData, chaveNome, ler, exec, remediosOpcoes, serieMeta, ajuste, definirAjuste, perfilLer, cicloAtivo, idade as idadeDoPerfil, cicloResumo, FASES, metasDefinidas, fmtMeta, arred, f1, milhar, rotaApp } from "./saude_registros.js";
 
@@ -655,10 +656,16 @@ export async function rotaCompleta(db, p, caminho, corpo, agora = new Date(), of
     const sugestoes = async (R) => { const r = await atualizarHabitos(db, p, R); return r.novas; };
     return rotaDocumentos(db, p, caminho, corpo, agora, offMin, { sugestoes });
   }
+  if (caminho === "serie") {
+    const sr = await serieGrafico(db, p, txt(corpo && corpo.metrica), corpo && corpo.dias, agora);
+    if (!sr) throw new ErroRegistro("métrica sem gráfico");
+    return { ok: true, ...sr };
+  }
+  if (caminho === "noite") return { ok: true, ...(await ultimaNoite(db, p, agora)) };
   if (caminho === "perguntar_documentos") return { texto: await textoParaPerguntar(db, p, new Relogio(agora, offMin)) };
   if (ROTAS_ACOMPANHAMENTO.includes(caminho)) return rotaAcompanhamento(db, p, caminho, corpo, agora, offMin);
   const r = await rotaApp(db, p, caminho, corpo, agora, offMin);
   if (caminho === "habitos" && !corpo) r.andamento = await emAndamento(db, p, new Relogio(agora, offMin));
   return r;
 }
-export const ROTAS_COMPLETAS = ["habitos", "humor", "perfil", "ciclo", "sintomas", "lembretes", "remedios", "alimentacao", "metas", "sugestoes", "agenda", "conferir", "categorias", "perguntar_documentos"];
+export const ROTAS_COMPLETAS = ["habitos", "humor", "perfil", "ciclo", "sintomas", "lembretes", "remedios", "alimentacao", "metas", "sugestoes", "agenda", "conferir", "categorias", "perguntar_documentos", "serie", "noite"];

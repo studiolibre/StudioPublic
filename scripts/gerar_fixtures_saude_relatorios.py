@@ -54,7 +54,7 @@ for n in range(0, 160):
         sono = 120   # noite incompleta
     v = {"fc_repouso": rnd.gauss(58, 2.5) + (4 if n < 6 else 0), "hrv": rnd.gauss(48, 7) - (8 if n < 6 else 0) + (sono - 410) * 0.05,
          "resp": rnd.gauss(14.5, 0.6), "spo2": rnd.gauss(96.5, 0.8), "spo2_min": rnd.gauss(92.5, 1.5), "sono_total": sono,
-         "sono_profundo": sono * rnd.uniform(0.12, 0.2), "sono_rem": sono * rnd.uniform(0.16, 0.24), "sono_cama": sono + rnd.uniform(15, 45),
+         "sono_profundo": sono * rnd.uniform(0.12, 0.2), "sono_rem": sono * rnd.uniform(0.16, 0.24), "sono_cama": sono + rnd.uniform(15, 45), "sono_inicio": rnd.gauss(660, 70), "sono_acordado": max(0, rnd.gauss(25, 15)), "sono_despertares": rnd.randint(0, 5),
          "passos": max(500, rnd.gauss(7800, 2800)) + (1500 if sem == 5 else 0), "energia": max(80, rnd.gauss(520, 130)),
          "x:apple_exercise_time": max(0, rnd.gauss(32, 18)), "x:vo2_max": rnd.gauss(41, 0.8), "x:walking_heart_rate_average": rnd.gauss(96, 4),
          "x:cardio_recovery": rnd.gauss(28, 4), "fc_min": rnd.gauss(52, 3), "fc_max": rnd.gauss(142, 12), "fc_media": rnd.gauss(74, 4)}
@@ -124,6 +124,25 @@ casos = {
 esperado = {k: rodar(getattr(s, f), *a) for k, (f, a) in casos.items()}
 esperado["widget"] = s.resumo_widget()
 esperado["widget"].pop("gerado", None)
-saida = {"banco": banco_dump, "casos": casos, "esperado": esperado}
+# Séries para gráficos e resumo da última noite (studio_graficos e studio_sono usam date.today(): fixa em 2026-12-09)
+import studio_graficos as graficos  # noqa: E402
+import studio_sono as sono_mod  # noqa: E402
+from datetime import date as _date  # noqa: E402
+
+
+class _D(_date):
+    @classmethod
+    def today(cls):
+        return cls(2026, 12, 9)
+
+
+graficos.date = _D
+sono_mod.date = _D
+series = {}
+for met in list(graficos.METRICAS) + ["inexistente"]:
+    for dias in (30, 90, 3):
+        series[f"{met}|{dias}"] = graficos.serie(met, dias)
+noites = {"hoje": sono_mod.ultima_noite()}
+saida = {"banco": banco_dump, "casos": casos, "esperado": esperado, "series": series, "noite": noites["hoje"]}
 (RAIZ / "cloudflare" / "fixtures_saude_relatorios.json").write_text(json.dumps(saida, ensure_ascii=False, indent=1, default=str), encoding="utf-8")
 print("ok", {k: (len(v) if isinstance(v, str) else "obj") for k, v in esperado.items()})

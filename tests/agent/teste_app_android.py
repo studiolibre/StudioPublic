@@ -40,7 +40,7 @@ confere("manifesto: política de privacidade do Health Connect e consulta ao pac
         "ACTION_SHOW_PERMISSIONS_RATIONALE" in manifesto and "VIEW_PERMISSION_USAGE" in manifesto and "com.google.android.apps.healthdata" in manifesto)
 confere("entrada pela conta Microsoft (navegador e código de uso único), token guardado criptografado, nunca digitado",
         '"trocar"' in fontes["Api.kt"] and "/app/entrar" in fontes["Raiz.kt"] and "studiolibre" in manifesto and "PasswordVisualTransformation" not in todo and "EncryptedSharedPreferences" in fontes["Api.kt"] and "Bearer" in fontes["Api.kt"] and "token" not in fontes["Raiz.kt"].lower().replace("sessao.token", ""))
-rotas = ("conta/avisos", "conta/ajuda", "conta/perfil", "sugestoes", "habitos", "metas", "alimentacao", "humor", "sintomas", "remedios", "perfil", "ciclo", "agenda", "perguntar", "coletar", "conta")
+rotas = ("conta/avisos", "sugestoes", "habitos", "metas", "alimentacao", "humor", "sintomas", "remedios", "perfil", "ciclo", "agenda", "perguntar", "coletar", "conta")
 confere("mesma API do iPhone (rotas de leitura e escrita)", all(f'"{r}' in fontes["Api.kt"] for r in rotas))
 confere("paridade de telas: Resumo, Sugestões, Hábitos (remédios, sintomas, humor, alimentação), Ciclo condicionado, Perfil, Agenda, Perguntar",
         all(t in todo for t in ("Remédios de hoje", "Registrar sintoma", "Humor de hoje", "Alimentação e água de hoje", "fun PerfilTela", "Faça sua pergunta", "ciclo_ativo", "fun AgendaConteudo", "fun Sugestoes")))

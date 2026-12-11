@@ -2,6 +2,7 @@
 // Usa a porta em JS das anomalias (saude_anomalias.js) sobre o D1. Interruptor AVISOS_SAUDE: "fora" (só quando a sonda ao Mac falha e o último contato tem mais de AVISOS_FORA_MIN minutos),
 // "1" (sempre) ou "0" (desligado). O servidor do Mac continua sendo a fonte quando está no ar, para o mesmo aviso não vir duas vezes.
 import { Leitor, diaLocal } from "./saude_relatorios.js";
+import { registrarAvisoApp } from "./saude_conta.js";
 import { analisar, montarResumo, inicio, motivoAlerta } from "./saude_anomalias.js";
 
 const TOPICO = "io.studiolibre.studio";
@@ -52,6 +53,7 @@ export async function enviarPush(env, pessoa, { titulo, corpo, destino, nivel = 
     if (codigo === 200) aceitos++;
     else if (codigo === 410 || (codigo === 400 && MOTIVOS_TOKEN_INVALIDO.includes(motivo))) await env.SAUDE.prepare("DELETE FROM aparelhos WHERE token = ?").bind(ap.token).run();
   }
+  if (aceitos > 0) { try { await registrarAvisoApp(env.SAUDE, pessoa, { titulo, corpo, destino }); } catch (e) { /* o registro é um extra do envio */ } }
   return { aceitos };
 }
 

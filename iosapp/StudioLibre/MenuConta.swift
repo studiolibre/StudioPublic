@@ -21,8 +21,9 @@ extension Painel {
     }
 
     static func ajuda() async throws -> RespostaAjuda {
-        let dados = try await chamar("conta/ajuda")
-        guard let r = try? JSONDecoder().decode(RespostaAjuda.self, from: dados) else { throw ErroPainel.formato }
+        // As perguntas frequentes vão dentro do app: a Ajuda abre mesmo sem rede.
+        guard let url = Bundle.main.url(forResource: "AjudaSaude", withExtension: "json"), let dados = try? Data(contentsOf: url),
+              let r = try? JSONDecoder().decode(RespostaAjuda.self, from: dados) else { throw ErroPainel.formato }
         return r
     }
 
