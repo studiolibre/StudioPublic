@@ -123,11 +123,12 @@ enum Multicast {
         var json = try? JSONSerialization.jsonObject(with: corpo) as? [String: Any]
         if json == nil {
             let chave = Data(Insecure.MD5.hash(data: Data("yGAdlopoPVldABfn".utf8)))
-            var saida = Data(count: corpo.count + 32)
+            let capacidade = corpo.count + 32
+            var saida = Data(count: capacidade)
             var n = 0
             let r = saida.withUnsafeMutableBytes { sp in corpo.withUnsafeBytes { dp in chave.withUnsafeBytes { kp in
                 CCCrypt(CCOperation(kCCDecrypt), CCAlgorithm(kCCAlgorithmAES), CCOptions(kCCOptionECBMode | kCCOptionPKCS7Padding),
-                        kp.baseAddress, chave.count, nil, dp.baseAddress, corpo.count, sp.baseAddress, saida.count, &n) } } }
+                        kp.baseAddress, chave.count, nil, dp.baseAddress, corpo.count, sp.baseAddress, capacidade, &n) } } }
             if r == kCCSuccess { json = try? JSONSerialization.jsonObject(with: saida.prefix(n)) as? [String: Any] }
         }
         guard let j = json else { return nil }
