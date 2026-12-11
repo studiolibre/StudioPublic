@@ -431,7 +431,7 @@ export async function rotaDocumentos(db, p, caminho, corpo, agora = new Date(), 
     if (acao === "editar") { await editarItem(db, p, R, id, Number(c.item || 0), c.campos && typeof c.campos === "object" ? c.campos : {}); return { ok: true }; }
     if (acao === "confirmar") {
       if ((await docDe(db, p, id)).estado === "confirmado") return { ok: true, guardados: 0, sugestoes: 0, repetido: true };
-      const r = await confirmar(db, p, R, id, dia, sem); return { ok: true, guardados: r.guardados, sugestoes: r.sugestoes };
+      const r = await confirmar(db, p, R, id, dia, sem); return { ok: true, guardados: r.guardados, sugestoes: extras.sugestoes ? await extras.sugestoes(R) : r.sugestoes };
     }
     if (acao === "descartar") { if ((await docDe(db, p, id)).estado !== "descartado") await descartar(db, p, R, id); return { ok: true }; }
     if (acao === "reabrir") { await reabrir(db, p, R, id, extras.reler || null); return { ok: true }; }

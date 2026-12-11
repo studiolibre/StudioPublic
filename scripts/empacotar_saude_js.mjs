@@ -8,7 +8,7 @@ import { fileURLToPath } from "node:url";
 const raiz = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const dirJs = path.join(raiz, "cloudflare/continuity");
 const saidas = [path.join(raiz, "iosapp/StudioLibre"), path.join(raiz, "androidapp/app/src/main/assets")];
-const MODULOS = ["saude_diaria", "saude_relatorios", "saude_hae", "saude_anomalias", "saude_registros", "saude_catalogo", "saude_documentos", "saude_leitor", "saude_acompanhamento"];
+const MODULOS = ["saude_diaria", "saude_relatorios", "saude_hae", "saude_anomalias", "saude_registros", "saude_catalogo", "saude_documentos", "saude_leitor", "saude_clinico", "saude_acompanhamento"];
 
 function converter(nome) {
   let src = fs.readFileSync(path.join(dirJs, nome + ".js"), "utf8");
