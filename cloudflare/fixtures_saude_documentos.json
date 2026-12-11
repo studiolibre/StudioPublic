@@ -1,0 +1,2645 @@
+{
+ "seed": {
+  "documentos_saude": [
+   {
+    "id": 1,
+    "hash": "h1",
+    "tipo": "exame",
+    "arquivo": "doc1.pdf",
+    "dia": "2026-12-05",
+    "emissor": "Laboratório Alfa",
+    "solicitante": "",
+    "origem": "iphone",
+    "estado": "pendente",
+    "extraido": "{\"tipo\": \"exame\", \"dia\": \"2026-12-05\", \"resultados\": [{\"chave\": \"hemoglobina\", \"nome\": \"Hemoglobina\", \"nome_original\": \"Hemoglobina\", \"grupo\": \"Hemograma\", \"valor\": 13.0, \"valor_texto\": \"13,0\", \"comparador\": \"\", \"unidade\": \"g/dL\", \"ref_texto\": \"13,5 a 17,5\", \"ref_min\": 13.5, \"ref_max\": 17.5, \"sinal\": \"abaixo\", \"catalogado\": 1, \"fonte\": \"regra\", \"historico\": [{\"dia\": \"2026-03-10\", \"valor\": 12.1, \"valor_texto\": \"12,1\"}]}, {\"chave\": \"colesterol_total\", \"nome\": \"Colesterol total\", \"nome_original\": \"Colesterol total\", \"grupo\": \"Lipídios\", \"valor\": 210.0, \"valor_texto\": \"210\", \"comparador\": \"\", \"unidade\": \"mg/dL\", \"ref_texto\": \"Inferior a 190\", \"ref_min\": null, \"ref_max\": 190.0, \"sinal\": \"acima\", \"catalogado\": 1, \"fonte\": \"regra\"}, {\"chave\": \"hdl\", \"nome\": \"HDL colesterol\", \"nome_original\": \"HDL\", \"grupo\": \"Lipídios\", \"valor\": 45.0, \"valor_texto\": \"45\", \"comparador\": \"\", \"unidade\": \"mg/dL\", \"ref_texto\": \"Superior a 40\", \"ref_min\": 40.0, \"ref_max\": null, \"sinal\": \"dentro\", \"catalogado\": 1, \"fonte\": \"regra\"}, {\"chave\": \"nao_hdl\", \"nome\": \"Colesterol não HDL\", \"nome_original\": \"Colesterol não HDL\", \"grupo\": \"Lipídios\", \"valor\": 165.0, \"valor_texto\": \"165\", \"comparador\": \"\", \"unidade\": \"mg/dL\", \"ref_texto\": \"Inferior a 160\", \"ref_min\": null, \"ref_max\": 160.0, \"sinal\": \"acima\", \"catalogado\": 1, \"fonte\": \"regra\"}, {\"chave\": \"ldl\", \"nome\": \"LDL colesterol\", \"nome_original\": \"LDL\", \"grupo\": \"Lipídios\", \"valor\": 130.0, \"valor_texto\": \"130\", \"comparador\": \"\", \"unidade\": \"mg/dL\", \"ref_texto\": \"Inferior a 130\", \"ref_min\": null, \"ref_max\": 130.0, \"sinal\": \"dentro\", \"catalogado\": 1, \"fonte\": \"regra\"}, {\"chave\": \"triglicerideos\", \"nome\": \"Triglicerídeos\", \"nome_original\": \"Triglicerídeos\", \"grupo\": \"Lipídios\", \"valor\": 120.0, \"valor_texto\": \"120\", \"comparador\": \"\", \"unidade\": \"mg/dL\", \"ref_texto\": \"Inferior a 150\", \"ref_min\": null, \"ref_max\": 150.0, \"sinal\": \"dentro\", \"catalogado\": 1, \"fonte\": \"regra\"}, {\"chave\": \"glicemia_jejum\", \"nome\": \"Glicemia de jejum\", \"nome_original\": \"Glicemia de jejum\", \"grupo\": \"Glicose e insulina\", \"valor\": 92.0, \"valor_texto\": \"92\", \"comparador\": \"\", \"unidade\": \"mg/dL\", \"ref_texto\": \"70 a 99\", \"ref_min\": 70.0, \"ref_max\": 99.0, \"sinal\": \"dentro\", \"catalogado\": 1, \"fonte\": \"regra\"}, {\"chave\": \"vitamina_d\", \"nome\": \"Vitamina D (25-hidroxi)\", \"nome_original\": \"Vitamina D\", \"grupo\": \"Vitaminas\", \"valor\": 31.0, \"valor_texto\": \"31\", \"comparador\": \"\", \"unidade\": \"ng/mL\", \"ref_texto\": \"\", \"ref_min\": null, \"ref_max\": null, \"sinal\": \"\", \"catalogado\": 1, \"fonte\": \"regra\"}, {\"chave\": \"neutrofilos\", \"nome\": \"Neutrófilos (%)\", \"nome_original\": \"Neutrófilos\", \"grupo\": \"Hemograma\", \"valor\": 58.0, \"valor_texto\": \"58\", \"comparador\": \"\", \"unidade\": \"%\", \"ref_texto\": \"40 a 70\", \"ref_min\": 40.0, \"ref_max\": 70.0, \"sinal\": \"dentro\", \"catalogado\": 1, \"fonte\": \"regra\"}, {\"chave\": \"neutrofilos_abs\", \"nome\": \"Neutrófilos (absoluto)\", \"nome_original\": \"Neutrófilos\", \"grupo\": \"Hemograma\", \"valor\": 3900.0, \"valor_texto\": \"3.900\", \"comparador\": \"\", \"unidade\": \"/µL\", \"ref_texto\": \"1.800 a 7.700\", \"ref_min\": 1800.0, \"ref_max\": 7700.0, \"sinal\": \"dentro\", \"catalogado\": 1, \"fonte\": \"regra\"}, {\"chave\": \"marcador_xyz\", \"nome\": \"Marcador Xyz\", \"nome_original\": \"Marcador Xyz\", \"grupo\": \"Outros\", \"valor\": 7.5, \"valor_texto\": \"7,5\", \"comparador\": \"\", \"unidade\": \"U\", \"ref_texto\": \"até 5\", \"ref_min\": null, \"ref_max\": 5.0, \"sinal\": \"acima\", \"catalogado\": 0, \"fonte\": \"regra\"}, {\"chave\": \"tsh\", \"nome\": \"TSH\", \"nome_original\": \"TSH\", \"grupo\": \"Tireoide\", \"valor\": 2.1, \"valor_texto\": \"2,1\", \"comparador\": \"<\", \"unidade\": \"mUI/L\", \"ref_texto\": \"0,4 a 4,0\", \"ref_min\": 0.4, \"ref_max\": 4.0, \"sinal\": \"dentro\", \"catalogado\": 1, \"fonte\": \"regra\"}], \"descartados\": [{\"texto\": \"Linha xyz\", \"motivo\": \"valor ilegível\"}], \"ocr\": true, \"avisos\": [\"Texto lido de imagem.\"]}",
+    "avisos": "[\"Texto lido de imagem.\"]",
+    "criado": "2026-12-01T10:00:00",
+    "atualizado": "2026-12-01T10:00:00",
+    "confirmado_em": ""
+   },
+   {
+    "id": 2,
+    "hash": "h2",
+    "tipo": "receita",
+    "arquivo": "doc2.pdf",
+    "dia": "2026-12-06",
+    "emissor": "Dra. Ana (CRM 123)",
+    "solicitante": "",
+    "origem": "iphone",
+    "estado": "pendente",
+    "extraido": "{\"tipo\": \"receita\", \"dia\": \"2026-12-06\", \"receitas\": [{\"medicamento\": \"Donaren (cloridrato de trazodona)\", \"dose\": \"50 mg\", \"posologia\": \"1 comprimido à noite.\", \"duracao\": \"\", \"prescritor\": \"Dra. Ana (CRM 123)\", \"validade\": \"2027-01-06\", \"quantidade\": \"30 comprimidos\"}, {\"medicamento\": \"Vitamina D3\", \"dose\": \"7000 UI\", \"posologia\": \"1 cápsula por semana\", \"quantidade\": \"\"}]}",
+    "avisos": "[]",
+    "criado": "2026-12-01T10:00:00",
+    "atualizado": "2026-12-01T10:00:00",
+    "confirmado_em": ""
+   },
+   {
+    "id": 3,
+    "hash": "h3",
+    "tipo": "consulta",
+    "arquivo": "doc3.pdf",
+    "dia": "2026-12-07",
+    "emissor": "Clínica Central",
+    "solicitante": "",
+    "origem": "iphone",
+    "estado": "pendente",
+    "extraido": "{\"tipo\": \"consulta\", \"dia\": \"2026-12-07\", \"consultas\": [{\"dia\": \"2026-12-28\", \"hora\": \"14:30\", \"medico\": \"Dr. Beto\", \"especialidade\": \"Cardiologia\", \"local\": \"Clínica Central\"}]}",
+    "avisos": "[]",
+    "criado": "2026-12-01T10:00:00",
+    "atualizado": "2026-12-01T10:00:00",
+    "confirmado_em": ""
+   },
+   {
+    "id": 4,
+    "hash": "h4",
+    "tipo": "encaminhamento",
+    "arquivo": "doc4.pdf",
+    "dia": "2026-12-07",
+    "emissor": "Dr. Beto (CRM 99)",
+    "solicitante": "",
+    "origem": "iphone",
+    "estado": "pendente",
+    "extraido": "{\"tipo\": \"encaminhamento\", \"dia\": \"2026-12-07\", \"encaminhamentos\": [{\"especialidade\": \"Dermatologia\", \"motivo\": \"Avaliar manchas\", \"cid\": \"L81\", \"prescritor\": \"Dr. Beto\", \"validade\": \"\"}, {\"especialidade\": \"Oftalmologia\", \"motivo\": \"\", \"cid\": \"\"}]}",
+    "avisos": "[]",
+    "criado": "2026-12-01T10:00:00",
+    "atualizado": "2026-12-01T10:00:00",
+    "confirmado_em": ""
+   },
+   {
+    "id": 5,
+    "hash": "h5",
+    "tipo": "atestado",
+    "arquivo": "doc5.pdf",
+    "dia": "2026-12-08",
+    "emissor": "Dr. Beto",
+    "solicitante": "",
+    "origem": "iphone",
+    "estado": "pendente",
+    "extraido": "{\"tipo\": \"atestado\", \"dia\": \"2026-12-08\", \"atestados\": [{\"inicio\": \"2026-12-08\", \"fim\": \"2026-12-10\", \"dias\": 3, \"cid\": \"J11\", \"cid_texto\": \"Gripe\", \"medico\": \"Dr. Beto\"}]}",
+    "avisos": "[]",
+    "criado": "2026-12-01T10:00:00",
+    "atualizado": "2026-12-01T10:00:00",
+    "confirmado_em": ""
+   },
+   {
+    "id": 6,
+    "hash": "h6",
+    "tipo": "laudo",
+    "arquivo": "doc6.pdf",
+    "dia": "2026-12-08",
+    "emissor": "Imagem Plus",
+    "solicitante": "",
+    "origem": "iphone",
+    "estado": "pendente",
+    "extraido": "{\"tipo\": \"laudo\", \"dia\": \"2026-12-08\", \"laudos\": [{\"modalidade\": \"Ultrassonografia\", \"titulo\": \"US de abdome\", \"conclusao\": \"Sem alterações.\", \"achados\": \"\", \"medico\": \"Dra. Cris\"}, {\"modalidade\": \"Raio-X\", \"titulo\": \"\", \"conclusao\": \"\", \"achados\": \"Campos pulmonares limpos Campos pulmonares limpos Campos pulmonares limpos Campos pulmonares limpos Campos pulmonares limpos Campos pulmonares limpos Campos pulmonares limpos Campos pulmonares limpos Campos pulmonares limpos Campos pulmonares limpos Campos pulmonares limpos Campos pulmonares limpos Campos pulmonares limpos Campos pulmonares limpos Campos pulmonares limpos Campos pulmonares limpos Campos pulmonares limpos Campos pulmonares limpos Campos pulmonares limpos Campos pulmonares limpos Campos pulmonares limpos Campos pulmonares limpos Campos pulmonares limpos Campos pulmonares limpos Campos pulmonares limpos Campos pulmonares limpos Campos pulmonares limpos Campos pulmonares limpos Campos pulmonares limpos Campos pulmonares limpos Campos pulmonares limpos Campos pulmonares limpos Campos pulmonares limpos Campos pulmonares limpos Campos pulmonares limpos Campos pulmonares limpos Campos pulmonares limpos Campos pulmonares limpos Campos pulmonares limpos Campos pulmonares limpos \", \"medico\": \"\"}]}",
+    "avisos": "[]",
+    "criado": "2026-12-01T10:00:00",
+    "atualizado": "2026-12-01T10:00:00",
+    "confirmado_em": ""
+   },
+   {
+    "id": 7,
+    "hash": "h7",
+    "tipo": "pedido",
+    "arquivo": "doc7.pdf",
+    "dia": "2026-12-08",
+    "emissor": "Dr. Beto",
+    "solicitante": "",
+    "origem": "iphone",
+    "estado": "pendente",
+    "extraido": "{\"tipo\": \"pedido\", \"dia\": \"2026-12-08\", \"pedidos\": [{\"exame\": \"Hemograma completo\", \"tuss\": \"40304361\", \"medico\": \"Dr. Beto\"}, {\"exame\": \"TSH\", \"tuss\": \"\", \"medico\": \"\"}]}",
+    "avisos": "[]",
+    "criado": "2026-12-01T10:00:00",
+    "atualizado": "2026-12-01T10:00:00",
+    "confirmado_em": ""
+   },
+   {
+    "id": 8,
+    "hash": "h8",
+    "tipo": "exame",
+    "arquivo": "doc8.pdf",
+    "dia": "2026-06-10",
+    "emissor": "Laboratório Alfa",
+    "solicitante": "",
+    "origem": "iphone",
+    "estado": "confirmado",
+    "extraido": "{}",
+    "avisos": "[]",
+    "criado": "2026-12-01T10:00:00",
+    "atualizado": "2026-12-01T10:00:00",
+    "confirmado_em": ""
+   },
+   {
+    "id": 9,
+    "hash": "h9",
+    "tipo": "receita",
+    "arquivo": "doc9.pdf",
+    "dia": "2026-11-01",
+    "emissor": "Dr. Beto",
+    "solicitante": "",
+    "origem": "iphone",
+    "estado": "descartado",
+    "extraido": "{\"tipo\": \"receita\", \"dia\": \"2026-11-01\", \"receitas\": [{\"medicamento\": \"Xarope\", \"dose\": \"\", \"posologia\": \"5 ml\", \"quantidade\": \"\"}]}",
+    "avisos": "[]",
+    "criado": "2026-12-01T10:00:00",
+    "atualizado": "2026-12-01T10:00:00",
+    "confirmado_em": ""
+   },
+   {
+    "id": 10,
+    "hash": "h10",
+    "tipo": "outro",
+    "arquivo": "doc10.pdf",
+    "dia": "",
+    "emissor": "",
+    "solicitante": "",
+    "origem": "iphone",
+    "estado": "descartado",
+    "extraido": "{}",
+    "avisos": "[]",
+    "criado": "2026-12-01T10:00:00",
+    "atualizado": "2026-12-01T10:00:00",
+    "confirmado_em": ""
+   }
+  ],
+  "exames_resultados": [
+   {
+    "id": 5,
+    "documento_id": 8,
+    "dia": "2026-09-15",
+    "chave": "hemoglobina",
+    "nome": "Hemoglobina",
+    "nome_original": "Hemoglobina",
+    "grupo": "Hemograma",
+    "valor": 13.6,
+    "valor_texto": "13,6",
+    "comparador": "",
+    "unidade": "g/dL",
+    "ref_texto": "13,5 a 17,5",
+    "ref_min": 13.5,
+    "ref_max": 17.5,
+    "sinal": "dentro",
+    "catalogado": 1,
+    "fonte": "regra",
+    "ordem": 1
+   },
+   {
+    "id": 6,
+    "documento_id": 8,
+    "dia": "2026-09-15",
+    "chave": "colesterol_total",
+    "nome": "Colesterol total",
+    "nome_original": "Colesterol total",
+    "grupo": "Lipídios",
+    "valor": 205.0,
+    "valor_texto": "205",
+    "comparador": "",
+    "unidade": "mg/dL",
+    "ref_texto": "Inferior a 190",
+    "ref_min": null,
+    "ref_max": 190.0,
+    "sinal": "acima",
+    "catalogado": 1,
+    "fonte": "regra",
+    "ordem": 1
+   },
+   {
+    "id": 7,
+    "documento_id": 8,
+    "dia": "2026-09-15",
+    "chave": "hdl",
+    "nome": "HDL colesterol",
+    "nome_original": "HDL",
+    "grupo": "Lipídios",
+    "valor": 47.0,
+    "valor_texto": "47",
+    "comparador": "",
+    "unidade": "mg/dL",
+    "ref_texto": "Superior a 40",
+    "ref_min": 40.0,
+    "ref_max": null,
+    "sinal": "dentro",
+    "catalogado": 1,
+    "fonte": "regra",
+    "ordem": 1
+   },
+   {
+    "id": 8,
+    "documento_id": 8,
+    "dia": "2026-09-15",
+    "chave": "hormonio_zeta",
+    "nome": "Hormônio Zeta",
+    "nome_original": "Hormônio Zeta",
+    "grupo": "Outros",
+    "valor": 4.4,
+    "valor_texto": "4,4",
+    "comparador": "",
+    "unidade": "U",
+    "ref_texto": "",
+    "ref_min": null,
+    "ref_max": null,
+    "sinal": "",
+    "catalogado": 0,
+    "fonte": "regra",
+    "ordem": 1
+   }
+  ],
+  "receitas": [],
+  "consultas": [],
+  "encaminhamentos": [],
+  "atestados": [],
+  "laudos": [],
+  "pedidos_exame": []
+ },
+ "passos": [
+  {
+   "caminho": "conferir",
+   "corpo": null,
+   "esperado": {
+    "ok": true,
+    "aguardando": [],
+    "documentos": [
+     {
+      "id": 1,
+      "tipo": "exame de laboratório",
+      "dia": "2026-12-05",
+      "arquivo": "doc1.pdf",
+      "detalhe": "Hemograma, Lipídios e mais 4, Laboratório Alfa",
+      "resumo": "Documento 1: exame de laboratório, de 05/12/2026, Laboratório Alfa. Situação: pendente.\nLi 12 resultado(s).\nFora da referência:\nItem 1. Hemoglobina: 13,0 g/dL; abaixo da referência; referência do laboratório: 13,5 a 17,5; valores anteriores no laudo: 10/03/2026 12,1.\nItem 2. Colesterol total: 210 mg/dL; acima da referência; referência do laboratório: Inferior a 190.\nItem 4. Colesterol não HDL: 165 mg/dL; acima da referência; referência do laboratório: Inferior a 160.\nItem 11. Marcador Xyz: 7,5 U; acima da referência; referência do laboratório: até 5.\nDentro da referência:\nItem 3. HDL colesterol: 45 mg/dL; dentro da referência; referência do laboratório: Superior a 40.\nItem 5. LDL colesterol: 130 mg/dL; dentro da referência; referência do laboratório: Inferior a 130.\nItem 6. Triglicerídeos: 120 mg/dL; dentro da referência; referência do laboratório: Inferior a 150.\nItem 7. Glicemia de jejum: 92 mg/dL; dentro da referência; referência do laboratório: 70 a 99.\nItem 9. Neutrófilos (%): 58 %; dentro da referência; referência do laboratório: 40 a 70.\nItem 10. Neutrófilos (absoluto): 3.900 /µL; dentro da referência; referência do laboratório: 1.800 a 7.700.\nItem 12. TSH: <2,1 mUI/L; dentro da referência; referência do laboratório: 0,4 a 4,0.\nSem faixa clara para comparar:\nItem 8. Vitamina D (25-hidroxi): 31 ng/mL; sem faixa clara para comparar.\nNão incluí por não conseguir confirmar no texto:\nLinha xyz: valor ilegível.\nAtenção: Texto lido de imagem.",
+      "itens": [
+       {
+        "numero": 1,
+        "texto": "Hemoglobina: 13,0 g/dL; abaixo da referência; referência do laboratório: 13,5 a 17,5; valores anteriores no laudo: 10/03/2026 12,1.",
+        "grupo": "Fora da referência",
+        "aviso": "Lido de uma imagem; confira com o documento.",
+        "campos": [
+         {
+          "chave": "nome",
+          "rotulo": "Nome do exame",
+          "valor": "Hemoglobina"
+         },
+         {
+          "chave": "valor_texto",
+          "rotulo": "Valor",
+          "valor": "13,0"
+         },
+         {
+          "chave": "unidade",
+          "rotulo": "Unidade",
+          "valor": "g/dL"
+         },
+         {
+          "chave": "ref_texto",
+          "rotulo": "Referência do laboratório",
+          "valor": "13,5 a 17,5"
+         }
+        ]
+       },
+       {
+        "numero": 2,
+        "texto": "Colesterol total: 210 mg/dL; acima da referência; referência do laboratório: Inferior a 190.",
+        "grupo": "Fora da referência",
+        "aviso": "Lido de uma imagem; confira com o documento.",
+        "campos": [
+         {
+          "chave": "nome",
+          "rotulo": "Nome do exame",
+          "valor": "Colesterol total"
+         },
+         {
+          "chave": "valor_texto",
+          "rotulo": "Valor",
+          "valor": "210"
+         },
+         {
+          "chave": "unidade",
+          "rotulo": "Unidade",
+          "valor": "mg/dL"
+         },
+         {
+          "chave": "ref_texto",
+          "rotulo": "Referência do laboratório",
+          "valor": "Inferior a 190"
+         }
+        ]
+       },
+       {
+        "numero": 4,
+        "texto": "Colesterol não HDL: 165 mg/dL; acima da referência; referência do laboratório: Inferior a 160.",
+        "grupo": "Fora da referência",
+        "aviso": "Lido de uma imagem; confira com o documento.",
+        "campos": [
+         {
+          "chave": "nome",
+          "rotulo": "Nome do exame",
+          "valor": "Colesterol não HDL"
+         },
+         {
+          "chave": "valor_texto",
+          "rotulo": "Valor",
+          "valor": "165"
+         },
+         {
+          "chave": "unidade",
+          "rotulo": "Unidade",
+          "valor": "mg/dL"
+         },
+         {
+          "chave": "ref_texto",
+          "rotulo": "Referência do laboratório",
+          "valor": "Inferior a 160"
+         }
+        ]
+       },
+       {
+        "numero": 11,
+        "texto": "Marcador Xyz: 7,5 U; acima da referência; referência do laboratório: até 5.",
+        "grupo": "Fora da referência",
+        "aviso": "Lido de uma imagem; confira com o documento.",
+        "campos": [
+         {
+          "chave": "nome",
+          "rotulo": "Nome do exame",
+          "valor": "Marcador Xyz"
+         },
+         {
+          "chave": "valor_texto",
+          "rotulo": "Valor",
+          "valor": "7,5"
+         },
+         {
+          "chave": "unidade",
+          "rotulo": "Unidade",
+          "valor": "U"
+         },
+         {
+          "chave": "ref_texto",
+          "rotulo": "Referência do laboratório",
+          "valor": "até 5"
+         }
+        ]
+       },
+       {
+        "numero": 8,
+        "texto": "Vitamina D (25-hidroxi): 31 ng/mL; sem faixa clara para comparar.",
+        "grupo": "Sem faixa clara para comparar",
+        "aviso": "Sem faixa de referência clara; confira com o documento.",
+        "campos": [
+         {
+          "chave": "nome",
+          "rotulo": "Nome do exame",
+          "valor": "Vitamina D (25-hidroxi)"
+         },
+         {
+          "chave": "valor_texto",
+          "rotulo": "Valor",
+          "valor": "31"
+         },
+         {
+          "chave": "unidade",
+          "rotulo": "Unidade",
+          "valor": "ng/mL"
+         },
+         {
+          "chave": "ref_texto",
+          "rotulo": "Referência do laboratório",
+          "valor": ""
+         }
+        ]
+       },
+       {
+        "numero": 3,
+        "texto": "HDL colesterol: 45 mg/dL; dentro da referência; referência do laboratório: Superior a 40.",
+        "grupo": "Dentro da referência",
+        "aviso": "Lido de uma imagem; confira com o documento.",
+        "campos": [
+         {
+          "chave": "nome",
+          "rotulo": "Nome do exame",
+          "valor": "HDL colesterol"
+         },
+         {
+          "chave": "valor_texto",
+          "rotulo": "Valor",
+          "valor": "45"
+         },
+         {
+          "chave": "unidade",
+          "rotulo": "Unidade",
+          "valor": "mg/dL"
+         },
+         {
+          "chave": "ref_texto",
+          "rotulo": "Referência do laboratório",
+          "valor": "Superior a 40"
+         }
+        ]
+       },
+       {
+        "numero": 5,
+        "texto": "LDL colesterol: 130 mg/dL; dentro da referência; referência do laboratório: Inferior a 130.",
+        "grupo": "Dentro da referência",
+        "aviso": "Lido de uma imagem; confira com o documento.",
+        "campos": [
+         {
+          "chave": "nome",
+          "rotulo": "Nome do exame",
+          "valor": "LDL colesterol"
+         },
+         {
+          "chave": "valor_texto",
+          "rotulo": "Valor",
+          "valor": "130"
+         },
+         {
+          "chave": "unidade",
+          "rotulo": "Unidade",
+          "valor": "mg/dL"
+         },
+         {
+          "chave": "ref_texto",
+          "rotulo": "Referência do laboratório",
+          "valor": "Inferior a 130"
+         }
+        ]
+       },
+       {
+        "numero": 6,
+        "texto": "Triglicerídeos: 120 mg/dL; dentro da referência; referência do laboratório: Inferior a 150.",
+        "grupo": "Dentro da referência",
+        "aviso": "Lido de uma imagem; confira com o documento.",
+        "campos": [
+         {
+          "chave": "nome",
+          "rotulo": "Nome do exame",
+          "valor": "Triglicerídeos"
+         },
+         {
+          "chave": "valor_texto",
+          "rotulo": "Valor",
+          "valor": "120"
+         },
+         {
+          "chave": "unidade",
+          "rotulo": "Unidade",
+          "valor": "mg/dL"
+         },
+         {
+          "chave": "ref_texto",
+          "rotulo": "Referência do laboratório",
+          "valor": "Inferior a 150"
+         }
+        ]
+       },
+       {
+        "numero": 7,
+        "texto": "Glicemia de jejum: 92 mg/dL; dentro da referência; referência do laboratório: 70 a 99.",
+        "grupo": "Dentro da referência",
+        "aviso": "Lido de uma imagem; confira com o documento.",
+        "campos": [
+         {
+          "chave": "nome",
+          "rotulo": "Nome do exame",
+          "valor": "Glicemia de jejum"
+         },
+         {
+          "chave": "valor_texto",
+          "rotulo": "Valor",
+          "valor": "92"
+         },
+         {
+          "chave": "unidade",
+          "rotulo": "Unidade",
+          "valor": "mg/dL"
+         },
+         {
+          "chave": "ref_texto",
+          "rotulo": "Referência do laboratório",
+          "valor": "70 a 99"
+         }
+        ]
+       },
+       {
+        "numero": 9,
+        "texto": "Neutrófilos (%): 58 %; dentro da referência; referência do laboratório: 40 a 70.",
+        "grupo": "Dentro da referência",
+        "aviso": "Lido de uma imagem; confira com o documento.",
+        "campos": [
+         {
+          "chave": "nome",
+          "rotulo": "Nome do exame",
+          "valor": "Neutrófilos (%)"
+         },
+         {
+          "chave": "valor_texto",
+          "rotulo": "Valor",
+          "valor": "58"
+         },
+         {
+          "chave": "unidade",
+          "rotulo": "Unidade",
+          "valor": "%"
+         },
+         {
+          "chave": "ref_texto",
+          "rotulo": "Referência do laboratório",
+          "valor": "40 a 70"
+         }
+        ]
+       },
+       {
+        "numero": 10,
+        "texto": "Neutrófilos (absoluto): 3.900 /µL; dentro da referência; referência do laboratório: 1.800 a 7.700.",
+        "grupo": "Dentro da referência",
+        "aviso": "Lido de uma imagem; confira com o documento.",
+        "campos": [
+         {
+          "chave": "nome",
+          "rotulo": "Nome do exame",
+          "valor": "Neutrófilos (absoluto)"
+         },
+         {
+          "chave": "valor_texto",
+          "rotulo": "Valor",
+          "valor": "3.900"
+         },
+         {
+          "chave": "unidade",
+          "rotulo": "Unidade",
+          "valor": "/µL"
+         },
+         {
+          "chave": "ref_texto",
+          "rotulo": "Referência do laboratório",
+          "valor": "1.800 a 7.700"
+         }
+        ]
+       },
+       {
+        "numero": 12,
+        "texto": "TSH: <2,1 mUI/L; dentro da referência; referência do laboratório: 0,4 a 4,0.",
+        "grupo": "Dentro da referência",
+        "aviso": "Lido de uma imagem; confira com o documento.",
+        "campos": [
+         {
+          "chave": "nome",
+          "rotulo": "Nome do exame",
+          "valor": "TSH"
+         },
+         {
+          "chave": "valor_texto",
+          "rotulo": "Valor",
+          "valor": "2,1"
+         },
+         {
+          "chave": "unidade",
+          "rotulo": "Unidade",
+          "valor": "mUI/L"
+         },
+         {
+          "chave": "ref_texto",
+          "rotulo": "Referência do laboratório",
+          "valor": "0,4 a 4,0"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "id": 2,
+      "tipo": "receita",
+      "dia": "2026-12-06",
+      "arquivo": "doc2.pdf",
+      "detalhe": "Donaren, Vitamina D3, Dra. Ana",
+      "resumo": "Documento 2: receita, de 06/12/2026, Dra. Ana (CRM 123). Situação: pendente.\nItem 1. Donaren (cloridrato de trazodona), 50 mg. 1 comprimido à noite. Quantidade: 30 comprimidos. Validade 06/01/2027.\nItem 2. Vitamina D3, 7000 UI. 1 cápsula por semana.",
+      "itens": [
+       {
+        "numero": 1,
+        "texto": "Donaren (cloridrato de trazodona), 50 mg. 1 comprimido à noite. Quantidade: 30 comprimidos.",
+        "grupo": "",
+        "aviso": "",
+        "campos": [
+         {
+          "chave": "medicamento",
+          "rotulo": "Medicamento",
+          "valor": "Donaren (cloridrato de trazodona)"
+         },
+         {
+          "chave": "dose",
+          "rotulo": "Dose",
+          "valor": "50 mg"
+         },
+         {
+          "chave": "posologia",
+          "rotulo": "Como tomar",
+          "valor": "1 comprimido à noite."
+         },
+         {
+          "chave": "quantidade",
+          "rotulo": "Quantidade",
+          "valor": "30 comprimidos"
+         },
+         {
+          "chave": "validade",
+          "rotulo": "Validade (AAAA-MM-DD)",
+          "valor": "2027-01-06"
+         }
+        ]
+       },
+       {
+        "numero": 2,
+        "texto": "Vitamina D3, 7000 UI. 1 cápsula por semana.",
+        "grupo": "",
+        "aviso": "",
+        "campos": [
+         {
+          "chave": "medicamento",
+          "rotulo": "Medicamento",
+          "valor": "Vitamina D3"
+         },
+         {
+          "chave": "dose",
+          "rotulo": "Dose",
+          "valor": "7000 UI"
+         },
+         {
+          "chave": "posologia",
+          "rotulo": "Como tomar",
+          "valor": "1 cápsula por semana"
+         },
+         {
+          "chave": "quantidade",
+          "rotulo": "Quantidade",
+          "valor": ""
+         },
+         {
+          "chave": "validade",
+          "rotulo": "Validade (AAAA-MM-DD)",
+          "valor": ""
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "id": 3,
+      "tipo": "consulta marcada",
+      "dia": "2026-12-07",
+      "arquivo": "doc3.pdf",
+      "detalhe": "Cardiologia",
+      "resumo": "Documento 3: consulta marcada, de 07/12/2026, Clínica Central. Situação: pendente.\nItem 1. Consulta em 28/12/2026 às 14:30, Cardiologia, Dr. Beto, em Clínica Central.\nAo confirmar, a consulta vai para o Calendário como evento.",
+      "itens": [
+       {
+        "numero": 1,
+        "texto": "Consulta em 28/12/2026 às 14:30, Cardiologia, Dr. Beto.",
+        "grupo": "",
+        "aviso": "",
+        "campos": [
+         {
+          "chave": "dia",
+          "rotulo": "Data (AAAA-MM-DD)",
+          "valor": "2026-12-28"
+         },
+         {
+          "chave": "hora",
+          "rotulo": "Hora (HH:MM)",
+          "valor": "14:30"
+         },
+         {
+          "chave": "especialidade",
+          "rotulo": "Especialidade",
+          "valor": "Cardiologia"
+         },
+         {
+          "chave": "medico",
+          "rotulo": "Médico",
+          "valor": "Dr. Beto"
+         },
+         {
+          "chave": "local",
+          "rotulo": "Local",
+          "valor": "Clínica Central"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "id": 4,
+      "tipo": "encaminhamento",
+      "dia": "2026-12-07",
+      "arquivo": "doc4.pdf",
+      "detalhe": "Dermatologia, Oftalmologia, Dr. Beto",
+      "resumo": "Documento 4: encaminhamento, de 07/12/2026, Dr. Beto (CRM 99). Situação: pendente.\nItem 1. Dermatologia. Motivo: Avaliar manchas. CID L81.\nItem 2. Oftalmologia.",
+      "itens": [
+       {
+        "numero": 1,
+        "texto": "Dermatologia. Motivo: Avaliar manchas. CID L81.",
+        "grupo": "",
+        "aviso": "",
+        "campos": [
+         {
+          "chave": "especialidade",
+          "rotulo": "Especialidade",
+          "valor": "Dermatologia"
+         },
+         {
+          "chave": "motivo",
+          "rotulo": "Motivo",
+          "valor": "Avaliar manchas"
+         },
+         {
+          "chave": "cid",
+          "rotulo": "CID",
+          "valor": "L81"
+         },
+         {
+          "chave": "validade",
+          "rotulo": "Validade (AAAA-MM-DD)",
+          "valor": ""
+         }
+        ]
+       },
+       {
+        "numero": 2,
+        "texto": "Oftalmologia.",
+        "grupo": "",
+        "aviso": "",
+        "campos": [
+         {
+          "chave": "especialidade",
+          "rotulo": "Especialidade",
+          "valor": "Oftalmologia"
+         },
+         {
+          "chave": "motivo",
+          "rotulo": "Motivo",
+          "valor": ""
+         },
+         {
+          "chave": "cid",
+          "rotulo": "CID",
+          "valor": ""
+         },
+         {
+          "chave": "validade",
+          "rotulo": "Validade (AAAA-MM-DD)",
+          "valor": ""
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "id": 5,
+      "tipo": "atestado médico",
+      "dia": "2026-12-08",
+      "arquivo": "doc5.pdf",
+      "detalhe": "3 dia(s) de 08/12 a 10/12",
+      "resumo": "Documento 5: atestado médico, de 08/12/2026, Dr. Beto. Situação: pendente.\nItem 1. Afastamento de 3 dia(s), a partir de 08/12/2026 até 10/12/2026, CID J11 (Gripe), Dr. Beto.",
+      "itens": [
+       {
+        "numero": 1,
+        "texto": "Afastamento de 3 dia(s), a partir de 08/12/2026 até 10/12/2026, CID J11 (Gripe), Dr. Beto.",
+        "grupo": "",
+        "aviso": "",
+        "campos": [
+         {
+          "chave": "inicio",
+          "rotulo": "Início (AAAA-MM-DD)",
+          "valor": "2026-12-08"
+         },
+         {
+          "chave": "fim",
+          "rotulo": "Fim (AAAA-MM-DD)",
+          "valor": "2026-12-10"
+         },
+         {
+          "chave": "dias",
+          "rotulo": "Dias de afastamento",
+          "valor": "3"
+         },
+         {
+          "chave": "cid",
+          "rotulo": "CID",
+          "valor": "J11"
+         },
+         {
+          "chave": "cid_texto",
+          "rotulo": "Descrição do CID",
+          "valor": "Gripe"
+         },
+         {
+          "chave": "medico",
+          "rotulo": "Médico",
+          "valor": "Dr. Beto"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "id": 6,
+      "tipo": "laudo de imagem ou procedimento",
+      "dia": "2026-12-08",
+      "arquivo": "doc6.pdf",
+      "detalhe": "US de abdome e mais 1",
+      "resumo": "Documento 6: laudo de imagem ou procedimento, de 08/12/2026, Imagem Plus. Situação: pendente.\nItem 1. US de abdome, Dra. Cris. Conclusão: Sem alterações.\nItem 2. Raio-X. Sem conclusão escrita; análise: Campos pulmonares limpos Campos pulmonares limpos Campos pulmonares limpos Campos pulmonares limpos Campos pulmonares limpos Campos pulmonares limpos Campos pulmonares limpos Campos pulmonares limpos Campos pulmonares limpos Campos pulmonares limpos Campos pulmonares limpos Campos pulmonares limpos Campos pulmonares limpos Campos pulmonares limpos Campos pulmonares limpos Campos pulmonares limpos Campos pulmonares limpos Campos pulmonares limpos Campos pulmonares limpos Campos pulmonares limpos (continua no documento).",
+      "itens": [
+       {
+        "numero": 1,
+        "texto": "US de abdome, Dra. Cris. Conclusão: Sem alterações.",
+        "grupo": "",
+        "aviso": "",
+        "campos": [
+         {
+          "chave": "titulo",
+          "rotulo": "Título",
+          "valor": "US de abdome"
+         },
+         {
+          "chave": "conclusao",
+          "rotulo": "Conclusão",
+          "valor": "Sem alterações."
+         },
+         {
+          "chave": "medico",
+          "rotulo": "Médico",
+          "valor": "Dra. Cris"
+         }
+        ]
+       },
+       {
+        "numero": 2,
+        "texto": "Raio-X. Sem conclusão escrita; análise: Campos pulmonares limpos Campos pulmonares limpos Campos pulmonares limpos Campos pulmonares limpos Campos pulmonares limpos Campos pulmonares limpos Campos pulmonares limpos Campos pulmonares limpos Campos pulmonares limpos Campos pulmonares limpos Campos pulmonares limpos Campos pulmonares limpos Campos pulmonares limpos Campos pulmonares limpos Campos pulmonares limpos Campos pulmonares limpos Campos pulmonares limpos Campos pulmonares limpos Campos pulmonares limpos Campos pulmonares limpos (continua no documento).",
+        "grupo": "",
+        "aviso": "",
+        "campos": [
+         {
+          "chave": "titulo",
+          "rotulo": "Título",
+          "valor": ""
+         },
+         {
+          "chave": "conclusao",
+          "rotulo": "Conclusão",
+          "valor": ""
+         },
+         {
+          "chave": "medico",
+          "rotulo": "Médico",
+          "valor": ""
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "id": 7,
+      "tipo": "pedido de exame",
+      "dia": "2026-12-08",
+      "arquivo": "doc7.pdf",
+      "detalhe": "Hemograma completo, TSH, Dr. Beto",
+      "resumo": "Documento 7: pedido de exame, de 08/12/2026, Dr. Beto. Situação: pendente.\nItem 1. Hemograma completo (TUSS 40304361).\nItem 2. TSH.",
+      "itens": [
+       {
+        "numero": 1,
+        "texto": "Hemograma completo (TUSS 40304361).",
+        "grupo": "",
+        "aviso": "",
+        "campos": [
+         {
+          "chave": "exame",
+          "rotulo": "Exame",
+          "valor": "Hemograma completo"
+         },
+         {
+          "chave": "tuss",
+          "rotulo": "Código TUSS",
+          "valor": "40304361"
+         },
+         {
+          "chave": "medico",
+          "rotulo": "Médico",
+          "valor": "Dr. Beto"
+         }
+        ]
+       },
+       {
+        "numero": 2,
+        "texto": "TSH.",
+        "grupo": "",
+        "aviso": "",
+        "campos": [
+         {
+          "chave": "exame",
+          "rotulo": "Exame",
+          "valor": "TSH"
+         },
+         {
+          "chave": "tuss",
+          "rotulo": "Código TUSS",
+          "valor": ""
+         },
+         {
+          "chave": "medico",
+          "rotulo": "Médico",
+          "valor": ""
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "descartados": [
+     {
+      "id": 10,
+      "tipo": "documento sem tipo identificado",
+      "dia": "",
+      "arquivo": "doc10.pdf",
+      "detalhe": ""
+     },
+     {
+      "id": 9,
+      "tipo": "receita",
+      "dia": "2026-11-01",
+      "arquivo": "doc9.pdf",
+      "detalhe": "Xarope, Dr. Beto"
+     }
+    ],
+    "confirmados": [
+     {
+      "id": 8,
+      "tipo": "exame de laboratório",
+      "dia": "2026-06-10",
+      "arquivo": "doc8.pdf",
+      "detalhe": "Hemograma, Lipídios e mais 1, Laboratório Alfa"
+     }
+    ]
+   }
+  },
+  {
+   "caminho": "categorias",
+   "corpo": null,
+   "esperado": {
+    "ok": true,
+    "categorias": [
+     {
+      "grupo": "Lipídios",
+      "total": 2,
+      "fora": 1,
+      "itens": [
+       {
+        "chave": "colesterol_total",
+        "nome": "Colesterol total",
+        "valor": "205",
+        "unidade": "mg/dL",
+        "sinal": "acima",
+        "situacao": "acima da referência",
+        "dia": "2026-09-15",
+        "referencia": "Inferior a 190",
+        "anterior": "",
+        "pontos": [
+         [
+          "2026-09-15",
+          205.0
+         ]
+        ],
+        "ref_min": null,
+        "ref_max": 190.0,
+        "resumo": "Colesterol total: 1 resultado. Último: 205 mg/dL em 15/09/2026, acima da referência. Referência do laboratório: Inferior a 190.",
+        "subgrupo": "Colesterol"
+       },
+       {
+        "chave": "hdl",
+        "nome": "HDL colesterol",
+        "valor": "47",
+        "unidade": "mg/dL",
+        "sinal": "dentro",
+        "situacao": "dentro da referência",
+        "dia": "2026-09-15",
+        "referencia": "Superior a 40",
+        "anterior": "",
+        "pontos": [
+         [
+          "2026-09-15",
+          47.0
+         ]
+        ],
+        "ref_min": 40.0,
+        "ref_max": null,
+        "resumo": "HDL colesterol: 1 resultado. Último: 47 mg/dL em 15/09/2026, dentro da referência. Referência do laboratório: Superior a 40.",
+        "subgrupo": "Colesterol"
+       }
+      ],
+      "notas": [
+       "Fora da referência do laboratório: Colesterol total 205 mg/dL (acima da referência).",
+       "Relação colesterol total / HDL: 4,4 (o laudo não traz faixa para essa relação)."
+      ]
+     },
+     {
+      "grupo": "Hemograma",
+      "total": 1,
+      "fora": 0,
+      "itens": [
+       {
+        "chave": "hemoglobina",
+        "nome": "Hemoglobina",
+        "valor": "13,6",
+        "unidade": "g/dL",
+        "sinal": "dentro",
+        "situacao": "dentro da referência",
+        "dia": "2026-09-15",
+        "referencia": "13,5 a 17,5",
+        "anterior": "",
+        "pontos": [
+         [
+          "2026-09-15",
+          13.6
+         ]
+        ],
+        "ref_min": 13.5,
+        "ref_max": 17.5,
+        "resumo": "Hemoglobina: 1 resultado. Último: 13,6 g/dL em 15/09/2026, dentro da referência. Referência do laboratório: 13,5 a 17,5.",
+        "subgrupo": "Série vermelha"
+       }
+      ],
+      "notas": []
+     },
+     {
+      "grupo": "Hormônios",
+      "total": 1,
+      "fora": 0,
+      "itens": [
+       {
+        "chave": "hormonio_zeta",
+        "nome": "Hormônio Zeta",
+        "valor": "4,4",
+        "unidade": "U",
+        "sinal": "",
+        "situacao": "sem faixa clara para comparar",
+        "dia": "2026-09-15",
+        "referencia": "",
+        "anterior": "",
+        "pontos": [
+         [
+          "2026-09-15",
+          4.4
+         ]
+        ],
+        "ref_min": null,
+        "ref_max": null,
+        "resumo": "Hormônio Zeta: 1 resultado. Último: 4,4 U em 15/09/2026, sem faixa clara para comparar.",
+        "subgrupo": ""
+       }
+      ],
+      "notas": []
+     }
+    ]
+   }
+  },
+  {
+   "caminho": "conferir",
+   "corpo": {
+    "id": 1,
+    "acao": "editar",
+    "item": 2,
+    "campos": {
+     "valor_texto": "185",
+     "ref_texto": "Inferior a 190"
+    }
+   },
+   "esperado": {
+    "ok": true
+   }
+  },
+  {
+   "caminho": "conferir",
+   "corpo": {
+    "id": 1,
+    "acao": "editar",
+    "item": 1,
+    "campos": {
+     "valor_texto": "abc"
+    }
+   },
+   "erro": "valor ilegível: abc"
+  },
+  {
+   "caminho": "conferir",
+   "corpo": {
+    "id": 1,
+    "acao": "editar",
+    "item": 1,
+    "campos": {
+     "valor_texto": "99999"
+    }
+   },
+   "erro": "Hemoglobina: 99999 é um valor impossível para este exame (erro de leitura?)"
+  },
+  {
+   "caminho": "conferir",
+   "corpo": {
+    "id": 1,
+    "acao": "editar",
+    "item": 99,
+    "campos": {
+     "valor_texto": "1"
+    }
+   },
+   "erro": "Item inexistente."
+  },
+  {
+   "caminho": "conferir",
+   "corpo": {
+    "id": 1,
+    "acao": "editar",
+    "item": 1,
+    "campos": {
+     "nome": ""
+    }
+   },
+   "erro": "Falta preencher: nome do exame."
+  },
+  {
+   "caminho": "conferir",
+   "corpo": {
+    "id": 2,
+    "acao": "editar",
+    "item": 1,
+    "campos": {
+     "dose": "75 mg",
+     "validade": "2027-02-30"
+    }
+   },
+   "erro": "Validade: use o formato AAAA-MM-DD, por exemplo 2026-12-31."
+  },
+  {
+   "caminho": "conferir",
+   "corpo": {
+    "id": 2,
+    "acao": "editar",
+    "item": 1,
+    "campos": {
+     "dose": "75 mg",
+     "validade": "2027-02-01",
+     "quantidade": "60 comprimidos"
+    }
+   },
+   "esperado": {
+    "ok": true
+   }
+  },
+  {
+   "caminho": "conferir",
+   "corpo": {
+    "id": 3,
+    "acao": "editar",
+    "item": 1,
+    "campos": {
+     "hora": "25:61"
+    }
+   },
+   "erro": "Hora: use o formato HH:MM, por exemplo 14:30."
+  },
+  {
+   "caminho": "conferir",
+   "corpo": {
+    "id": 3,
+    "acao": "editar",
+    "item": 1,
+    "campos": {
+     "hora": "09:15",
+     "dia": "2026-12-30",
+     "local": "  Hospital   Norte "
+    }
+   },
+   "esperado": {
+    "ok": true
+   }
+  },
+  {
+   "caminho": "conferir",
+   "corpo": {
+    "id": 5,
+    "acao": "editar",
+    "item": 1,
+    "campos": {
+     "dias": "0"
+    }
+   },
+   "erro": "Dias de afastamento: informe um número de dias entre 1 e 730."
+  },
+  {
+   "caminho": "conferir",
+   "corpo": {
+    "id": 5,
+    "acao": "editar",
+    "item": 1,
+    "campos": {
+     "inicio": "2026-12-08",
+     "fim": "2026-12-07",
+     "dias": ""
+    }
+   },
+   "esperado": {
+    "ok": true
+   }
+  },
+  {
+   "caminho": "conferir",
+   "corpo": {
+    "id": 5,
+    "acao": "editar",
+    "item": 1,
+    "campos": {
+     "fim": "2026-12-12",
+     "dias": "5"
+    }
+   },
+   "esperado": {
+    "ok": true
+   }
+  },
+  {
+   "caminho": "conferir",
+   "corpo": {
+    "id": 6,
+    "acao": "editar",
+    "item": 1,
+    "campos": {
+     "conclusao": "Exame normal."
+    }
+   },
+   "esperado": {
+    "ok": true
+   }
+  },
+  {
+   "caminho": "conferir",
+   "corpo": {
+    "id": 7,
+    "acao": "editar",
+    "item": 2,
+    "campos": {
+     "exame": ""
+    }
+   },
+   "erro": "Falta preencher: exame."
+  },
+  {
+   "caminho": "conferir",
+   "corpo": {
+    "id": 7,
+    "acao": "editar",
+    "item": 2,
+    "campos": {
+     "exame": "Glicemia",
+     "tuss": "40302040"
+    }
+   },
+   "esperado": {
+    "ok": true
+   }
+  },
+  {
+   "caminho": "conferir",
+   "corpo": null,
+   "esperado": {
+    "ok": true,
+    "aguardando": [],
+    "documentos": [
+     {
+      "id": 1,
+      "tipo": "exame de laboratório",
+      "dia": "2026-12-05",
+      "arquivo": "doc1.pdf",
+      "detalhe": "Hemograma, Lipídios e mais 4, Laboratório Alfa",
+      "resumo": "Documento 1: exame de laboratório, de 05/12/2026, Laboratório Alfa. Situação: pendente.\nLi 12 resultado(s).\nFora da referência:\nItem 1. Hemoglobina: 13,0 g/dL; abaixo da referência; referência do laboratório: 13,5 a 17,5; valores anteriores no laudo: 10/03/2026 12,1.\nItem 4. Colesterol não HDL: 165 mg/dL; acima da referência; referência do laboratório: Inferior a 160.\nItem 11. Marcador Xyz: 7,5 U; acima da referência; referência do laboratório: até 5.\nDentro da referência:\nItem 2. Colesterol total: 185 mg/dL; dentro da referência; referência do laboratório: Inferior a 190.\nItem 3. HDL colesterol: 45 mg/dL; dentro da referência; referência do laboratório: Superior a 40.\nItem 5. LDL colesterol: 130 mg/dL; dentro da referência; referência do laboratório: Inferior a 130.\nItem 6. Triglicerídeos: 120 mg/dL; dentro da referência; referência do laboratório: Inferior a 150.\nItem 7. Glicemia de jejum: 92 mg/dL; dentro da referência; referência do laboratório: 70 a 99.\nItem 9. Neutrófilos (%): 58 %; dentro da referência; referência do laboratório: 40 a 70.\nItem 10. Neutrófilos (absoluto): 3.900 /µL; dentro da referência; referência do laboratório: 1.800 a 7.700.\nItem 12. TSH: <2,1 mUI/L; dentro da referência; referência do laboratório: 0,4 a 4,0.\nSem faixa clara para comparar:\nItem 8. Vitamina D (25-hidroxi): 31 ng/mL; sem faixa clara para comparar.\nNão incluí por não conseguir confirmar no texto:\nLinha xyz: valor ilegível.\nAtenção: Texto lido de imagem.",
+      "itens": [
+       {
+        "numero": 1,
+        "texto": "Hemoglobina: 13,0 g/dL; abaixo da referência; referência do laboratório: 13,5 a 17,5; valores anteriores no laudo: 10/03/2026 12,1.",
+        "grupo": "Fora da referência",
+        "aviso": "Lido de uma imagem; confira com o documento.",
+        "campos": [
+         {
+          "chave": "nome",
+          "rotulo": "Nome do exame",
+          "valor": "Hemoglobina"
+         },
+         {
+          "chave": "valor_texto",
+          "rotulo": "Valor",
+          "valor": "13,0"
+         },
+         {
+          "chave": "unidade",
+          "rotulo": "Unidade",
+          "valor": "g/dL"
+         },
+         {
+          "chave": "ref_texto",
+          "rotulo": "Referência do laboratório",
+          "valor": "13,5 a 17,5"
+         }
+        ]
+       },
+       {
+        "numero": 4,
+        "texto": "Colesterol não HDL: 165 mg/dL; acima da referência; referência do laboratório: Inferior a 160.",
+        "grupo": "Fora da referência",
+        "aviso": "Lido de uma imagem; confira com o documento.",
+        "campos": [
+         {
+          "chave": "nome",
+          "rotulo": "Nome do exame",
+          "valor": "Colesterol não HDL"
+         },
+         {
+          "chave": "valor_texto",
+          "rotulo": "Valor",
+          "valor": "165"
+         },
+         {
+          "chave": "unidade",
+          "rotulo": "Unidade",
+          "valor": "mg/dL"
+         },
+         {
+          "chave": "ref_texto",
+          "rotulo": "Referência do laboratório",
+          "valor": "Inferior a 160"
+         }
+        ]
+       },
+       {
+        "numero": 11,
+        "texto": "Marcador Xyz: 7,5 U; acima da referência; referência do laboratório: até 5.",
+        "grupo": "Fora da referência",
+        "aviso": "Lido de uma imagem; confira com o documento.",
+        "campos": [
+         {
+          "chave": "nome",
+          "rotulo": "Nome do exame",
+          "valor": "Marcador Xyz"
+         },
+         {
+          "chave": "valor_texto",
+          "rotulo": "Valor",
+          "valor": "7,5"
+         },
+         {
+          "chave": "unidade",
+          "rotulo": "Unidade",
+          "valor": "U"
+         },
+         {
+          "chave": "ref_texto",
+          "rotulo": "Referência do laboratório",
+          "valor": "até 5"
+         }
+        ]
+       },
+       {
+        "numero": 8,
+        "texto": "Vitamina D (25-hidroxi): 31 ng/mL; sem faixa clara para comparar.",
+        "grupo": "Sem faixa clara para comparar",
+        "aviso": "Sem faixa de referência clara; confira com o documento.",
+        "campos": [
+         {
+          "chave": "nome",
+          "rotulo": "Nome do exame",
+          "valor": "Vitamina D (25-hidroxi)"
+         },
+         {
+          "chave": "valor_texto",
+          "rotulo": "Valor",
+          "valor": "31"
+         },
+         {
+          "chave": "unidade",
+          "rotulo": "Unidade",
+          "valor": "ng/mL"
+         },
+         {
+          "chave": "ref_texto",
+          "rotulo": "Referência do laboratório",
+          "valor": ""
+         }
+        ]
+       },
+       {
+        "numero": 2,
+        "texto": "Colesterol total: 185 mg/dL; dentro da referência; referência do laboratório: Inferior a 190.",
+        "grupo": "Dentro da referência",
+        "aviso": "Lido de uma imagem; confira com o documento.",
+        "campos": [
+         {
+          "chave": "nome",
+          "rotulo": "Nome do exame",
+          "valor": "Colesterol total"
+         },
+         {
+          "chave": "valor_texto",
+          "rotulo": "Valor",
+          "valor": "185"
+         },
+         {
+          "chave": "unidade",
+          "rotulo": "Unidade",
+          "valor": "mg/dL"
+         },
+         {
+          "chave": "ref_texto",
+          "rotulo": "Referência do laboratório",
+          "valor": "Inferior a 190"
+         }
+        ]
+       },
+       {
+        "numero": 3,
+        "texto": "HDL colesterol: 45 mg/dL; dentro da referência; referência do laboratório: Superior a 40.",
+        "grupo": "Dentro da referência",
+        "aviso": "Lido de uma imagem; confira com o documento.",
+        "campos": [
+         {
+          "chave": "nome",
+          "rotulo": "Nome do exame",
+          "valor": "HDL colesterol"
+         },
+         {
+          "chave": "valor_texto",
+          "rotulo": "Valor",
+          "valor": "45"
+         },
+         {
+          "chave": "unidade",
+          "rotulo": "Unidade",
+          "valor": "mg/dL"
+         },
+         {
+          "chave": "ref_texto",
+          "rotulo": "Referência do laboratório",
+          "valor": "Superior a 40"
+         }
+        ]
+       },
+       {
+        "numero": 5,
+        "texto": "LDL colesterol: 130 mg/dL; dentro da referência; referência do laboratório: Inferior a 130.",
+        "grupo": "Dentro da referência",
+        "aviso": "Lido de uma imagem; confira com o documento.",
+        "campos": [
+         {
+          "chave": "nome",
+          "rotulo": "Nome do exame",
+          "valor": "LDL colesterol"
+         },
+         {
+          "chave": "valor_texto",
+          "rotulo": "Valor",
+          "valor": "130"
+         },
+         {
+          "chave": "unidade",
+          "rotulo": "Unidade",
+          "valor": "mg/dL"
+         },
+         {
+          "chave": "ref_texto",
+          "rotulo": "Referência do laboratório",
+          "valor": "Inferior a 130"
+         }
+        ]
+       },
+       {
+        "numero": 6,
+        "texto": "Triglicerídeos: 120 mg/dL; dentro da referência; referência do laboratório: Inferior a 150.",
+        "grupo": "Dentro da referência",
+        "aviso": "Lido de uma imagem; confira com o documento.",
+        "campos": [
+         {
+          "chave": "nome",
+          "rotulo": "Nome do exame",
+          "valor": "Triglicerídeos"
+         },
+         {
+          "chave": "valor_texto",
+          "rotulo": "Valor",
+          "valor": "120"
+         },
+         {
+          "chave": "unidade",
+          "rotulo": "Unidade",
+          "valor": "mg/dL"
+         },
+         {
+          "chave": "ref_texto",
+          "rotulo": "Referência do laboratório",
+          "valor": "Inferior a 150"
+         }
+        ]
+       },
+       {
+        "numero": 7,
+        "texto": "Glicemia de jejum: 92 mg/dL; dentro da referência; referência do laboratório: 70 a 99.",
+        "grupo": "Dentro da referência",
+        "aviso": "Lido de uma imagem; confira com o documento.",
+        "campos": [
+         {
+          "chave": "nome",
+          "rotulo": "Nome do exame",
+          "valor": "Glicemia de jejum"
+         },
+         {
+          "chave": "valor_texto",
+          "rotulo": "Valor",
+          "valor": "92"
+         },
+         {
+          "chave": "unidade",
+          "rotulo": "Unidade",
+          "valor": "mg/dL"
+         },
+         {
+          "chave": "ref_texto",
+          "rotulo": "Referência do laboratório",
+          "valor": "70 a 99"
+         }
+        ]
+       },
+       {
+        "numero": 9,
+        "texto": "Neutrófilos (%): 58 %; dentro da referência; referência do laboratório: 40 a 70.",
+        "grupo": "Dentro da referência",
+        "aviso": "Lido de uma imagem; confira com o documento.",
+        "campos": [
+         {
+          "chave": "nome",
+          "rotulo": "Nome do exame",
+          "valor": "Neutrófilos (%)"
+         },
+         {
+          "chave": "valor_texto",
+          "rotulo": "Valor",
+          "valor": "58"
+         },
+         {
+          "chave": "unidade",
+          "rotulo": "Unidade",
+          "valor": "%"
+         },
+         {
+          "chave": "ref_texto",
+          "rotulo": "Referência do laboratório",
+          "valor": "40 a 70"
+         }
+        ]
+       },
+       {
+        "numero": 10,
+        "texto": "Neutrófilos (absoluto): 3.900 /µL; dentro da referência; referência do laboratório: 1.800 a 7.700.",
+        "grupo": "Dentro da referência",
+        "aviso": "Lido de uma imagem; confira com o documento.",
+        "campos": [
+         {
+          "chave": "nome",
+          "rotulo": "Nome do exame",
+          "valor": "Neutrófilos (absoluto)"
+         },
+         {
+          "chave": "valor_texto",
+          "rotulo": "Valor",
+          "valor": "3.900"
+         },
+         {
+          "chave": "unidade",
+          "rotulo": "Unidade",
+          "valor": "/µL"
+         },
+         {
+          "chave": "ref_texto",
+          "rotulo": "Referência do laboratório",
+          "valor": "1.800 a 7.700"
+         }
+        ]
+       },
+       {
+        "numero": 12,
+        "texto": "TSH: <2,1 mUI/L; dentro da referência; referência do laboratório: 0,4 a 4,0.",
+        "grupo": "Dentro da referência",
+        "aviso": "Lido de uma imagem; confira com o documento.",
+        "campos": [
+         {
+          "chave": "nome",
+          "rotulo": "Nome do exame",
+          "valor": "TSH"
+         },
+         {
+          "chave": "valor_texto",
+          "rotulo": "Valor",
+          "valor": "2,1"
+         },
+         {
+          "chave": "unidade",
+          "rotulo": "Unidade",
+          "valor": "mUI/L"
+         },
+         {
+          "chave": "ref_texto",
+          "rotulo": "Referência do laboratório",
+          "valor": "0,4 a 4,0"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "id": 2,
+      "tipo": "receita",
+      "dia": "2026-12-06",
+      "arquivo": "doc2.pdf",
+      "detalhe": "Donaren, Vitamina D3, Dra. Ana",
+      "resumo": "Documento 2: receita, de 06/12/2026, Dra. Ana (CRM 123). Situação: pendente.\nItem 1. Donaren (cloridrato de trazodona), 75 mg. 1 comprimido à noite. Quantidade: 60 comprimidos. Validade 01/02/2027.\nItem 2. Vitamina D3, 7000 UI. 1 cápsula por semana.",
+      "itens": [
+       {
+        "numero": 1,
+        "texto": "Donaren (cloridrato de trazodona), 75 mg. 1 comprimido à noite. Quantidade: 60 comprimidos.",
+        "grupo": "",
+        "aviso": "",
+        "campos": [
+         {
+          "chave": "medicamento",
+          "rotulo": "Medicamento",
+          "valor": "Donaren (cloridrato de trazodona)"
+         },
+         {
+          "chave": "dose",
+          "rotulo": "Dose",
+          "valor": "75 mg"
+         },
+         {
+          "chave": "posologia",
+          "rotulo": "Como tomar",
+          "valor": "1 comprimido à noite."
+         },
+         {
+          "chave": "quantidade",
+          "rotulo": "Quantidade",
+          "valor": "60 comprimidos"
+         },
+         {
+          "chave": "validade",
+          "rotulo": "Validade (AAAA-MM-DD)",
+          "valor": "2027-02-01"
+         }
+        ]
+       },
+       {
+        "numero": 2,
+        "texto": "Vitamina D3, 7000 UI. 1 cápsula por semana.",
+        "grupo": "",
+        "aviso": "",
+        "campos": [
+         {
+          "chave": "medicamento",
+          "rotulo": "Medicamento",
+          "valor": "Vitamina D3"
+         },
+         {
+          "chave": "dose",
+          "rotulo": "Dose",
+          "valor": "7000 UI"
+         },
+         {
+          "chave": "posologia",
+          "rotulo": "Como tomar",
+          "valor": "1 cápsula por semana"
+         },
+         {
+          "chave": "quantidade",
+          "rotulo": "Quantidade",
+          "valor": ""
+         },
+         {
+          "chave": "validade",
+          "rotulo": "Validade (AAAA-MM-DD)",
+          "valor": ""
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "id": 3,
+      "tipo": "consulta marcada",
+      "dia": "2026-12-07",
+      "arquivo": "doc3.pdf",
+      "detalhe": "Cardiologia",
+      "resumo": "Documento 3: consulta marcada, de 07/12/2026, Clínica Central. Situação: pendente.\nItem 1. Consulta em 30/12/2026 às 09:15, Cardiologia, Dr. Beto, em Hospital Norte.\nAo confirmar, a consulta vai para o Calendário como evento.",
+      "itens": [
+       {
+        "numero": 1,
+        "texto": "Consulta em 30/12/2026 às 09:15, Cardiologia, Dr. Beto.",
+        "grupo": "",
+        "aviso": "",
+        "campos": [
+         {
+          "chave": "dia",
+          "rotulo": "Data (AAAA-MM-DD)",
+          "valor": "2026-12-30"
+         },
+         {
+          "chave": "hora",
+          "rotulo": "Hora (HH:MM)",
+          "valor": "09:15"
+         },
+         {
+          "chave": "especialidade",
+          "rotulo": "Especialidade",
+          "valor": "Cardiologia"
+         },
+         {
+          "chave": "medico",
+          "rotulo": "Médico",
+          "valor": "Dr. Beto"
+         },
+         {
+          "chave": "local",
+          "rotulo": "Local",
+          "valor": "Hospital Norte"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "id": 4,
+      "tipo": "encaminhamento",
+      "dia": "2026-12-07",
+      "arquivo": "doc4.pdf",
+      "detalhe": "Dermatologia, Oftalmologia, Dr. Beto",
+      "resumo": "Documento 4: encaminhamento, de 07/12/2026, Dr. Beto (CRM 99). Situação: pendente.\nItem 1. Dermatologia. Motivo: Avaliar manchas. CID L81.\nItem 2. Oftalmologia.",
+      "itens": [
+       {
+        "numero": 1,
+        "texto": "Dermatologia. Motivo: Avaliar manchas. CID L81.",
+        "grupo": "",
+        "aviso": "",
+        "campos": [
+         {
+          "chave": "especialidade",
+          "rotulo": "Especialidade",
+          "valor": "Dermatologia"
+         },
+         {
+          "chave": "motivo",
+          "rotulo": "Motivo",
+          "valor": "Avaliar manchas"
+         },
+         {
+          "chave": "cid",
+          "rotulo": "CID",
+          "valor": "L81"
+         },
+         {
+          "chave": "validade",
+          "rotulo": "Validade (AAAA-MM-DD)",
+          "valor": ""
+         }
+        ]
+       },
+       {
+        "numero": 2,
+        "texto": "Oftalmologia.",
+        "grupo": "",
+        "aviso": "",
+        "campos": [
+         {
+          "chave": "especialidade",
+          "rotulo": "Especialidade",
+          "valor": "Oftalmologia"
+         },
+         {
+          "chave": "motivo",
+          "rotulo": "Motivo",
+          "valor": ""
+         },
+         {
+          "chave": "cid",
+          "rotulo": "CID",
+          "valor": ""
+         },
+         {
+          "chave": "validade",
+          "rotulo": "Validade (AAAA-MM-DD)",
+          "valor": ""
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "id": 5,
+      "tipo": "atestado médico",
+      "dia": "2026-12-08",
+      "arquivo": "doc5.pdf",
+      "detalhe": "5 dia(s) de 08/12 a 12/12",
+      "resumo": "Documento 5: atestado médico, de 08/12/2026, Dr. Beto. Situação: pendente.\nItem 1. Afastamento de 5 dia(s), a partir de 08/12/2026 até 12/12/2026, CID J11 (Gripe), Dr. Beto.",
+      "itens": [
+       {
+        "numero": 1,
+        "texto": "Afastamento de 5 dia(s), a partir de 08/12/2026 até 12/12/2026, CID J11 (Gripe), Dr. Beto.",
+        "grupo": "",
+        "aviso": "",
+        "campos": [
+         {
+          "chave": "inicio",
+          "rotulo": "Início (AAAA-MM-DD)",
+          "valor": "2026-12-08"
+         },
+         {
+          "chave": "fim",
+          "rotulo": "Fim (AAAA-MM-DD)",
+          "valor": "2026-12-12"
+         },
+         {
+          "chave": "dias",
+          "rotulo": "Dias de afastamento",
+          "valor": "5"
+         },
+         {
+          "chave": "cid",
+          "rotulo": "CID",
+          "valor": "J11"
+         },
+         {
+          "chave": "cid_texto",
+          "rotulo": "Descrição do CID",
+          "valor": "Gripe"
+         },
+         {
+          "chave": "medico",
+          "rotulo": "Médico",
+          "valor": "Dr. Beto"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "id": 6,
+      "tipo": "laudo de imagem ou procedimento",
+      "dia": "2026-12-08",
+      "arquivo": "doc6.pdf",
+      "detalhe": "US de abdome e mais 1",
+      "resumo": "Documento 6: laudo de imagem ou procedimento, de 08/12/2026, Imagem Plus. Situação: pendente.\nItem 1. US de abdome, Dra. Cris. Conclusão: Exame normal.\nItem 2. Raio-X. Sem conclusão escrita; análise: Campos pulmonares limpos Campos pulmonares limpos Campos pulmonares limpos Campos pulmonares limpos Campos pulmonares limpos Campos pulmonares limpos Campos pulmonares limpos Campos pulmonares limpos Campos pulmonares limpos Campos pulmonares limpos Campos pulmonares limpos Campos pulmonares limpos Campos pulmonares limpos Campos pulmonares limpos Campos pulmonares limpos Campos pulmonares limpos Campos pulmonares limpos Campos pulmonares limpos Campos pulmonares limpos Campos pulmonares limpos (continua no documento).",
+      "itens": [
+       {
+        "numero": 1,
+        "texto": "US de abdome, Dra. Cris. Conclusão: Exame normal.",
+        "grupo": "",
+        "aviso": "",
+        "campos": [
+         {
+          "chave": "titulo",
+          "rotulo": "Título",
+          "valor": "US de abdome"
+         },
+         {
+          "chave": "conclusao",
+          "rotulo": "Conclusão",
+          "valor": "Exame normal."
+         },
+         {
+          "chave": "medico",
+          "rotulo": "Médico",
+          "valor": "Dra. Cris"
+         }
+        ]
+       },
+       {
+        "numero": 2,
+        "texto": "Raio-X. Sem conclusão escrita; análise: Campos pulmonares limpos Campos pulmonares limpos Campos pulmonares limpos Campos pulmonares limpos Campos pulmonares limpos Campos pulmonares limpos Campos pulmonares limpos Campos pulmonares limpos Campos pulmonares limpos Campos pulmonares limpos Campos pulmonares limpos Campos pulmonares limpos Campos pulmonares limpos Campos pulmonares limpos Campos pulmonares limpos Campos pulmonares limpos Campos pulmonares limpos Campos pulmonares limpos Campos pulmonares limpos Campos pulmonares limpos (continua no documento).",
+        "grupo": "",
+        "aviso": "",
+        "campos": [
+         {
+          "chave": "titulo",
+          "rotulo": "Título",
+          "valor": ""
+         },
+         {
+          "chave": "conclusao",
+          "rotulo": "Conclusão",
+          "valor": ""
+         },
+         {
+          "chave": "medico",
+          "rotulo": "Médico",
+          "valor": ""
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "id": 7,
+      "tipo": "pedido de exame",
+      "dia": "2026-12-08",
+      "arquivo": "doc7.pdf",
+      "detalhe": "Hemograma completo, Glicemia, Dr. Beto",
+      "resumo": "Documento 7: pedido de exame, de 08/12/2026, Dr. Beto. Situação: pendente.\nItem 1. Hemograma completo (TUSS 40304361).\nItem 2. Glicemia (TUSS 40302040).",
+      "itens": [
+       {
+        "numero": 1,
+        "texto": "Hemograma completo (TUSS 40304361).",
+        "grupo": "",
+        "aviso": "",
+        "campos": [
+         {
+          "chave": "exame",
+          "rotulo": "Exame",
+          "valor": "Hemograma completo"
+         },
+         {
+          "chave": "tuss",
+          "rotulo": "Código TUSS",
+          "valor": "40304361"
+         },
+         {
+          "chave": "medico",
+          "rotulo": "Médico",
+          "valor": "Dr. Beto"
+         }
+        ]
+       },
+       {
+        "numero": 2,
+        "texto": "Glicemia (TUSS 40302040).",
+        "grupo": "",
+        "aviso": "",
+        "campos": [
+         {
+          "chave": "exame",
+          "rotulo": "Exame",
+          "valor": "Glicemia"
+         },
+         {
+          "chave": "tuss",
+          "rotulo": "Código TUSS",
+          "valor": "40302040"
+         },
+         {
+          "chave": "medico",
+          "rotulo": "Médico",
+          "valor": ""
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "descartados": [
+     {
+      "id": 10,
+      "tipo": "documento sem tipo identificado",
+      "dia": "",
+      "arquivo": "doc10.pdf",
+      "detalhe": ""
+     },
+     {
+      "id": 9,
+      "tipo": "receita",
+      "dia": "2026-11-01",
+      "arquivo": "doc9.pdf",
+      "detalhe": "Xarope, Dr. Beto"
+     }
+    ],
+    "confirmados": [
+     {
+      "id": 8,
+      "tipo": "exame de laboratório",
+      "dia": "2026-06-10",
+      "arquivo": "doc8.pdf",
+      "detalhe": "Hemograma, Lipídios e mais 1, Laboratório Alfa"
+     }
+    ]
+   }
+  },
+  {
+   "caminho": "conferir",
+   "corpo": {
+    "id": 1,
+    "acao": "confirmar",
+    "sem": [
+     3,
+     9
+    ]
+   },
+   "esperado": {
+    "ok": true,
+    "guardados": 10,
+    "sugestoes": 0
+   }
+  },
+  {
+   "caminho": "conferir",
+   "corpo": {
+    "id": 1,
+    "acao": "confirmar",
+    "sem": [
+     3,
+     9
+    ]
+   },
+   "esperado": {
+    "ok": true,
+    "guardados": 0,
+    "sugestoes": 0,
+    "repetido": true
+   }
+  },
+  {
+   "caminho": "conferir",
+   "corpo": {
+    "id": 2,
+    "acao": "confirmar",
+    "dia": "2026-12-06"
+   },
+   "esperado": {
+    "ok": true,
+    "guardados": 2,
+    "sugestoes": 0
+   }
+  },
+  {
+   "caminho": "conferir",
+   "corpo": {
+    "id": 3,
+    "acao": "confirmar"
+   },
+   "esperado": {
+    "ok": true,
+    "guardados": 1,
+    "sugestoes": 0
+   }
+  },
+  {
+   "caminho": "conferir",
+   "corpo": {
+    "id": 4,
+    "acao": "confirmar",
+    "dia": "2026/12/07"
+   },
+   "erro": "Falta a data do documento. Informe a data e tente de novo."
+  },
+  {
+   "caminho": "conferir",
+   "corpo": {
+    "id": 4,
+    "acao": "confirmar",
+    "sem": [
+     2
+    ]
+   },
+   "esperado": {
+    "ok": true,
+    "guardados": 1,
+    "sugestoes": 0
+   }
+  },
+  {
+   "caminho": "conferir",
+   "corpo": {
+    "id": 5,
+    "acao": "confirmar"
+   },
+   "esperado": {
+    "ok": true,
+    "guardados": 1,
+    "sugestoes": 0
+   }
+  },
+  {
+   "caminho": "conferir",
+   "corpo": {
+    "id": 6,
+    "acao": "confirmar"
+   },
+   "esperado": {
+    "ok": true,
+    "guardados": 2,
+    "sugestoes": 0
+   }
+  },
+  {
+   "caminho": "conferir",
+   "corpo": {
+    "id": 7,
+    "acao": "confirmar"
+   },
+   "esperado": {
+    "ok": true,
+    "guardados": 2,
+    "sugestoes": 0
+   }
+  },
+  {
+   "caminho": "conferir",
+   "corpo": {
+    "id": 8,
+    "acao": "descartar"
+   },
+   "erro": "O documento 8 já foi confirmado; para apagar os dados dele use o banco diretamente."
+  },
+  {
+   "caminho": "conferir",
+   "corpo": {
+    "id": 404,
+    "acao": "confirmar"
+   },
+   "erro": "Não existe o documento 404."
+  },
+  {
+   "caminho": "conferir",
+   "corpo": {
+    "id": 9,
+    "acao": "reabrir"
+   },
+   "esperado": {
+    "ok": true
+   }
+  },
+  {
+   "caminho": "conferir",
+   "corpo": {
+    "id": 9,
+    "acao": "reabrir"
+   },
+   "erro": "O documento 9 não está descartado (situação: pendente)."
+  },
+  {
+   "caminho": "conferir",
+   "corpo": {
+    "id": 10,
+    "acao": "reabrir"
+   },
+   "erro": "O arquivo do documento 10 não está mais guardado; envie o documento de novo."
+  },
+  {
+   "caminho": "conferir",
+   "corpo": {
+    "id": 9,
+    "acao": "descartar"
+   },
+   "esperado": {
+    "ok": true
+   }
+  },
+  {
+   "caminho": "conferir",
+   "corpo": {
+    "id": 9,
+    "acao": "descartar"
+   },
+   "esperado": {
+    "ok": true
+   }
+  },
+  {
+   "caminho": "conferir",
+   "corpo": {
+    "id": 9,
+    "acao": "voar"
+   },
+   "erro": "ação desconhecida"
+  },
+  {
+   "caminho": "conferir",
+   "corpo": {
+    "acao": "editar"
+   },
+   "erro": "pedido inválido"
+  },
+  {
+   "caminho": "conferir",
+   "corpo": null,
+   "esperado": {
+    "ok": true,
+    "aguardando": [],
+    "documentos": [],
+    "descartados": [
+     {
+      "id": 10,
+      "tipo": "documento sem tipo identificado",
+      "dia": "",
+      "arquivo": "doc10.pdf",
+      "detalhe": ""
+     },
+     {
+      "id": 9,
+      "tipo": "receita",
+      "dia": "2026-11-01",
+      "arquivo": "doc9.pdf",
+      "detalhe": "Xarope, Dr. Beto"
+     }
+    ],
+    "confirmados": [
+     {
+      "id": 7,
+      "tipo": "pedido de exame",
+      "dia": "2026-12-08",
+      "arquivo": "doc7.pdf",
+      "detalhe": "Hemograma completo, Glicemia, Dr. Beto"
+     },
+     {
+      "id": 6,
+      "tipo": "laudo de imagem ou procedimento",
+      "dia": "2026-12-08",
+      "arquivo": "doc6.pdf",
+      "detalhe": "US de abdome e mais 1"
+     },
+     {
+      "id": 5,
+      "tipo": "atestado médico",
+      "dia": "2026-12-08",
+      "arquivo": "doc5.pdf",
+      "detalhe": "5 dia(s) de 08/12 a 12/12"
+     },
+     {
+      "id": 4,
+      "tipo": "encaminhamento",
+      "dia": "2026-12-07",
+      "arquivo": "doc4.pdf",
+      "detalhe": "Dermatologia, Dr. Beto"
+     },
+     {
+      "id": 3,
+      "tipo": "consulta marcada",
+      "dia": "2026-12-07",
+      "arquivo": "doc3.pdf",
+      "detalhe": "Cardiologia"
+     },
+     {
+      "id": 2,
+      "tipo": "receita",
+      "dia": "2026-12-06",
+      "arquivo": "doc2.pdf",
+      "detalhe": "Donaren, Vitamina D3, Dra. Ana"
+     },
+     {
+      "id": 1,
+      "tipo": "exame de laboratório",
+      "dia": "2026-12-05",
+      "arquivo": "doc1.pdf",
+      "detalhe": "Hemograma, Lipídios e mais 4, Laboratório Alfa"
+     },
+     {
+      "id": 8,
+      "tipo": "exame de laboratório",
+      "dia": "2026-06-10",
+      "arquivo": "doc8.pdf",
+      "detalhe": "Hemograma, Lipídios e mais 1, Laboratório Alfa"
+     }
+    ]
+   }
+  },
+  {
+   "caminho": "categorias",
+   "corpo": null,
+   "esperado": {
+    "ok": true,
+    "categorias": [
+     {
+      "grupo": "Hemograma",
+      "total": 2,
+      "fora": 1,
+      "itens": [
+       {
+        "chave": "hemoglobina",
+        "nome": "Hemoglobina",
+        "valor": "13,0",
+        "unidade": "g/dL",
+        "sinal": "abaixo",
+        "situacao": "abaixo da referência",
+        "dia": "2026-12-05",
+        "referencia": "13,5 a 17,5",
+        "anterior": "13,6 em 15/09/2026",
+        "pontos": [
+         [
+          "2026-03-10",
+          12.1
+         ],
+         [
+          "2026-09-15",
+          13.6
+         ],
+         [
+          "2026-12-05",
+          13.0
+         ]
+        ],
+        "ref_min": 13.5,
+        "ref_max": 17.5,
+        "resumo": "Hemoglobina: 3 resultados, de 10/03/2026 a 05/12/2026. Último: 13,0 g/dL em 05/12/2026, abaixo da referência. Referência do laboratório: 13,5 a 17,5. Em relação ao resultado anterior (13.6 em 15/09/2026), caiu 0.6 g/dL.",
+        "subgrupo": "Série vermelha"
+       },
+       {
+        "chave": "neutrofilos_abs",
+        "nome": "Neutrófilos (absoluto)",
+        "valor": "3.900",
+        "unidade": "/µL",
+        "sinal": "dentro",
+        "situacao": "dentro da referência",
+        "dia": "2026-12-05",
+        "referencia": "1.800 a 7.700",
+        "anterior": "",
+        "pontos": [
+         [
+          "2026-12-05",
+          3900.0
+         ]
+        ],
+        "ref_min": 1800.0,
+        "ref_max": 7700.0,
+        "resumo": "Neutrófilos (absoluto): 1 resultado. Último: 3.900 /µL em 05/12/2026, dentro da referência. Referência do laboratório: 1.800 a 7.700.",
+        "subgrupo": "Série branca"
+       }
+      ],
+      "notas": [
+       "Fora da referência do laboratório: Hemoglobina 13,0 g/dL (abaixo da referência)."
+      ]
+     },
+     {
+      "grupo": "Lipídios",
+      "total": 5,
+      "fora": 1,
+      "itens": [
+       {
+        "chave": "nao_hdl",
+        "nome": "Colesterol não HDL",
+        "valor": "165",
+        "unidade": "mg/dL",
+        "sinal": "acima",
+        "situacao": "acima da referência",
+        "dia": "2026-12-05",
+        "referencia": "Inferior a 160",
+        "anterior": "",
+        "pontos": [
+         [
+          "2026-12-05",
+          165.0
+         ]
+        ],
+        "ref_min": null,
+        "ref_max": 160.0,
+        "resumo": "Colesterol não HDL: 1 resultado. Último: 165 mg/dL em 05/12/2026, acima da referência. Referência do laboratório: Inferior a 160.",
+        "subgrupo": "Colesterol"
+       },
+       {
+        "chave": "colesterol_total",
+        "nome": "Colesterol total",
+        "valor": "185",
+        "unidade": "mg/dL",
+        "sinal": "dentro",
+        "situacao": "dentro da referência",
+        "dia": "2026-12-05",
+        "referencia": "Inferior a 190",
+        "anterior": "205 em 15/09/2026",
+        "pontos": [
+         [
+          "2026-09-15",
+          205.0
+         ],
+         [
+          "2026-12-05",
+          185.0
+         ]
+        ],
+        "ref_min": null,
+        "ref_max": 190.0,
+        "resumo": "Colesterol total: 2 resultados, de 15/09/2026 a 05/12/2026. Último: 185 mg/dL em 05/12/2026, dentro da referência. Referência do laboratório: Inferior a 190. Em relação ao resultado anterior (205 em 15/09/2026), caiu 20 mg/dL.",
+        "subgrupo": "Colesterol"
+       },
+       {
+        "chave": "hdl",
+        "nome": "HDL colesterol",
+        "valor": "47",
+        "unidade": "mg/dL",
+        "sinal": "dentro",
+        "situacao": "dentro da referência",
+        "dia": "2026-09-15",
+        "referencia": "Superior a 40",
+        "anterior": "",
+        "pontos": [
+         [
+          "2026-09-15",
+          47.0
+         ]
+        ],
+        "ref_min": 40.0,
+        "ref_max": null,
+        "resumo": "HDL colesterol: 1 resultado. Último: 47 mg/dL em 15/09/2026, dentro da referência. Referência do laboratório: Superior a 40.",
+        "subgrupo": "Colesterol"
+       },
+       {
+        "chave": "ldl",
+        "nome": "LDL colesterol",
+        "valor": "130",
+        "unidade": "mg/dL",
+        "sinal": "dentro",
+        "situacao": "dentro da referência",
+        "dia": "2026-12-05",
+        "referencia": "Inferior a 130",
+        "anterior": "",
+        "pontos": [
+         [
+          "2026-12-05",
+          130.0
+         ]
+        ],
+        "ref_min": null,
+        "ref_max": 130.0,
+        "resumo": "LDL colesterol: 1 resultado. Último: 130 mg/dL em 05/12/2026, dentro da referência. Referência do laboratório: Inferior a 130.",
+        "subgrupo": "Colesterol"
+       },
+       {
+        "chave": "triglicerideos",
+        "nome": "Triglicerídeos",
+        "valor": "120",
+        "unidade": "mg/dL",
+        "sinal": "dentro",
+        "situacao": "dentro da referência",
+        "dia": "2026-12-05",
+        "referencia": "Inferior a 150",
+        "anterior": "",
+        "pontos": [
+         [
+          "2026-12-05",
+          120.0
+         ]
+        ],
+        "ref_min": null,
+        "ref_max": 150.0,
+        "resumo": "Triglicerídeos: 1 resultado. Último: 120 mg/dL em 05/12/2026, dentro da referência. Referência do laboratório: Inferior a 150.",
+        "subgrupo": "Triglicerídeos"
+       }
+      ],
+      "notas": [
+       "Fora da referência do laboratório: Colesterol não HDL 165 mg/dL (acima da referência)."
+      ]
+     },
+     {
+      "grupo": "Glicose e insulina",
+      "total": 1,
+      "fora": 0,
+      "itens": [
+       {
+        "chave": "glicemia_jejum",
+        "nome": "Glicemia de jejum",
+        "valor": "92",
+        "unidade": "mg/dL",
+        "sinal": "dentro",
+        "situacao": "dentro da referência",
+        "dia": "2026-12-05",
+        "referencia": "70 a 99",
+        "anterior": "",
+        "pontos": [
+         [
+          "2026-12-05",
+          92.0
+         ]
+        ],
+        "ref_min": 70.0,
+        "ref_max": 99.0,
+        "resumo": "Glicemia de jejum: 1 resultado. Último: 92 mg/dL em 05/12/2026, dentro da referência. Referência do laboratório: 70 a 99.",
+        "subgrupo": "Glicose"
+       }
+      ],
+      "notas": []
+     },
+     {
+      "grupo": "Hormônios",
+      "total": 1,
+      "fora": 0,
+      "itens": [
+       {
+        "chave": "hormonio_zeta",
+        "nome": "Hormônio Zeta",
+        "valor": "4,4",
+        "unidade": "U",
+        "sinal": "",
+        "situacao": "sem faixa clara para comparar",
+        "dia": "2026-09-15",
+        "referencia": "",
+        "anterior": "",
+        "pontos": [
+         [
+          "2026-09-15",
+          4.4
+         ]
+        ],
+        "ref_min": null,
+        "ref_max": null,
+        "resumo": "Hormônio Zeta: 1 resultado. Último: 4,4 U em 15/09/2026, sem faixa clara para comparar.",
+        "subgrupo": ""
+       }
+      ],
+      "notas": []
+     },
+     {
+      "grupo": "Tireoide",
+      "total": 1,
+      "fora": 0,
+      "itens": [
+       {
+        "chave": "tsh",
+        "nome": "TSH",
+        "valor": "<2,1",
+        "unidade": "mUI/L",
+        "sinal": "dentro",
+        "situacao": "dentro da referência",
+        "dia": "2026-12-05",
+        "referencia": "0,4 a 4,0",
+        "anterior": "",
+        "pontos": [
+         [
+          "2026-12-05",
+          2.1
+         ]
+        ],
+        "ref_min": 0.4,
+        "ref_max": 4.0,
+        "resumo": "TSH: 1 resultado. Último: <2,1 mUI/L em 05/12/2026, dentro da referência. Referência do laboratório: 0,4 a 4,0.",
+        "subgrupo": ""
+       }
+      ],
+      "notas": []
+     },
+     {
+      "grupo": "Vitaminas",
+      "total": 1,
+      "fora": 0,
+      "itens": [
+       {
+        "chave": "vitamina_d",
+        "nome": "Vitamina D (25-hidroxi)",
+        "valor": "31",
+        "unidade": "ng/mL",
+        "sinal": "",
+        "situacao": "sem faixa clara para comparar",
+        "dia": "2026-12-05",
+        "referencia": "",
+        "anterior": "",
+        "pontos": [
+         [
+          "2026-12-05",
+          31.0
+         ]
+        ],
+        "ref_min": null,
+        "ref_max": null,
+        "resumo": "Vitamina D (25-hidroxi): 1 resultado. Último: 31 ng/mL em 05/12/2026, sem faixa clara para comparar.",
+        "subgrupo": "Vitaminas A, D e E"
+       }
+      ],
+      "notas": []
+     },
+     {
+      "grupo": "Outros",
+      "total": 1,
+      "fora": 1,
+      "itens": [
+       {
+        "chave": "marcador_xyz",
+        "nome": "Marcador Xyz",
+        "valor": "7,5",
+        "unidade": "U",
+        "sinal": "acima",
+        "situacao": "acima da referência",
+        "dia": "2026-12-05",
+        "referencia": "até 5",
+        "anterior": "",
+        "pontos": [
+         [
+          "2026-12-05",
+          7.5
+         ]
+        ],
+        "ref_min": null,
+        "ref_max": 5.0,
+        "resumo": "Marcador Xyz: 1 resultado. Último: 7,5 U em 05/12/2026, acima da referência. Referência do laboratório: até 5.",
+        "subgrupo": ""
+       }
+      ],
+      "notas": [
+       "Fora da referência do laboratório: Marcador Xyz 7,5 U (acima da referência)."
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}
