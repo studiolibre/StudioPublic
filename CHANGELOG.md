@@ -2,6 +2,10 @@
 
 Registro dos recursos do StudioLibre, do mais recente ao mais antigo. Cada recurso novo ganha um bloco "## AAAA-MM-DD - título" com itens iniciados por hífen, acima dos anteriores. As páginas do site são geradas deste arquivo.
 
+## 2026-12-11 - Health: avisos pela nuvem e teste de paridade
+
+- Worker: o resumo do dia e o alerta ficam registrados na lista de avisos da pessoa (uma vez por dia), com ou sem aparelho da Apple. Android: busca da lista a cada 15 minutos, com notificação dos avisos novos. Avisos do Health deixam de ir ao Bark (STUDIO_BARK_SAUDE=1 devolve a reserva). Novo teste compara os dois apps (rotas locais, destinos, abas e avisos) e exige motivo para qualquer diferença.
+
 ## 2026-12-11 - Health: Perguntar por voz
 
 - iPhone: App Intent com atalho da Siri que pede a pergunta e fala a resposta calculada no aparelho. Android: atalho do ícone, link de abertura e ação do Google Assistente (GET_THING) que envia a pergunta ao Perguntar.

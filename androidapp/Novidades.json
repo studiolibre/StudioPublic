@@ -209,5 +209,13 @@
       "Atalho Perguntar no ícone do app e comando de voz do Google Assistente (o comando de voz funciona depois que o app for publicado na Play Store)."
     ],
     "tipo": "recurso"
+  },
+  {
+    "id": 23,
+    "titulo": "Avisos mais completos",
+    "itens": [
+      "O app busca avisos novos a cada 15 minutos e os mostra como notificação, também quando o servidor está desligado."
+    ],
+    "tipo": "correcao"
   }
 ]

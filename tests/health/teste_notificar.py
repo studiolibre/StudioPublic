@@ -46,6 +46,7 @@ barks, apns = [], []
 nt.bark.enviar_bark = lambda p: barks.append(p) or True
 nt._enviar_apns = lambda ap, p: apns.append((ap["token"], p)) or 200
 pay = {"title": "Studio Health: aviso novo", "body": "Abra a subaba Alertas.", "group": "saude", "level": "active", "url": "https://health.studiolibre.io/alertas"}
+os.environ["STUDIO_BARK_SAUDE"] = "1"   # reserva do Bark ligada só para conferir o caminho antigo
 confere("APNs desligado: o dono recebe pelo Bark", nt.enviar(pay, pes.DONO) and len(barks) == 1 and not apns)
 confere("APNs desligado: convidado sem o app não recebe nada", not nt.enviar(pay, B) and len(barks) == 1)
 chave = TMP / "k.p8"
@@ -62,6 +63,10 @@ nt._enviar_apns = lambda ap, p: 410
 confere("token que a Apple recusa (410) é removido do cadastro", not nt.enviar(pay, B) and not nt.tem_app(B))
 nt._enviar_apns = lambda ap, p: 0
 confere("falha do APNs: o dono ainda recebe pelo Bark", nt.enviar(pay, pes.DONO) and len(barks) == 2)
+del os.environ["STUDIO_BARK_SAUDE"]
+antes = len(barks)
+confere("padrão: aviso do Health nunca vai ao Bark, nem sem o app", not nt.enviar(pay, pes.DONO) and len(barks) == antes)
+confere("o Bark continua valendo para o aviso de outro serviço", nt.enviar(dict(pay, group="miner"), pes.DONO) and len(barks) == antes + 1)
 corpo = nt._corpo_apns(pay)
 confere("corpo do APNs: título, texto, nível, grupo e link", corpo["aps"]["alert"]["title"] == pay["title"] and corpo["aps"]["thread-id"] == "saude" and corpo["url"] == pay["url"])
 j = nt._jwt().split(".")

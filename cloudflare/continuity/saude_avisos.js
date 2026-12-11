@@ -34,10 +34,13 @@ async function jwtApns(env) {
 export { inicio };
 
 // Envia a notificação a todos os aparelhos da pessoa. Devolve quantos aceitaram; tokens recusados pela Apple saem da lista.
-export async function enviarPush(env, pessoa, { titulo, corpo, destino, nivel = "active" }, buscar = fetch) {
-  if (!env.APNS_KEY || !env.APNS_KEY_ID || !env.APNS_TEAM_ID) return { aceitos: 0, motivo: "sem chave do APNs" };
+export async function enviarPush(env, pessoa, { titulo, corpo, destino, nivel = "active", registrar = true }, buscar = fetch) {
+  // O aviso fica sempre registrado na lista da pessoa: o Android, sem serviço de notificação da Apple, busca essa lista e avisa no aparelho.
+  let registrado = false;
+  if (registrar) { try { await registrarAvisoApp(env.SAUDE, pessoa, { titulo, corpo, destino }); registrado = true; } catch (e) { /* o registro é um extra do envio */ } }
+  if (!env.APNS_KEY || !env.APNS_KEY_ID || !env.APNS_TEAM_ID) return { aceitos: 0, registrado, motivo: "sem chave do APNs" };
   const { results } = await env.SAUDE.prepare("SELECT token, ambiente FROM aparelhos WHERE pessoa = ?").bind(pessoa).all();
-  if (!results || !results.length) return { aceitos: 0, motivo: "sem aparelho" };
+  if (!results || !results.length) return { aceitos: 0, registrado, motivo: "sem aparelho" };
   const jwt = await jwtApns(env);
   const payload = JSON.stringify({ aps: { alert: { title: titulo.slice(0, 120), body: corpo.slice(0, 240) }, sound: "default", "interruption-level": nivel, "thread-id": "saude" }, destino });
   let aceitos = 0;
@@ -53,13 +56,18 @@ export async function enviarPush(env, pessoa, { titulo, corpo, destino, nivel = 
     if (codigo === 200) aceitos++;
     else if (codigo === 410 || (codigo === 400 && MOTIVOS_TOKEN_INVALIDO.includes(motivo))) await env.SAUDE.prepare("DELETE FROM aparelhos WHERE token = ?").bind(ap.token).run();
   }
-  if (aceitos > 0) { try { await registrarAvisoApp(env.SAUDE, pessoa, { titulo, corpo, destino }); } catch (e) { /* o registro é um extra do envio */ } }
-  return { aceitos };
+  return { aceitos, registrado };
 }
 
 const horaLocal = (agora) => new Date(agora.getTime() - 180 * 60000).getUTCHours();
 async function jaEnviado(db, pessoa, tipo, dia) { return !!(await db.prepare("SELECT 1 AS x FROM avisos_saude WHERE pessoa = ? AND tipo = ? AND dia = ?").bind(pessoa, tipo, dia).all()).results.length; }
 async function marcar(db, pessoa, tipo, dia, agora) { await db.prepare("INSERT OR REPLACE INTO avisos_saude (pessoa, tipo, dia, em) VALUES (?, ?, ?, ?)").bind(pessoa, tipo, dia, agora.toISOString()).run(); }
+
+// Guarda o aviso na lista da pessoa uma só vez por tipo e dia, mesmo que o envio ao aparelho precise ser repetido.
+async function registrarUmaVez(db, pessoa, tipo, dia, agora, aviso) {
+  if (await jaEnviado(db, pessoa, "lista_" + tipo, dia)) return;
+  try { await registrarAvisoApp(db, pessoa, aviso, agora); await marcar(db, pessoa, "lista_" + tipo, dia, agora); } catch (e) { /* a lista é um extra do envio */ }
+}
 
 // Roda para cada pessoa com aparelho: resumo do dia (uma vez, a partir das 7h) e alerta (uma vez por dia) quando há sinal forte de sistema do corpo.
 export async function rodarAvisosSaude(env, agora = new Date(), buscar = fetch) {
@@ -67,7 +75,8 @@ export async function rodarAvisosSaude(env, agora = new Date(), buscar = fetch) 
   const h = horaLocal(agora);
   if (h < HORA_RESUMO || h > HORA_FIM) return saida;
   const hoje = diaLocal(agora);
-  const { results } = await env.SAUDE.prepare("SELECT DISTINCT pessoa FROM aparelhos").all();
+  // Quem tem aparelho da Apple registrado e quem tem dados recentes (Android): os dois recebem o aviso, cada um pelo seu caminho.
+  const { results } = await env.SAUDE.prepare("SELECT pessoa FROM aparelhos UNION SELECT pessoa FROM saude_diaria WHERE dia >= ?").bind(new Date(agora.getTime() - 3 * 86400000).toISOString().slice(0, 10)).all();
   for (const { pessoa } of results || []) {
     try {
       const r = (saida[pessoa] = {});
@@ -75,17 +84,21 @@ export async function rodarAvisosSaude(env, agora = new Date(), buscar = fetch) 
       if (!(await L.ler("SELECT 1 AS x FROM saude_diaria WHERE pessoa = ? AND dia >= ? LIMIT 1", L.atras(2))).length) { r.motivo = "sem dados recentes"; continue; }
       if (!(await jaEnviado(env.SAUDE, pessoa, "resumo", hoje))) {
         const texto = await montarResumo(L, hoje);
-        const e = await enviarPush(env, pessoa, { titulo: "Saúde: resumo do dia", corpo: inicio(texto), destino: "resumo", nivel: "active" }, buscar);
+        const aviso = { titulo: "Saúde: resumo do dia", corpo: inicio(texto), destino: "resumo", nivel: "active" };
+        await registrarUmaVez(env.SAUDE, pessoa, "resumo", hoje, agora, aviso);
+        const e = await enviarPush(env, pessoa, { ...aviso, registrar: false }, buscar);
         r.resumo = e.aceitos;
-        if (e.aceitos > 0) await marcar(env.SAUDE, pessoa, "resumo", hoje, agora);
+        if (e.aceitos > 0 || e.motivo) await marcar(env.SAUDE, pessoa, "resumo", hoje, agora);   // sem aparelho da Apple não há o que repetir; com aparelho e falha temporária, tenta de novo
       }
       if (!(await jaEnviado(env.SAUDE, pessoa, "alerta", hoje))) {
         const a = await analisar(L, hoje);
         const motivo = motivoAlerta(a);
         if (motivo) {
-          const e = await enviarPush(env, pessoa, { titulo: "Saúde: sinal fora do seu normal", corpo: inicio(motivo), destino: "alertas", nivel: "time-sensitive" }, buscar);
+          const aviso = { titulo: "Saúde: sinal fora do seu normal", corpo: inicio(motivo), destino: "alertas", nivel: "time-sensitive" };
+          await registrarUmaVez(env.SAUDE, pessoa, "alerta", hoje, agora, aviso);
+          const e = await enviarPush(env, pessoa, { ...aviso, registrar: false }, buscar);
           r.alerta = e.aceitos;
-          if (e.aceitos > 0) await marcar(env.SAUDE, pessoa, "alerta", hoje, agora);
+          if (e.aceitos > 0 || e.motivo) await marcar(env.SAUDE, pessoa, "alerta", hoje, agora);
         }
       }
     } catch (e) { console.log("avisos de saúde (" + pessoa + "): " + String(e.message || e).slice(0, 160)); }
