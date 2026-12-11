@@ -38,6 +38,40 @@ enum Avisos {
         }
     }
 
+    /// Avisos de retorno ao app, agendados no aparelho ao sair do app (sem servidor): documentos lidos aguardando conferência (daqui a 2 dias)
+    /// e tempo sem abrir o app (daqui a 3 e a 7 dias), sempre às 10h. Cada saída do app refaz o agendamento com os números do momento.
+    static func agendarRetorno() async {
+        centro.removePendingNotificationRequests(withIdentifiers: ["retornoDocs", "retornoAusente3", "retornoAusente7"])
+        guard await Estado.compartilhado.avisos,
+              let d = try? await Painel.chamar("presenca"),
+              let j = try? JSONSerialization.jsonObject(with: d) as? [String: Any] else { return }
+        let pend = (j["pendentes"] as? Int) ?? 0, abertas = (j["abertas"] as? Int) ?? 0
+        if pend > 0 {
+            await agendarEm(dias: 2, id: "retornoDocs",
+                            titulo: pend == 1 ? "Studio Health: documento aguardando conferência" : "Studio Health: \(pend) documentos aguardando conferência",
+                            corpo: pend == 1 ? "Toque para conferir o documento lido e guardá-lo no prontuário." : "\(pend) documentos lidos aguardam a sua conferência. Toque para conferir.",
+                            destino: "documentos")
+        }
+        var partes: [String] = []
+        if abertas > 0 { partes.append(abertas == 1 ? "1 sugestão de acompanhamento aguarda você" : "\(abertas) sugestões de acompanhamento aguardam você") }
+        if pend > 0 { partes.append("\(pend) documento(s) para conferir") }
+        partes.append("veja o resumo e as tendências dos últimos dias")
+        var corpo = partes.count > 1 ? partes.dropLast().joined(separator: ", ") + " e " + partes.last! : partes[0]
+        corpo = corpo.prefix(1).uppercased() + corpo.dropFirst() + "."
+        for dias in [3, 7] {
+            await agendarEm(dias: dias, id: "retornoAusente\(dias)", titulo: "Studio Health: faz \(dias) dias que você não abre o app", corpo: corpo, destino: "resumo")
+        }
+    }
+
+    private static func agendarEm(dias: Int, id: String, titulo: String, corpo: String, destino: String) async {
+        var c = Calendar.current.dateComponents([.year, .month, .day], from: Calendar.current.date(byAdding: .day, value: dias, to: Date()) ?? Date())
+        c.hour = 10; c.minute = 0
+        let conteudo = UNMutableNotificationContent()
+        conteudo.title = titulo; conteudo.body = corpo; conteudo.sound = .default
+        conteudo.userInfo = ["destino": destino]
+        try? await centro.add(UNNotificationRequest(identifier: id, content: conteudo, trigger: UNCalendarNotificationTrigger(dateMatching: c, repeats: false)))
+    }
+
     private static func avisar(id: String, titulo: String, corpo: String, destino: String) async {
         let c = UNMutableNotificationContent()
         c.title = titulo; c.body = corpo; c.sound = .default
@@ -106,6 +140,6 @@ enum Avisos {
     }
 
     static func cancelarTodos() {
-        centro.removePendingNotificationRequests(withIdentifiers: ["parado", "falha"])
+        centro.removePendingNotificationRequests(withIdentifiers: ["parado", "falha", "retornoDocs", "retornoAusente3", "retornoAusente7"])
     }
 }

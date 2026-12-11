@@ -28,7 +28,7 @@ object Avisos {
         }
     }
 
-    private fun notificar(c: Context, id: Int, titulo: String, texto: String, destino: String) {
+    internal fun notificar(c: Context, id: Int, titulo: String, texto: String, destino: String) {
         canal(c)
         val i = Intent(c, MainActivity::class.java).putExtra("destino", destino).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP)
         val p = PendingIntent.getActivity(c, id, i, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
@@ -74,6 +74,36 @@ object Avisos {
         notificar(c, 4, "Saúde: coleta parada", "Nenhum dado de saúde foi coletado nas últimas 24 horas. Abra o Studio Health para conferir.", "ajustes")
     }
 
+    /** Ao sair do app: calcula os números do momento e agenda os avisos de retorno às 10h (documentos em 2 dias; tempo sem abrir em 3 e em 7 dias). */
+    fun pedirRetorno(c: Context) {
+        WorkManager.getInstance(c).enqueueUniqueWork("retorno-calculo", ExistingWorkPolicy.REPLACE, OneTimeWorkRequestBuilder<RetornoWorker>().build())
+    }
+
+    internal suspend fun agendarRetorno(c: Context) {
+        val wm = WorkManager.getInstance(c)
+        listOf("retorno-docs", "retorno-ausente3", "retorno-ausente7").forEach { wm.cancelUniqueWork(it) }
+        if (!ligados(c)) return
+        val r = BancoLocal.rotaSimples(c, "presenca") ?: return
+        val pend = r.optInt("pendentes"); val abertas = r.optInt("abertas")
+        if (pend > 0) agendarEm(c, 2, "retorno-docs", 11,
+            if (pend == 1) "Studio Health: documento aguardando conferência" else "Studio Health: $pend documentos aguardando conferência",
+            if (pend == 1) "Toque para conferir o documento lido e guardá-lo no prontuário." else "$pend documentos lidos aguardam a sua conferência. Toque para conferir.", "documentos")
+        val partes = mutableListOf<String>()
+        if (abertas > 0) partes.add(if (abertas == 1) "1 sugestão de acompanhamento aguarda você" else "$abertas sugestões de acompanhamento aguardam você")
+        if (pend > 0) partes.add("$pend documento(s) para conferir")
+        partes.add("veja o resumo e as tendências dos últimos dias")
+        val corpo = (if (partes.size > 1) partes.dropLast(1).joinToString(", ") + " e " + partes.last() else partes[0]).replaceFirstChar { it.uppercase() } + "."
+        for ((dias, id) in listOf(3 to 12, 7 to 13)) agendarEm(c, dias, "retorno-ausente$dias", id, "Studio Health: faz $dias dias que você não abre o app", corpo, "resumo")
+    }
+
+    private fun agendarEm(c: Context, dias: Int, nome: String, id: Int, titulo: String, corpo: String, destino: String) {
+        val alvo = java.time.LocalDate.now().plusDays(dias.toLong()).atTime(10, 0)
+        val espera = java.time.Duration.between(LocalDateTime.now(), alvo).toMillis().coerceAtLeast(60_000)
+        val dados = workDataOf("id" to id, "titulo" to titulo, "corpo" to corpo, "destino" to destino)
+        WorkManager.getInstance(c).enqueueUniqueWork(nome, ExistingWorkPolicy.REPLACE,
+            OneTimeWorkRequestBuilder<AvisoRetornoWorker>().setInitialDelay(espera, TimeUnit.MILLISECONDS).setInputData(dados).build())
+    }
+
     fun agendar(c: Context) {
         val pedido = PeriodicWorkRequestBuilder<ColetaWorker>(6, TimeUnit.HOURS).build()
         WorkManager.getInstance(c).enqueueUniquePeriodicWork("saude-periodico", ExistingPeriodicWorkPolicy.KEEP, pedido)
@@ -93,6 +123,20 @@ class ColetaWorker(c: Context, p: WorkerParameters) : CoroutineWorker(c, p) {
         try { Copia.fazerSeDevida(c) } catch (_: Exception) { }
         try { Avisos.avisosDoDia(c) } catch (_: Exception) { }
         try { Lembretes.reagendar(c) } catch (_: Exception) { }
+        return Result.success()
+    }
+}
+
+/** Calcula e agenda os avisos de retorno (rodado ao sair do app). */
+class RetornoWorker(c: Context, p: WorkerParameters) : CoroutineWorker(c, p) {
+    override suspend fun doWork(): Result { try { Avisos.agendarRetorno(applicationContext) } catch (_: Exception) { }; return Result.success() }
+}
+
+/** Mostra um aviso de retorno agendado. */
+class AvisoRetornoWorker(c: Context, p: WorkerParameters) : CoroutineWorker(c, p) {
+    override suspend fun doWork(): Result {
+        val d = inputData
+        if (Avisos.ligados(applicationContext)) Avisos.notificar(applicationContext, d.getInt("id", 11), d.getString("titulo").orEmpty(), d.getString("corpo").orEmpty(), d.getString("destino").orEmpty())
         return Result.success()
     }
 }

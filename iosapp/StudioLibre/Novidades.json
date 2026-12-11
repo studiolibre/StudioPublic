@@ -328,5 +328,15 @@
       "O perfil comum e as mensagens ao suporte (com protocolo) passam a funcionar pela nuvem, sem depender do servidor principal."
     ],
     "tipo": "correcao"
+  },
+  {
+    "id": 34,
+    "data": "2026-12-11",
+    "titulo": "Avisos de retorno no aparelho",
+    "itens": [
+      "Avisos de retorno agendados no próprio aparelho: documentos lidos aguardando conferência e tempo sem abrir o app.",
+      "Funcionam sem o servidor e respeitam a chave de avisos do aplicativo."
+    ],
+    "tipo": "correcao"
   }
 ]

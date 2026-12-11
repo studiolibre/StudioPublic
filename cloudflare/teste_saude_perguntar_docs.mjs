@@ -18,5 +18,10 @@ ok(r.texto.includes("## CONSULTAS\n10/10/2026 Cardiologia; Dra. Ana"), "consulta
 ok(r.texto.includes("Ferritina: 8 ng/mL (referência 15 a 150), abaixo da faixa"), "exame");
 const o = await rotaCompleta(adapt, "outra", "perguntar_documentos", null, agora, -180);
 ok(o.texto === "", "isolado por pessoa");
+let pr = await rotaCompleta(adapt, "t", "presenca", null, agora, -180);
+ok(pr.pendentes === 0 && typeof pr.abertas === "number", "presença sem pendentes");
+db.exec("INSERT INTO documentos_saude (pessoa, hash, arquivo, tipo, estado, criado, atualizado) VALUES ('t','h1','a.pdf','receita','pendente','2026-12-09T10:00:00','2026-12-09T10:00:00')");
+pr = await rotaCompleta(adapt, "t", "presenca", null, agora, -180);
+ok(pr.pendentes === 1, "presença conta documento pendente");
 console.log(falhas ? `${falhas} falha(s)` : "Tudo certo.");
 process.exit(falhas ? 1 : 0);

@@ -100,7 +100,10 @@ object BancoLocal {
     }
 
     /** Rotas do painel que o aparelho atende sozinho (registros da própria pessoa): o mesmo JSON do servidor, calculado e gravado no banco local. */
-    val ROTAS_LOCAIS = setOf("sugestoes", "agenda", "habitos", "humor", "perfil", "ciclo", "sintomas", "lembretes", "remedios", "alimentacao", "metas", "conferir", "categorias", "perguntar_documentos", "serie", "noite")
+    val ROTAS_LOCAIS = setOf("sugestoes", "agenda", "habitos", "humor", "perfil", "ciclo", "sintomas", "lembretes", "remedios", "alimentacao", "metas", "conferir", "categorias", "perguntar_documentos", "serie", "noite", "presenca")
+
+    /** Rota local sem corpo; null se o motor falhar (usado pelos avisos agendados). */
+    suspend fun rotaSimples(c: Context, caminho: String): JSONObject? = try { rota(c, caminho, null) } catch (_: Exception) { null }
 
     suspend fun rota(c: Context, caminho: String, corpo: JSONObject?): JSONObject {
         iniciar(c)

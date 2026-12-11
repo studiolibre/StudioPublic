@@ -662,10 +662,16 @@ export async function rotaCompleta(db, p, caminho, corpo, agora = new Date(), of
     return { ok: true, ...sr };
   }
   if (caminho === "noite") return { ok: true, ...(await ultimaNoite(db, p, agora)) };
+  if (caminho === "presenca") {
+    // Contagens para os avisos de retorno ao app (a hora e os intervalos são decididos pelo aparelho).
+    const R = new Relogio(agora, offMin);
+    const pend = await ler(db, "SELECT id FROM documentos_saude WHERE pessoa = ? AND estado = 'pendente'", p);
+    return { ok: true, pendentes: pend.length, abertas: (await listarSugestoes(db, p, R)).length };
+  }
   if (caminho === "perguntar_documentos") return { texto: await textoParaPerguntar(db, p, new Relogio(agora, offMin)) };
   if (ROTAS_ACOMPANHAMENTO.includes(caminho)) return rotaAcompanhamento(db, p, caminho, corpo, agora, offMin);
   const r = await rotaApp(db, p, caminho, corpo, agora, offMin);
   if (caminho === "habitos" && !corpo) r.andamento = await emAndamento(db, p, new Relogio(agora, offMin));
   return r;
 }
-export const ROTAS_COMPLETAS = ["habitos", "humor", "perfil", "ciclo", "sintomas", "lembretes", "remedios", "alimentacao", "metas", "sugestoes", "agenda", "conferir", "categorias", "perguntar_documentos", "serie", "noite"];
+export const ROTAS_COMPLETAS = ["habitos", "humor", "perfil", "ciclo", "sintomas", "lembretes", "remedios", "alimentacao", "metas", "sugestoes", "agenda", "conferir", "categorias", "perguntar_documentos", "serie", "noite", "presenca"];
