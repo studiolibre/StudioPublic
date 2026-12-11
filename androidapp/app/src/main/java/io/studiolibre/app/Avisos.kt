@@ -45,7 +45,7 @@ object Avisos {
         val a = BancoLocal.avisoDoDia(c) ?: return
         val p = c.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
         if (a.dados && a.resumo.isNotBlank() && p.getString("resumo", "") != a.hoje) {
-            notificar(c, 1, "Saúde: resumo do dia", a.resumo, "resumo"); p.edit().putString("resumo", a.hoje).apply()
+            notificar(c, 1, "Saúde: resumo do dia", Redator.redigir(c, a.resumo) ?: a.resumo, "resumo"); p.edit().putString("resumo", a.hoje).apply()
         }
         if (!a.alerta.isNullOrBlank() && p.getString("alerta", "") != a.hoje) {
             notificar(c, 2, "Saúde: sinal fora do seu normal", a.alerta, "alertas"); p.edit().putString("alerta", a.hoje).apply()

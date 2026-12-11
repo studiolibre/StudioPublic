@@ -82,5 +82,13 @@
       "Com a IA do aparelho ligada em Ajustes, o Perguntar sem o servidor responde no próprio aparelho, sem enviar nada à nuvem; sem ela, a nuvem redige como antes."
     ],
     "tipo": "recurso"
+  },
+  {
+    "id": 9,
+    "titulo": "Resumo do dia com a IA do aparelho",
+    "itens": [
+      "O resumo do dia pode ser redigido pela IA do aparelho (Apple Intelligence ou Gemini Nano), com a conferência dos números; sem ela, vale o texto das regras. O mesmo resumo vale para todas as pessoas."
+    ],
+    "tipo": "recurso"
   }
 ]

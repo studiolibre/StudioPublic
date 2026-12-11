@@ -23,6 +23,10 @@ Registro dos recursos do StudioLibre, do mais recente ao mais antigo. Cada recur
 - Informações técnicas ganha a leitura do mapa guardado no aspirador e perde os botões de teste de comandos.
 - O reforço de sucção em tapetes é exibido como informação quando o aspirador não guarda a mudança.
 
+## 2026-12-10 - Studio Health 2.0
+- iPhone: versão 2.0, com leitura, avisos, Perguntar e cópia de segurança sem depender do Mac.
+- iPhone e Android: o resumo do dia é redigido pela IA do aparelho, quando ligada, com conferência dos números.
+
 ## 2026-12-10 - Studio Health: Perguntar com a IA do aparelho
 - iPhone e Android: o Perguntar sem o servidor tenta primeiro o modelo do aparelho (Apple Intelligence ou Gemini Nano), quando ligado em Ajustes, e usa a nuvem de reserva.
 

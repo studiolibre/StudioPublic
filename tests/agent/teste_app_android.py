@@ -43,7 +43,7 @@ confere("entrada pela conta Microsoft (navegador e código de uso único), token
 rotas = ("conta/avisos", "conta/ajuda", "conta/perfil", "sugestoes", "habitos", "metas", "alimentacao", "humor", "sintomas", "remedios", "perfil", "ciclo", "agenda", "perguntar", "coletar", "conta")
 confere("mesma API do iPhone (rotas de leitura e escrita)", all(f'"{r}' in fontes["Api.kt"] for r in rotas))
 confere("paridade de telas: Resumo, Sugestões, Hábitos (remédios, sintomas, humor, alimentação), Ciclo condicionado, Perfil, Agenda, Perguntar",
-        all(t in todo for t in ("Remédios de hoje", "Registrar sintoma", "Humor de hoje", "Alimentação e água de hoje", "fun PerfilTela", "Faça sua pergunta:", "ciclo_ativo", "fun AgendaTela", "fun Sugestoes")))
+        all(t in todo for t in ("Remédios de hoje", "Registrar sintoma", "Humor de hoje", "Alimentação e água de hoje", "fun PerfilTela", "Faça sua pergunta:", "ciclo_ativo", "fun AgendaConteudo", "fun Sugestoes")))
 confere("no máximo 5 abas de baixo", len(re.findall(r'"[^"]+"', re.search(r"val ABAS = listOf\(([^)]*)\)", fontes["Raiz.kt"]).group(1))) <= 5)
 confere("sugestão: botões só depois de abrir; aceitar cria no calendário e conclui", "Abrir detalhes" in fontes["Acompanhamento.kt"] and "Agendador.criar" in fontes["Acompanhamento.kt"] and '"concluir"' in fontes["Acompanhamento.kt"])
 confere("remoções pedem confirmação (sair da conta)", "AlertDialog" in fontes["Conta.kt"] and "Cancelar" in fontes["Conta.kt"])

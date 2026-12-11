@@ -218,5 +218,23 @@
       "Com a IA do aparelho ligada em Ajustes, o Perguntar sem o servidor responde no próprio aparelho, sem enviar nada à nuvem; sem ela, a nuvem redige como antes."
     ],
     "tipo": "recurso"
+  },
+  {
+    "id": 23,
+    "data": "2026-12-10",
+    "titulo": "Resumo do dia com a IA do aparelho",
+    "itens": [
+      "O resumo do dia pode ser redigido pela IA do aparelho (Apple Intelligence ou Gemini Nano), com a conferência dos números; sem ela, vale o texto das regras. O mesmo resumo vale para todas as pessoas."
+    ],
+    "tipo": "recurso"
+  },
+  {
+    "id": 24,
+    "data": "2026-12-10",
+    "titulo": "Studio Health 2.0",
+    "itens": [
+      "O Studio Health 2.0 funciona sem o Mac: os dados ficam no seu aparelho, os avisos e o Perguntar usam a IA do aparelho ou, se faltar, a nuvem, e a cópia de segurança cifrada vai para a pasta que você escolher."
+    ],
+    "tipo": "grande"
   }
 ]
