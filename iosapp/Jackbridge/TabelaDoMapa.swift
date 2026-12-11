@@ -24,21 +24,6 @@ struct GradeDaBase {
     }
 }
 
-/// Trecho seguido de células da mesma classe, dentro de uma faixa. `inicio` e `tamanho` em células.
-struct TrechoDaFaixa {
-    var classe: UInt8
-    var inicio: Int
-    var tamanho: Int
-}
-
-/// Faixa de 50 cm (cinco decímetros) do mapa: ao longo da frente da base ou, no modo colunas, ao longo da direita.
-struct FaixaDoMapa: Identifiable {
-    var indice: Int
-    var trechos: [TrechoDaFaixa]
-    var porColunas: Bool
-    var id: Int { indice }
-}
-
 struct ObjetoDoMapa: Identifiable {
     var id: Int
     var celulas: Int
@@ -80,7 +65,7 @@ enum ObjetosNomeados {
     }
 }
 
-/// Tabela do mapa em texto: faixas de 50 cm com trechos de piso, obstáculo e sem informação, e a lista de objetos.
+/// Tabela do mapa em linhas e colunas de 50 cm, e a lista de objetos.
 enum TabelaDoMapa {
     static let celulasPorFaixa = 10
 
@@ -130,83 +115,78 @@ enum TabelaDoMapa {
 
     private static func divisao(_ x: Int, _ d: Int) -> Int { Int((Double(x) / Double(d)).rounded(.down)) }
 
-    /// Une células vizinhas iguais em trechos; vãos de uma célula entre duas iguais (ruído) são absorvidos, e as pontas sem informação saem.
-    private static func agrupar(_ seq: [UInt8], inicio: Int) -> [TrechoDaFaixa] {
-        var s = seq
-        if s.count > 2 {
-            for i in 1..<(s.count - 1) where s[i] != 2 && s[i - 1] == s[i + 1] && s[i] != s[i - 1] { s[i] = s[i - 1] }
-        }
-        var t: [TrechoDaFaixa] = []
-        for (i, k) in s.enumerated() {
-            if let u = t.last, u.classe == k { t[t.count - 1].tamanho += 1 } else { t.append(TrechoDaFaixa(classe: k, inicio: inicio + i, tamanho: 1)) }
-        }
-        while let p = t.first, p.classe == 0 { t.removeFirst() }
-        while let u = t.last, u.classe == 0 { t.removeLast() }
-        return t
+    /// Tabela do mapa: cada linha é uma faixa de 50 cm à frente (ou atrás) da base e cada coluna uma faixa de 50 cm à esquerda ou à direita. Células: 0 sem informação, 1 piso livre, 2 obstáculo.
+    struct Tabela {
+        var linhas: [Int]      // índices das faixas, da mais à frente para a mais atrás
+        var colunas: [Int]     // índices das faixas, da esquerda para a direita
+        var valores: [[UInt8]] // [linha][coluna]
+        var passo: Double
+        func ehBase(_ k: Int, _ c: Int) -> Bool { k == 0 && (c == -1 || c == 0) }
     }
 
-    /// Faixas de 50 cm. Na leitura por faixas, cada faixa é uma distância à frente (ou atrás) da base e os trechos vão da esquerda para a direita; por colunas, cada faixa é uma distância à direita (ou à esquerda) e os trechos vão de trás para a frente.
-    static func faixas(_ g: GradeDaBase, porColunas: Bool) -> [FaixaDoMapa] {
-        let aMin = porColunas ? g.rmin : g.fmin
-        let aMax = porColunas ? g.rmin + g.nr - 1 : g.fmin + g.nf - 1
-        let bMin = porColunas ? g.fmin : g.rmin
-        let bMax = porColunas ? g.fmin + g.nf - 1 : g.rmin + g.nr - 1
-        func cl(_ a: Int, _ b: Int) -> UInt8 { porColunas ? g.classe(f: b, r: a) : g.classe(f: a, r: b) }
-        var saida: [FaixaDoMapa] = []
-        for k in divisao(aMin, celulasPorFaixa)...divisao(aMax, celulasPorFaixa) {
-            var seq: [UInt8] = []
-            for b in bMin...bMax {
-                var p = 0, o = 0
-                for a in (k * celulasPorFaixa)..<((k + 1) * celulasPorFaixa) {
-                    let v = cl(a, b)
+    static func tabela(_ g: GradeDaBase) -> Tabela? {
+        let n = celulasPorFaixa
+        var linhas = Array((divisao(g.fmin, n)...divisao(g.fmin + g.nf - 1, n)).reversed())
+        var colunas = Array(divisao(g.rmin, n)...divisao(g.rmin + g.nr - 1, n))
+        func valor(_ k: Int, _ c: Int) -> UInt8 {
+            var p = 0, o = 0
+            for f in (k * n)..<((k + 1) * n) {
+                for r in (c * n)..<((c + 1) * n) {
+                    let v = g.classe(f: f, r: r)
                     if v == 2 { o += 1 } else if v == 1 { p += 1 }
                 }
-                seq.append(o >= 1 ? 2 : (p >= 3 ? 1 : 0))
             }
-            let trechos = agrupar(seq, inicio: bMin)
-            if !trechos.isEmpty { saida.append(FaixaDoMapa(indice: k, trechos: trechos, porColunas: porColunas)) }
+            return o >= 5 ? 2 : (p >= n ? 1 : 0)
         }
-        return saida
+        var v = linhas.map { k in colunas.map { c in valor(k, c) } }
+        // Tira as bordas sem nenhuma informação.
+        while let p = v.first, p.allSatisfy({ $0 == 0 }), v.count > 1 { v.removeFirst(); linhas.removeFirst() }
+        while let u = v.last, u.allSatisfy({ $0 == 0 }), v.count > 1 { v.removeLast(); linhas.removeLast() }
+        while colunas.count > 1, v.allSatisfy({ $0.first == 0 }) { for i in v.indices { v[i].removeFirst() }; colunas.removeFirst() }
+        while colunas.count > 1, v.allSatisfy({ $0.last == 0 }) { for i in v.indices { v[i].removeLast() }; colunas.removeLast() }
+        guard !v.isEmpty, !colunas.isEmpty, v.contains(where: { $0.contains { $0 != 0 } }) else { return nil }
+        return Tabela(linhas: linhas, colunas: colunas, valores: v, passo: g.passo)
     }
 
-    private static func nomeDaClasse(_ k: UInt8) -> String { k == 2 ? "obstáculo" : (k == 1 ? "piso livre" : "sem informação") }
-
-    /// Título e detalhe de uma faixa, para ler de uma vez.
-    static func texto(_ f: FaixaDoMapa, passo: Double) -> (titulo: String, detalhe: String) {
-        let largura = Double(celulasPorFaixa) * passo
-        let k = f.indice
-        let perto = Double(k >= 0 ? k : -k - 1) * largura
-        let lado: String
-        if f.porColunas { lado = k >= 0 ? "à direita" : "à esquerda" } else { lado = k >= 0 ? "à frente" : "atrás" }
-        let titulo = "De \(dist(perto)) a \(dist(perto + largura)) \(lado) da base"
-
-        // Separa o trecho que cruza a linha da base (posição zero) em dois, para marcá-la.
-        var pecas: [TrechoDaFaixa] = []
-        for t in f.trechos {
-            if t.inicio < 0 && t.inicio + t.tamanho > 0 {
-                pecas.append(TrechoDaFaixa(classe: t.classe, inicio: t.inicio, tamanho: -t.inicio))
-                pecas.append(TrechoDaFaixa(classe: t.classe, inicio: 0, tamanho: t.inicio + t.tamanho))
-            } else { pecas.append(t) }
-        }
-        guard let primeiro = pecas.first else { return (titulo, "Sem informação.") }
-        let comeco = Double(primeiro.inicio) * passo
-        let negativo = f.porColunas ? "atrás da base" : "à esquerda da base"
-        let positivo = f.porColunas ? "à frente da base" : "à direita da base"
-        let onde = primeiro.inicio == 0 ? "na linha da base" : "a \(dist(comeco)) \(comeco < 0 ? negativo : positivo)"
-        var itens: [String] = []
-        for (i, p) in pecas.enumerated() {
-            if p.inicio == 0 && i > 0 { itens.append("linha da base") }
-            itens.append("\(nomeDaClasse(p.classe)) \(dist(Double(p.tamanho) * passo))")
-        }
-        let sentido = f.porColunas ? "De trás para a frente" : "Da esquerda para a direita"
-        return (titulo, "\(sentido), começando \(onde): " + itens.joined(separator: "; ") + ".")
+    private static func borda(_ k: Int, _ passo: Double) -> (perto: Double, longe: Double) {
+        let l = Double(celulasPorFaixa) * passo
+        return k >= 0 ? (Double(k) * l, Double(k + 1) * l) : (Double(-k - 1) * l, Double(-k) * l)
     }
 
-    /// A tabela inteira em linhas de texto, na ordem da tela: primeiro à frente (ou à direita), depois atrás (ou à esquerda).
-    static func linhas(_ g: GradeDaBase, porColunas: Bool) -> [String] {
-        let todas = faixas(g, porColunas: porColunas)
-        let ordem = todas.filter { $0.indice >= 0 } + todas.filter { $0.indice < 0 }.sorted { $0.indice > $1.indice }
-        return ordem.map { f in let t = texto(f, passo: g.passo); return t.titulo + ". " + t.detalhe }
+    /// Cabeçalho curto da linha: a borda mais distante da faixa, como "Frente 1 m".
+    static func cabecalhoLinha(_ k: Int, _ passo: Double) -> String { (k >= 0 ? "Frente " : "Atrás ") + dist(borda(k, passo).longe) }
+    static func cabecalhoColuna(_ c: Int, _ passo: Double) -> String { (c >= 0 ? "Dir. " : "Esq. ") + dist(borda(c, passo).longe) }
+
+    /// Descrição falada da faixa, como "à frente, de 50 cm a 1 m".
+    static func faixaFalada(_ k: Int, _ passo: Double, frente: Bool) -> String {
+        let b = borda(k, passo)
+        let lado = frente ? (k >= 0 ? "à frente" : "atrás") : (k >= 0 ? "à direita" : "à esquerda")
+        return "\(lado), de \(dist(b.perto)) a \(dist(b.longe))"
+    }
+
+    static func nomeDaClasse(_ k: UInt8) -> String { k == 2 ? "obstáculo" : (k == 1 ? "livre" : "sem informação") }
+
+    /// Texto curto da célula na tela.
+    static func celulaCurta(_ t: Tabela, _ i: Int, _ j: Int) -> String {
+        if t.ehBase(t.linhas[i], t.colunas[j]) { return "Base" }
+        switch t.valores[i][j] { case 2: return "Obst."; case 1: return "Livre"; default: return "-" }
+    }
+
+    /// Texto completo da célula para o VoiceOver.
+    static func celulaFalada(_ t: Tabela, _ i: Int, _ j: Int) -> String {
+        let k = t.linhas[i], c = t.colunas[j]
+        let base = t.ehBase(k, c) ? ", onde fica a base de carga" : ""
+        return faixaFalada(k, t.passo, frente: true) + ", " + faixaFalada(c, t.passo, frente: false) + ": " + nomeDaClasse(t.valores[i][j]) + base
+    }
+
+    /// A tabela em texto, com colunas separadas por tabulação, para copiar.
+    static func linhas(_ g: GradeDaBase) -> [String] {
+        guard let t = tabela(g) else { return [] }
+        var out = ["\t" + t.colunas.map { cabecalhoColuna($0, t.passo) }.joined(separator: "\t")]
+        for (i, k) in t.linhas.enumerated() {
+            out.append(cabecalhoLinha(k, t.passo) + "\t" + t.colunas.indices.map { celulaCurta(t, i, $0) }.joined(separator: "\t"))
+        }
+        return out
     }
 
     // MARK: Objetos

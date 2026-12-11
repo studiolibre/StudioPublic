@@ -2,6 +2,10 @@
 
 Registro dos recursos do StudioLibre, do mais recente ao mais antigo. Cada recurso novo ganha um bloco "## AAAA-MM-DD - título" com itens iniciados por hífen, acima dos anteriores. As páginas do site são geradas deste arquivo.
 
+## 2026-12-11 - Jackbridge: tabela do mapa em linhas e colunas e Mais ajustes enxuto
+
+- A tabela do mapa passa a ter linhas e colunas de 50 cm a partir da base; Mais ajustes perde o idioma do mapa, a contagem de mapas e o renomear cômodo solto, e agrupa Localizar em Este aspirador.
+
 ## 2026-12-11 - Jackbridge: menos telas no aspirador e no mapa
 
 - Onde limpar abre na própria linha com vários cômodos marcáveis; tabela do mapa, objetos e áreas fora dos cômodos abrem dentro de Mapa e cômodos; Informações técnicas passa para Mais ajustes.

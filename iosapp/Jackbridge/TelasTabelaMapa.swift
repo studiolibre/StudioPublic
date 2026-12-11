@@ -1,51 +1,54 @@
 import SwiftUI
 import UIKit
 
-/// Tabela do mapa só em texto, dentro de Mapa e cômodos: faixas de 50 cm a partir da base, cada uma com os trechos de piso, obstáculo e sem informação, na ordem em que se percorrem.
+/// Tabela do mapa em linhas e colunas de 50 cm, vista da base de carga: cada linha é uma distância à frente (ou atrás) e cada coluna uma distância à esquerda ou à direita. Cada célula diz se o chão é livre, se tem obstáculo ou se não há informação.
 struct TabelaDoMapaSecao: View {
     @ObservedObject var m: MapaDoAspirador
     @AppStorage("jackbridge.mapa.inverterFrente") private var inverter = false
     @AppStorage("jackbridge.mapa.inverterLados") private var espelhar = false
     @AppStorage("jackbridge.mapa.trocarClasses") private var trocar = false
-    @AppStorage("jackbridge.mapa.tabelaPorColunas") private var porColunas = false
     @State private var copiado = false
+
+    private let larguraCelula: CGFloat = 54
+    private let larguraTitulo: CGFloat = 92
 
     var body: some View {
         DisclosureGroup("Tabela do mapa") {
-            if let mapa = m.mapa, let g = TabelaDoMapa.grade(mapa, inverter: inverter, espelhar: espelhar, trocar: trocar) {
-                let todas = TabelaDoMapa.faixas(g, porColunas: porColunas)
-                let adiante = todas.filter { $0.indice >= 0 }
-                let atras = todas.filter { $0.indice < 0 }.sorted { $0.indice > $1.indice }
-                Picker("Percorrer o mapa", selection: $porColunas) {
-                    Text("Faixas, da base para a frente").tag(false)
-                    Text("Colunas, da base para a direita").tag(true)
-                }
-                Text("Faixas de 50 cm. Piso livre é chão conhecido; obstáculo é parede ou móvel.").foregroundColor(Cor.suave)
-                if !adiante.isEmpty {
-                    Text(porColunas ? "À direita da base" : "À frente da base").font(.headline).accessibilityAddTraits(.isHeader)
-                    ForEach(adiante) { f in linha(f, g) }
-                }
-                if !atras.isEmpty {
-                    Text(porColunas ? "À esquerda da base" : "Atrás da base").font(.headline).accessibilityAddTraits(.isHeader)
-                    ForEach(atras) { f in linha(f, g) }
+            if let mapa = m.mapa, let g = TabelaDoMapa.grade(mapa, inverter: inverter, espelhar: espelhar, trocar: trocar), let t = TabelaDoMapa.tabela(g) {
+                Text("Linhas: distância à frente da base, de cima para baixo. Colunas: da esquerda para a direita. Cada célula tem 50 cm.").foregroundColor(Cor.suave)
+                ScrollView(.horizontal) {
+                    VStack(alignment: .leading, spacing: 2) {
+                        HStack(spacing: 2) {
+                            Text("").frame(width: larguraTitulo)
+                            ForEach(t.colunas, id: \.self) { c in
+                                Text(TabelaDoMapa.cabecalhoColuna(c, t.passo)).font(.caption2).foregroundColor(Cor.suave).frame(width: larguraCelula)
+                            }
+                        }.accessibilityHidden(true)
+                        ForEach(Array(t.linhas.enumerated()), id: \.offset) { i, k in
+                            HStack(spacing: 2) {
+                                Text(TabelaDoMapa.cabecalhoLinha(k, t.passo)).font(.caption2).foregroundColor(Cor.suave).frame(width: larguraTitulo, alignment: .leading).accessibilityHidden(true)
+                                ForEach(Array(t.colunas.indices), id: \.self) { j in
+                                    Text(TabelaDoMapa.celulaCurta(t, i, j))
+                                        .font(.caption)
+                                        .foregroundColor(t.valores[i][j] == 0 ? Cor.suave : Cor.texto)
+                                        .frame(width: larguraCelula, height: 28)
+                                        .background(t.valores[i][j] == 2 ? Cor.acento.opacity(0.25) : Color.clear)
+                                        .border(Cor.suave.opacity(0.4), width: 0.5)
+                                        .accessibilityLabel(TabelaDoMapa.celulaFalada(t, i, j))
+                                }
+                            }
+                            .accessibilityElement(children: .contain)
+                            .accessibilityLabel(TabelaDoMapa.faixaFalada(k, t.passo, frente: true))
+                        }
+                    }
                 }
                 Button(copiado ? "Copiado" : "Copiar a tabela") {
-                    UIPasteboard.general.string = TabelaDoMapa.linhas(g, porColunas: porColunas).joined(separator: "\n"); copiado = true
+                    UIPasteboard.general.string = TabelaDoMapa.linhas(g).joined(separator: "\n"); copiado = true
                 }.botaoStudio(.secundario).listRowBackground(Color.clear)
             } else {
                 Text("O mapa não tem a base de carga ou a grade de células. Leia o mapa de novo.").foregroundColor(Cor.suave)
             }
         }
-        .onChange(of: porColunas) { _ in copiado = false }
-    }
-
-    private func linha(_ f: FaixaDoMapa, _ g: GradeDaBase) -> some View {
-        let t = TabelaDoMapa.texto(f, passo: g.passo)
-        return VStack(alignment: .leading, spacing: 2) {
-            Text(t.titulo).foregroundColor(Cor.texto)
-            Text(t.detalhe).font(.footnote).foregroundColor(Cor.suave)
-        }
-        .accessibilityElement(children: .combine)
     }
 }
 
