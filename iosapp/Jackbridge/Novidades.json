@@ -740,7 +740,7 @@
     "data": "2026-12-11",
     "titulo": "Procura de aparelhos mais completa",
     "itens": [
-      "A busca de aparelhos da casa agora também encontra aparelhos Tuya, Yeelight, pontes e outros que respondem pela rede local."
+      "A busca de aparelhos da casa agora tenta também encontrar aparelhos Tuya, Yeelight, pontes e outros que respondem pela rede local."
     ],
     "tipo": "recurso"
   }
