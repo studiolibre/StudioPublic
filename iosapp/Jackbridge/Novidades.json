@@ -881,5 +881,16 @@
       "O teste de posição pelo trajeto sai de Mais ajustes."
     ],
     "tipo": "correcao"
+  },
+  {
+    "id": 93,
+    "data": "2026-12-11",
+    "titulo": "Menos telas no aspirador e no mapa",
+    "itens": [
+      "Onde limpar abre na própria linha, na tela do aspirador, e deixa marcar vários cômodos sem fechar.",
+      "A tabela do mapa, os objetos do mapa e as áreas fora dos cômodos passam a abrir dentro de Mapa e cômodos, sem telas à parte.",
+      "Informações técnicas sai da tela do aspirador e fica em Mais ajustes."
+    ],
+    "tipo": "correcao"
   }
 ]

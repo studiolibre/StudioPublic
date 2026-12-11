@@ -28,6 +28,7 @@ struct CartaoDoAspirador: View {
     @ObservedObject private var apelidos = Apelidos.shared
     @ObservedObject private var c: ControleDoAspirador
     @State private var confirmandoMapa = false
+    @State private var escolhendo = false
     @State private var confirmandoApagar = false
 
     init(aspirador: AspiradorXiaomi, xiaomi: Xiaomi, remover: @escaping (AspiradorXiaomi) -> Void) {
@@ -60,15 +61,15 @@ struct CartaoDoAspirador: View {
                         Text("O aspirador não informou cômodos neste mapa. A limpeza é da casa toda. Para atualizar o mapa, apagar mapas ou mapear de novo, abra Mais ajustes.").foregroundColor(Cor.suave)
                     }
                 } else if !c.comodos.isEmpty {
-                    Menu {
+                    DisclosureGroup(isExpanded: $escolhendo) {
                         Toggle("Casa toda", isOn: Binding(get: { c.escolhidos.isEmpty }, set: { if $0 { c.escolhidos = [] } }))
                         ForEach(c.comodos) { cm in
                             Toggle(cm.nome, isOn: Binding(get: { c.escolhidos.contains(cm.id) }, set: { if $0 { c.escolhidos.insert(cm.id) } else { c.escolhidos.remove(cm.id) } }))
                         }
                     } label: {
                         HStack { Text("Onde limpar").foregroundColor(Cor.texto); Spacer(); Text(c.resumoDosComodos).foregroundColor(Cor.suave) }
+                            .accessibilityElement(children: .combine)
                     }
-                    .accessibilityElement(children: .ignore).accessibilityLabel("Onde limpar").accessibilityValue(c.resumoDosComodos).accessibilityAddTraits(.isButton)
                 }
             }
             if miot {
@@ -85,7 +86,6 @@ struct CartaoDoAspirador: View {
             }
             if miot { NavigationLink("Mais ajustes") { AspiradorXiaomiView(c: c, aspirador: aspirador) } }
             else { Button("Localizar") { Task { await xiaomi.executar(.localizar, em: aspirador) } }.botaoStudio(.secundario).listRowBackground(Color.clear) }
-            NavigationLink("Informações técnicas") { InformacoesTecnicasXiaomiView(aspirador: aspirador) }
             if !miot {
                 BotaoRenomear(id: "xiaomi-" + aspirador.ip, original: aspirador.nome)
                 Button("Remover aspirador", role: .destructive) { remover(aspirador) }.botaoStudio(.secundario).listRowBackground(Color.clear)
