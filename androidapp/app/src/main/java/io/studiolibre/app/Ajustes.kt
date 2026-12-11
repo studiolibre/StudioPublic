@@ -40,8 +40,8 @@ fun AjustesTela(aoVoltar: () -> Unit) {
             Text("Para desligar todas as notificações, use também as configurações do aparelho.")
         }
         if (iaDisponivel) Grupo("Resumos dos gráficos") {
-            LinhaChave("Redigir os resumos com a IA do aparelho", ia) { ia = it; Redator.ligar(c, it) }
-            Text("A redação é feita no próprio aparelho, e nada sai dele. Os números continuam sendo os do resumo original.")
+            LinhaChave("Usar a IA do aparelho nos resumos e no Perguntar", ia) { ia = it; Redator.ligar(c, it) }
+            Text("A redação e as respostas do Perguntar sem o servidor são feitas no próprio aparelho, e nada sai dele. Os números continuam sendo os do resumo original.")
         }
         CopiaGrupo()
         Grupo("Neste aparelho") {

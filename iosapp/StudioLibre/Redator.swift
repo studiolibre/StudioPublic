@@ -44,6 +44,25 @@ enum Redator {
         return nil
     }
 
+    private static let instrucoesPergunta = "Você responde perguntas sobre os dados de saúde de uma pessoa, em português do Brasil, de forma direta e curta. Use somente o CONTEXTO: nunca invente números, datas ou fatos que não estejam nele. Se o contexto não tiver a resposta, diga que não encontrou nos dados. Não faça diagnóstico, não indique dose nem mude medicamento: oriente conversar com o médico."
+
+    /// Responde uma pergunta com o modelo do aparelho (nada sai dele). Nil se o recurso não estiver ligado ou disponível, ou se a resposta trouxer número sem base.
+    static func responder(_ pergunta: String, contexto: String) async -> String? {
+        guard ligado else { return nil }
+        #if canImport(FoundationModels)
+        if #available(iOS 26.0, *) {
+            let base = String(contexto.prefix(6000))   // a janela do modelo do aparelho é pequena
+            do {
+                let sessao = LanguageModelSession(instructions: instrucoesPergunta)
+                let r = try await sessao.respond(to: "CONTEXTO:\n\(base)\n\nPERGUNTA: \(pergunta)")
+                let texto = r.content.trimmingCharacters(in: .whitespacesAndNewlines)
+                return texto.isEmpty || !numerosConferem(texto, base + " " + pergunta) ? nil : texto
+            } catch { return nil }
+        }
+        #endif
+        return nil
+    }
+
     /// Todo número do texto redigido precisa existir no resumo original ("7,5" e "7.5" contam como o mesmo, "03" e "3" também).
     static func numerosConferem(_ saida: String, _ origem: String) -> Bool {
         numeros(saida).isSubset(of: numeros(origem))

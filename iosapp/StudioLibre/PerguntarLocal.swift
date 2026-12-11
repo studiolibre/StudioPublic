@@ -21,10 +21,16 @@ enum PerguntarLocal {
     static func responder(_ pergunta: String) async throws -> PerguntaResposta {
         let ctx = await contexto()
         if ctx.isEmpty { throw ErroPainel.recusado("Ainda não há dados de saúde neste aparelho para responder. Abra o app para coletar e tente de novo.") }
-        let dados = try await Painel.chamar("modelo", corpo: ["pergunta": pergunta, "contexto": ctx])
-        guard let j = try? JSONSerialization.jsonObject(with: dados) as? [String: Any], let texto = j["texto"] as? String, !texto.isEmpty else { throw ErroPainel.formato }
+        // Primeiro o modelo do aparelho (nada sai dele); se não houver ou não responder, o modelo leve da nuvem.
+        var texto = await Redator.responder(pergunta, contexto: ctx) ?? ""
+        var onde = "pelo modelo do aparelho"
+        if texto.isEmpty {
+            let dados = try await Painel.chamar("modelo", corpo: ["pergunta": pergunta, "contexto": ctx])
+            guard let j = try? JSONSerialization.jsonObject(with: dados) as? [String: Any], let t = j["texto"] as? String, !t.isEmpty else { throw ErroPainel.formato }
+            texto = t; onde = "pela nuvem"
+        }
         let aviso = Redator.numerosConferem(texto, ctx + " " + pergunta)
-            ? "Respondido com os dados deste aparelho; documentos e exames não entram."
+            ? "Respondido \(onde), com os dados deste aparelho; documentos e exames não entram."
             : "Confira os valores desta resposta: alguns números não estão nos seus dados e podem ser conta ou erro do modelo."
         let f = DateFormatter(); f.locale = Locale(identifier: "pt_BR"); f.dateFormat = "dd/MM/yyyy HH:mm"
         let item = PerguntaResposta(pergunta: pergunta, texto: texto, avisos: aviso, quando: f.string(from: Date()))

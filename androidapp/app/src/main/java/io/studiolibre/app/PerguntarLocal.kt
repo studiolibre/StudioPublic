@@ -27,11 +27,14 @@ object PerguntarLocal {
     suspend fun responder(c: Context, pergunta: String): JSONObject {
         val ctx = contexto(c)
         if (ctx.isEmpty()) throw ErroPainel(0, "Ainda não há dados de saúde neste aparelho para responder. Use Coletar agora e tente de novo.")
-        val r = Painel.modelo(c, pergunta, ctx)
-        val texto = r.optString("texto")
+        // Primeiro o modelo do aparelho (nada sai dele); se não houver ou não responder, o modelo leve da nuvem.
+        var texto = Redator.responder(c, pergunta, ctx).orEmpty()
+        var onde = "pelo modelo do aparelho"
+        if (texto.isEmpty()) { texto = Painel.modelo(c, pergunta, ctx).optString("texto"); onde = "pela nuvem" }
+        if (texto.isEmpty()) throw ErroPainel(502, "O modelo não devolveu resposta. Tente de novo.")
         val aviso = if (Redator.numerosConferem(texto, ctx + " " + pergunta)) "" else "Confira os valores desta resposta: alguns números não estão nos seus dados e podem ser conta ou erro do modelo."
         val item = JSONObject().put("pergunta", pergunta).put("texto", texto)
-            .put("avisos", aviso.ifEmpty { "Respondido com os dados deste aparelho; documentos e exames não entram." })
+            .put("avisos", aviso.ifEmpty { "Respondido $onde, com os dados deste aparelho; documentos e exames não entram." })
             .put("quando", LocalDateTime.now().format(DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm")))
         val p = c.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
         val lista = JSONArray().put(item)

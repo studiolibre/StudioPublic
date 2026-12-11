@@ -51,8 +51,8 @@ struct DadosView: View {
             if let mensagem = estado.mensagem { Section { Text(mensagem) }.grupoStudio() }
             if Redator.disponivel {
                 Section("Resumos dos gráficos") {
-                    Toggle("Redigir os resumos com o Apple Intelligence", isOn: $redacaoIA)
-                    Text("A redação é feita no próprio iPhone e pode trocar o texto do resumo alguns segundos depois de abrir o gráfico. Os números continuam os mesmos.").font(.footnote)
+                    Toggle("Usar o Apple Intelligence nos resumos e no Perguntar", isOn: $redacaoIA)
+                    Text("A redação e as respostas do Perguntar sem o servidor são feitas no próprio iPhone, e o resumo pode trocar o texto do resumo alguns segundos depois de abrir o gráfico. Os números continuam os mesmos.").font(.footnote)
                 }.grupoStudio()
             }
             Section("Coleta") {

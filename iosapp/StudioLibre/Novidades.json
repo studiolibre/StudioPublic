@@ -209,5 +209,14 @@
       "O Perguntar passa a funcionar mesmo com o servidor fora do ar: o app usa os relatórios guardados no aparelho e a nuvem só redige a resposta. Documentos e exames não entram nesse caso."
     ],
     "tipo": "recurso"
+  },
+  {
+    "id": 22,
+    "data": "2026-12-10",
+    "titulo": "Perguntar com a IA do aparelho",
+    "itens": [
+      "Com a IA do aparelho ligada em Ajustes, o Perguntar sem o servidor responde no próprio aparelho, sem enviar nada à nuvem; sem ela, a nuvem redige como antes."
+    ],
+    "tipo": "recurso"
   }
 ]
