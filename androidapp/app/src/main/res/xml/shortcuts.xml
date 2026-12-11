@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Ação do Google Assistente: "Ok Google, perguntar ao Studio Health ..." (o Assistente só reconhece depois de o app estar publicado na Play Store). -->
+    <capability android:name="actions.intent.GET_THING">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetPackage="io.studiolibre.health"
+            android:targetClass="io.studiolibre.app.MainActivity">
+            <extra android:name="destino" android:value="perguntar" />
+            <parameter android:name="thing.name" android:key="pergunta" />
+        </intent>
+    </capability>
+    <!-- Atalho fixo: segurar o ícone do app na tela inicial e escolher Perguntar. -->
+    <shortcut
+        android:shortcutId="perguntar"
+        android:enabled="true"
+        android:shortcutShortLabel="@string/atalho_perguntar"
+        android:shortcutLongLabel="@string/atalho_perguntar_longo">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:data="studiolibre://perguntar"
+            android:targetPackage="io.studiolibre.health"
+            android:targetClass="io.studiolibre.app.MainActivity" />
+        <capability-binding android:key="actions.intent.GET_THING" />
+    </shortcut>
+</shortcuts>

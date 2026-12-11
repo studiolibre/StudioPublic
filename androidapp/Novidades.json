@@ -201,5 +201,13 @@
       "Perguntas sobre um assunto usam primeiro os relatórios desse assunto."
     ],
     "tipo": "correcao"
+  },
+  {
+    "id": 22,
+    "titulo": "Perguntar por voz",
+    "itens": [
+      "Atalho Perguntar no ícone do app e comando de voz do Google Assistente (o comando de voz funciona depois que o app for publicado na Play Store)."
+    ],
+    "tipo": "recurso"
   }
 ]
