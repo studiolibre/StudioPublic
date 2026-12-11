@@ -120,6 +120,7 @@ confere("a tabela do mapa descreve faixas com medidas e os objetos podem receber
 _xi = (RAIZ / "iosapp" / "Jackbridge" / "Xiaomi.swift").read_text(encoding="utf-8")
 _ca = (RAIZ / "iosapp" / "Jackbridge" / "AjustesAspiradorXiaomi.swift").read_text(encoding="utf-8")
 confere("o vigia da limpeza roda em qualquer tela e a tela do aspirador mostra tempo, área, porcentagem e posição", "func iniciarVigia()" in _xi and "xiaomi.iniciarVigia()" in (RAIZ / "iosapp" / "Jackbridge" / "JackbridgeApp.swift").read_text(encoding="utf-8") and "var progressoDaLimpeza" in _ca and "Limpando há" in _ca and "por cento de" in _ca and "c.textoNaTela" in (RAIZ / "iosapp" / "Jackbridge" / "TelasXiaomi.swift").read_text(encoding="utf-8"))
+confere("o teste do trajeto chama a ação 10.12 e mostra o resultado copiável", "aiid: 12" in _ca and "Testar o trajeto" in _ca and "Copiar o resultado" in _ca)
 
 print("falhas: %d" % falhas)
 raise SystemExit(1 if falhas else 0)
