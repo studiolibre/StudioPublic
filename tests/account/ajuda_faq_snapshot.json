@@ -1,0 +1,304 @@
+{
+ "SERVICOS": [
+  [
+   "geral",
+   "Geral"
+  ],
+  [
+   "account",
+   "Account"
+  ],
+  [
+   "controls",
+   "Controls"
+  ],
+  [
+   "finance",
+   "Finance"
+  ],
+  [
+   "saude",
+   "Health"
+  ],
+  [
+   "news",
+   "News"
+  ],
+  [
+   "learn",
+   "Learn"
+  ],
+  [
+   "trading",
+   "Trading"
+  ],
+  [
+   "miner",
+   "Miner"
+  ],
+  [
+   "memory",
+   "Board"
+  ],
+  [
+   "jogos",
+   "Games"
+  ],
+  [
+   "lab",
+   "Lab"
+  ],
+  [
+   "chat",
+   "Chat"
+  ]
+ ],
+ "FAQ": {
+  "geral": [
+   [
+    "Como entro nos serviços do StudioLibre?",
+    "O acesso é pelo Cloudflare Access, com a sua conta Microsoft e a aprovação no Microsoft Authenticator. Depois de entrar, o menu Conta, no alto de qualquer página, leva a todos os serviços a que você tem acesso."
+   ],
+   [
+    "Como navego com leitor de tela ou só com o teclado?",
+    "Todas as páginas têm o link Pular para o conteúdo no início, um único título principal e abas com setas, Home e End (as setas já abrem a aba). Option+Shift+1 a 5 abre a aba pelo número no macOS, e Alt+Shift+1 a 5 no Windows e no Linux (cada serviço tem no máximo 5 posições; se a quinta for o menu Mais, o mesmo atalho o abre). Nos serviços com o campo Perguntar, Option+Shift+P (Alt+Shift+P no Windows e no Linux) leva ao campo. A tabela completa está no Guia de comandos."
+   ],
+   [
+    "O que é o campo Perguntar e posso confiar nas respostas?",
+    "O Perguntar responde com base apenas nos dados da tela em que você está. As respostas são geradas por inteligência artificial e podem conter erros: confira os números e as datas. As respostas não substituem orientação médica, jurídica, contábil ou financeira."
+   ],
+   [
+    "Quem pode ver os meus dados?",
+    "Cada pessoa vê os próprios dados nos serviços que já separam os dados por pessoa. O dono do StudioLibre administra o ambiente. O texto completo está na Política de Privacidade, ligada no rodapé de todas as páginas."
+   ],
+   [
+    "Como falo com o suporte?",
+    "Use o formulário desta página, em Falar com o suporte. Você recebe um número de protocolo para acompanhar o atendimento. Não inclua senhas, chaves nem números de cartão na mensagem."
+   ]
+  ],
+  "account": [
+   [
+    "Para que serve o Account?",
+    "É a porta de entrada: mostra os serviços liberados para você, com um passo a passo de cada um, e reúne as Integrações, onde você liga o StudioLibre aos seus aplicativos."
+   ],
+   [
+    "Como ligo a Saúde do iPhone?",
+    "Em Integrações, ative a Saúde, copie o token mostrado (ele aparece uma vez) e configure o app Health Auto Export no iPhone com o endereço e o token indicados na página."
+   ],
+   [
+    "Perdi o token da Saúde. O que faço?",
+    "Em Integrações, use Trocar o token. O token anterior deixa de valer e um novo é mostrado uma única vez."
+   ]
+  ],
+  "controls": [
+   [
+    "O que posso fazer no Controls?",
+    "Ligar, parar e reiniciar os serviços, acompanhar o consumo da nuvem, gerenciar usuários e editar as variáveis do ambiente em Ajustes. O Controls é exclusivo do dono."
+   ],
+   [
+    "Mudei uma variável em Ajustes e nada mudou. Por quê?",
+    "Salvar grava o valor na hora, mas cada serviço só lê o valor novo ao reiniciar. Use o botão Recarregar StudioLibre, no fim da página de Ajustes."
+   ],
+   [
+    "Como acompanho o gasto da nuvem?",
+    "Na aba Nuvem, com as subabas Continuidade e Consumo de IA, que mostram o consumo e os limites de gasto configurados."
+   ]
+  ],
+  "finance": [
+   [
+    "De onde vêm os dados do Finance?",
+    "Das contas conectadas pelo Open Finance (por meio da Pluggy), de planilhas, de boletos e de arquivos que você envia. Os valores exibidos refletem o que essas fontes informaram."
+   ],
+   [
+    "O que o campo Perguntar do Finance enxerga?",
+    "Somente os dados da tela em que você está, no período exibido. Ele não executa pagamentos nem altera dados."
+   ],
+   [
+    "Não vejo um lançamento recente. O que pode ter acontecido?",
+    "A instituição financeira pode ainda não ter informado o lançamento, ou a conexão pode precisar de nova autorização. Verifique o estado da conexão nos Ajustes do Finance."
+   ]
+  ],
+  "saude": [
+   [
+    "De onde vêm os dados do Health?",
+    "Do app Saúde do iPhone e do Apple Watch, enviados pelo Health Auto Export, e dos exames, receitas e encaminhamentos que você envia ao StudioLibre."
+   ],
+   [
+    "O Health faz diagnóstico?",
+    "Não. As análises, os alertas e o relatório semanal são informativos e comparam suas medidas com o seu padrão recente. Em caso de sintoma ou dúvida, procure um profissional de saúde."
+   ],
+   [
+    "Por que um exame ficou pendente?",
+    "Todo documento enviado fica pendente até a sua conferência, para que nenhum dado seja registrado sem a sua confirmação."
+   ],
+   [
+    "Como funcionam as sugestões de acompanhamento?",
+    "Elas nascem dos seus documentos, exames e medidas. A lista mostra só o título; ao abrir uma sugestão você vê por que ela existe e de quais documentos veio, e só então escolhe Aceitar, Adiar ou Recusar. Nada vira lembrete ou evento sem o seu aceite."
+   ],
+   [
+    "Para que serve o registro de alimentação?",
+    "Em Acompanhamento, na subaba Hábitos, você define metas diárias (água, frutas e legumes, passos e sono), anota por dia as porções de frutas, de legumes e verduras, de alimentos integrais e os copos de água, registra o humor do dia de 1 a 5 registra sintomas, e marca os remédios que tomou, escolhendo entre os das receitas ou cadastrando um remédio sem receita. A água do app Saúde também é lida. Com esses dados o Health sugere hábitos, como beber mais água ou incluir mais frutas e legumes, quando o seu registro indica essa necessidade. Com metas definidas, as sugestões usam o seu valor e a subaba mostra em quantos dos últimos 7 dias a meta foi cumprida. Depois de 14 dias de um hábito aceito, o Health compara a sua média antes e depois e avisa quando houve melhora. Em Ajustes, na subaba Lembretes, você escolhe os horários e os dias em que quer ser lembrado de tomar cada remédio e de registrar o humor; no humor, com até três horários por dia, cada aviso mostra a contagem (por exemplo, 2/3) e a nota do dia é a média dos registros. Cada vez que você marca Tomei, o Health guarda a hora (por exemplo, tomado às 06h e 14h); para um remédio tomado várias vezes ao dia, use Tomei de novo. Quando os seus registros mostram, por exemplo, humor melhor só no fim do dia com o remédio tomado mais tarde, o Health pode sugerir conversar com o médico sobre o horário; ele nunca muda dose ou remédio e não repete a sugestão que você recusou."
+   ]
+  ],
+  "news": [
+   [
+    "De onde vêm as notícias?",
+    "De fontes que você escolhe. Em Ajustes, na subaba Fontes, você adiciona uma fonte com o nome, o endereço do feed e a categoria, e remove a que não quer mais (a remoção pede confirmação). O resumo de cada notícia é gerado por inteligência artificial e deve ser conferido na fonte original."
+   ],
+   [
+    "Como leio no iPhone?",
+    "Copie o endereço do feed RSS da fonte e assine no seu leitor de RSS."
+   ]
+  ],
+  "learn": [
+   [
+    "Como começo a estudar?",
+    "Crie uma pasta, escolha a categoria (aleatório ou sequencial) e o tipo, e importe PDF, Markdown, texto, Word, EPUB ou áudio. As subpastas herdam as configurações da pasta de cima."
+   ],
+   [
+    "Como funcionam os cards e as lições?",
+    "Em pastas aleatórias, o Learn sorteia trechos para perguntas e respostas. Em pastas sequenciais, gera lições crescentes com exercícios. Em Ajustes você define quantos cards e lições recebe por dia e se quer notificações."
+   ],
+   [
+    "Como apago um estudo?",
+    "Em Ajustes, cada pasta tem Arquivar, que a tira do Learn sem apagar os arquivos, e Excluir, que apaga de vez os arquivos, as lições, os estudos e os cards dela. A exclusão pede confirmação e não tem volta."
+   ],
+   [
+    "Meu áudio fica guardado?",
+    "Por padrão, não: o áudio da sua resposta é apagado depois de transcrito. A opção de guardá-lo fica nos Ajustes do Learn."
+   ]
+  ],
+  "trading": [
+   [
+    "O Trading faz operações de verdade?",
+    "Não. É uma mesa em simulação: nenhuma ordem é enviada a corretora e nenhum dinheiro real é usado. A conta simulada começa com um caixa inicial que você define em Ajustes, na aba Conta."
+   ],
+   [
+    "Como envio uma ordem?",
+    "Na Mesa, informe o código do ativo, a quantidade e o tipo (a mercado ou limitada) e use Comprar ou Vender. A ordem a mercado executa ao preço atual; a limitada fica aberta até o preço alcançar o limite. Os atalhos de teclado da Mesa estão no Guia de comandos."
+   ],
+   [
+    "Para que servem os limites?",
+    "O limite por ordem recusa ordens grandes demais, o limite de perda por dia bloqueia novas compras quando o resultado do dia passa dele, e o máximo de ordens abertas evita acúmulo. As ordens recusadas aparecem no Histórico com o motivo. Fechar posição nunca é bloqueado pelos limites."
+   ],
+   [
+    "De onde vêm as cotações?",
+    "Por padrão, as cotações são reais, da B3, pela brapi (um token da brapi, configurado por quem administra o StudioLibre, amplia o acesso). Em Ajustes, na aba Cotações, você pode trocar a fonte por simulada (preços gerados, sem internet) ou manual (você informa o preço de cada ativo)."
+   ],
+   [
+    "A inteligência artificial recomenda comprar ou vender?",
+    "Nunca. Os sinais descrevem de forma objetiva o movimento recente do preço, e o campo Perguntar explica os números da conta. A decisão é sempre sua, e nada aqui é aconselhamento financeiro."
+   ]
+  ],
+  "miner": [
+   [
+    "O que o Studio Miner faz?",
+    "Acompanha fontes públicas e reúne o que pede atenção em cinco áreas: Identidade, Cidadania, Patrimônio, Carreira e Rotina. Ele informa o que a fonte registra; não substitui um parecer jurídico."
+   ],
+   [
+    "O que significa aceitar um item?",
+    "Nada vira lembrete ou evento sem o seu aceite. Ao aceitar, o item com prazo oficial vira evento no Calendário e os demais viram lembrete. Você também pode adiar para rever depois ou ignorar."
+   ],
+   [
+    "Como o Miner trata boletos?",
+    "Apenas identifica que o aviso trata de boleto. Se o Studio Finance estiver ativo, o botão Abrir no Studio Finance leva à conferência lá; o Miner não paga nem confere valores."
+   ],
+   [
+    "Posso escolher a área que abre primeiro?",
+    "Sim. Em Ajustes, na subaba Perfil, escolha a área inicial."
+   ],
+   [
+    "Como acompanho intimações e processos?",
+    "Em Ajustes, na subaba Cidadania, informe seu nome completo, o número e a UF da OAB (se for advogado) e os números dos processos que você acompanha. Todos os dias o Miner consulta o Diário de Justiça Eletrônico Nacional e avisa as comunicações novas, com o que o ato significa e uma estimativa de prazo. Para cada processo informado, o Miner também avisa os andamentos novos registrados pelo CNJ (DataJud), com alguns dias de atraso e sem o texto das decisões; processos sigilosos e do STF não aparecem ali. A busca por nome pode trazer homônimos, por isso o aviso pede conferência. A estimativa de prazo considera feriados nacionais, estaduais e municipais, o recesso forense e as suspensões que você informar em Ajustes (informe também o município do foro, como Campinas/SP, padrão ou por processo); o aviso diz o que foi considerado. Feriado local e suspensão de prazo precisam ser comprovados no ato do recurso, e a estimativa nunca substitui a conferência no processo e no calendário do tribunal."
+   ],
+   [
+    "Como o Miner lê o meu e-mail?",
+    "Em Ajustes, na subaba Fontes, conecte a conta com uma senha de aplicativo (Gmail, Outlook, iCloud, Yahoo, UOL, Zoho ou outro servidor IMAP). A leitura é só de consulta: nada é marcado como lido, movido, apagado nem enviado, e a caixa não é guardada. Você cria rotinas com remetente ou domínio e, se quiser, uma palavra; cada e-mail que casar vira um aviso na área Rotina. Remover a conta apaga a senha. Algumas contas, como as de empresa, podem bloquear esse tipo de acesso."
+   ],
+   [
+    "Como uso as outras fontes da Cidadania?",
+    "Em Ajustes, na subaba Fontes, ative as que interessam e informe os termos de busca: Diário Oficial da União, legislação, editais e sanções, diários municipais, certidões, agendamentos e o webservice dos tribunais. Você pode registrar a validade das suas certidões e receber o aviso antes de vencerem. Logins e senhas ficam num cofre cifrado e não aparecem em avisos. O Miner informa o que a fonte registra e nunca substitui a conferência no site oficial."
+   ],
+   [
+    "Como acompanho vazamentos, domínios, veículos, concursos e páginas?",
+    "Em Ajustes, na subaba Fontes, preencha as fontes que interessam. Vazamentos: informe os seus e-mails e confirme que são seus; o Miner avisa cada vazamento conhecido em que eles aparecem. Domínios e veículos: informe os domínios e o código Fipe para receber o aviso de vencimento e de variação de preço. Vagas de emprego: informe cargos e escolha Vagas.com.br e Gupy; o aviso traz cada vaga nova (também dá para incluir vagas para pessoas com deficiência; LinkedIn e Catho não permitem leitura automática, então crie o alerta de vagas no site deles e marque a leitura de alertas por e-mail, com o Correio conectado). Concursos, editais e bolsas: informe termos e páginas ou feeds de oportunidades. Monitor de páginas: informe páginas públicas e, se quiser, um termo; o aviso vem quando o texto muda. O Miner respeita as regras de leitura de cada site e não usa login nem resolve captcha."
+   ]
+  ],
+  "memory": [
+   [
+    "O que mostra a aba Notas?",
+    "As notas e os documentos de estudo guardados pelo Board, com áudio, busca e o Catálogo de notas escritas. A aba Notas é exclusiva do dono da conta."
+   ],
+   [
+    "O que acontece quando salvo uma nota no Catálogo?",
+    "A inteligência artificial separa a nota em ideias, contatos, endereços, lembretes e eventos. Lembretes e eventos vão para os apps Lembretes e Calendário, com a opção Desfazer. Se a data estiver ausente ou ambígua, o item fica pendente até você informá-la."
+   ],
+   [
+    "Como conecto o Dropbox ou o OneDrive?",
+    "Em Conexões, na subaba Nuvem, toque em Conectar no serviço desejado e autorize no site do provedor. Há duas formas de conectar. A padrão é só de leitura: o Board não altera, move nem apaga nada na sua nuvem. A conexão com organização pede também a permissão de escrita e permite mover cada arquivo importado para a pasta Importados pelo StudioLibre, dentro da pasta vigiada; o Board nunca apaga arquivos. Depois informe a pasta a vigiar e, se quiser, marque Incluir subpastas (até 5 níveis) e, na conexão com organização, o movimento dos importados. A cada 15 minutos o Board importa os arquivos novos ou alterados para o seu acervo, e você pode tocar em Sincronizar agora. Arquivos que estão na pasta Importados não são importados de novo. Para retirar a permissão de escrita, desconecte, conecte de novo pela forma padrão e, se quiser, remova o acesso do StudioLibre nas configurações de segurança do Dropbox ou da conta Microsoft. Cada pessoa conecta a própria conta e só enxerga os próprios documentos. Desconectar apaga o acesso; os documentos já importados continuam no acervo. O iCloud Drive não oferece acesso a aplicativos de terceiros, e o Google Drive e o Box ainda não estão disponíveis."
+   ],
+   [
+    "Como conecto o OneNote, o Microsoft To Do, o Planner, o Calendário, os Contatos, o Google, o iCloud, o Notion, o Todoist e o Trello?",
+    "Em Conexões, na subaba Apps, marque os serviços da Microsoft que o Board pode ler e toque em Conectar Microsoft. Você autoriza uma vez no site da Microsoft, com conta pessoal ou de trabalho ou escola, e a leitura passa a ser automática, a cada 15 minutos. Cada nota, tarefa, evento (de 30 dias atrás a 180 dias à frente) e contato vira um documento de texto no seu acervo, pesquisável junto com os demais e disponível no Perguntar. Se o item mudar no app, o mesmo documento é atualizado. O Board só lê: não altera nada no app. O Microsoft Planner só existe em conta Microsoft de trabalho ou escola; em conta pessoal ele é recusado e os outros serviços continuam. O iCloud não tem autorização por site: crie uma senha de aplicativo em account.apple.com, em Entrada e segurança (exige a verificação em duas etapas e funciona pelo navegador em qualquer sistema), e informe o Apple ID e essa senha na subaba Apps; nunca use a senha do Apple ID. O Board lê o Calendário e os Contatos do iCloud, não os Lembretes. O Google (Agenda principal, Tarefas e Contatos), o Notion, o Todoist e o Trello têm a própria seção. No Notion, você escolhe na autorização quais páginas compartilhar e o Board lê só elas; para incluir outras, conecte de novo e marque-as. Em todas: toque em Conectar e autorize no site do serviço; o Board lê as tarefas ativas do Todoist e os cartões dos quadros abertos do Trello. Se você revogar o acesso no app, o Board pede para conectar de novo. Para mudar os serviços, marque de novo e toque em Alterar serviços. Funciona em qualquer sistema, porque a leitura é feita pelo servidor. Apple Notas, Bear e Google Keep não têm acesso por conta e ainda não estão disponíveis."
+   ],
+   [
+    "Como o leitor de códigos de barras funciona?",
+    "Com o motor Paperless-ngx, o Board lê códigos de barras nos arquivos enviados. Uma folha separadora com o código PATCHT divide um lote escaneado em vários documentos, e uma etiqueta ASN numera o papel para localizá-lo depois. Sem códigos de barras, nada é dividido. Desligue com STUDIO_PAPERLESS_BARCODES=false."
+   ],
+   [
+    "Que arquivos posso enviar?",
+    "PDF (com texto ou escaneado), fotos (JPG, PNG, HEIC, TIFF, WEBP), Word (DOCX), texto, Markdown e CSV, até 30 MB por arquivo. O mesmo arquivo nunca entra duas vezes."
+   ],
+   [
+    "Como funciona a pesquisa?",
+    "O Board lê o texto de cada documento e pesquisa em todo o conteúdo, no título, no emissor e nas etiquetas. A busca ignora acentos e maiúsculas e encontra palavras pelo começo."
+   ],
+   [
+    "O que significa A revisar?",
+    "Ao receber um documento, o Board sugere título, tipo, data, emissor e etiquetas. Enquanto você não confirmar ou corrigir, o documento fica em A revisar. Nada é apagado: excluir manda para a lixeira, em Ajustes."
+   ],
+   [
+    "Como o Board importa documentos por e-mail?",
+    "Com o motor Paperless-ngx ligado, em Conexões, na subaba E-mail, informe o servidor IMAP, o seu endereço e a pasta (ou marcador) que o Board deve ler. Só os anexos dessa pasta são importados e ficam em A revisar. Informe também a senha de aplicativo, gerada no provedor de e-mail (não use a senha principal): ela fica guardada só no Paperless e nunca é mostrada de volta. Cada pessoa conecta o próprio e-mail e só enxerga os próprios documentos; nem o dono do StudioLibre vê os documentos dos convidados."
+   ],
+   [
+    "Como a classificação melhora com o tempo?",
+    "Com o motor Paperless-ngx, cada correção de título, tipo, emissor ou etiquetas gravada em A revisar ensina o classificador, que roda no próprio computador e é treinado de hora em hora. Quanto mais documentos você confirma, mais acertos ele tem."
+   ],
+   [
+    "O texto de fotos e PDFs escaneados não aparece. O que fazer?",
+    "A leitura de texto em imagens (OCR) depende do Tesseract instalado no computador que hospeda o StudioLibre. Sem ele, o arquivo é guardado e pode ser baixado, mas não é pesquisável pelo conteúdo. Em Ajustes, o Estado informa se o OCR está disponível."
+   ]
+  ],
+  "jogos": [
+   [
+    "Os jogos funcionam com leitor de tela?",
+    "Sim. Os jogos usam áudio e narração e foram feitos para teclado e VoiceOver. Em cada jogo, as instruções e os atalhos ficam na tela inicial."
+   ],
+   [
+    "Posso ajustar volume e ritmo da narração?",
+    "Sim, nas opções do jogo, quando disponíveis (por exemplo, volume dos efeitos e ritmo da narração)."
+   ]
+  ],
+  "lab": [
+   [
+    "O que é o Lab?",
+    "Um ambiente de estudo de AWS que usa um emulador no Mac do dono: S3, Lambda, Glue, Athena e um console geral. Nada é criado na AWS real nem gera custo."
+   ],
+   [
+    "O emulador não responde. O que faço?",
+    "O emulador sobe sob demanda. Quem administra o StudioLibre o liga no Controls, na aba Serviços; depois, recarregue a página."
+   ]
+  ],
+  "chat": [
+   [
+    "Como troco de modelo ou crio um projeto?",
+    "Use o seletor de modelos do chat. Cada modelo (General, Alerts, Notes, Health, Finance, Code, Learn) tem seu próprio conjunto de funções."
+   ],
+   [
+    "As conversas usam a nuvem?",
+    "Depende da configuração do dono. Com a nuvem ligada, o chat usa modelos da Cloudflare; sem ela, usa os modelos locais do Mac."
+   ]
+  ]
+ }
+}
