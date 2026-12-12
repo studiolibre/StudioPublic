@@ -134,6 +134,7 @@ botocore.config.Config = lambda **kw: None
 sys.modules.update({"boto3": boto3, "botocore": botocore, "botocore.config": botocore.config})
 
 import studio_lab as hc  # noqa: E402
+import studio_acesso as ac  # noqa: E402
 
 falhas = 0
 
@@ -159,8 +160,8 @@ confere("hash quebrado não confere", not hc.confere_senha("x", "lixo"))
 
 # ---- servidor ----
 SEGREDO = hc.novo_segredo_totp()
-hc.SENHA_HASH = h
-hc.TOTP_SEGREDO = SEGREDO
+hc.base.SENHA_HASH = h
+hc.base.TOTP_SEGREDO = SEGREDO
 hc.ENDPOINT = "http://127.0.0.1:9"
 hc.HOSTS_OK = {"localhost", "127.0.0.1"}
 srv = ThreadingHTTPServer(("127.0.0.1", 0), hc.Painel)
@@ -336,10 +337,10 @@ import tempfile as _tf
 from contextlib import redirect_stdout as _rs
 from pathlib import Path
 _dir = Path(_tf.mkdtemp(prefix="acesso_teste_"))
-_orig = (hc.PROJECT_DIR, _gp.getpass)
-hc.PROJECT_DIR = _dir; __import__("os").environ["STUDIO_HOME"] = str(_dir)   # a pasta de dados vem de STUDIO_HOME
-hc.aplicar_no_webui = lambda _senha: None  # nunca troca a senha do Open WebUI nem do Uptime Kuma de verdade (nem espera resposta no terminal)
-hc.aplicar_no_kuma = lambda: None
+_orig = (hc.base.PROJECT_DIR, _gp.getpass)
+hc.base.PROJECT_DIR = _dir; __import__("os").environ["STUDIO_HOME"] = str(_dir)   # a pasta de dados vem de STUDIO_HOME
+ac.aplicar_no_webui = lambda _senha: None  # nunca troca a senha do Open WebUI nem do Uptime Kuma de verdade (nem espera resposta no terminal)
+ac.aplicar_no_kuma = lambda: None
 (_dir / ".env").write_text("OUTRA='coisa'\n", encoding="utf-8")
 
 
@@ -349,7 +350,7 @@ def _rodar(modo, senhas):
     buf = _io.StringIO()
     try:
         with _rs(buf):
-            hc.definir_acesso(modo)
+            ac.definir_acesso(modo)
         return buf.getvalue(), None
     except SystemExit as ex:
         return buf.getvalue(), str(ex)
@@ -377,7 +378,7 @@ confere("senha curta é recusada sem gravar nada", err is not None and "curta" i
 out, err = _rodar("senha", ["uma frase bem longa 123", "diferente de tudo aqui 999"])
 confere("senhas diferentes são recusadas sem gravar", err is not None and _env() == e3)
 confere("env com permissão 600", oct((_dir / ".env").stat().st_mode & 0o777) == "0o600")
-hc.PROJECT_DIR, _gp.getpass = _orig
+hc.base.PROJECT_DIR, _gp.getpass = _orig
 
 # ---- sessão compartilhada entre os quatro serviços ----
 print("\nSessão compartilhada")
@@ -386,15 +387,15 @@ confere("token assinado no formato v1.validade.sorteio.assinatura", tk.startswit
 confere("o token vale em qualquer serviço (mesma verificação)", hc.sessao_valida(tk) is not None and hc.sessao_valida(tk)["csrf"] == ss["csrf"])
 confere("token adulterado é recusado", hc.sessao_valida(tk[:-1] + ("0" if tk[-1] != "0" else "1")) is None and hc.sessao_valida(tk.replace("v1.", "v1.9", 1)) is None)
 confere("token vazio ou lixo é recusado", hc.sessao_valida("") is None and hc.sessao_valida("a.b.c.d") is None and hc.sessao_valida(None) is None)
-_antes = hc.SESSAO_SEG
-hc.SESSAO_SEG = -5
+_antes = hc.base.SESSAO_SEG
+hc.base.SESSAO_SEG = -5
 tv, _ = hc.nova_sessao()
-hc.SESSAO_SEG = _antes
+hc.base.SESSAO_SEG = _antes
 confere("sessão vencida é recusada", hc.sessao_valida(tv) is None)
-_hash0 = hc.SENHA_HASH
-hc.SENHA_HASH = _hash0 + "x"
+_hash0 = hc.base.SENHA_HASH
+hc.base.SENHA_HASH = _hash0 + "x"
 confere("trocar a senha derruba as sessões antigas", hc.sessao_valida(tk) is None)
-hc.SENHA_HASH = _hash0
+hc.base.SENHA_HASH = _hash0
 confere("voltando ao valor, a sessão volta a valer (a chave sai do .env)", hc.sessao_valida(tk) is not None)
 hc.encerrar_sessao(tk)
 confere("sair encerra a sessão", hc.sessao_valida(tk) is None)

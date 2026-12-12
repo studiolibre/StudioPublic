@@ -138,7 +138,7 @@ PORTA_F = fake.server_address[1]
 threading.Thread(target=fake.serve_forever, daemon=True).start()
 F = f"http://127.0.0.1:{PORTA_F}"
 
-import studio_lab as hc  # noqa: E402
+import studio_web_base as hc  # noqa: E402
 import studio_memory as lib  # noqa: E402
 import studio_memory_dados as dados  # noqa: E402
 import studio_conexoes as cx  # noqa: E402

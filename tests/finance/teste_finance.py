@@ -23,7 +23,7 @@ TMP = tempfile.mkdtemp(prefix="finance_teste_")
 os.environ["STUDIO_FINANCE_DIR"] = TMP
 sys.path.insert(0, str(AQUI))
 import financas_nucleo as fn  # noqa: E402
-import studio_lab as hc  # noqa: E402
+import studio_web_base as hc  # noqa: E402
 import studio_finance as hf  # noqa: E402
 
 falhas = 0

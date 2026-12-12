@@ -17,7 +17,7 @@ from pathlib import Path
 AQUI = RAIZ
 os.environ.update({"NO_PROXY": "127.0.0.1,localhost", "no_proxy": "127.0.0.1,localhost"})
 sys.path.insert(0, str(AQUI))
-import studio_lab as hc  # noqa: E402
+import studio_web_base as hc  # noqa: E402
 import studio_jogos as hj  # noqa: E402
 
 falhas = 0

@@ -21,7 +21,7 @@ try:
 except ImportError:
     print("Playwright não instalado: teste do navegador pulado.")
     sys.exit(0)
-import studio_lab as hc  # noqa: E402
+import studio_web_base as hc  # noqa: E402
 import studio_controls as hcx  # noqa: E402
 
 hcx.ATRASO_CURSOR_MS = 400

@@ -25,7 +25,7 @@ import contextlib
 import studio_ajuda as ajuda
 import studio_banco as banco
 import studiolibre_design_system as design
-import studio_lab as nuvem
+import studio_web_base as nuvem
 import studio_perguntar as perguntar
 import studio_pessoas as pessoas
 

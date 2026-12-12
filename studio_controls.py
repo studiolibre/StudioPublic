@@ -57,7 +57,7 @@ def carregar_env() -> None:
 
 carregar_env()
 
-import studio_lab as nuvem  # noqa: E402  (login, senha, código de 6 dígitos e sessões: o mesmo do painel Lab)
+import studio_web_base as nuvem  # noqa: E402  (login, senha, código de 6 dígitos e sessões: o mesmo do painel Lab)
 import studio_cfmonitor as cfmonitor  # noqa: E402
 import studio_config as config  # noqa: E402
 import studio_config_ajuda as ajuda  # noqa: E402

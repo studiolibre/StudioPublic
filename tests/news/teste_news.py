@@ -195,7 +195,7 @@ os.environ.update({
     "STUDIO_NEWS_MODELO": "modelo-de-teste", "STUDIO_NEWS_URL": "https://news.exemplo.test", "STUDIO_NEWS_FUSO": "America/Sao_Paulo",
 })
 sys.path.insert(0, str(RAIZ))
-import studio_lab as hc  # noqa: E402
+import studio_web_base as hc  # noqa: E402
 
 hc.SENHA_HASH = hc.hash_senha(SENHA, iteracoes=100_000)
 hc.TOTP_SEGREDO = SEGREDO

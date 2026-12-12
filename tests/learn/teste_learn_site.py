@@ -20,7 +20,7 @@ os.environ["STUDIO_KNOWLEDGE_DIR"] = str(TMP / "knowledge")
 os.environ["STUDIO_LEARN_MAX_MB"] = "1"
 (TMP / "knowledge" / "aws").mkdir(parents=True)
 
-import studio_lab as nuvem  # noqa: E402
+import studio_web_base as nuvem  # noqa: E402
 import studio_learn as site  # noqa: E402
 nuvem.SENHA_HASH = nuvem.SENHA_HASH or "teste"
 nuvem.TOTP_SEGREDO = nuvem.TOTP_SEGREDO or "JBSWY3DPEHPK3PXP"

@@ -16,7 +16,7 @@ import sys
 import urllib.error
 import urllib.request
 
-import studio_lab as nuvem
+import studio_web_base as nuvem
 
 
 def _get(caminho: str, token: str) -> dict:

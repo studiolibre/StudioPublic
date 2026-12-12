@@ -16,7 +16,7 @@ from pathlib import Path
 TMP = Path(tempfile.mkdtemp(prefix="minerweb_"))
 os.environ.update({"STUDIO_DB_DIR": str(TMP / "db"), "STUDIO_NUVEM_CHAVE": "chave-de-teste", "NO_PROXY": "127.0.0.1,localhost", "no_proxy": "127.0.0.1,localhost"})
 import studio_banco as banco  # noqa: E402
-import studio_lab as hc  # noqa: E402
+import studio_web_base as hc  # noqa: E402
 import studio_miner as mi  # noqa: E402
 import studio_miner_dados as d  # noqa: E402
 import studio_servico_web as web  # noqa: E402

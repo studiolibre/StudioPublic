@@ -97,8 +97,8 @@ def iniciar(env=None, abrir=None, gravar=None) -> str:
     if not token:
         raise RuntimeError("a caixa não devolveu o token")
     if gravar is None:
-        import studio_lab
-        gravar = studio_lab.env_gravar
+        import studio_web_base
+        gravar = studio_web_base.env_gravar
     gravar({"STUDIO_CAIXA_TOKEN": token})
     return token
 

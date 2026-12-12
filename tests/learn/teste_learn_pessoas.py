@@ -22,7 +22,7 @@ os.environ["STUDIO_AVISOS_MAC"] = "0"
 os.environ.pop("STUDIO_PESSOAS", None)
 (TMP / "knowledge").mkdir()
 
-import studio_lab as nuvem  # noqa: E402
+import studio_web_base as nuvem  # noqa: E402
 import studio_learn as site  # noqa: E402
 import studio_learn_cards as ca  # noqa: E402
 import studio_learn_dados as d  # noqa: E402

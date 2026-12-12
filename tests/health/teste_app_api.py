@@ -23,7 +23,7 @@ os.environ.update({"STUDIO_DB_DIR": str(TMP / "banco"), "NO_PROXY": "127.0.0.1,l
 os.environ.pop("STUDIO_APP_API", None)
 import studio_app_api as api  # noqa: E402
 import studio_banco as banco  # noqa: E402
-import studio_lab as hc  # noqa: E402
+import studio_web_base as hc  # noqa: E402
 import studio_painel_saude as ps  # noqa: E402
 import studio_saude as hs  # noqa: E402
 

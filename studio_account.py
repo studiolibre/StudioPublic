@@ -50,7 +50,7 @@ def carregar_env() -> None:
 
 carregar_env()
 
-import studio_lab as nuvem  # noqa: E402  (marca, cabeçalho com o menu Conta e a base dos servidores)
+import studio_web_base as nuvem  # noqa: E402  (marca, cabeçalho com o menu Conta e a base dos servidores)
 import studio_conta as conta  # noqa: E402
 import studio_conta_info as info  # noqa: E402
 import studiolibre_design_system as design  # noqa: E402

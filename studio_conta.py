@@ -14,7 +14,7 @@ import threading
 import time
 import urllib.request
 
-contexto = threading.local()  # cabeçalhos do pedido em curso (preenchidos por studio_lab.ManipuladorBase)
+contexto = threading.local()  # cabeçalhos do pedido em curso (preenchidos por studio_web_base.ManipuladorBase)
 _nomes: dict = {}
 _trava = threading.Lock()
 NOME_TTL, FALHA_TTL = 3600, 600

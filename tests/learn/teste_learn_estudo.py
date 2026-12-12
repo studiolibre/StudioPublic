@@ -22,7 +22,7 @@ os.environ["STUDIO_DB_DIR"] = str(TMP / "db")
 os.environ["STUDIO_KNOWLEDGE_DIR"] = str(TMP / "knowledge")
 (TMP / "knowledge").mkdir()
 
-import studio_lab as nuvem  # noqa: E402
+import studio_web_base as nuvem  # noqa: E402
 import studio_learn as site  # noqa: E402
 import studio_learn_dados as d  # noqa: E402
 import studio_learn_estudo as es  # noqa: E402

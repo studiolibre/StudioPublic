@@ -201,7 +201,7 @@ confere("troca devolve token do Controls", s == 200 and d.get("ok") and app_api.
 confere("código vale uma vez", req("POST", "/api/app/v1/trocar", {"codigo": cod})[0] == 401)
 cod_h = app_api.codigo_de_entrada("dono", "dono@exemplo.com")  # código do Health
 confere("código do Health não vira token do Controls", req("POST", "/api/app/v1/trocar", {"codigo": cod_h})[0] == 401)
-import studio_lab as nuvem  # noqa: E402
+import studio_web_base as nuvem  # noqa: E402
 for _ in range(6):
     req("GET", "/api/app/v1/conta", token="sa_errado_errado_errado_errado")
 confere("tentativas erradas demais bloqueiam", req("GET", "/api/app/v1/conta", token=t_dono)[0] == 429)

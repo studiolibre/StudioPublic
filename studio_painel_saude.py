@@ -62,7 +62,7 @@ carregar_env()
 
 import studio_banco as banco  # noqa: E402
 import studiolibre_design_system as design  # noqa: E402  (padrão de interface: link lê, botão age)
-import studio_lab as nuvem  # noqa: E402  (login, senha, código de 6 dígitos e sessões: o mesmo do painel Lab)
+import studio_web_base as nuvem  # noqa: E402  (login, senha, código de 6 dígitos e sessões: o mesmo do painel Lab)
 import studio_saude as saude  # noqa: E402  (as análises)
 import studio_perguntar as perguntar  # noqa: E402  (campo Perguntar, só com o modelo local)
 import studio_avisos as avisos_mod  # noqa: E402  (subaba Alertas: relatórios que antes iam para o app Notas)

@@ -21,7 +21,7 @@ from pathlib import Path
 TMP = Path(tempfile.mkdtemp(prefix="controls_"))
 os.environ.update({"STUDIO_CONTROLS_SHELL": "/bin/bash", "STUDIO_CONTROLS_RC": "0", "NO_PROXY": "127.0.0.1,localhost", "no_proxy": "127.0.0.1,localhost"})
 sys.path.insert(0, str(RAIZ))
-import studio_lab as hc  # noqa: E402
+import studio_web_base as hc  # noqa: E402
 import studio_controls as hcx  # noqa: E402
 
 hcx.AUDITORIA = TMP / "logs" / "controls_audit.log"

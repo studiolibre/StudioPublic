@@ -16,7 +16,7 @@ from pathlib import Path
 
 TMP = Path(tempfile.mkdtemp(prefix="trading_"))
 os.environ.update({"STUDIO_TRADING_FONTE": "simulada", "STUDIO_DB_DIR": str(TMP / "db"), "NO_PROXY": "127.0.0.1,localhost", "no_proxy": "127.0.0.1,localhost"})
-import studio_lab as hc  # noqa: E402
+import studio_web_base as hc  # noqa: E402
 import studio_servico_web as web  # noqa: E402
 import studio_trading as tr  # noqa: E402
 import studio_trading_motor as m  # noqa: E402
