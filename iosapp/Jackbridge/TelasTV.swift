@@ -36,7 +36,7 @@ struct AdicionarTVView: View {
             }
             if tv.dados != nil && !tv.pareada {
                 Section("Permissão na TV") {
-                    Text("Quando o Jackbridge se conectar, a TV mostra um pedido de permissão com Permitir já selecionado. Aperte o botão central, o OK, do controle remoto da TV em até 40 segundos; não é preciso ver a tela.")
+                    Text(tv.antiga ? "Quando o Jackbridge se conectar, a TV mostra um pedido de permissão. Aperte a seta para a esquerda do controle remoto da TV e depois o botão OK, em até 40 segundos; não é preciso ver a tela." : "Quando o Jackbridge se conectar, a TV mostra um pedido de permissão com Permitir já selecionado. Aperte o botão central, o OK, do controle remoto da TV em até 40 segundos; não é preciso ver a tela.")
                         .foregroundColor(Cor.suave).grupoStudio()
                     Button("Conectar de novo") { Task { await tv.parear(); if tv.pareada { voltar() } } }.botaoStudio(.principal)
                         .listRowBackground(Color.clear)
@@ -65,7 +65,7 @@ struct ControleTVView: View {
                 Text(tv.aviso).foregroundColor(Cor.erro).grupoStudio()
             }
             Section("Energia") {
-                Button(tv.ligada == true ? "Desligar a TV" : "Ligar a TV") { Task { await tv.alternarEnergia() } }
+                Button(tv.antiga ? "Ligar ou desligar a TV" : (tv.ligada == true ? "Desligar a TV" : "Ligar a TV")) { Task { await tv.alternarEnergia() } }
                     .botaoStudio(.principal).listRowBackground(Color.clear)
             }
             Section("Volume") {
@@ -78,7 +78,7 @@ struct ControleTVView: View {
                 tecla("Canal anterior", "KEY_CHDOWN")
             }
             Section("Navegação") {
-                tecla("Início", "KEY_HOME")
+                if !tv.antiga { tecla("Início", "KEY_HOME") }
                 tecla("Voltar", "KEY_RETURN")
                 tecla("Para cima", "KEY_UP")
                 tecla("Para baixo", "KEY_DOWN")

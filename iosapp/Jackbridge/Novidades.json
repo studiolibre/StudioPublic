@@ -929,5 +929,14 @@
       "A busca reconhece mais modelos de televisão Samsung, e a mensagem de falha explica o que conferir, inclusive quando a televisão usa cabo de rede."
     ],
     "tipo": "correcao"
+  },
+  {
+    "id": 98,
+    "data": "2026-12-12",
+    "titulo": "Televisões Samsung antigas",
+    "itens": [
+      "O Jackbridge passa a controlar televisões Samsung de antes de 2016 pela rede da casa, com volume, canal, entrada, setas e liga e desliga. Nesses modelos o app não sabe se a televisão está ligada, e o primeiro pareamento pede uma permissão na própria televisão."
+    ],
+    "tipo": "recurso"
   }
 ]

@@ -2,6 +2,10 @@
 
 Registro dos recursos do StudioLibre, do mais recente ao mais antigo. Cada recurso novo ganha um bloco "## AAAA-MM-DD - título" com itens iniciados por hífen, acima dos anteriores. As páginas do site são geradas deste arquivo.
 
+## 2026-12-12 - Jackbridge: televisões Samsung antigas
+
+- Controle de televisões Samsung de antes de 2016 pela rede da casa: volume, canal, entrada, setas e liga e desliga. Nesses modelos o estado da televisão não é informado, e o primeiro pareamento pede uma permissão na própria televisão.
+
 ## 2026-12-12 - Jackbridge: busca de televisão Samsung
 
 - A busca reconhece mais modelos de televisão Samsung, e a mensagem de falha explica o que conferir, inclusive com cabo de rede.

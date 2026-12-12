@@ -8,6 +8,8 @@ struct DadosDaTV: Codable, Equatable, Identifiable {
     var nome: String
     var modelo: String
     var mac: String
+    /// Verdadeiro para Samsung de antes de 2016 (controle só por teclas, sem estado).
+    var antiga: Bool? = nil
     var id: String { ip }
 }
 
@@ -38,7 +40,7 @@ final class ConfiaNaTV: NSObject, URLSessionDelegate {
 final class Televisao: ObservableObject {
     @Published private(set) var dados: DadosDaTV?
     @Published private(set) var ligada: Bool?
-    @Published private(set) var pareada: Bool = Cofre.ler("tv.token") != nil
+    @Published private(set) var pareada: Bool = Cofre.ler("tv.token") != nil || Cofre.ler("tv.antiga") != nil
     @Published private(set) var encontradas: [DadosDaTV] = []
     @Published private(set) var procurando = false
     @Published var aviso: String = ""
@@ -72,8 +74,21 @@ final class Televisao: ObservableObject {
     /// Tenta a porta comum (8001) e, se ela não responder, a porta segura (8002), que alguns modelos usam sozinha.
     nonisolated static func consultar(_ ip: String, tempo: TimeInterval = 1.2) async -> (DadosDaTV, String?)? {
         if let r = await consultar(ip, esquema: "http", porta: 8001, sessao: URLSession.shared, tempo: tempo) { return r }
-        return await consultar(ip, esquema: "https", porta: 8002, sessao: sessaoSegura, tempo: tempo)
+        if let r = await consultar(ip, esquema: "https", porta: 8002, sessao: sessaoSegura, tempo: tempo) { return r }
+        if let antiga = await SamsungAntiga.consultar(ip, tempo: tempo) { return (antiga, nil) }
+        return nil
     }
+
+    /// Consulta o endereço de uma TV já escolhida, pelo caminho do tipo dela.
+    nonisolated static func consultarSalva(_ d: DadosDaTV, tempo: TimeInterval) async -> (DadosDaTV, String?)? {
+        if d.antiga == true {
+            guard let r = await SamsungAntiga.consultar(d.ip, tempo: tempo) else { return nil }
+            return (r, nil)
+        }
+        return await consultar(d.ip, tempo: tempo)
+    }
+
+    var antiga: Bool { dados?.antiga == true }
 
     private nonisolated static func consultar(_ ip: String, esquema: String, porta: Int, sessao: URLSession, tempo: TimeInterval) async -> (DadosDaTV, String?)? {
         var partes = URLComponents()
@@ -148,7 +163,7 @@ final class Televisao: ObservableObject {
     }
 
     func escolher(_ d: DadosDaTV) {
-        if d.ip != dados?.ip { Cofre.apagar("tv.token"); pareada = false }
+        if d.ip != dados?.ip || d.antiga != dados?.antiga { Cofre.apagar("tv.token"); Cofre.apagar("tv.antiga"); pareada = false }
         dados = d
         if let json = try? JSONEncoder().encode(d) { UserDefaults.standard.set(json, forKey: Self.chaveDados) }
     }
@@ -158,6 +173,7 @@ final class Televisao: ObservableObject {
         ligada = nil
         pareada = false
         Cofre.apagar("tv.token")
+        Cofre.apagar("tv.antiga")
         UserDefaults.standard.removeObject(forKey: Self.chaveDados)
     }
 
@@ -165,11 +181,11 @@ final class Televisao: ObservableObject {
 
     func atualizarEstado() async {
         guard let d = dados else { return }
-        let resposta = await Self.consultar(d.ip, tempo: 2)
+        let resposta = await Self.consultarSalva(d, tempo: 2)
         AvisosCasa.conferir(fonte: "tv", [Dispositivo(chave: "tv-" + d.ip, nome: d.nome, local: "Televisão", alcancavel: resposta != nil)])
         if let (novo, energia) = resposta {
             ligada = (energia ?? "on").lowercased() != "standby"
-            if novo.mac != d.mac && !novo.mac.isEmpty { escolher(DadosDaTV(ip: d.ip, nome: novo.nome, modelo: novo.modelo, mac: novo.mac)) }
+            if novo.mac != d.mac && !novo.mac.isEmpty { escolher(DadosDaTV(ip: d.ip, nome: novo.nome, modelo: novo.modelo, mac: novo.mac, antiga: d.antiga)) }
         } else {
             ligada = false
         }
@@ -178,7 +194,7 @@ final class Televisao: ObservableObject {
     /// Conferência sem tela (segundo plano): consulta a televisão pareada, se houver, e entrega o resultado ao vigia.
     nonisolated static func verificarSalva() async {
         guard let d = UserDefaults.standard.data(forKey: chaveDados), let tv = try? JSONDecoder().decode(DadosDaTV.self, from: d) else { return }
-        let resposta = await consultar(tv.ip, tempo: 3)
+        let resposta = await consultarSalva(tv, tempo: 3)
         AvisosCasa.conferir(fonte: "tv", [Dispositivo(chave: "tv-" + tv.ip, nome: tv.nome, local: "Televisão", alcancavel: resposta != nil)])
     }
 
@@ -214,14 +230,32 @@ final class Televisao: ObservableObject {
 
     /// Conecta e, na primeira vez, a TV mostra um pedido de permissão que deve ser aceito com o controle remoto.
     func parear() async {
-        if Cofre.ler("tv.token") == nil {
+        if antiga && Cofre.ler("tv.antiga") == nil {
+            anunciar("A TV vai mostrar um pedido de permissão. Aperte agora a seta para a esquerda do controle remoto da TV e depois o botão OK. Você tem cerca de 40 segundos.")
+        } else if !antiga && Cofre.ler("tv.token") == nil {
             anunciar("A TV vai mostrar um pedido de permissão. Aperte agora o botão central, o OK, do controle remoto da TV. Você tem cerca de 40 segundos.")
         }
         await enviar([])
         if pareada && aviso.isEmpty { anunciar("TV pareada.") }
     }
 
+    private func enviarAntiga(_ teclas: [String]) async {
+        guard let d = dados else { return }
+        do {
+            try await SamsungAntiga.enviar(ip: d.ip, modelo: d.modelo, teclas: teclas)
+            Cofre.gravar("tv.antiga", "sim")
+            pareada = true
+            aviso = ""
+        } catch ErroTV.recusada {
+            aviso = "A TV não permitiu o Jackbridge. Toque em Conectar de novo e, quando ela pedir permissão, aperte a seta para a esquerda do controle remoto e depois o botão OK, sem precisar ver a tela."
+        } catch {
+            aviso = "Não foi possível falar com a TV. Confira se ela está ligada e na mesma rede do iPhone (por Wi-Fi ou por cabo)."
+        }
+        await atualizarEstado()
+    }
+
     func enviar(_ teclas: [String]) async {
+        if antiga { await enviarAntiga(teclas); return }
         do {
             let t = try await abrir()
             for k in teclas {
@@ -243,6 +277,14 @@ final class Televisao: ObservableObject {
     }
 
     func alternarEnergia() async {
+        if antiga {
+            await enviarAntiga(["KEY_POWER"])
+            try? await Task.sleep(nanoseconds: 3_000_000_000)
+            await atualizarEstado()
+            if ligada == true, aviso.isEmpty { return }
+            if aviso.isEmpty { aviso = "Essa televisão é de um modelo antigo e talvez não ligue pela rede. Se ela não ligou, use o controle remoto." }
+            return
+        }
         if ligada == true {
             await enviar(["KEY_POWER"])
         } else {
