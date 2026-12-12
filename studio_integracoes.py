@@ -117,3 +117,8 @@ def desativar_saude(p: dict, env=None, abrir=None) -> None:
     d = _ler()
     d.get(st["usuario"], {}).pop("saude", None)
     _gravar(d)
+
+
+import sys as _sys  # noqa: E402
+import studio_registro as _registro  # noqa: E402
+_registro.registrar("integracoes", _sys.modules[__name__])   # o Core consulta este módulo pelo registro

@@ -72,7 +72,8 @@ def ajuda(app: str) -> dict:
 def enviar_mensagem(reg: dict, app: str, assunto: str, mensagem: str) -> dict:
     """Envia a mensagem ao suporte pelo mesmo caminho do formulário do Account. Levanta studio_ajuda.ErroSuporte se algo estiver errado."""
     import studio_ajuda as aj
-    import studio_app_api as app_api
+    import studio_registro
+    app_api = studio_registro.modulo("app_api")
     nome = app_api.nome_da_conta(reg)[0]
     r, enviado = aj.enviar({"email": reg.get("email", "") or "local", "nome": nome}, assunto, SERVICO_DO_APP.get(app, "account"), mensagem)
     return {"protocolo": r["protocolo"], "enviado": bool(enviado), "texto": aj.mensagem_de_confirmacao(r, enviado)}

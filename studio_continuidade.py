@@ -159,7 +159,8 @@ def puxar_tokens(env=None, buscar=None) -> dict:
         d = buscar(url, senha) or {}
         if not d.get("ok"):
             return {"ok": False, "erro": "resposta da nuvem recusada"}
-        import studio_app_api as app_api
+        import studio_registro
+        app_api = studio_registro.modulo("app_api")
         return {"ok": True, **app_api.sincronizar_da_nuvem(d.get("tokens") or {}, d.get("revogados") or [])}
     except Exception as ex:  # noqa: BLE001
         return {"ok": False, "erro": str(ex)[:160]}
@@ -189,7 +190,8 @@ def publicar_tokens(raiz: Path = PROJECT_DIR, env=None, post=None, buscar=None) 
                 rq = urllib.request.Request(u, headers={"X-Studio-Senha": s, "User-Agent": "StudioLibre"})
                 return json.loads(urllib.request.urlopen(rq, timeout=20).read().decode("utf-8"))
         da_nuvem = buscar(url, senha) or {}
-        import studio_app_api as app_api
+        import studio_registro
+        app_api = studio_registro.modulo("app_api")
         if da_nuvem.get("ok"):
             app_api.sincronizar_da_nuvem(da_nuvem.get("tokens") or {}, da_nuvem.get("revogados") or [])
         reg = ler(arq)

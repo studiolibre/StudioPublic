@@ -320,3 +320,8 @@ def main(argv: list) -> int:
 
 if __name__ == "__main__":
     sys.exit(main(sys.argv))
+
+
+import sys as _sys  # noqa: E402
+import studio_registro as _registro  # noqa: E402
+_registro.registrar("app_api", _sys.modules[__name__])   # o Core consulta este módulo pelo registro
