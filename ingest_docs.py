@@ -30,6 +30,7 @@ import requests
 BASE_DIR = Path(__file__).resolve().parent
 sys.path.insert(0, str(BASE_DIR))
 
+import studio_home  # noqa: E402
 import studio_tools as ht  # noqa: E402
 
 TEXT_EXT = {".txt", ".md", ".rst", ".csv", ".json", ".yaml", ".yml", ".py", ".sql"}
@@ -222,7 +223,7 @@ def main() -> None:
     args = ap.parse_args()
     ht.QDRANT_COLLECTION = args.collection
 
-    roots = [Path(p).expanduser().resolve() for p in args.pastas] or [BASE_DIR / "knowledge"]
+    roots = [Path(p).expanduser().resolve() for p in args.pastas] or [studio_home.data_dir("knowledge")]
     for r in roots:
         if not r.exists():
             sys.exit(f"Não existe: {r}" + ("\nCrie a pasta e coloque seus documentos nela." if r.name == "knowledge" else ""))

@@ -17,6 +17,7 @@ import threading
 import unicodedata
 from datetime import datetime
 from pathlib import Path
+import studio_home
 
 import studio_pastas
 import studio_pessoas as pessoas
@@ -27,7 +28,7 @@ PROJECT_DIR = Path(__file__).resolve().parent
 
 def pasta_dados_base() -> Path:
     """Pasta de dados do dono (db/). A das outras pessoas fica dentro dela, em people/<id>/."""
-    return Path(os.environ.get("STUDIO_DB_DIR", str(studio_pastas.db(PROJECT_DIR)))).expanduser()
+    return Path(os.environ.get("STUDIO_DB_DIR", str(studio_pastas.db(studio_home.home())))).expanduser()
 
 
 def pasta_dados() -> Path:
@@ -39,7 +40,7 @@ def pasta_knowledge() -> Path:
     """Material de estudo da pessoa. O dono usa knowledge/ (a mesma pasta dos documentos do resto do StudioLibre); as outras pessoas, a sua própria,
     fora dela, para a busca nos documentos do dono nunca ver os arquivos delas."""
     if pessoas.e_dono():
-        return Path(os.environ.get("STUDIO_KNOWLEDGE_DIR", str(PROJECT_DIR / "knowledge"))).expanduser()
+        return Path(os.environ.get("STUDIO_KNOWLEDGE_DIR", str(studio_home.data_dir("knowledge")))).expanduser()
     p = pasta_dados() / "knowledge"
     p.mkdir(parents=True, exist_ok=True)
     return p

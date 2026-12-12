@@ -17,12 +17,13 @@ import os
 import studio_pastas
 import sys
 from pathlib import Path
+import studio_home
 
 import studio_nuvem as nuvem
 
 AQUI = Path(__file__).resolve().parent
 ORIGINAL = AQUI / "litellm_config.yaml"
-EFETIVO = studio_pastas.db(AQUI) / "litellm_config_efetivo.yaml"
+EFETIVO = studio_pastas.db(studio_home.home()) / "litellm_config_efetivo.yaml"
 PADRAO_CHAT = "qwen3-vl-instruct,deepseek-coder-v2:16b,conversas"
 # O Conversas tem modelo próprio na nuvem: o Llama 3.3 70B custa bem menos por token que o gpt-oss e o Mistral (confira os preços no Workers AI),
 # aceita ferramentas e não recusa tanto. Outro modelo: studio env --set STUDIO_NUVEM_CONVERSAS_MODELO "workers-ai/@cf/mistralai/mistral-small-3.1-24b-instruct"
@@ -34,7 +35,7 @@ def _ler_extra() -> dict:
     """STUDIO_NUVEM_CHAT do .env (o studio_nuvem só lê as chaves que ele conhece)."""
     out = {}
     try:
-        for ln in (AQUI / ".env").read_text(encoding="utf-8").splitlines():
+        for ln in (studio_home.env_file()).read_text(encoding="utf-8").splitlines():
             ln = ln.strip()
             if ln.startswith("export "):
                 ln = ln[7:]

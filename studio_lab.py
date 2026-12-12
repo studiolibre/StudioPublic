@@ -50,6 +50,7 @@ from email.parser import BytesParser
 from http.cookies import SimpleCookie
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+import studio_home
 from urllib.parse import parse_qs, quote, urlencode, urlparse
 
 PROJECT_DIR = Path(__file__).resolve().parent
@@ -61,7 +62,7 @@ import studio_perguntar as perguntar  # noqa: E402  (campo Perguntar; importa s�
 def carregar_env() -> None:
     """Lê do .env só as variáveis STUDIO_LAB_* (as outras chaves do projeto não entram neste processo)."""
     try:
-        linhas = (PROJECT_DIR / ".env").read_text(encoding="utf-8").splitlines()
+        linhas = (studio_home.env_file()).read_text(encoding="utf-8").splitlines()
     except OSError:
         return
     for linha in linhas:
@@ -1326,7 +1327,7 @@ class Painel(ManipuladorBase):
 # Configuração pela linha de comando
 # ----------------------------------------------------------------------------------------
 def env_gravar(pares: dict) -> None:
-    arq = PROJECT_DIR / ".env"
+    arq = studio_home.env_file()
     try:
         linhas = arq.read_text(encoding="utf-8").splitlines()
     except OSError:

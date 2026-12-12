@@ -20,9 +20,10 @@ import time
 import unicodedata
 from datetime import datetime
 from pathlib import Path
+import studio_home
 
 PROJECT_DIR = Path(__file__).resolve().parent
-DB_DIR = Path(os.environ.get("STUDIO_DB_DIR", str(studio_pastas.db(PROJECT_DIR)))).expanduser()
+DB_DIR = Path(os.environ.get("STUDIO_DB_DIR", str(studio_pastas.db(studio_home.home())))).expanduser()
 studio_pastas.migrar_bancos(DB_DIR)   # heimdall.db vira studiolibre.db (com cópia de segurança) antes de qualquer uso
 DB_PATH = DB_DIR / studio_pastas.NOME_BANCO
 _RAIZ = DB_DIR   # a pasta de base não muda, mesmo quando banco.pessoa() troca DB_DIR

@@ -604,7 +604,7 @@ sys.argv = ["studio_news.py", "--urls"]
 hn.main()
 sys.stdout = antigo
 confere("--urls funciona antes da primeira subida (tabela criada na hora)", "/geral.xml" in saida.getvalue() and sql("SELECT COUNT(*) FROM noticias") == [(0,)])
-hc.PROJECT_DIR = hn.PROJECT_DIR = RAIZ
+hc.PROJECT_DIR = hn.PROJECT_DIR = RAIZ; __import__("os").environ["STUDIO_HOME"] = str(RAIZ)   # a pasta de dados vem de STUDIO_HOME
 (RAIZ / ".env").write_text("OUTRA='coisa'\nSTUDIO_NEWS_RSS_TOKEN='antiga'\n", encoding="utf-8")
 sys.argv = ["studio_news.py", "--token"]
 saida = io.StringIO()

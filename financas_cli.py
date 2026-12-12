@@ -19,6 +19,7 @@ import subprocess
 import sys
 from datetime import date
 from pathlib import Path
+import studio_home
 
 AQUI = Path(__file__).resolve().parent
 sys.path.insert(0, str(AQUI))
@@ -28,7 +29,7 @@ def _env_dir() -> str:
     """STUDIO_FINANCE_DIR do ambiente ou do .env (sem carregar o resto do .env)."""
     if os.environ.get("STUDIO_FINANCE_DIR"):
         return os.environ["STUDIO_FINANCE_DIR"]
-    env = AQUI / ".env"
+    env = studio_home.env_file()
     try:
         for ln in env.read_text(encoding="utf-8").splitlines():
             if ln.startswith("STUDIO_FINANCE_DIR="):
@@ -42,7 +43,7 @@ import financas_arquivos as fa
 import financas_boletos as fb  # noqa: E402
 import financas_nucleo as fn  # noqa: E402
 
-DIR_DADOS = Path(_env_dir() or studio_pastas.finance(AQUI))
+DIR_DADOS = Path(_env_dir() or studio_pastas.finance(studio_home.home()))
 
 
 def _banco():

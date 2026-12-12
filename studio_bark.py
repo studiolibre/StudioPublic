@@ -9,13 +9,14 @@ import os
 import re
 import urllib.request
 from pathlib import Path
+import studio_home
 
 
 def chave_bark() -> str:
     v = (os.environ.get("STUDIO_BARK_KEY") or os.environ.get("STUDIO_BARK_KEY", "")).strip()
     if not v:
         try:
-            for linha in (Path(__file__).resolve().parent / ".env").read_text(encoding="utf-8").splitlines():
+            for linha in (studio_home.env_file()).read_text(encoding="utf-8").splitlines():
                 m = re.match(r"\s*(?:export\s+)?(?:STUDIO|HEIMDALL)_BARK_KEY\s*=\s*(.*)$", linha)
                 if m:
                     v = m.group(1).strip().strip("'\"")

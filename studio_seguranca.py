@@ -28,9 +28,10 @@ import unicodedata
 import urllib.request
 from datetime import datetime
 from pathlib import Path
+import studio_home
 
 PROJECT_DIR = Path(__file__).resolve().parent
-DATA_DIR = PROJECT_DIR / "data"
+DATA_DIR = studio_home.data_dir("data")
 ESTADO = DATA_DIR / "seguranca_estado.json"
 MODELO = os.environ.get("STUDIO_SEGURANCA_MODELO", "dolphin3-cyber-8b")
 LITELLM_URL = os.environ.get("STUDIO_LITELLM_URL", "http://localhost:9000/v1/chat/completions")
@@ -95,7 +96,7 @@ def _chave_litellm() -> str:
     if chave:
         return chave
     try:
-        for linha in (PROJECT_DIR / ".env").read_text(encoding="utf-8").splitlines():
+        for linha in (studio_home.env_file()).read_text(encoding="utf-8").splitlines():
             k, sep, v = linha.partition("=")
             if sep and k.strip() == "LITELLM_MASTER_KEY":
                 return v.strip().strip("'\"")
@@ -112,7 +113,7 @@ def _ler_estado() -> dict:
 
 
 def _gravar_estado(dado: dict) -> None:
-    DATA_DIR.mkdir(parents=True, exist_ok=True)
+    ESTADO.parent.mkdir(parents=True, exist_ok=True)
     ESTADO.write_text(json.dumps(dado, ensure_ascii=False, indent=1), encoding="utf-8")
 
 
@@ -247,7 +248,7 @@ def _firewall():
 
 def _env_info():
     try:
-        modo = (PROJECT_DIR / ".env").stat().st_mode & 0o777
+        modo = (studio_home.env_file()).stat().st_mode & 0o777
     except OSError:
         return None, None
     rc, _ = _exec(["git", "check-ignore", "-q", ".env"], cwd=PROJECT_DIR)
@@ -331,7 +332,7 @@ def coletar_logs() -> dict:
     limite = datetime.now().timestamp() - 86400
     fontes = []
     # o log atual de cada serviço recomeça a cada subida; o anterior vai para logs/historico/ (7 dias), que também entra na revisão
-    for p in sorted((PROJECT_DIR / "logs").glob("*.log")) + sorted((PROJECT_DIR / "logs" / "historico").glob("*.log")):
+    for p in sorted((studio_home.data_dir("logs")).glob("*.log")) + sorted((studio_home.data_dir("logs") / "historico").glob("*.log")):
         try:
             if p.stat().st_mtime >= limite:
                 fontes.append((p.name, _linhas_arquivo(p)))

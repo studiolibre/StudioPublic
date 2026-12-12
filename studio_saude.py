@@ -35,6 +35,7 @@ import zlib
 import xml.etree.ElementTree as ET
 from datetime import datetime, timedelta
 from pathlib import Path
+import studio_home
 
 PROJECT_DIR = Path(__file__).resolve().parent
 
@@ -42,7 +43,7 @@ PROJECT_DIR = Path(__file__).resolve().parent
 def carregar_env() -> None:
     """Do .env lê só a pasta do banco e as opções STUDIO_SAUDE_* (rodado à mão, o terminal não leu o .env)."""
     try:
-        linhas = (PROJECT_DIR / ".env").read_text(encoding="utf-8").splitlines()
+        linhas = (studio_home.env_file()).read_text(encoding="utf-8").splitlines()
     except OSError:
         return
     for linha in linhas:

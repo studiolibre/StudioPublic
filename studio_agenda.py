@@ -14,6 +14,7 @@ import os
 import urllib.error
 import urllib.request
 from pathlib import Path
+import studio_home
 
 AQUI = Path(__file__).resolve().parent
 AGENTE = os.environ.get("STUDIO_AGENTE_URL", "http://127.0.0.1:8003")
@@ -51,7 +52,7 @@ def _token() -> str:
     if t:
         return t
     try:
-        for ln in (AQUI / ".env").read_text(encoding="utf-8").splitlines():
+        for ln in (studio_home.env_file()).read_text(encoding="utf-8").splitlines():
             if ln.strip().startswith("STUDIO_AGENTE_TOKEN="):
                 v = ln.split("=", 1)[1].strip()
                 return v[1:-1] if len(v) >= 2 and v[0] == v[-1] and v[0] in "'\"" else v

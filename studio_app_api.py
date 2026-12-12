@@ -19,6 +19,7 @@ import secrets
 import sys
 import time
 from pathlib import Path
+import studio_home
 
 PROJECT_DIR = Path(__file__).resolve().parent
 CHAVES_VALIDAS = ("hoje", "semana", "tendencias", "sono", "atividade", "recuperacao", "coracao", "treinos", "oxigenio", "registro", "medicamentos", "atestados", "alertas", "exames", "consultas", "receitas", "documentos")
@@ -29,7 +30,7 @@ def ativa() -> bool:
 
 
 def _arquivo() -> Path:
-    base = Path(os.environ.get("STUDIO_DB_DIR") or (PROJECT_DIR / "db"))
+    base = Path(os.environ.get("STUDIO_DB_DIR") or (studio_home.data_dir("db")))
     return base / "app_tokens.json"
 
 

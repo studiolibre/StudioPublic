@@ -83,7 +83,7 @@ import studio_conexoes as cx  # noqa: E402
 import studio_memory_apps as ap  # noqa: E402
 import studio_memory_dados as dados  # noqa: E402
 
-dados.PROJECT_DIR = TMP
+dados.PROJECT_DIR = TMP; __import__("os").environ["STUDIO_HOME"] = str(TMP)   # a pasta de dados vem de STUDIO_HOME
 cx.PERMITE_HTTP = True
 cx.PROVEDORES["google"].update({"token": F + "/token", "bases": {"agenda": F + "/cal", "tarefas": F + "/tar", "contatos": F + "/pes"}})
 falhas = 0

@@ -13,6 +13,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 RAIZ = Path(os.environ.get("STUDIO_RAIZ") or "/app")   # na imagem o código fica em /app
+os.environ.setdefault("STUDIO_HOME", str(RAIZ))   # na imagem os dados continuam ao lado do código, como antes
 sys.path.insert(0, str(RAIZ))
 
 # (módulo, variável da porta, porta): as mesmas portas do start_studio.sh

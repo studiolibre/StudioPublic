@@ -105,7 +105,7 @@ import studio_memory_apps as ap  # noqa: E402
 import studio_memory_dados as dados  # noqa: E402
 import studio_servico_web as web  # noqa: E402
 
-dados.PROJECT_DIR = TMP
+dados.PROJECT_DIR = TMP; __import__("os").environ["STUDIO_HOME"] = str(TMP)   # a pasta de dados vem de STUDIO_HOME
 cx.PERMITE_HTTP = True
 cx.PROVEDORES["microsoft"].update({"auth": "https://auth.exemplo.test/ms", "token": F + "/token", "api": F})
 hc.SENHA_HASH = hc.hash_senha("senha-de-teste-forte", iteracoes=100_000)

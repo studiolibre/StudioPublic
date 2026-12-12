@@ -280,9 +280,11 @@ shutil.rmtree(_t, ignore_errors=True)
 # o comando de conferência no Terminal lê o .env sozinho (só as variáveis do Access) e não sobrescreve o ambiente
 _d = tempfile.mkdtemp()
 shutil.copy(os.path.join(str(RAIZ), "studio_cfaccess.py"), _d)
+shutil.copy(os.path.join(str(RAIZ), "studio_home.py"), _d)
 open(os.path.join(_d, ".env"), "w").write("SEGREDO='nao-deve-sair'\nSTUDIO_CFACCESS_EQUIPE='minha-equipe'\nSTUDIO_CFACCESS_AUD='aud1,aud2'\nSTUDIO_CFACCESS_EMAILS='dono@exemplo.test'\n")
 _env_limpo = {k: v for k, v in os.environ.items() if not k.startswith("STUDIO_CFACCESS_")}
-r = subprocess.run([sys.executable, "-I", os.path.join(_d, "studio_cfaccess.py"), "--status"], cwd=_d, env=_env_limpo, capture_output=True, text=True)
+_env_limpo["STUDIO_HOME"] = _d
+r = subprocess.run([sys.executable, os.path.join(_d, "studio_cfaccess.py"), "--status"], cwd=_d, env=_env_limpo, capture_output=True, text=True)
 confere("--status no Terminal lê o .env", "Equipe: minha-equipe" in r.stdout and "E-mails de dono (entram em todos os painéis): 1" in r.stdout, r.stdout + r.stderr)
 confere("--status não imprime segredos nem valores", "nao-deve-sair" not in r.stdout and "dono@exemplo.test" not in r.stdout and "aud1" not in r.stdout)
 shutil.rmtree(_d, ignore_errors=True)

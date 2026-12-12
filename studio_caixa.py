@@ -24,19 +24,20 @@ import time
 import urllib.error
 import urllib.request
 from pathlib import Path
+import studio_home
 
 AQUI = Path(__file__).resolve().parent
 URL_PADRAO = "https://studiolibre-caixa.mbolonhinic.workers.dev"
 USER_AGENT = "StudioLibre/1.0"
 CHAVES = ("STUDIO_CAIXA", "STUDIO_CAIXA_INTERVALO_MIN", "STUDIO_CAIXA_URL", "STUDIO_CAIXA_TOKEN", "STUDIO_CAIXA_MEU_NOME", "CLOUDFLARE_API_TOKEN")
-PASTA = studio_pastas.db_mailbox(AQUI)
+PASTA = studio_pastas.db_mailbox(studio_home.home())
 
 
 def _env() -> dict:
     """Valores do .env lidos na hora (o interruptor vale sem reiniciar); o ambiente do processo tem prioridade."""
     out = {}
     try:
-        for ln in (AQUI / ".env").read_text(encoding="utf-8").splitlines():
+        for ln in (studio_home.env_file()).read_text(encoding="utf-8").splitlines():
             ln = ln.strip()
             if ln.startswith("export "):
                 ln = ln[7:]

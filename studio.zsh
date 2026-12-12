@@ -5,6 +5,7 @@
 if [ -z "${STUDIO_DIR:-}" ]; then   # pasta do projeto: STUDIO_DIR, senão ~/StudioPublic
   STUDIO_DIR="$HOME/StudioPublic"
 fi
+export STUDIO_HOME="${STUDIO_HOME:-$STUDIO_DIR}"   # pasta do .env e dos dados; por padrão a mesma do código, até a separação
 
 # Migração única: o ~/.zshrc antigo carrega heimdall.zsh; troca para studio.zsh (com cópia de segurança do .zshrc).
 if [ -f "$HOME/.zshrc" ] && grep -q 'heimdall\.zsh' "$HOME/.zshrc" 2>/dev/null; then
@@ -52,7 +53,7 @@ _studio_web() {  # $1 nome, $2 chave (LAB, NEWS, SAUDE_PAINEL, JOGOS, FINANCE), 
   if [ "${_HLOCAL:-0}" = 1 ]; then
     _studio_open "$nome (local)" "http://localhost:$porta$caminho"; return
   fi
-  [ -f "$STUDIO_DIR/.env" ] && lista="$(grep -E "^STUDIO_${chave}_HOSTS=" "$STUDIO_DIR/.env" 2>/dev/null | tail -1 | cut -d= -f2- | tr -d "\"'")"
+  [ -f "$STUDIO_HOME/.env" ] && lista="$(grep -E "^STUDIO_${chave}_HOSTS=" "$STUDIO_HOME/.env" 2>/dev/null | tail -1 | cut -d= -f2- | tr -d "\"'")"
   for h in ${(s:,:)lista}; do
     h="${h// /}"
     case "$h" in ""|localhost|127.*|*.ts.net|[0-9]*) ;; *) host="$h"; break ;; esac
@@ -87,13 +88,13 @@ _studio_emulador() {  # studio lab --start|--stop: liga ou desliga o emulador de
 
 _studio_envval() {  # valor do .env ($1), ou o padrão ($2)
   local v
-  [ -f "$STUDIO_DIR/.env" ] && v="$(grep -E "^$1=" "$STUDIO_DIR/.env" 2>/dev/null | tail -1 | cut -d= -f2- | tr -d "\"'")"
+  [ -f "$STUDIO_HOME/.env" ] && v="$(grep -E "^$1=" "$STUDIO_HOME/.env" 2>/dev/null | tail -1 | cut -d= -f2- | tr -d "\"'")"
   echo "${v:-$2}"
 }
 
 _studio_port() {  # porta de cada serviço (a do .env, se houver)
   local v
-  [ -f "$STUDIO_DIR/.env" ] && v="$(grep -E "^$1=" "$STUDIO_DIR/.env" 2>/dev/null | tail -1 | cut -d= -f2- | tr -d "\"'")"
+  [ -f "$STUDIO_HOME/.env" ] && v="$(grep -E "^$1=" "$STUDIO_HOME/.env" 2>/dev/null | tail -1 | cut -d= -f2- | tr -d "\"'")"
   echo "${v:-$2}"
 }
 

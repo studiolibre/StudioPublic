@@ -21,6 +21,7 @@
 # A pasta do projeto é a pasta deste script, então funciona em qualquer lugar.
 PROJECT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 cd "$PROJECT_DIR" || exit 1
+export STUDIO_HOME="${STUDIO_HOME:-$PROJECT_DIR}"   # pasta do .env e dos dados
 
 # Todos os logs ficam em logs/. A cada subida, o log anterior de cada serviço vai para logs/historico/ (guardado por 7 dias, STUDIO_LOGS_DIAS muda; a revisão de segurança lê o atual e o histórico).
 LOGS_DIR="$PROJECT_DIR/logs"

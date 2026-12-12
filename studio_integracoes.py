@@ -16,11 +16,12 @@ import re
 import secrets
 import time
 from pathlib import Path
+import studio_home
 
 import studio_caixa as caixa
 
 AQUI = Path(__file__).resolve().parent
-ARQUIVO = studio_pastas.db(AQUI) / "integracoes.json"
+ARQUIVO = studio_pastas.db(studio_home.home()) / "integracoes.json"
 _SEGREDO = secrets.token_bytes(32)  # vale enquanto o Account roda; um reinício só invalida formulários abertos
 
 # chave -> (nome, situação). "pronta" pode ser ativada; "em_preparacao" só informa.

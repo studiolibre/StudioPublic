@@ -30,6 +30,7 @@ import hashlib
 import hmac
 import json
 import os
+import studio_home
 import re
 import sys
 import threading
@@ -185,7 +186,7 @@ def email_do_pedido(cabecalhos, servico: str = None) -> str:
 
 def _carregar_env() -> None:
     """Quando rodado no Terminal (que não carrega o .env), lê só as variáveis STUDIO_CFACCESS_* do .env ao lado deste arquivo."""
-    caminho = os.path.join(os.path.dirname(os.path.abspath(__file__)), ".env")
+    caminho = str(studio_home.env_file())
     try:
         with open(caminho, encoding="utf-8") as f:
             for linha in f:

@@ -17,6 +17,7 @@ from http.cookies import SimpleCookie
 from http.server import ThreadingHTTPServer
 from collections import namedtuple
 from pathlib import Path
+import studio_home
 from urllib.parse import parse_qs, quote, urlparse
 
 import contextlib
@@ -41,7 +42,7 @@ def carregar_env(prefixo: str) -> None:
 
     """
     try:
-        linhas = (PROJECT_DIR / ".env").read_text(encoding="utf-8").splitlines()
+        linhas = (studio_home.env_file()).read_text(encoding="utf-8").splitlines()
     except OSError:
         return
     novas = {}

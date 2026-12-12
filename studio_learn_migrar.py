@@ -20,6 +20,7 @@ import sqlite3
 import sys
 import unicodedata
 from pathlib import Path
+import studio_home
 
 import studio_learn_dados as dados
 import studio_learn_voz as voz
@@ -40,7 +41,7 @@ def _do_env(chave: str) -> str:
     if os.environ.get(chave):
         return os.environ[chave]
     try:
-        for linha in (PROJECT_DIR / ".env").read_text(encoding="utf-8").splitlines():
+        for linha in (studio_home.env_file()).read_text(encoding="utf-8").splitlines():
             linha = linha.strip()
             linha = linha[7:] if linha.startswith("export ") else linha
             if linha.startswith(chave + "="):
@@ -52,7 +53,7 @@ def _do_env(chave: str) -> str:
 
 def pasta_cofre() -> Path:
     v = _do_env("STUDIO_VAULT_DIR")
-    return Path(v).expanduser() if v else studio_pastas.brain(PROJECT_DIR)
+    return Path(v).expanduser() if v else studio_pastas.brain(studio_home.home())
 
 
 def _secao(md: str, inicio: str) -> str:

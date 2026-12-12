@@ -28,6 +28,7 @@ from datetime import datetime
 from http.cookies import SimpleCookie
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+import studio_home
 from urllib.parse import parse_qs, urlparse
 
 PROJECT_DIR = Path(__file__).resolve().parent
@@ -36,7 +37,7 @@ PROJECT_DIR = Path(__file__).resolve().parent
 def carregar_env() -> None:
     """Do .env lê só as variáveis deste painel (as outras chaves não entram no processo; o shell herda só o que o processo tem)."""
     try:
-        linhas = (PROJECT_DIR / ".env").read_text(encoding="utf-8").splitlines()
+        linhas = (studio_home.env_file()).read_text(encoding="utf-8").splitlines()
     except OSError:
         return
     for linha in linhas:
@@ -84,7 +85,7 @@ LOCAIS = {"localhost", "127.0.0.1"}
 EXIGE_ACCESS = os.environ.get("STUDIO_CONTROLS_EXIGE_ACCESS", "1") != "0"
 COOKIE = nuvem.COOKIE
 SERVICO = "controls"
-AUDITORIA = PROJECT_DIR / "logs" / "controls_audit.log"
+AUDITORIA = studio_home.data_dir("logs") / "controls_audit.log"
 MAX_CORPO = 300_000
 MAX_EXIBIDO = 40_000      # caracteres da saída de UM comando mostrados na tela; a cópia traz tudo
 try:

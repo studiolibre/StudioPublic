@@ -28,6 +28,7 @@ import time
 from http.cookies import SimpleCookie
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+import studio_home
 from urllib.parse import parse_qs, urlparse
 
 PROJECT_DIR = Path(__file__).resolve().parent
@@ -36,7 +37,7 @@ PROJECT_DIR = Path(__file__).resolve().parent
 def carregar_env() -> None:
     """Do .env lê só as variáveis deste servidor."""
     try:
-        linhas = (PROJECT_DIR / ".env").read_text(encoding="utf-8").splitlines()
+        linhas = (studio_home.env_file()).read_text(encoding="utf-8").splitlines()
     except OSError:
         return
     for linha in linhas:
@@ -78,7 +79,7 @@ except ValueError:
     PORT = 8016
 HOSTS_OK = {h.strip().lower() for h in os.environ.get("STUDIO_FINANCE_HOSTS", "finance.studiolibre.io,localhost,127.0.0.1").split(",") if h.strip()}
 HOSTS_OK |= __import__("studio_links").hosts_padrao("finance")   # domínio novo e antigo valem juntos durante a transição
-DIR_DADOS = Path(os.environ.get("STUDIO_FINANCE_DIR") or studio_pastas.finance(PROJECT_DIR))
+DIR_DADOS = Path(os.environ.get("STUDIO_FINANCE_DIR") or studio_pastas.finance(studio_home.home()))
 try:
     MAX_ENVIO = int(float(os.environ.get("STUDIO_FINANCE_MAX_MB", "8")) * 1024 * 1024)
 except ValueError:

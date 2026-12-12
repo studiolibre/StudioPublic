@@ -15,7 +15,8 @@ import shutil
 import sys
 from pathlib import Path
 
-AQUI = Path(__file__).resolve().parent
+import studio_home
+AQUI = studio_home.home()   # pasta de dados (STUDIO_HOME), nunca a do código
 
 
 def migrar(raiz: Path, antigo: str, novo: str) -> Path:

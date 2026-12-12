@@ -56,6 +56,7 @@ from html.parser import HTMLParser
 from http.cookies import SimpleCookie
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+import studio_home
 from urllib.parse import parse_qs, parse_qsl, quote, urlencode, urlparse, urlsplit, urlunsplit
 
 PROJECT_DIR = Path(__file__).resolve().parent
@@ -64,7 +65,7 @@ PROJECT_DIR = Path(__file__).resolve().parent
 def carregar_env() -> None:
     """Do .env lê só as variáveis do Studio News, a chave do LiteLLM e a pasta do banco (as outras chaves não entram aqui)."""
     try:
-        linhas = (PROJECT_DIR / ".env").read_text(encoding="utf-8").splitlines()
+        linhas = (studio_home.env_file()).read_text(encoding="utf-8").splitlines()
     except OSError:
         return
     for linha in linhas:
@@ -1469,7 +1470,7 @@ def main() -> None:
         nuvem.env_gravar({"STUDIO_NEWS_RSS_TOKEN": secrets.token_urlsafe(24)})
         print("Chave nova gravada no .env (permissão 600). Os endereços antigos pararam de valer quando o serviço reiniciar.")
         carregar_chave = ""
-        for l in (PROJECT_DIR / ".env").read_text(encoding="utf-8").splitlines():
+        for l in (studio_home.env_file()).read_text(encoding="utf-8").splitlines():
             if l.startswith("STUDIO_NEWS_RSS_TOKEN="):
                 carregar_chave = l.split("=", 1)[1].strip("'\"")
         globals()["RSS_TOKEN"] = carregar_chave

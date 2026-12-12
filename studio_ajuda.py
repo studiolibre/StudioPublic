@@ -18,6 +18,7 @@ import urllib.error
 import urllib.request
 from datetime import datetime
 from pathlib import Path
+import studio_home
 
 import studiolibre_design_system as design
 
@@ -26,7 +27,7 @@ e = html.escape
 REMETENTES = {"convite": "convite@studiolibre.io", "ajuda": "ajuda@studiolibre.io", "vendas": "vendas@studiolibre.io"}   # um endereço por finalidade
 NOME_REMETENTE = "Equipe StudioLibre"
 EMAIL_AJUDA = REMETENTES["ajuda"]
-PASTA = AQUI / "db" / "suporte"
+PASTA = studio_home.data_dir("db") / "suporte"
 LIMITE_POR_HORA = 5
 MAX_MENSAGEM = 4000
 MIN_MENSAGEM = 10
@@ -311,7 +312,7 @@ def aviso_minuta() -> str:
 
 def _env_arquivo(chave: str) -> str:
     try:
-        for ln in (AQUI / ".env").read_text(encoding="utf-8").splitlines():
+        for ln in (studio_home.env_file()).read_text(encoding="utf-8").splitlines():
             ln = ln.strip()
             if ln.startswith("export "):
                 ln = ln[7:]
@@ -725,7 +726,7 @@ def _api(metodo: str, caminho: str, token: str, corpo=None) -> dict:
 
 
 def _gravar_no_env(chave: str, valor: str) -> None:
-    arq = AQUI / ".env"
+    arq = studio_home.env_file()
     linhas = [ln for ln in (arq.read_text(encoding="utf-8").splitlines() if arq.exists() else []) if not ln.startswith(chave + "=")]
     linhas.append(f"{chave}='{valor}'")
     tmp = arq.with_suffix(".novo")
@@ -770,7 +771,7 @@ def main() -> int:
                 print(f"    motivo: {r['motivo']}")
         return 0
     if "--documentos" in sys.argv:
-        pasta = AQUI / "db" / "juridico"
+        pasta = studio_home.data_dir("db") / "juridico"
         pasta.mkdir(parents=True, exist_ok=True)
         for nome, qual in (("termos_de_uso.txt", "termos"), ("politica_de_privacidade.txt", "privacidade")):
             (pasta / nome).write_text(texto_documento(qual), encoding="utf-8")

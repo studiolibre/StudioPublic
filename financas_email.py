@@ -16,6 +16,7 @@ import imaplib
 import json
 import re
 from pathlib import Path
+import studio_home
 
 import financas_arquivos as fa
 import financas_boletos as fb
@@ -41,7 +42,7 @@ AVISO_ORIGEM = "Remetente não autenticado: pode ser boleto falso. Confira o nom
 
 
 def credenciais(env_path: Path = None) -> dict:
-    cfg = eo.ler_env(str(env_path or AQUI / ".env"))
+    cfg = eo.ler_env(str(env_path or studio_home.env_file()))
     if not cfg.get("STUDIO_EMAIL_USUARIO") or not cfg.get("STUDIO_EMAIL_SENHA_APP"):
         return {}
     return {"STUDIO_EMAIL_USUARIO": cfg["STUDIO_EMAIL_USUARIO"], "STUDIO_EMAIL_SENHA_APP": cfg["STUDIO_EMAIL_SENHA_APP"]}

@@ -23,10 +23,11 @@ import sys
 import threading
 import time
 from pathlib import Path
+import studio_home
 
 PROJECT_DIR = Path(__file__).resolve().parent
-ARQUIVO = PROJECT_DIR / ".studio_desligados.json"
-LOGS_DIR = PROJECT_DIR / "logs"
+ARQUIVO = studio_home.data_dir(".studio_desligados.json")
+LOGS_DIR = studio_home.data_dir("logs")
 ESPERA_VIGIA_S = int(os.environ.get("STUDIO_SERVICOS_ESPERA_S", "180"))
 INTERVALO_VIGIA_S = 30
 

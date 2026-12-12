@@ -62,6 +62,7 @@ import urllib.request
 from datetime import datetime
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+import studio_home
 from urllib.parse import parse_qs, urlparse
 import urllib.parse
 
@@ -88,7 +89,7 @@ PROJECT_DIR = Path(__file__).resolve().parent
 def _carregar_env_da_voz() -> None:
     """Quando rodado à mão (python3 studio_agente.py --voz), o terminal não leu o .env: pega só as opções de voz de lá."""
     try:
-        for linha in (PROJECT_DIR / ".env").read_text(encoding="utf-8").splitlines():
+        for linha in (studio_home.env_file()).read_text(encoding="utf-8").splitlines():
             chave, sep, valor = linha.partition("=")
             chave = chave.strip()
             if sep and (chave.startswith("STUDIO_VOZ") or chave == "STUDIO_ESTUDO_AUDIO") and chave not in os.environ:
@@ -101,7 +102,7 @@ _carregar_env_da_voz()
 HOST = os.environ.get("STUDIO_AGENTE_HOST", "127.0.0.1")
 PORT = int(os.environ.get("STUDIO_AGENTE_PORT", "8003"))
 TOKEN = os.environ.get("STUDIO_AGENTE_TOKEN", "")
-VAULT = Path(os.environ.get("STUDIO_VAULT_DIR", str(studio_pastas.brain(PROJECT_DIR)))).expanduser()
+VAULT = Path(os.environ.get("STUDIO_VAULT_DIR", str(studio_pastas.brain(studio_home.home())))).expanduser()
 try:
     studio_pastas.migrar_cofre(VAULT)
 except Exception:  # noqa: BLE001 - a migração nunca impede o agente de subir
@@ -127,7 +128,7 @@ PASTA_DO_COFRE = {"Cérebro": "second-brain"}
 
 # Temas de estudo: cada subpasta de knowledge/ vira uma pasta no app Notas com o nome da tag do tema (o mesmo nome que
 # o ingest_docs.py usa: minúsculas, sem acentos, hífens). Pastas novas de conhecimento ganham a pasta de notas sozinhas.
-KNOWLEDGE = Path(os.environ.get("STUDIO_KNOWLEDGE_DIR", str(PROJECT_DIR / "knowledge"))).expanduser()
+KNOWLEDGE = Path(os.environ.get("STUDIO_KNOWLEDGE_DIR", str(studio_home.data_dir("knowledge")))).expanduser()
 # Voz do áudio dos estudos. Vazio (padrão) = a melhor voz em português instalada (Premium, depois Aprimorada, depois a padrão).
 # Para fixar uma: STUDIO_VOZ="Luciana (Enhanced)" ((Aprimorada) vale igual). Os nomes saem de: say -v '?' | grep pt_
 VOZ = os.environ.get("STUDIO_VOZ", "").strip()

@@ -2,6 +2,7 @@
 
 PROJECT_DIR="${STUDIO_PROJECT_DIR:-$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)}"
 cd "$PROJECT_DIR" || exit 1
+export STUDIO_HOME="${STUDIO_HOME:-$PROJECT_DIR}"   # pasta do .env e dos dados
 
 VENV_PYTHON="$PROJECT_DIR/venv/bin/python"
 CONFIG_FILE="$PROJECT_DIR/litellm_config.yaml"

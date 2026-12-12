@@ -11,10 +11,11 @@ import shutil
 import threading
 import time
 from pathlib import Path
+import studio_home
 
 
 PROJECT_DIR = Path(__file__).resolve().parent
-ARQUIVO = PROJECT_DIR / ".env"
+ARQUIVO = studio_home.env_file()
 NOME_OK = re.compile(r"^[A-Za-z_][A-Za-z0-9_]{0,99}$")
 _trava = threading.Lock()
 

@@ -49,6 +49,7 @@ import urllib.request
 import zipfile
 from datetime import date, datetime, timedelta
 from pathlib import Path
+import studio_home
 
 PROJECT_DIR = Path(__file__).resolve().parent
 
@@ -56,7 +57,7 @@ PROJECT_DIR = Path(__file__).resolve().parent
 def carregar_env() -> None:
     """Do .env lê só o que este módulo usa (rodado à mão, o terminal não leu o .env)."""
     try:
-        linhas = (PROJECT_DIR / ".env").read_text(encoding="utf-8").splitlines()
+        linhas = (studio_home.env_file()).read_text(encoding="utf-8").splitlines()
     except OSError:
         return
     for linha in linhas:
@@ -79,7 +80,7 @@ import studio_perfil as perfil  # noqa: E402
 import studio_agenda as agenda  # noqa: E402  (evento do Calendário ou lembrete: a regra única)
 import studio_nuvem as nuvem  # noqa: E402  (modelo da Cloudflare, com interruptor STUDIO_NUVEM)
 
-DIR = Path(os.environ.get("STUDIO_EXAMES_DIR", str(studio_pastas.health(PROJECT_DIR, banco.DB_DIR)))).expanduser()
+DIR = Path(os.environ.get("STUDIO_EXAMES_DIR", str(studio_pastas.health(studio_home.home(), banco.DB_DIR)))).expanduser()
 MAX_BYTES = 25 * 1024 * 1024
 EXT_OK = {".pdf", ".png", ".jpg", ".jpeg", ".heic", ".tif", ".tiff", ".bmp", ".webp", ".txt", ".docx"}
 USAR_MODELO = os.environ.get("STUDIO_EXAMES_LLM", "1") != "0"
@@ -2861,7 +2862,7 @@ def ultimos_por_exame(dias: int = 730) -> list:
 
 def gerar_token(env=None) -> str:
     """Cria o código de envio do atalho do iPhone e o grava no .env (se ainda não houver). Devolve o código."""
-    env = Path(env) if env else PROJECT_DIR / ".env"
+    env = Path(env) if env else studio_home.env_file()
     atual = ""
     try:
         for l in env.read_text(encoding="utf-8").splitlines():

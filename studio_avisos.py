@@ -12,6 +12,7 @@ import threading
 import time
 from datetime import datetime, timezone
 from pathlib import Path
+import studio_home
 
 SERVICOS = {"saude": "Studio Health", "financas": "Studio Finance"}
 PASTAS_SENSIVEIS = {"Saúde": "saude", "Saude": "saude", "Heimdall Finanças": "financas", "Studio Finance": "financas", "Finanças": "financas", "Financas": "financas"}
@@ -114,7 +115,7 @@ def do_servico(servico: str) -> "Avisos":
         import studio_banco
         return Avisos(studio_banco.pasta_em_uso() / "avisos_saude.db")   # a pasta da pessoa, dentro de banco.da_pessoa()
     if servico == "financas":
-        return Avisos(Path(os.environ.get("STUDIO_FINANCE_DIR") or studio_pastas.finance(Path(__file__).resolve().parent)) / "avisos_financas.db")
+        return Avisos(Path(os.environ.get("STUDIO_FINANCE_DIR") or studio_pastas.finance(studio_home.home())) / "avisos_financas.db")
     raise ValueError("serviço sem avisos: " + str(servico))
 
 

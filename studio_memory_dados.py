@@ -18,6 +18,7 @@ import threading
 import time
 from datetime import datetime
 from pathlib import Path
+import studio_home
 
 import studio_banco as banco
 import studio_pastas
@@ -51,7 +52,7 @@ class ErroMemory(Exception):
 def pasta_base() -> Path:
     """Pasta de arquivos da pessoa em uso: memory/ na raiz (dono) ou <pasta da pessoa>/memory/."""
     d = banco._PESSOA_DIR.get()
-    return studio_pastas.migrar(d or PROJECT_DIR, "library", "memory")   # o Library virou Board: a pasta antiga é renomeada na primeira vez, sem copiar nem apagar
+    return studio_pastas.migrar(d or studio_home.home(), "library", "memory")   # o Library virou Board: a pasta antiga é renomeada na primeira vez, sem copiar nem apagar
 
 
 def pasta_arquivos() -> Path:

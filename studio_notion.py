@@ -15,6 +15,7 @@ import re
 import urllib.error
 import urllib.request
 from pathlib import Path
+import studio_home
 
 AQUI = Path(__file__).resolve().parent
 API = "https://api.notion.com/v1"
@@ -28,7 +29,7 @@ def _env(chave: str) -> str:
     if v:
         return v.strip()
     try:
-        for ln in (AQUI / ".env").read_text(encoding="utf-8").splitlines():
+        for ln in (studio_home.env_file()).read_text(encoding="utf-8").splitlines():
             if ln.strip().startswith(chave + "="):
                 v = ln.split("=", 1)[1].strip()
                 return v[1:-1] if len(v) >= 2 and v[0] == v[-1] and v[0] in "'\"" else v

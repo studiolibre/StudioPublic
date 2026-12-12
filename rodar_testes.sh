@@ -81,10 +81,11 @@ else   # sem rede: qualquer acesso externo que o teste esqueça de simular falha
   AMBIENTE+=("HTTP_PROXY=$MORTO" "HTTPS_PROXY=$MORTO" "ALL_PROXY=$MORTO" "http_proxy=$MORTO" "https_proxy=$MORTO" "all_proxy=$MORTO" "NO_PROXY=127.0.0.1,localhost,::1" "no_proxy=127.0.0.1,localhost,::1")
 fi   # vale o último PATH da lista
 SAIDA="$(mktemp)"; COPIA=""
-trap 'rm -f "$SAIDA"; rm -rf "$FALSOS"; [ -n "$COPIA" ] && rm -rf "$COPIA"' EXIT
+trap 'rm -f "$SAIDA"; rm -rf "$FALSOS"; [ -n "$COPIA" ] && rm -rf "$COPIA"; [ -n "${HOMETMP:-}" ] && rm -rf "$HOMETMP"' EXIT
 # Cópia só do código (arquivos do git, sem .env, bancos nem dados): o teste nunca lê nem grava nos seus dados reais
 if [ "$AQUI_REAL" = 0 ] && git rev-parse --git-dir >/dev/null 2>&1; then
   COPIA="$(mktemp -d)"
+  HOMETMP="$(mktemp -d)"; : > "$HOMETMP/.env"; chmod 600 "$HOMETMP/.env"; AMBIENTE+=("STUDIO_HOME=$HOMETMP")   # pasta de dados do teste: vazia, separada do código e dos seus dados reais
   git ls-files -z --cached --others --exclude-standard | tar --null -T - -cf - 2>/dev/null | tar -xf - -C "$COPIA"
   [ -d cloudflare/node_modules ] && ln -s "$PWD/cloudflare/node_modules" "$COPIA/cloudflare/node_modules"
   case "$PY" in /*) ;; */*) PY="$PWD/$PY" ;; esac   # o venv do projeto, por caminho completo

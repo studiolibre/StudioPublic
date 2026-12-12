@@ -16,6 +16,7 @@ import sys
 import urllib.request
 import uuid
 from pathlib import Path
+import studio_home
 
 import studio_nuvem as nuvem
 import studio_pessoas as pessoas
@@ -29,7 +30,7 @@ def _chave() -> str:
     if os.environ.get("LITELLM_MASTER_KEY"):
         return os.environ["LITELLM_MASTER_KEY"]
     try:
-        for ln in (AQUI / ".env").read_text(encoding="utf-8").splitlines():
+        for ln in (studio_home.env_file()).read_text(encoding="utf-8").splitlines():
             ln = ln.strip()
             if ln.startswith("export "):
                 ln = ln[7:]

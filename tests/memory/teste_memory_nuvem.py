@@ -145,7 +145,7 @@ import studio_conexoes as cx  # noqa: E402
 import studio_memory_nuvem as nv  # noqa: E402
 import studio_servico_web as web  # noqa: E402
 
-dados.PROJECT_DIR = TMP
+dados.PROJECT_DIR = TMP; __import__("os").environ["STUDIO_HOME"] = str(TMP)   # a pasta de dados vem de STUDIO_HOME
 cx.PERMITE_HTTP = True
 nv.PROVEDORES["dropbox"].update({"auth": "https://auth.exemplo.test/dropbox", "token": F + "/token", "api": F, "conteudo": F})
 nv.PROVEDORES["onedrive"].update({"auth": "https://auth.exemplo.test/onedrive", "token": F + "/token", "api": F})

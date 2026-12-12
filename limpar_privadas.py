@@ -19,12 +19,13 @@ import subprocess
 import sys
 import urllib.request
 from pathlib import Path
+import studio_home
 
 AQUI = Path(__file__).resolve().parent
 SO_LISTAR = "--so-listar" in sys.argv
 QDRANT = os.environ.get("QDRANT_URL", "http://localhost:6333").rstrip("/")
 AGENTE = f"http://localhost:{os.environ.get('STUDIO_AGENTE_PORT', '8003')}"
-COFRE = Path(os.environ.get("STUDIO_VAULT_DIR", str(studio_pastas.brain(AQUI)))).expanduser()
+COFRE = Path(os.environ.get("STUDIO_VAULT_DIR", str(studio_pastas.brain(studio_home.home())))).expanduser()
 COLECAO = "studio_notas"
 
 
@@ -33,7 +34,7 @@ def token() -> str:
     if t:
         return t
     try:
-        for linha in (AQUI / ".env").read_text(encoding="utf-8").splitlines():
+        for linha in (studio_home.env_file()).read_text(encoding="utf-8").splitlines():
             m = re.match(r"^STUDIO_AGENTE_TOKEN=(['\"]?)(.*?)\1\s*$", linha)
             if m:
                 return m.group(2)

@@ -26,6 +26,7 @@ import uuid
 from datetime import datetime
 from html.parser import HTMLParser
 from pathlib import Path
+import studio_home
 from urllib.parse import urljoin, urlparse
 
 import psutil
@@ -46,7 +47,7 @@ MAX_READ_CHARS = 6000
 MAX_WRITE_CHARS = 200_000
 
 PROJECT_DIR = Path(__file__).resolve().parent
-DATA_DIR = Path(os.getenv("STUDIO_DATA_DIR", str(PROJECT_DIR / "data")))
+DATA_DIR = Path(os.getenv("STUDIO_DATA_DIR", str(studio_home.data_dir("data"))))
 MEMORY_FILE = DATA_DIR / "memory.jsonl"
 MAX_MEMORIES = 300
 MAX_MEMORY_CHARS = 500
@@ -1077,12 +1078,12 @@ def _financas_ro():
     pasta = os.environ.get("STUDIO_FINANCE_DIR", "")
     if not pasta:
         try:
-            for ln in (Path(__file__).resolve().parent / ".env").read_text(encoding="utf-8").splitlines():
+            for ln in (studio_home.env_file()).read_text(encoding="utf-8").splitlines():
                 if ln.startswith("STUDIO_FINANCE_DIR="):
                     pasta = ln.split("=", 1)[1].strip().strip('"').strip("'")
         except OSError:
             pass
-    caminho = Path(pasta or studio_pastas.finance(Path(__file__).resolve().parent)) / "financas.db"
+    caminho = Path(pasta or studio_pastas.finance(studio_home.home())) / "financas.db"
     if not caminho.is_file():
         raise FileNotFoundError("ainda não há banco do Finance: importe um extrato primeiro")
     con = sqlite3.connect(f"file:{caminho}?mode=ro", uri=True, timeout=10)

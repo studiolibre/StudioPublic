@@ -37,7 +37,7 @@ def confere(nome, ok, extra=""):
 # 1. variáveis do .env com o prefixo STUDIO_BOARD_
 for _k in [k for k in os.environ if k.startswith("STUDIO_BOARD_")]:
     del os.environ[_k]  # o import já leu o .env de verdade; o teste parte do zero
-web.PROJECT_DIR = TMP
+web.PROJECT_DIR = TMP; __import__("os").environ["STUDIO_HOME"] = str(TMP)   # a pasta de dados vem de STUDIO_HOME
 (TMP / ".env").write_text("STUDIO_BOARD_PORT=9111\nSTUDIO_BOARD_MAX_MB=9\nSTUDIO_BOARD_HOSTS='novo.test,localhost'\nSTUDIO_OUTRA=1\n", encoding="utf-8")
 web.carregar_env("STUDIO_BOARD_")
 confere("porta do Board lida do .env", os.environ.get("STUDIO_BOARD_PORT") == "9111", os.environ.get("STUDIO_BOARD_PORT"))
@@ -68,7 +68,7 @@ confere("renomear_antigas: STUDIO_HUB_* vira STUDIO_BOARD_* e o endereço hub vi
 # 4. pasta de arquivos: library/ vira memory/ sem copiar nem apagar (dono e pessoa)
 (TMP / "library" / "files").mkdir(parents=True)
 (TMP / "library" / "files" / "a.txt").write_text("conteudo", encoding="utf-8")
-dados.PROJECT_DIR = TMP
+dados.PROJECT_DIR = TMP; __import__("os").environ["STUDIO_HOME"] = str(TMP)   # a pasta de dados vem de STUDIO_HOME
 base = dados.pasta_base()
 confere("dono: pasta antiga renomeada para memory/", base == TMP / "memory" and not (TMP / "library").exists() and (TMP / "memory" / "files" / "a.txt").read_text() == "conteudo", base)
 confere("depois de migrar, a chamada seguinte devolve a mesma pasta", dados.pasta_base() == TMP / "memory")

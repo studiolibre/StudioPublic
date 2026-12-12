@@ -8,11 +8,12 @@ import subprocess
 import tempfile
 import time
 from pathlib import Path
+import studio_home
 
 import studio_usuarios as usuarios
 
 AQUI = Path(__file__).resolve().parent
-PASTA = AQUI / "db" / "apk"
+PASTA = studio_home.data_dir("db") / "apk"
 NOME = "studio-health-android-beta.apk"
 REPO = "studiolibre/StudioPrivate"
 TAG = "android-beta"

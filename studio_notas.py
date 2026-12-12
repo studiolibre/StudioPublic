@@ -17,6 +17,7 @@ import re
 import unicodedata
 from datetime import datetime
 from pathlib import Path
+import studio_home
 from urllib.parse import quote
 
 PROJECT_DIR = Path(__file__).resolve().parent
@@ -25,7 +26,7 @@ PROJECT_DIR = Path(__file__).resolve().parent
 def carregar_env() -> None:
     """Do .env lê só as variáveis do Studio Board e as pastas do cofre (as outras chaves do projeto não entram aqui)."""
     try:
-        linhas = (PROJECT_DIR / ".env").read_text(encoding="utf-8").splitlines()
+        linhas = (studio_home.env_file()).read_text(encoding="utf-8").splitlines()
     except OSError:
         return
     for linha in linhas:
@@ -53,12 +54,12 @@ import studio_lab as nuvem  # noqa: E402  (login, senha, código de 6 dígitos e
 import studiolibre_design_system as design  # noqa: E402  (padrão de interface: link lê, botão age)
 import studio_paginacao as paginacao  # noqa: E402  (paginação em botões, igual no News e no Notas)
 
-VAULT = Path(os.environ.get("STUDIO_VAULT_DIR", str(studio_pastas.brain(PROJECT_DIR)))).expanduser()
+VAULT = Path(os.environ.get("STUDIO_VAULT_DIR", str(studio_pastas.brain(studio_home.home())))).expanduser()
 try:
     studio_pastas.migrar_cofre(VAULT)
 except Exception:  # noqa: BLE001
     pass
-KNOWLEDGE = Path(os.environ.get("STUDIO_KNOWLEDGE_DIR", str(PROJECT_DIR / "knowledge"))).expanduser()
+KNOWLEDGE = Path(os.environ.get("STUDIO_KNOWLEDGE_DIR", str(studio_home.data_dir("knowledge")))).expanduser()
 NOMES = {"monitor-de-privacidade": "Monitor de Privacidade", "second-brain": "Second Brain", "saude": "Saúde", "digest": "Digest"}
 EXT_NOTA = {".md", ".markdown", ".txt"}
 EXT_AUDIO = {".m4a", ".mp3"}

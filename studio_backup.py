@@ -39,6 +39,7 @@ import threading
 import zlib
 from datetime import datetime
 from pathlib import Path
+import studio_home
 
 import studio_banco as banco
 
@@ -234,7 +235,7 @@ def _copia_de_arquivo(arquivo: Path) -> bytes:
 
 def _pasta_finance() -> Path:
     import studio_pastas
-    return Path(os.environ.get("STUDIO_FINANCE_DIR") or studio_pastas.finance(PROJECT_DIR)).expanduser()
+    return Path(os.environ.get("STUDIO_FINANCE_DIR") or studio_pastas.finance(studio_home.home())).expanduser()
 
 
 def bancos_extras_do_dono() -> list:
@@ -417,7 +418,7 @@ def restaurar(arquivo, saida, env=None):
 # ---------------------------------------------------------------- linha de comando
 
 def _preparar():
-    env = PROJECT_DIR / ".env"
+    env = studio_home.env_file()
     texto = env.read_text(encoding="utf-8") if env.exists() else ""
     if "STUDIO_BACKUP_SENHA=" in texto:
         print("A senha das cópias já existe no .env. Para ouvi-la: python3 studio_backup.py senha")
@@ -430,7 +431,7 @@ def _preparar():
 
 
 def _carregar_env():
-    f = PROJECT_DIR / ".env"
+    f = studio_home.env_file()
     if not f.exists():
         return
     for linha in f.read_text(encoding="utf-8").splitlines():

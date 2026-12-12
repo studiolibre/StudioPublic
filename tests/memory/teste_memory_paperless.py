@@ -182,7 +182,7 @@ import studio_banco as banco  # noqa: E402
 import studio_memory_dados as L  # noqa: E402
 import studio_memory_paperless as P  # noqa: E402
 
-L.PROJECT_DIR = TMP
+L.PROJECT_DIR = TMP; __import__("os").environ["STUDIO_HOME"] = str(TMP)   # a pasta de dados vem de STUDIO_HOME
 falhas = 0
 
 

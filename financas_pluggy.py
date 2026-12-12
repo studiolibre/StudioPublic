@@ -21,6 +21,7 @@ import urllib.request
 from datetime import date, datetime, timedelta
 from decimal import Decimal
 from pathlib import Path
+import studio_home
 
 import financas_nucleo as fn
 
@@ -57,7 +58,7 @@ def _ler_env(caminho: Path) -> dict:
 
 def credenciais(env_path: Path = None) -> dict:
     """{'id', 'segredo', 'itens': [...]} ou {} se faltar alguma das três chaves."""
-    e = _ler_env(env_path or AQUI / ".env")
+    e = _ler_env(env_path or studio_home.env_file())
     itens = [x.strip() for x in e.get("STUDIO_PLUGGY_ITEMS", "").split(",") if x.strip()]
     if not e.get("STUDIO_PLUGGY_CLIENT_ID") or not e.get("STUDIO_PLUGGY_CLIENT_SECRET") or not itens:
         return {}
@@ -85,13 +86,13 @@ def guardar_chave(qual: str, valor: str, env_path: Path = None) -> str:
         partes = [p.strip() for p in valor.split(",") if p.strip()]
         if not partes or not all(_UUID.match(p) for p in partes):
             raise ErroPluggy("Os ids dos bancos conectados são códigos no formato 8-4-4-4-12 (separados por vírgula, se forem vários). Copie de novo na página Demo, em Itens Conectados.")
-        antigos = [x.strip() for x in _ler_env(Path(env_path or AQUI / ".env")).get("STUDIO_PLUGGY_ITEMS", "").split(",") if x.strip()]
+        antigos = [x.strip() for x in _ler_env(Path(env_path or studio_home.env_file())).get("STUDIO_PLUGGY_ITEMS", "").split(",") if x.strip()]
         valor = ",".join(dict.fromkeys(antigos + partes))  # cada comando acrescenta os bancos novos; repetir o mesmo não duplica
     elif qual == "id" and not _UUID.match(valor):
         raise ErroPluggy("O Client ID é um código no formato 8-4-4-4-12. Copie de novo no Dashboard do Pluggy, em Aplicações.")
     elif qual == "segredo" and len(valor) < 16:
         raise ErroPluggy("O Client Secret parece curto demais. Ele só aparece uma vez na geração; se perdeu, gere outro no Dashboard.")
-    caminho = Path(env_path or AQUI / ".env")
+    caminho = Path(env_path or studio_home.env_file())
     linhas = []
     try:
         linhas = caminho.read_text(encoding="utf-8").splitlines()

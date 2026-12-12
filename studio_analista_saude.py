@@ -25,6 +25,7 @@ import urllib.request
 import xml.etree.ElementTree as ET
 from datetime import datetime, timedelta
 from pathlib import Path
+import studio_home
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import studio_anomalias as an  # noqa: E402
@@ -106,7 +107,7 @@ def _do_dotenv(chave: str) -> str:
     if os.environ.get(chave):
         return os.environ[chave].strip()
     try:
-        for ln in (Path(__file__).resolve().parent / ".env").read_text(encoding="utf-8").splitlines():
+        for ln in (studio_home.env_file()).read_text(encoding="utf-8").splitlines():
             ln = ln.strip()
             ln = ln[7:] if ln.startswith("export ") else ln
             k, _, v = ln.partition("=")

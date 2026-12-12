@@ -23,6 +23,7 @@
 
 PROJECT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 cd "$PROJECT_DIR" || exit 1
+export STUDIO_HOME="${STUDIO_HOME:-$PROJECT_DIR}"   # pasta do .env e dos dados
 SCRIPT="${SUBIR_SCRIPT:-$PROJECT_DIR/start_studio.sh}"
 LOGS="$PROJECT_DIR/logs"
 ESPERA="${SUBIR_ESPERA:-900}"

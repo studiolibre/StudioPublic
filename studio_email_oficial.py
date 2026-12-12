@@ -19,6 +19,7 @@ import html
 import imaplib
 import json
 import os
+import studio_home
 import re
 import shlex
 import sys
@@ -460,7 +461,7 @@ def executar(cfg, simular=False, agora=None, buscar=buscar_mensagens, estado_arq
         return 0
     agora = agora or datetime.datetime.now()
     hoje = agora.strftime("%Y-%m-%d")
-    estado_arq = estado_arq or os.path.join(AQUI, ".email_oficial_estado.json")
+    estado_arq = estado_arq or str(studio_home.data_dir(".email_oficial_estado.json"))
     estado = carregar_estado(estado_arq)
     extras = [d.strip().lower() for d in cfg.get("STUDIO_EMAIL_DOMINIOS_EXTRA", "").split(",") if d.strip()]
     try:
@@ -583,7 +584,7 @@ def diagnosticar(cfg, buscar=buscar_mensagens, saida=print):
 
 
 def main():
-    cfg = ler_env(os.path.join(AQUI, ".env"))
+    cfg = ler_env(str(studio_home.env_file()))
     for k in ("STUDIO_EMAIL_USUARIO", "STUDIO_EMAIL_SENHA_APP"):
         if not cfg.get(k):
             print("Falta %s no .env. Rode: bash scripts/instalar_email_oficial.sh" % k, file=sys.stderr)
