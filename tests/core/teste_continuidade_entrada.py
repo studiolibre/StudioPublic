@@ -2,7 +2,18 @@
 """Testa o ponto de entrada do contêiner de continuidade sem Docker: /health só fica pronto depois de restaurar a cópia, o site sobe em modo de leitura e uma falha de restauração não sobe nada."""
 import sys as _sys
 from pathlib import Path as _Path
-RAIZ = next(p for p in _Path(__file__).resolve().parents if (p / "studio_config.py").exists())
+RAIZ = next(p for p in _Path(__file__).resolve().parents if (p / "CLAUDE.md").exists())
+
+def _fonte(arquivo):
+    """Caminho do arquivo de um módulo: da raiz do repositório ou, para os módulos do Core, de onde o Python o encontra."""
+    import importlib.util as _iu
+    from pathlib import Path as _P
+    p = _P(RAIZ) / arquivo
+    if p.exists():
+        return p
+    spec = _iu.find_spec(arquivo[:-3]) if arquivo.endswith(".py") else None
+    return _P(spec.origin) if spec and spec.origin else p
+
 _sys.path.insert(0, str(RAIZ))
 import importlib.util
 import os
@@ -63,7 +74,7 @@ spec = importlib.util.spec_from_file_location("entrada", RAIZ / "cloudflare" / "
 entrada = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(entrada)
 entrada.SERVICOS = [("studio_finance.py", "STUDIO_FINANCE_PORT", p_fin)]
-confere("a lista de serviços aponta para arquivos que existem", all((RAIZ / m).exists() for m, _, _ in [(x[0], 0, 0) for x in [("studio_finance.py",), ("studio_painel_saude.py",), ("studio_news.py",), ("studio_learn.py",), ("studio_jogos.py",), ("studio_account.py",)]]))
+confere("a lista de serviços aponta para arquivos que existem", all(_fonte(m).exists() for m, _, _ in [(x[0], 0, 0) for x in [("studio_finance.py",), ("studio_painel_saude.py",), ("studio_news.py",), ("studio_learn.py",), ("studio_jogos.py",), ("studio_account.py",)]]))
 
 # falha de restauração: sai com erro e não fica pronto
 hc.restaurar = lambda *a, **k: (_ for _ in ()).throw(RuntimeError("não há cópia de continuidade no R2"))

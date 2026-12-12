@@ -2,7 +2,7 @@
 """Testa as fontes da Cidadania (fases 3 a 10): base, segurança, cofre, certidões, Push, DOU, MNI, rodada por pessoa e rotas da tela."""
 import sys as _sys
 from pathlib import Path as _Path
-RAIZ = next(p for p in _Path(__file__).resolve().parents if (p / "studio_config.py").exists())
+RAIZ = next(p for p in _Path(__file__).resolve().parents if (p / "CLAUDE.md").exists())
 _sys.path.insert(0, str(RAIZ))
 import io
 import os

@@ -2,7 +2,7 @@
 """Testa que o Perguntar entende pergunta digitada com erros: o modelo escolhe os termos entre os que existem nos dados e a falha do modelo não atrapalha."""
 import sys as _sys
 from pathlib import Path as _Path
-RAIZ = next(p for p in _Path(__file__).resolve().parents if (p / "studio_config.py").exists())
+RAIZ = next(p for p in _Path(__file__).resolve().parents if (p / "CLAUDE.md").exists())
 _sys.path.insert(0, str(RAIZ))
 import studio_perguntar as p  # noqa: E402
 

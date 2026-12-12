@@ -2,7 +2,7 @@
 """Testa studio_pessoas.py e a pessoa dentro da sessão: id estável, caminhos, contexto, tarefas em segundo plano e tokens de convidado."""
 import sys as _sys
 from pathlib import Path as _Path
-RAIZ = next(p for p in _Path(__file__).resolve().parents if (p / "studio_config.py").exists())
+RAIZ = next(p for p in _Path(__file__).resolve().parents if (p / "CLAUDE.md").exists())
 _sys.path.insert(0, str(RAIZ))
 import os
 import sys

@@ -2,7 +2,7 @@
 """Teste das Novidades dos apps do iPhone: histórico por aplicativo (Novidades.json), botão no menu Conta, aviso depois da atualização e marca de versão no envio."""
 import sys as _sys
 from pathlib import Path as _Path
-RAIZ = next(p for p in _Path(__file__).resolve().parents if (p / "studio_config.py").exists())
+RAIZ = next(p for p in _Path(__file__).resolve().parents if (p / "CLAUDE.md").exists())
 _sys.path.insert(0, str(RAIZ))
 import json
 import re

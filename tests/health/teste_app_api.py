@@ -3,7 +3,7 @@
 somente leitura e bloqueio depois de tentativas erradas."""
 import sys as _sys
 from pathlib import Path as _Path
-RAIZ = next(p for p in _Path(__file__).resolve().parents if (p / "studio_config.py").exists())
+RAIZ = next(p for p in _Path(__file__).resolve().parents if (p / "CLAUDE.md").exists())
 _sys.path.insert(0, str(RAIZ))
 import json
 import os

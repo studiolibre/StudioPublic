@@ -3,7 +3,7 @@
 e convidados liberados para o Board. Os nomes antigos do .env (HEIMDALL_MEMORY_*, HEIMDALL_LIBRARY_*) são trocados por studio_config.renomear_antigas."""
 import sys as _sys
 from pathlib import Path as _Path
-RAIZ = next(p for p in _Path(__file__).resolve().parents if (p / "studio_config.py").exists())
+RAIZ = next(p for p in _Path(__file__).resolve().parents if (p / "CLAUDE.md").exists())
 _sys.path.insert(0, str(RAIZ))
 import http.client
 import os

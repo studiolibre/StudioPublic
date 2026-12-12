@@ -2,7 +2,7 @@
 """Testa o motor Paperless-ngx do Memory contra um servidor falso que imita a API REST: token, etiquetas, tipos, emissores, documentos, envio, tarefas, e-mail e a escolha do motor."""
 import sys as _sys
 from pathlib import Path as _Path
-RAIZ = next(p for p in _Path(__file__).resolve().parents if (p / "studio_config.py").exists())
+RAIZ = next(p for p in _Path(__file__).resolve().parents if (p / "CLAUDE.md").exists())
 _sys.path.insert(0, str(RAIZ))
 import json
 import os

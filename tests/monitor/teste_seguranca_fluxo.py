@@ -2,7 +2,7 @@
 """Testa o nó de aviso do fluxo de segurança (flows/advanced/19-seguranca.json) com Node: aviso de gravidade média ou alta traz o significado e o que fazer; sem gravidade, nada."""
 import sys as _sys
 from pathlib import Path as _Path
-RAIZ = next(p for p in _Path(__file__).resolve().parents if (p / "studio_config.py").exists())
+RAIZ = next(p for p in _Path(__file__).resolve().parents if (p / "CLAUDE.md").exists())
 _sys.path.insert(0, str(RAIZ))
 import json
 import shutil

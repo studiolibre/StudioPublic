@@ -2,7 +2,7 @@
 """Testa financas_email.py: boletos e Pix em e-mails (corpo e PDF anexo), autenticação do remetente, e-mails repetidos e ruído. Sem rede: as mensagens são montadas aqui."""
 import sys as _sys
 from pathlib import Path as _Path
-RAIZ = next(p for p in _Path(__file__).resolve().parents if (p / "studio_config.py").exists())
+RAIZ = next(p for p in _Path(__file__).resolve().parents if (p / "CLAUDE.md").exists())
 _sys.path.insert(0, str(RAIZ))
 import io
 from datetime import date

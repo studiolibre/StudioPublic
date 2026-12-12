@@ -2,7 +2,7 @@
 """Testa o site do Studio Miner: login, CSRF, abas fixas, aceitar, adiar, ignorar, botão do Studio Finance, área inicial, Ajustes e Perguntar."""
 import sys as _sys
 from pathlib import Path as _Path
-RAIZ = next(p for p in _Path(__file__).resolve().parents if (p / "studio_config.py").exists())
+RAIZ = next(p for p in _Path(__file__).resolve().parents if (p / "CLAUDE.md").exists())
 _sys.path.insert(0, str(RAIZ))
 import http.client
 import os

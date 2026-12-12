@@ -2,7 +2,7 @@
 """Testa o analista de saúde: dossiê, correlações, literatura (PubMed simulado, cache), conferência do JSON do modelo, análise sem modelo, gravação e aviso."""
 import sys as _sys
 from pathlib import Path as _Path
-RAIZ = next(p for p in _Path(__file__).resolve().parents if (p / "studio_config.py").exists())
+RAIZ = next(p for p in _Path(__file__).resolve().parents if (p / "CLAUDE.md").exists())
 _sys.path.insert(0, str(RAIZ))
 import json
 import os

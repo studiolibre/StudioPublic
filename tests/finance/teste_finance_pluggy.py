@@ -2,7 +2,7 @@
 """Testa financas_pluggy.py com uma API simulada (nenhuma chamada de rede): autenticação, contas, paginação por cursor, sinais, duplicidade e avisos."""
 import sys as _sys
 from pathlib import Path as _Path
-RAIZ = next(p for p in _Path(__file__).resolve().parents if (p / "studio_config.py").exists())
+RAIZ = next(p for p in _Path(__file__).resolve().parents if (p / "CLAUDE.md").exists())
 _sys.path.insert(0, str(RAIZ))
 import sys
 import tempfile

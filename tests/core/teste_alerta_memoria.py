@@ -2,7 +2,18 @@
 """Teste do alerta de memória do Mac (fluxo 4 do n8n) e do emulador de AWS sob demanda (studio lab --start/--stop)."""
 import sys as _sys
 from pathlib import Path as _Path
-RAIZ = next(p for p in _Path(__file__).resolve().parents if (p / "studio_config.py").exists())
+RAIZ = next(p for p in _Path(__file__).resolve().parents if (p / "CLAUDE.md").exists())
+
+def _fonte(arquivo):
+    """Caminho do arquivo de um módulo: da raiz do repositório ou, para os módulos do Core, de onde o Python o encontra."""
+    import importlib.util as _iu
+    from pathlib import Path as _P
+    p = _P(RAIZ) / arquivo
+    if p.exists():
+        return p
+    spec = _iu.find_spec(arquivo[:-3]) if arquivo.endswith(".py") else None
+    return _P(spec.origin) if spec and spec.origin else p
+
 _sys.path.insert(0, str(RAIZ))
 import json
 import os
@@ -69,7 +80,7 @@ confere("as métricas do MCP incluem mem_livre_percent (kern.memorystatus_level,
         '"mem_livre_percent"' in mcp and "kern.memorystatus_level" in mcp and "ram.available / ram.total" in mcp)
 
 # --- ajuda das variáveis
-ajuda = (RAIZ / "studio_config_ajuda.py").read_text(encoding="utf-8")
+ajuda = _fonte("studio_config_ajuda.py").read_text(encoding="utf-8")
 confere("a ajuda do .env descreve STUDIO_ALERT_MEM_FREE e STUDIO_AWS_EMULATOR_INICIO", "STUDIO_ALERT_MEM_FREE" in ajuda and "STUDIO_AWS_EMULATOR_INICIO" in ajuda)
 confere("a ajuda do .env não cita mais STUDIO_ALERT_SWAP", "STUDIO_ALERT_SWAP" not in ajuda)
 

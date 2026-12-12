@@ -3,7 +3,7 @@
 O modelo é simulado; nada toca a rede. Dados inventados."""
 import sys as _sys
 from pathlib import Path as _Path
-RAIZ = next(p for p in _Path(__file__).resolve().parents if (p / "studio_config.py").exists())
+RAIZ = next(p for p in _Path(__file__).resolve().parents if (p / "CLAUDE.md").exists())
 _sys.path.insert(0, str(RAIZ))
 import os
 import sys
@@ -101,7 +101,7 @@ confere("pergunta: resposta com valor dos dados passa sem aviso", r["texto"].sta
 hp.chamar_local = lambda *a, **k: "Foram R$ 777,77."
 r = hp.responder(ctx, "x")
 confere("pergunta: valor que não está nos dados gera aviso", r["avisos"] and "R$ 777,77" in r["avisos"][0], r)
-confere("o módulo tenta a nuvem só quando ligada e volta ao modelo local se ela falhar", "nuvem.ativo()" in (AQUI / "studio_perguntar.py").read_text(encoding="utf-8") and "usando o modelo local" in (AQUI / "studio_perguntar.py").read_text(encoding="utf-8"))
+confere("o módulo tenta a nuvem só quando ligada e volta ao modelo local se ela falhar", "nuvem.ativo()" in __import__("pathlib").Path(__import__("studio_perguntar").__file__).read_text(encoding="utf-8") and "usando o modelo local" in __import__("pathlib").Path(__import__("studio_perguntar").__file__).read_text(encoding="utf-8"))
 
 # tarefas em segundo plano
 import time  # noqa: E402

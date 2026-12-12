@@ -5,7 +5,18 @@ import os as _os, tempfile as _tf
 _os.environ.setdefault("STUDIO_HOME", _tf.mkdtemp(prefix="studio_home_test_"))   # nunca grava nos dados reais, nem rodando o teste direto
 import sys as _sys
 from pathlib import Path as _Path
-RAIZ = next(p for p in _Path(__file__).resolve().parents if (p / "studio_config.py").exists())
+RAIZ = next(p for p in _Path(__file__).resolve().parents if (p / "CLAUDE.md").exists())
+
+def _fonte(arquivo):
+    """Caminho do arquivo de um módulo: da raiz do repositório ou, para os módulos do Core, de onde o Python o encontra."""
+    import importlib.util as _iu
+    from pathlib import Path as _P
+    p = _P(RAIZ) / arquivo
+    if p.exists():
+        return p
+    spec = _iu.find_spec(arquivo[:-3]) if arquivo.endswith(".py") else None
+    return _P(spec.origin) if spec and spec.origin else p
+
 _sys.path.insert(0, str(RAIZ))
 import http.client
 import json
@@ -253,7 +264,7 @@ r = design.rodape(servico="finance")
 confere("rodapé: Ajuda e suporte (com o serviço), Termos de Uso e Privacidade, antes do Voltar", "/ajuda?servico=finance" in r and "/termos-de-uso" in r and "/politica-de-privacidade" in r and r.index("Privacidade") < r.index(">Voltar ao início<") and 'aria-label="Ajuda e informações"' in r)
 fontes = {"controls": "studio_controls.py", "finance": "studio_finance.py", "saude": "studio_painel_saude.py", "memory": "studio_servico_web.py", "news": "studio_news.py",
           "learn": "studio_learn.py", "jogos": "studio_jogos.py", "lab": "studio_lab.py", "account": "studio_account.py"}
-confere("todos os serviços com página própria passam a chave do serviço ao rodapé", all(f'design.rodape(' in (RAIZ / f).read_text(encoding="utf-8") and (f'"{k}"' in (RAIZ / f).read_text(encoding="utf-8")) for k, f in fontes.items()))
+confere("todos os serviços com página própria passam a chave do serviço ao rodapé", all(f'design.rodape(' in _fonte(f).read_text(encoding="utf-8") and (f'"{k}"' in _fonte(f).read_text(encoding="utf-8")) for k, f in fontes.items()))
 confere("as chaves do rodapé existem na ajuda", all(k in aj.SERVICOS for k in fontes))
 
 import re as _re

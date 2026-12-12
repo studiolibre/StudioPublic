@@ -9,6 +9,7 @@ import os
 import re
 import shutil
 import threading
+import sys
 import time
 from pathlib import Path
 import studio_home
@@ -244,12 +245,22 @@ def _padrao_legivel(bruto) -> str:
     return t.strip("'\"")
 
 
+def _raizes_do_codigo() -> list:
+    """Pastas com o código do StudioLibre: a deste módulo e as demais do caminho de importação que têm módulos studio_*.py (o Core e cada app clonado)."""
+    raizes = [PROJECT_DIR]
+    for p in sys.path:
+        d = Path(p).resolve() if p else None
+        if d and d.is_dir() and "site-packages" not in d.parts and d not in raizes and next(d.glob("studio_*.py"), None):
+            raizes.append(d)
+    return raizes
+
+
 def opcoes_do_codigo() -> dict:
     """{NOME: valor padrão} das variáveis STUDIO_* que os scripts do StudioLibre leem. Guardado por 60 s."""
     if time.time() - _cache["quando"] < 60 and _cache["dados"]:
         return _cache["dados"]
     achadas: dict = {}
-    for f in sorted(PROJECT_DIR.glob("*")):
+    for f in sorted(f for raiz in _raizes_do_codigo() for f in raiz.glob("*")):
         if f.suffix not in (".py", ".sh", ".zsh") or f.name.startswith("teste_") or f.name == Path(__file__).name:
             continue
         try:

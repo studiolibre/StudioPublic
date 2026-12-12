@@ -4,7 +4,7 @@
 """
 import sys as _sys
 from pathlib import Path as _Path
-RAIZ = next(p for p in _Path(__file__).resolve().parents if (p / "studio_config.py").exists())
+RAIZ = next(p for p in _Path(__file__).resolve().parents if (p / "CLAUDE.md").exists())
 _sys.path.insert(0, str(RAIZ))
 import os
 import re
@@ -24,7 +24,7 @@ def ok(cond, msg):
 
 
 def rodar(codigo, env_extra, cwd, home_do_usuario):
-    env = {"PATH": os.environ.get("PATH", ""), "HOME": str(home_do_usuario), "PYTHONPATH": str(RAIZ)}
+    env = {"PATH": os.environ.get("PATH", ""), "HOME": str(home_do_usuario), "PYTHONPATH": os.pathsep.join([str(RAIZ), str(Path(__import__("studio_home").__file__).resolve().parent)])}
     env.update(env_extra)
     return subprocess.run([sys.executable, "-c", codigo], env=env, cwd=cwd, capture_output=True, text=True)
 

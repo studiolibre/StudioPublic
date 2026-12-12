@@ -2,7 +2,7 @@
 """Teste do Account: tour por papel, /quem.json com CORS só para os sites do StudioLibre, 403/401 sem Access, porta local e cabeçalhos de segurança."""
 import sys as _sys
 from pathlib import Path as _Path
-RAIZ = next(p for p in _Path(__file__).resolve().parents if (p / "studio_config.py").exists())
+RAIZ = next(p for p in _Path(__file__).resolve().parents if (p / "CLAUDE.md").exists())
 _sys.path.insert(0, str(RAIZ))
 import http.client
 import json

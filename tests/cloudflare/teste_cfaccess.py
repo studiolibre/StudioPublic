@@ -3,7 +3,18 @@
 Sem internet: gera um par de chaves RSA só para o teste e responde os certificados no lugar do Cloudflare."""
 import sys as _sys
 from pathlib import Path as _Path
-RAIZ = next(p for p in _Path(__file__).resolve().parents if (p / "studio_config.py").exists())
+RAIZ = next(p for p in _Path(__file__).resolve().parents if (p / "CLAUDE.md").exists())
+
+def _fonte(arquivo):
+    """Caminho do arquivo de um módulo: da raiz do repositório ou, para os módulos do Core, de onde o Python o encontra."""
+    import importlib.util as _iu
+    from pathlib import Path as _P
+    p = _P(RAIZ) / arquivo
+    if p.exists():
+        return p
+    spec = _iu.find_spec(arquivo[:-3]) if arquivo.endswith(".py") else None
+    return _P(spec.origin) if spec and spec.origin else p
+
 _sys.path.insert(0, str(RAIZ))
 import base64
 import hashlib
@@ -279,8 +290,8 @@ shutil.rmtree(_t, ignore_errors=True)
 
 # o comando de conferência no Terminal lê o .env sozinho (só as variáveis do Access) e não sobrescreve o ambiente
 _d = tempfile.mkdtemp()
-shutil.copy(os.path.join(str(RAIZ), "studio_cfaccess.py"), _d)
-shutil.copy(os.path.join(str(RAIZ), "studio_home.py"), _d)
+shutil.copy(str(_fonte("studio_cfaccess.py")), _d)
+shutil.copy(str(_fonte("studio_home.py")), _d)
 open(os.path.join(_d, ".env"), "w").write("SEGREDO='nao-deve-sair'\nSTUDIO_CFACCESS_EQUIPE='minha-equipe'\nSTUDIO_CFACCESS_AUD='aud1,aud2'\nSTUDIO_CFACCESS_EMAILS='dono@exemplo.test'\n")
 _env_limpo = {k: v for k, v in os.environ.items() if not k.startswith("STUDIO_CFACCESS_")}
 _env_limpo["STUDIO_HOME"] = _d

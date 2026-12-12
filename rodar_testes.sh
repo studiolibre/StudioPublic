@@ -87,6 +87,10 @@ if [ "$AQUI_REAL" = 0 ] && git rev-parse --git-dir >/dev/null 2>&1; then
   COPIA="$(mktemp -d)"
   HOMETMP="$(mktemp -d)"; : > "$HOMETMP/.env"; chmod 600 "$HOMETMP/.env"; AMBIENTE+=("STUDIO_HOME=$HOMETMP")   # pasta de dados do teste: vazia, separada do código e dos seus dados reais
   git ls-files -z --cached --others --exclude-standard | tar --null -T - -cf - 2>/dev/null | tar -xf - -C "$COPIA"
+  if [ -n "${STUDIO_CORE:-}" ]; then   # os módulos do Core vêm do repositório Core (primeiro no caminho de importação), nunca da cópia deste repositório
+    while IFS= read -r m; do rm -f "$COPIA/$m.py"; done < <(grep -v '^#' "$STUDIO_CORE/python_modules.txt" | grep -v '^$')
+    AMBIENTE+=("PYTHONPATH=$STUDIO_CORE" "STUDIO_PRIVADO=")
+  fi
   [ -d cloudflare/node_modules ] && ln -s "$PWD/cloudflare/node_modules" "$COPIA/cloudflare/node_modules"
   case "$PY" in /*) ;; */*) PY="$PWD/$PY" ;; esac   # o venv do projeto, por caminho completo
 fi

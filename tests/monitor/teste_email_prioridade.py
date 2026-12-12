@@ -2,7 +2,7 @@
 """Testa o rebaixamento de e-mails oficiais de serviços sem interesse (Serasa, SPC...) na triagem e no agendamento."""
 import sys as _sys
 from pathlib import Path as _Path
-RAIZ = next(p for p in _Path(__file__).resolve().parents if (p / "studio_config.py").exists())
+RAIZ = next(p for p in _Path(__file__).resolve().parents if (p / "CLAUDE.md").exists())
 _sys.path.insert(0, str(RAIZ))
 import sys
 from pathlib import Path
