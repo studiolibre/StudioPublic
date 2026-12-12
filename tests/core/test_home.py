@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Testa a pasta de dados (studio_home.py): ordem de busca, falha clara e nenhum módulo deduzindo dados do lugar do próprio código.
-    python tests/core/teste_home.py
+    python tests/core/test_home.py
 """
 import sys as _sys
 from pathlib import Path as _Path

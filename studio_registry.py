@@ -1,8 +1,8 @@
 """Registro de módulos entre o Core e os apps.
 
 O Core nunca importa um app. Quando precisa de algo que pertence a um app (a API do app do iPhone, a caixa de saúde), pede ao registro
-pelo nome combinado: `studio_registro.modulo("app_api")`. Cada app registra o seu módulo ao ser carregado
-(`studio_registro.registrar("app_api", sys.modules[__name__])`), e o ponto de entrada de cada serviço importa `studio_apps`, que carrega
+pelo nome combinado: `studio_registry.modulo("app_api")`. Cada app registra o seu módulo ao ser carregado
+(`studio_registry.registrar("app_api", sys.modules[__name__])`), e o ponto de entrada de cada serviço importa `studio_apps`, que carrega
 os apps instalados. Sem o app instalado, o pedido falha com uma mensagem clara, e `modulo(..., obrigatorio=False)` devolve None.
 """
 import importlib

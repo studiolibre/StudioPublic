@@ -120,5 +120,5 @@ def desativar_saude(p: dict, env=None, abrir=None) -> None:
 
 
 import sys as _sys  # noqa: E402
-import studio_registro as _registro  # noqa: E402
+import studio_registry as _registro  # noqa: E402
 _registro.registrar("integracoes", _sys.modules[__name__])   # o Core consulta este módulo pelo registro

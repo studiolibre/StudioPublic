@@ -54,7 +54,7 @@ import studio_lab as nuvem  # noqa: E402  (marca, cabeçalho com o menu Conta e 
 import studio_conta as conta  # noqa: E402
 import studio_conta_info as info  # noqa: E402
 import studiolibre_design_system as design  # noqa: E402
-import studio_registro as registro  # noqa: E402
+import studio_registry as registro  # noqa: E402
 import studio_ajuda as ajuda  # noqa: E402  (perguntas frequentes, suporte e políticas)
 import studio_apk as apk  # noqa: E402  (APK de teste do Android)
 import studio_usuarios as usuarios_mod  # noqa: E402

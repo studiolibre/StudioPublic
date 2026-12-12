@@ -5,7 +5,7 @@ from pathlib import Path
 RAIZ = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(RAIZ))
 
-import studio_registro as r  # noqa: E402
+import studio_registry as r  # noqa: E402
 
 falhas = 0
 
