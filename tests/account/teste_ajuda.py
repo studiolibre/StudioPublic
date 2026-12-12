@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """Teste da Ajuda e suporte do StudioLibre (studio_ajuda.py e as rotas do Account): perguntas frequentes de todos os serviços, formulário com protocolo, limite por hora,
 validação, envio pelo Cloudflare Email Sending (simulado, sem rede), CSRF e origem, páginas de política com aviso de minuta, e os links do rodapé de todos os serviços."""
+import os as _os, tempfile as _tf
+_os.environ.setdefault("STUDIO_HOME", _tf.mkdtemp(prefix="studio_home_test_"))   # nunca grava nos dados reais, nem rodando o teste direto
 import sys as _sys
 from pathlib import Path as _Path
 RAIZ = next(p for p in _Path(__file__).resolve().parents if (p / "studio_config.py").exists())

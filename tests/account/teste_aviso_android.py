@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """Teste do aviso por e-mail a cada compilação nova do Android (studio_apk.verificar): conteúdo (novidades, versão, compilação, link), só convidados com
 o produto, cada compilação uma vez por pessoa, nova tentativa de quem falhou e envio desligado. GitHub e e-mail são simulados."""
+import os as _os, tempfile as _tf
+_os.environ.setdefault("STUDIO_HOME", _tf.mkdtemp(prefix="studio_home_test_"))   # nunca grava nos dados reais, nem rodando o teste direto
 import sys as _sys
 from pathlib import Path as _Path
 RAIZ = next(p for p in _Path(__file__).resolve().parents if (p / "studio_config.py").exists())

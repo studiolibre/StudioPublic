@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
 """Testa o Controls: login só do dono, CSRF, terminal persistente, cópia das últimas saídas, auditoria e acessibilidade da página."""
+import os as _os, tempfile as _tf
+_os.environ.setdefault("STUDIO_HOME", _tf.mkdtemp(prefix="studio_home_test_"))   # nunca grava nos dados reais, nem rodando o teste direto
 import sys as _sys
 from pathlib import Path as _Path
 RAIZ = next(p for p in _Path(__file__).resolve().parents if (p / "studio_config.py").exists())
