@@ -78,3 +78,7 @@ iosapp/Podfile.lock
 iosapp/ThirdParty/
 iosapp/Widgets/Info.plist
 iosapp/Widgets/Widgets.entitlements
+iosapp/Controls/Info.plist
+iosapp/Controls/Controls.entitlements
+iosapp/Jackbridge/Info.plist
+iosapp/Jackbridge/Jackbridge.entitlements

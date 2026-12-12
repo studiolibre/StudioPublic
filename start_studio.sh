@@ -244,7 +244,7 @@ if [ ! -f searxng/settings.yml ]; then
     cat > searxng/settings.yml <<EOF
 use_default_settings: true
 server:
-  secret_key: "$(openssl rand -hex 32)"
+  secret_key: "valor-definido-pela-variavel-SEARXNG_SECRET"
   limiter: false
 search:
   formats:
@@ -254,15 +254,21 @@ EOF
     echo "Criado searxng/settings.yml com o formato JSON habilitado."
 fi
 
-if docker ps -a --format '{{.Names}}' | grep -qx searxng; then
-    docker start searxng > /dev/null
-else
-    docker run -d --name searxng --restart unless-stopped \
-        --network studiolibre \
-        -p 127.0.0.1:8080:8080 \
-        -v "$PROJECT_DIR/searxng:/etc/searxng" \
-        searxng/searxng > /dev/null
+# A chave do SearXNG vem do .env (STUDIO_SEARXNG_SECRET) e nunca fica em arquivo versionado.
+# O SearXNG dá prioridade à variável SEARXNG_SECRET sobre o settings.yml.
+if [ -z "${STUDIO_SEARXNG_SECRET:-}" ]; then
+    STUDIO_SEARXNG_SECRET="$(openssl rand -hex 32)"
+    env_append "STUDIO_SEARXNG_SECRET=$STUDIO_SEARXNG_SECRET"
 fi
+export STUDIO_SEARXNG_SECRET
+# O contêiner é recriado a cada subida para valer a chave do .env (a configuração fica na pasta montada).
+docker rm -f searxng > /dev/null 2>&1
+docker run -d --name searxng --restart unless-stopped \
+    --network studiolibre \
+    -p 127.0.0.1:8080:8080 \
+    -e SEARXNG_SECRET="$STUDIO_SEARXNG_SECRET" \
+    -v "$PROJECT_DIR/searxng:/etc/searxng" \
+    searxng/searxng > /dev/null
 docker network connect studio searxng 2>/dev/null || true
 echo "[2/7] SearXNG pronto (porta 8080)."
 
