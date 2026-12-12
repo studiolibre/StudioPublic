@@ -920,5 +920,14 @@
       "Ao abrir ou fechar Onde limpar, a tabela, os objetos e as perguntas frequentes, o leitor de tela anuncia se ficou expandido ou recolhido, e a seta gira para quem enxerga."
     ],
     "tipo": "correcao"
+  },
+  {
+    "id": 97,
+    "data": "2026-12-12",
+    "titulo": "Busca de televisão Samsung",
+    "itens": [
+      "A busca reconhece mais modelos de televisão Samsung, e a mensagem de falha explica o que conferir, inclusive quando a televisão usa cabo de rede."
+    ],
+    "tipo": "correcao"
   }
 ]

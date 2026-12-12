@@ -62,11 +62,28 @@ final class Televisao: ObservableObject {
 
     // MARK: Descoberta
 
+    /// Sessão que aceita o certificado autoassinado da TV, usada na porta segura (8002) das televisões que não respondem na 8001.
+    private nonisolated static let sessaoSegura: URLSession = {
+        let c = URLSessionConfiguration.ephemeral
+        return URLSession(configuration: c, delegate: ConfiaNaTV(), delegateQueue: nil)
+    }()
+
     /// Consulta o endereço de informações da TV (sem autenticação). Responde só se for uma TV Samsung.
+    /// Tenta a porta comum (8001) e, se ela não responder, a porta segura (8002), que alguns modelos usam sozinha.
     nonisolated static func consultar(_ ip: String, tempo: TimeInterval = 1.2) async -> (DadosDaTV, String?)? {
-        guard let url = URL(string: "http://\(ip):8001/api/v2/") else { return nil }
+        if let r = await consultar(ip, esquema: "http", porta: 8001, sessao: URLSession.shared, tempo: tempo) { return r }
+        return await consultar(ip, esquema: "https", porta: 8002, sessao: sessaoSegura, tempo: tempo)
+    }
+
+    private nonisolated static func consultar(_ ip: String, esquema: String, porta: Int, sessao: URLSession, tempo: TimeInterval) async -> (DadosDaTV, String?)? {
+        var partes = URLComponents()
+        partes.scheme = esquema
+        partes.host = ip
+        partes.port = porta
+        partes.path = "/api/v2/"
+        guard let url = partes.url else { return nil }
         let pedido = URLRequest(url: url, timeoutInterval: tempo)
-        guard let (corpo, resp) = try? await URLSession.shared.data(for: pedido),
+        guard let (corpo, resp) = try? await sessao.data(for: pedido),
               (resp as? HTTPURLResponse)?.statusCode == 200,
               let j = try? JSONSerialization.jsonObject(with: corpo) as? [String: Any],
               let d = j["device"] as? [String: Any] else { return nil }
@@ -114,7 +131,7 @@ final class Televisao: ObservableObject {
         }
         encontradas = achadas.sorted { $0.ip < $1.ip }
         if achadas.isEmpty {
-            aviso = "Nenhuma televisão compatível foi encontrada. Hoje o app controla televisões Samsung conectadas ao Wi-Fi; outras marcas e televisões sem Wi-Fi ainda não são compatíveis (o Bluetooth da televisão não permite esse controle). Se a sua é Samsung, confira se está ligada, no mesmo Wi-Fi do iPhone e se o acesso à rede local está permitido em Ajustes do iPhone, Jackbridge, ou informe o endereço da televisão."
+            aviso = "Nenhuma televisão compatível foi encontrada. Hoje o app controla televisões Samsung conectadas ao Wi-Fi; outras marcas e televisões fora da rede ainda não são compatíveis (o Bluetooth da televisão não permite esse controle). Se a sua é Samsung, confira se está ligada, na mesma rede do iPhone (por Wi-Fi ou por cabo) e se o acesso à rede local está permitido em Ajustes do iPhone, Jackbridge, ou informe o endereço da televisão."
         } else {
             anunciar(achadas.count == 1 ? "Uma TV encontrada: \(achadas[0].nome)." : "\(achadas.count) TVs encontradas.")
         }
@@ -126,7 +143,7 @@ final class Televisao: ObservableObject {
         if let (d, _) = await Self.consultar(ip, tempo: 3) {
             escolher(d)
         } else {
-            aviso = "Não encontrei uma televisão compatível no endereço \(ip). Confira se ela está ligada e no mesmo Wi-Fi, e se é uma Samsung conectada ao Wi-Fi."
+            aviso = "Não encontrei uma televisão compatível no endereço \(ip). Confira se ela está ligada (não em espera) e na mesma rede do iPhone. Se a televisão usa cabo de rede, o endereço dela pode ser outro: veja o endereço atual nas informações de rede da televisão e informe-o aqui."
         }
     }
 
