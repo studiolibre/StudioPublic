@@ -9,33 +9,30 @@
 //   CONTAINER      Durable Object com o contêiner (classe Continuidade).
 //   Segredos repassados ao contêiner (wrangler secret put, lidos do .env por scripts/continuidade_nuvem.sh): ver SEGREDOS.
 import { DurableObject } from "cloudflare:workers";
-import { ingerir as ingerirSaude, migrar as migrarSaude } from "./saude_diaria.js";
-import { ingerir as ingerirHae, migrar as migrarHae } from "./saude_hae.js";
+import { migrar as migrarSaude } from "./saude_diaria.js";
+import { migrar as migrarHae } from "./saude_hae.js";
 import { contaDoToken, listarAvisosApp, enviarMensagem, ErroSuporte } from "./saude_conta.js";
-import { CHAVES_NUVEM, responder as responderSaude } from "./saude_relatorios.js";
 import { registrarAparelho } from "./gateway_push.js";
-import { rodarAvisosSaude, nuvemAssume } from "./saude_avisos.js";
+import { seg, sha256hex, iguais, json, tokenDeApp, donosDoAccess, dono, estadoNuvem, FALHAS_DO_MAC, ESPERA_MAC_MS } from "./gateway_util.js";
+import { payloadAccess, verificarAccess, reiniciarAccess } from "./gateway_access.js";
+import { ROTA_MODELO, gravarSaudeNaNuvem, lerSaudeNuvem, modeloDaNuvem, textoDoModelo, avisosSaudeDaNuvem, entradaSaude, idDaPessoa } from "./saude_nuvem.js";
+export { tokenDeApp, payloadAccess, verificarAccess, gravarSaudeNaNuvem, lerSaudeNuvem, modeloDaNuvem, textoDoModelo, avisosSaudeDaNuvem, entradaSaude, idDaPessoa };
 
-const FALHAS_DO_MAC = new Set([502, 503, 504, 520, 521, 522, 523, 524, 525, 526, 530]);   // o que a Cloudflare devolve com o túnel fora
-const ESPERA_MAC_MS = 4000;          // quanto esperar o Mac antes de considerar que caiu
 const PAUSA_SONDA_MS = 30000;        // depois de uma queda, vai direto ao contêiner por 30 s antes de sondar o Mac de novo
 const SEM_PROPAGAR = new Set(["/entrar", "/sair"]);   // únicos envios aceitos em modo somente leitura (login e logout; a sessão não grava no banco)
 // Nomes (sem o prefixo STUDIO_) dos segredos do Worker, repassados ao contêiner.
 const SEGREDOS = ["CONTINUIDADE_SENHA", "R2_ENDPOINT", "R2_BUCKET", "R2_KEY_ID", "R2_SECRET", "ACESSO_SENHA_HASH", "ACESSO_TOTP_SEGREDO", "ACESSO_SESSAO_HORAS",
   "CFACCESS_AUD", "CFACCESS_EMAILS", "CFACCESS_EQUIPE", "CFACCESS_CONVIDADOS"];
-function seg(env, nome) { return env["STUDIO_" + nome] || ""; }
 const PORTA_SAUDE = 8080;
 // Fila da coleta do app Health: com o Mac fora, o envio fica guardado no Durable Object e é reenviado quando o Mac volta.
 const ROTA_COLETA = "/api/app/v1/coletar";
 const FILA = { itens: 50, bytes: 24 * 1024 * 1024, corpo: 8 * 1024 * 1024, ttlMs: 7 * 24 * 3600 * 1000, pedaco: 400000, espera: 20000 };
-export const tokenDeApp = (request) => /^Bearer\s+sa_[A-Za-z0-9_-]{20,}$/.test(request.headers.get("Authorization") || "");
 
 let foraAte = 0;   // por isolate: até quando pular a sonda ao Mac
 let contatoGravadoEm = 0;   // por isolate: última vez que o contato com o Mac foi gravado (limita as gravações)
 let pausaCache = { quando: 0, valor: false };   // por isolate: a pausa é lida do Durable Object no máximo a cada 30 s
-export function reiniciarMemoria() { foraAte = 0; contatoGravadoEm = 0; pausaCache = { quando: 0, valor: false }; CERTS.quando = 0; CERTS.chaves = null; CONSUMO.quando = 0; CONSUMO.dados = null; AVISOS.quando = 0; AVISOS.dados = null; }   // para os testes
+export function reiniciarMemoria() { foraAte = 0; contatoGravadoEm = 0; pausaCache = { quando: 0, valor: false }; reiniciarAccess(); CONSUMO.quando = 0; CONSUMO.dados = null; AVISOS.quando = 0; AVISOS.dados = null; }   // para os testes
 const GRAVAR_CONTATO_A_CADA_MS = 300000;
-const CERTS = { quando: 0, chaves: null };
 const CONSUMO = { quando: 0, dados: null };   // por isolate: o consumo do mês é consultado no máximo a cada 5 min
 const AVISOS = { quando: 0, dados: null };
 const TETO_MENSAL = 15;   // US$ por mês (regra do projeto)
@@ -89,38 +86,7 @@ export function paginaForaDoAr(nome, contato, leitura) {
     + (links ? `<h2>Disponível em modo somente leitura</h2><ul>${links}</ul>` : ""), 503);
 }
 
-function b64u(s) { s = s.replace(/-/g, "+").replace(/_/g, "/"); while (s.length % 4) s += "="; return Uint8Array.from(atob(s), (c) => c.charCodeAt(0)); }
 
-// Confere o token de identidade do Cloudflare Access (cabeçalho Cf-Access-Jwt-Assertion): assinatura RS256, validade e AUD. Sem configuração, recusa.
-// Corpo (claims) do token do Access se a assinatura, a validade e o AUD conferem; senão null.
-export async function payloadAccess(request, env, buscar = fetch) {
-  const jwt = request.headers.get("Cf-Access-Jwt-Assertion") || "";
-  const auds = String(seg(env, "CFACCESS_AUD")).split(",").map((a) => a.trim()).filter(Boolean);
-  let equipe = String(seg(env, "CFACCESS_EQUIPE")).trim().toLowerCase();   // o mesmo nome do resto do Heimdall: a parte antes de .cloudflareaccess.com
-  if (!jwt || !auds.length || !/^[a-z0-9][a-z0-9-]{0,62}(\.cloudflareaccess\.com)?$/.test(equipe)) return null;
-  if (!equipe.includes(".")) equipe += ".cloudflareaccess.com";
-  const partes = jwt.split(".");
-  if (partes.length !== 3) return null;
-  try {
-    const cab = JSON.parse(new TextDecoder().decode(b64u(partes[0])));
-    const corpo = JSON.parse(new TextDecoder().decode(b64u(partes[1])));
-    if (cab.alg !== "RS256") return null;
-    if (Date.now() - CERTS.quando > 3600000 || !CERTS.chaves) {
-      const r = await buscar(`https://${equipe}/cdn-cgi/access/certs`);
-      CERTS.chaves = (await r.json()).keys || [];
-      CERTS.quando = Date.now();
-    }
-    const jwk = CERTS.chaves.find((k) => k.kid === cab.kid);
-    if (!jwk) return null;
-    const chave = await crypto.subtle.importKey("jwk", jwk, { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" }, false, ["verify"]);
-    const ok = await crypto.subtle.verify("RSASSA-PKCS1-v1_5", chave, b64u(partes[2]), new TextEncoder().encode(partes[0] + "." + partes[1]));
-    if (!ok) return null;
-    const aud = Array.isArray(corpo.aud) ? corpo.aud : [corpo.aud];
-    return aud.some((a) => auds.includes(a)) && typeof corpo.exp === "number" && corpo.exp * 1000 > Date.now() ? corpo : null;
-  } catch (e) { return null; }
-}
-
-export async function verificarAccess(request, env, buscar = fetch) { return !!(await payloadAccess(request, env, buscar)); }
 
 // Consumo do mês corrente (API de uso faturável da Cloudflare, beta). Usa um token SÓ de leitura (Faturamento: leitura), guardado como segredo do Worker
 // e nunca repassado ao contêiner. Se a API não estiver liberada para a conta ou o token faltar, devolve o motivo em vez de inventar valor.
@@ -195,17 +161,8 @@ export function paginaPainel(estado, macNoAr, consumo, avisos) {
     + blocoConsumo(consumo) + blocoAvisos(avisos));
 }
 
-const sha256hex = async (t) => [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(t)))].map((b) => b.toString(16).padStart(2, "0")).join("");
-function iguais(a, b) {   // comparação sem atalho pelo primeiro byte diferente
-  a = String(a); b = String(b);
-  let d = a.length ^ b.length;
-  for (let i = 0; i < Math.max(a.length, b.length); i++) d |= (a.charCodeAt(i) || 0) ^ (b.charCodeAt(i) || 0);
-  return d === 0;
-}
-const json = (corpo, status = 200) => new Response(JSON.stringify(corpo), { status, headers: { "Content-Type": "application/json", "Cache-Control": "no-store", "X-Studio-Modo": "continuidade" } });
 
 // Entrada do app Controls feita pela nuvem (TOKENS_NUVEM=1): o Access aprova, a nuvem gera o código e depois o token; o Mac consulta os hashes daqui.
-const donosDoAccess = (env) => String(seg(env, "CFACCESS_EMAILS")).split(",").map((e) => e.trim().toLowerCase()).filter(Boolean);
 
 export async function entradaApp(request, env) {
   const p = await payloadAccess(request, env, env.BUSCAR || fetch);
@@ -215,27 +172,6 @@ export async function entradaApp(request, env) {
   return new Response(null, { status: 302, headers: { Location: "studiolibre://entrada?codigo=" + codigo, "Cache-Control": "no-store" } });
 }
 
-// Entrada do app Studio Health pela nuvem (TOKENS_SAUDE_NUVEM=1): o Access aprova (dono ou convidado com o Health liberado), a nuvem gera o código e depois o token.
-const convidadosDoAccess = (env) => {
-  const r = {};
-  for (const item of String(seg(env, "CFACCESS_CONVIDADOS")).split(";")) {
-    const [e, sv] = item.split("=");
-    if (e && sv) r[e.trim().toLowerCase()] = sv.split("+").map((x) => x.trim().toLowerCase());
-  }
-  return r;
-};
-export const idDaPessoa = async (email) => "p" + (await sha256hex("heimdall-pessoa-v1\0" + String(email).trim().toLowerCase())).slice(0, 12);
-
-export async function entradaSaude(request, env) {
-  const p = await payloadAccess(request, env, env.BUSCAR || fetch);
-  const email = p && String(p.email || "").trim().toLowerCase();
-  const negar = () => new Response("Este acesso não está liberado para o Studio Health.", { status: 403, headers: { "Content-Type": "text/plain; charset=utf-8" } });
-  if (!email) return negar();
-  const ehDono = donosDoAccess(env).includes(email);
-  if (!ehDono && !(convidadosDoAccess(env)[email] || []).includes("saude")) return negar();
-  const codigo = await dono(env).criarCodigo(email, { servico: "health", pessoa: ehDono ? "dono" : await idDaPessoa(email), papel: ehDono ? "dono" : "convidado", quem: String(p.name || p.common_name || "").slice(0, 80) });
-  return new Response(null, { status: 302, headers: { Location: "studiolibre://entrada?codigo=" + codigo, "Cache-Control": "no-store" } });
-}
 
 export async function trocarApp(request, env) {
   let c = {}; try { c = await request.json(); } catch (e) { /* corpo inválido */ }
@@ -286,10 +222,6 @@ export async function controlsSemMac(request, env, estado, consumo, avisos) {
   return json({ ok: false, motivo: SEM }, 503);
 }
 
-const dono = (env) => env.CONTAINER.get(env.CONTAINER.idFromName("principal"));
-async function estadoNuvem(env) {
-  try { return await dono(env).estadoNuvem(); } catch (e) { return {}; }
-}
 
 async function pausada(env) {
   if (Date.now() - pausaCache.quando < 30000) return pausaCache.valor;
@@ -314,40 +246,7 @@ async function painel(request, env, macNoAr) {
   return paginaPainel(await estadoNuvem(env), macNoAr, await consumoMes(env, buscar), await avisosCloudflare(env, buscar));
 }
 
-// Grava a coleta do app no D1 (SAUDE_D1=1 e binding SAUDE) quando o token é de um aparelho do Health conhecido na nuvem. Devolve quantos registros ou null.
-export async function gravarSaudeNaNuvem(request, env, corpo) {
-  if (env.SAUDE_D1 !== "1" || !env.SAUDE) return null;
-  try {
-    const m = (request.headers.get("Authorization") || "").match(/^Bearer\s+(sa_[A-Za-z0-9_-]{20,})$/);
-    const reg = m ? await dono(env).tokenSaude(await sha256hex(m[1])) : null;
-    if (!reg) return null;
-    const dado = JSON.parse(corpo);
-    if (!dado || typeof dado !== "object" || Array.isArray(dado)) return null;
-    const pessoa = String(reg.pessoa || "dono");
-    const n = await ingerirSaude(env.SAUDE, pessoa, dado);
-    try { await ingerirHae(env.SAUDE, pessoa, dado); } catch (e) { console.log("saúde na nuvem (treinos, ECG e eventos): " + String(e.message || e).slice(0, 160)); }
-    return n;
-  } catch (e) { console.log("saúde na nuvem: " + String(e.message || e).slice(0, 160)); return null; }
-}
 
-// Leitura do Health pela nuvem: hoje, tendências, sono, atividade, recuperação, coração, treinos e widget, calculados do D1 com as mesmas regras do Mac.
-// SAUDE_LEITURA=1: a nuvem responde primeiro; senão só responde quando o Mac não responde. Chave de outro assunto ou token desconhecido: null (segue o fluxo normal).
-export async function lerSaudeNuvem(request, env, url) {
-  if (env.SAUDE_D1 !== "1" || !env.SAUDE || request.method !== "GET") return null;
-  const chave = url.pathname.replace(/^\/api\/app\/v1\//, "");
-  if (chave === url.pathname || !CHAVES_NUVEM.has(chave)) return null;
-  try {
-    const m = (request.headers.get("Authorization") || "").match(/^Bearer\s+(sa_[A-Za-z0-9_-]{20,})$/);
-    const reg = m ? await dono(env).tokenSaude(await sha256hex(m[1])) : null;
-    if (!reg) return null;
-    const d = parseInt(url.searchParams.get("dias") || "30", 10);
-    const r = await responderSaude(env.SAUDE, String(reg.pessoa || "dono"), chave, Number.isFinite(d) ? d : 30);
-    return r ? new Response(JSON.stringify(r), { status: 200, headers: { "Content-Type": "application/json", "Cache-Control": "no-store", "X-Studio-Fonte": "nuvem" } }) : null;
-  } catch (e) { console.log("leitura de saúde na nuvem: " + String(e.message || e).slice(0, 160)); return null; }
-}
-
-// Modelo leve da nuvem para o app (Perguntar sem o Mac): o aparelho monta o contexto com os relatórios que tem e a nuvem só redige a resposta.
-// O texto de sistema é fixo aqui (o app não escolhe), o tamanho é limitado e cada pessoa tem uma cota diária, dentro do teto de gasto do AI Gateway.
 // Conta do app Health sem o Mac: quem é a pessoa, avisos já enviados e mensagem ao suporte (protocolo gravado no D1).
 const ROTAS_CONTA = { "/api/app/v1/conta": "GET", "/api/app/v1/conta/avisos": "GET", "/api/app/v1/conta/ajuda": "POST" };
 export async function contaDaNuvem(request, env) {
@@ -366,47 +265,6 @@ export async function contaDaNuvem(request, env) {
     console.log("conta na nuvem: " + String(e.message || e).slice(0, 160));
     return json({ ok: false, motivo: "Não foi possível agora. Tente de novo em instantes." }, 503);
   }
-}
-const ROTA_MODELO = "/api/app/v1/modelo";
-// Modelo único do Perguntar na nuvem (decisão do usuário em 11/12/2026): gpt-oss-120b, mais barato na saída e maior que o Llama 70B anterior.
-const MODELO_LEVE = "@cf/openai/gpt-oss-120b";
-export function textoDoModelo(r) {
-  if (!r) return "";
-  if (typeof r.response === "string" && r.response) return r.response.trim();
-  const c = r.choices && r.choices[0] && r.choices[0].message && r.choices[0].message.content;
-  if (typeof c === "string" && c) return c.trim();
-  if (Array.isArray(r.output)) {   // formato de respostas: ignora o raciocínio, junta só as mensagens
-    const t = r.output.filter((o) => o && o.type === "message").map((o) => (Array.isArray(o.content) ? o.content.map((x) => (x && x.text) || "").join("") : String(o.content || ""))).join("\n").trim();
-    if (t) return t;
-  }
-  return "";
-}
-const SISTEMA_MODELO = "Você responde perguntas de uma pessoa sobre a própria saúde, em português do Brasil, de forma clara e curta, em linguagem simples. Para perguntas sobre os dados dela, use somente o CONTEXTO: nunca invente números, datas ou fatos que não estejam nele; se o contexto não tiver a resposta, diga que não encontrou nos dados. Para perguntas que pedem a explicação de um conceito ou de uma medida de saúde (por exemplo, o que é a variabilidade da frequência cardíaca e por que ela importa), explique com conhecimento geral confiável, sem citar números, faixas ou valores que não estejam no CONTEXTO, e depois, se o CONTEXTO trouxer o valor dela, diga como ele aparece nos dados. Não faça diagnóstico, não indique dose nem mude medicamento: quando for o caso, oriente conversar com o médico.";
-// Interpretação de laudos e exames (decisão do usuário em 11/12/2026): só na nuvem, com o modelo grande, em linguagem simples, sempre com o aviso de que
-// não é oficial nem diagnóstico. A explicação pode dizer o que os termos e os achados costumam significar e que perguntas levar ao médico.
-const SISTEMA_INTERPRETAR = "Você ajuda uma pessoa a entender os próprios documentos de saúde (laudos, exames, relatórios), em português do Brasil, em linguagem simples e acolhedora. Use o CONTEXTO como fonte dos fatos do documento: nunca invente números, datas, nomes ou achados que não estejam nele. Explique o que cada termo, achado ou valor costuma significar, o que o conjunto do documento sugere em termos gerais, o que merece atenção e quais perguntas vale levar ao médico. Pode relacionar o documento com outros dados do CONTEXTO. Deixe claro o que o documento afirma e o que é explicação geral sua. Não dê diagnóstico, não afirme que a pessoa tem uma doença que o documento não afirma, não indique dose nem mude medicamento, e oriente conversar com o médico quando houver algo que mereça avaliação. Se o documento não estiver no CONTEXTO, diga isso. Quando a pergunta for sobre interação entre remédios, compare só os remédios das RECEITAS do CONTEXTO, diga em palavras simples por que cada combinação pode ser um problema, cite quem prescreveu cada remédio e oriente a perguntar a esses médicos ou a um farmacêutico; nunca mande parar, trocar ou ajustar a dose de nenhum remédio. Se não souber de interação conhecida, diga que isso não garante que ela não exista.";
-const AVISO_INTERPRETAR = "\n\nAviso: esta explicação foi feita por inteligência artificial na nuvem. Ela não é oficial e não é um diagnóstico. Só o seu médico pode interpretar o documento no seu caso.";
-export async function modeloDaNuvem(request, env) {
-  const json_ = (o, st = 200) => new Response(JSON.stringify(o), { status: st, headers: { "Content-Type": "application/json", "Cache-Control": "no-store" } });
-  if (!env.AI) return json_({ ok: false, motivo: "O modelo da nuvem não está disponível agora." }, 503);
-  const m = (request.headers.get("Authorization") || "").match(/^Bearer\s+(sa_[A-Za-z0-9_-]{20,})$/);
-  const reg = m ? await dono(env).tokenSaude(await sha256hex(m[1])) : null;
-  if (!reg) return json_({ ok: false, motivo: "Aparelho não reconhecido." }, 503);   // nunca 401: o app apagaria o login
-  let corpo;
-  try { corpo = JSON.parse(await request.text()); } catch (e) { return json_({ ok: false, motivo: "Pedido inválido." }, 400); }
-  const pergunta = String((corpo && corpo.pergunta) || "").trim(), contexto = String((corpo && corpo.contexto) || "").trim();
-  if (!pergunta || pergunta.length > 600 || !contexto || contexto.length > 24000) return json_({ ok: false, motivo: "A pergunta ou os dados enviados estão vazios ou grandes demais." }, 400);
-  const limite = parseInt(env.MODELO_COTA_DIA || "40", 10);
-  const dia = new Date(Date.now() - 3 * 3600_000).toISOString().slice(0, 10);
-  if (!(await dono(env).usarCota(String(reg.pessoa || "dono"), dia, limite))) return json_({ ok: false, motivo: "O limite diário de perguntas pela nuvem foi atingido. Tente de novo amanhã." }, 429);
-  try {
-    const interpretar = corpo.modo === "interpretar";
-    const r = await env.AI.run(interpretar ? (env.MODELO_INTERPRETAR || MODELO_LEVE) : MODELO_LEVE, { max_tokens: interpretar ? 3500 : 2200, temperature: 0.2, messages: [
-      { role: "system", content: interpretar ? SISTEMA_INTERPRETAR : SISTEMA_MODELO }, { role: "user", content: `CONTEXTO:\n${contexto}\n\nPERGUNTA: ${pergunta}` }] }, { gateway: { id: "studiolibre" } });
-    const texto = textoDoModelo(r);
-    if (!texto) return json_({ ok: false, motivo: "O modelo não devolveu resposta. Tente de novo." }, 502);
-    return json_({ ok: true, texto: interpretar ? texto + AVISO_INTERPRETAR : texto, fonte: "nuvem", modo: interpretar ? "interpretar" : "perguntar" });
-  } catch (e) { console.log("modelo da nuvem: " + String(e.message || e).slice(0, 160)); return json_({ ok: false, motivo: "O modelo da nuvem não respondeu. Tente de novo em instantes." }, 502); }
 }
 
 // Registro do aparelho para notificações: a nuvem guarda o token (para os avisos com o Mac fora) e repassa ao Mac; sem resposta do Mac, a nuvem responde por ele.
@@ -448,18 +306,6 @@ export async function coletaComFila(request, env, ctx, marcarFora) {
   return new Response(JSON.stringify({ ok: true, enfileirado: true, ...(gravados !== null ? { nuvem: gravados } : {}) }), { status: 202, headers: { "Content-Type": "application/json", "Cache-Control": "no-store" } });
 }
 
-// Cron: com o Mac fora (sonda falhou e sem contato recente), a nuvem envia o resumo do dia e o alerta de saúde pelo app.
-export async function avisosSaudeDaNuvem(env, agora = new Date()) {
-  if (env.SAUDE_D1 !== "1" || !env.SAUDE || String(env.AVISOS_SAUDE || "fora") === "0") return null;
-  try {
-    let falhou = false;
-    if (String(env.AVISOS_SAUDE || "fora") === "fora") {
-      try { falhou = FALHAS_DO_MAC.has((await fetch(new Request(`https://${env.COLETA_HOST}/`, { method: "HEAD" }), { signal: AbortSignal.timeout(ESPERA_MAC_MS) })).status); } catch (e) { falhou = true; }
-    }
-    if (!nuvemAssume(env, falhou, (await estadoNuvem(env)).contato, agora)) return null;
-    return await rodarAvisosSaude(env, agora, env.BUSCAR || fetch);
-  } catch (e) { console.log("avisos de saúde da nuvem: " + String(e.message || e).slice(0, 160)); return null; }
-}
 
 export async function viaContainer(original, env, ctx) {
   const url = new URL(original.url);

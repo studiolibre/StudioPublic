@@ -5,7 +5,7 @@ import path from "node:path";
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), "modelo-"));
 fs.writeFileSync(path.join(dir, "worker.mjs"), fs.readFileSync(new URL("./continuity/worker.js", import.meta.url), "utf8")
   .replace('import { DurableObject } from "cloudflare:workers";', "class DurableObject { constructor(ctx, env) { this.ctx = ctx; } }"));
-for (const f of ["saude_diaria.js", "saude_hae.js", "saude_relatorios.js", "saude_anomalias.js", "saude_avisos.js", "gateway_push.js", "saude_conta.js"]) fs.writeFileSync(path.join(dir, f), fs.readFileSync(new URL("./continuity/" + f, import.meta.url), "utf8"));
+for (const f of ["saude_diaria.js", "saude_hae.js", "saude_relatorios.js", "saude_anomalias.js", "saude_avisos.js", "gateway_push.js", "saude_conta.js", "gateway_util.js", "gateway_access.js", "saude_nuvem.js"]) fs.writeFileSync(path.join(dir, f), fs.readFileSync(new URL("./continuity/" + f, import.meta.url), "utf8"));
 fs.writeFileSync(path.join(dir, "package.json"), '{"type":"module"}');
 const W = await import(path.join(dir, "worker.mjs"));
 let falhas = 0;
