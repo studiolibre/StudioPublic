@@ -13,7 +13,8 @@ import { ingerir as ingerirSaude, migrar as migrarSaude } from "./saude_diaria.j
 import { ingerir as ingerirHae, migrar as migrarHae } from "./saude_hae.js";
 import { contaDoToken, listarAvisosApp, enviarMensagem, ErroSuporte } from "./saude_conta.js";
 import { CHAVES_NUVEM, responder as responderSaude } from "./saude_relatorios.js";
-import { registrarAparelho, rodarAvisosSaude, nuvemAssume } from "./saude_avisos.js";
+import { registrarAparelho } from "./gateway_push.js";
+import { rodarAvisosSaude, nuvemAssume } from "./saude_avisos.js";
 
 const FALHAS_DO_MAC = new Set([502, 503, 504, 520, 521, 522, 523, 524, 525, 526, 530]);   // o que a Cloudflare devolve com o túnel fora
 const ESPERA_MAC_MS = 4000;          // quanto esperar o Mac antes de considerar que caiu

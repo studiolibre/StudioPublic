@@ -1,7 +1,8 @@
 // Testa os avisos do Health pela nuvem (saude_avisos.js) sobre um D1 simulado (node:sqlite) e um APNs de mentira.
 import fs from "node:fs";
 import { DatabaseSync } from "node:sqlite";
-import { registrarAparelho, rodarAvisosSaude, enviarPush, nuvemAssume, inicio } from "./continuity/saude_avisos.js";
+import { registrarAparelho, enviarPush } from "./continuity/gateway_push.js";
+import { rodarAvisosSaude, nuvemAssume, inicio } from "./continuity/saude_avisos.js";
 const fx = JSON.parse(fs.readFileSync(new URL("./fixtures_saude_anomalias.json", import.meta.url), "utf8"));
 let falhas = 0;
 const confere = (n, ok, d = "") => { console.log((ok ? "OK    " : "FALHA ") + n + (ok || !d ? "" : "\n" + d)); if (!ok) falhas++; };
