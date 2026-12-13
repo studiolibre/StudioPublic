@@ -3,6 +3,7 @@
 
 Cada regra decide primeiro só com remetente e assunto se vale baixar a mensagem. O Finance usa studio_correio.buscar_completas (boletos e Pix, com anexos).
 """
+import studio_registry
 import re
 
 import studio_cidadania as cid
@@ -52,7 +53,7 @@ def saude(m):
     msg = m.completa()
     if msg is None:
         return None
-    import studio_exames
+    studio_exames = studio_registry.modulo("exames")
     guardados = 0
     for parte in msg.iter_attachments():
         tipo = parte.get_content_type()

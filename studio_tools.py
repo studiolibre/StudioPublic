@@ -9,6 +9,7 @@ Dependências opcionais (a ferramenta correspondente avisa se faltarem):
 Variáveis de ambiente opcionais (no .env): REDDIT_CLIENT_ID, REDDIT_CLIENT_SECRET,
 REDDIT_USER_AGENT, NASA_API_KEY.
 """
+import studio_registry
 import studio_tempo as _tempo
 import ast
 import studio_pastas
@@ -911,9 +912,7 @@ def saude_historico(metrica: str, dias: int = 14) -> str:
 
 
 def _saude_mod():
-    import studio_saude
-
-    return studio_saude
+    return studio_registry.modulo("saude")
 
 
 def _limitar(dias, minimo=1, maximo=3650, padrao=30) -> int:
@@ -965,7 +964,7 @@ def analise_saude(tema: str = "agora", dias: int = 90) -> str:
         d = _limitar(dias, padrao=90)
         f = {"hoje": lambda: m.relatorio_hoje(), "agora": lambda: m.relatorio_estado_atual(), "tendencias": lambda: m.relatorio_tendencias(d), "sono": lambda: m.relatorio_sono(d),
              "atividade": lambda: m.relatorio_atividade(d), "recuperacao": lambda: m.relatorio_recuperacao(max(d, 30)),
-             "anomalias": lambda: __import__("studio_anomalias").relatorio()}.get(tema)
+             "anomalias": lambda: studio_registry.modulo("anomalias").relatorio()}.get(tema)
         if not f:
             return "Tema desconhecido. Use: hoje, agora, tendencias, sono, atividade, recuperacao ou anomalias."
         return _BANCO_AVISO + "\n" + (f() or "Poucos dados no banco para esta análise.")
@@ -974,9 +973,7 @@ def analise_saude(tema: str = "agora", dias: int = 90) -> str:
 
 
 def _exames_mod():
-    import studio_exames
-
-    return studio_exames
+    return studio_registry.modulo("exames")
 
 
 def exames_resumo(dias: int = 730) -> str:
@@ -1016,8 +1013,7 @@ def exames_pendentes() -> str:
 
 
 def _clinico_mod():
-    import studio_clinico
-    return studio_clinico
+    return studio_registry.modulo("clinico")
 
 
 def receitas_encaminhamentos() -> str:

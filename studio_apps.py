@@ -3,7 +3,7 @@
 Hoje, com tudo no mesmo repositório, importa os apps que o Core consulta pelo registro. Cada app que sai do repositório entra aqui
 como um try/except de importação, porque o Mac pode ter só alguns clonados.
 """
-for _nome in ("studio_app_api", "studio_integracoes"):
+for _nome in ("studio_app_api", "studio_integracoes", "studio_app_health"):
     try:
         __import__(_nome)
     except ModuleNotFoundError as _e:

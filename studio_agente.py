@@ -45,6 +45,7 @@ pessoais nunca são alteradas) e só grava arquivos dentro do cofre (STUDIO_VAUL
 Teste (precisa autorizar o controle do app Notas na primeira vez):
     python studio_agente.py --teste
 """
+import studio_registry
 import argparse
 import studio_pastas
 import hmac
@@ -70,15 +71,15 @@ import studio_backup as backup
 import studio_caixa as caixa
 import studio_continuidade as continuidade
 import studio_banco as banco
-import studio_exames as exames
-import studio_saude as saude
+exames = studio_registry.modulo("exames")   # o Health se registra em studio_app_health
+saude = studio_registry.modulo("saude")
 import studio_avisos as avisos
 import studio_avisos_mac as avisos_mac
 import studio_seguranca as seguranca
 import studio_alertas as alertas
 import studio_bark as bark
 import studio_notificar as notificar
-import studio_saude_rotina as rotina
+rotina = studio_registry.modulo("saude_rotina")
 import studio_links as links
 import studio_eventkit as eventkit
 import studio_voz as dicionario_voz
@@ -1311,7 +1312,7 @@ def _analise_de_saude_em_segundo_plano() -> None:
         if not _analise_saude_rodando.acquire(blocking=False):
             return
         try:
-            import studio_analista_saude as analista
+            analista = studio_registry.modulo("analista_saude")
             analista.rodar()
         except Exception as e:  # noqa: BLE001 - a análise é um extra; nunca derruba o agente
             sys.stderr.write(f"{time.strftime('%H:%M:%S')} análise de saúde falhou: {str(e)[:120]}\n")
@@ -1432,7 +1433,7 @@ class Handler(BaseHTTPRequestHandler):
                     return self._json(400, {"erro": str(ex)})
                 return self._json(200, {"ok": True, "id": novo, "bark": notificar.enviar(avisos.texto_aviso(serv, str(dado.get("titulo", "")), str(dado.get("markdown", "")))) if dado.get("bark") and avisos.bark_ligado(serv) else None})
             if u.path == "/saude/analise":   # roda agora a análise completa e devolve o texto (o aviso também vai para a subaba Alertas do Health)
-                import studio_analista_saude as analista
+                analista = studio_registry.modulo("analista_saude")
                 a = analista.rodar(forcar=True)
                 return self._json(200, {"ok": True, "gravidade": a["resultado"]["gravidade"], "com_modelo": a["com_modelo"], "texto": a["texto"], "avisou": a["avisou"]})
             if u.path == "/avisos/mac":   # os fluxos do n8n mandam aqui o mesmo aviso do Bark, completo, para virar notificação do macOS

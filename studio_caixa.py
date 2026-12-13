@@ -15,6 +15,7 @@ Antes de apagar qualquer item da caixa, o Mac grava uma cópia em db/mailbox/<pe
 O agente do Mac chama `pull` sozinho a cada STUDIO_CAIXA_INTERVALO_MIN minutos (padrão 5), enquanto STUDIO_CAIXA=1 (vigiar). A busca roda em processo
 separado: a troca de banco por pessoa (studio_banco.pessoa) não pode acontecer dentro do agente, que atende vários pedidos ao mesmo tempo.
 """
+import studio_registry
 import json
 import studio_pastas
 import os
@@ -149,8 +150,8 @@ def importar_saude(nome: str, dados, meu_nome: str = "") -> dict:
     (studio_saude) e métricas diárias (studio_saude_diaria). Aceita o formato do Atalho (studio_atalhos) e o do Health Auto Export."""
     import studio_atalhos
     import studio_banco
-    import studio_saude
-    import studio_saude_diaria
+    studio_saude = studio_registry.modulo("saude")
+    studio_saude_diaria = studio_registry.modulo("saude_diaria")
     payload = studio_atalhos.para_hae(dados) if studio_atalhos.e_atalho(dados) else dados
     with studio_banco.pessoa(nome, meu_nome):
         res = studio_saude.processar_hae(payload)

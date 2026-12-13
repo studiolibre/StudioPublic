@@ -8,6 +8,7 @@ db/people/<id>/memory/. Os documentos chegam por envio no site ou pela pasta de 
   3. sugere título, tipo, data, emissor e etiquetas por regras e, se houver modelo, pela IA; a sugestão fica marcada "a revisar"
      até a pessoa confirmar ou corrigir. Nada é apagado sem pedido: excluir manda para a lixeira.
 """
+import studio_registry
 import contextlib
 import hashlib
 import json
@@ -142,7 +143,7 @@ def extrair_texto(dados: bytes, nome: str) -> tuple:
         except UnicodeDecodeError:
             return dados.decode("latin-1", "replace"), False
     try:
-        import studio_exames as ex
+        ex = studio_registry.modulo("exames")
         return ex.texto_do_arquivo(dados, nome)
     except Exception:  # noqa: BLE001 - sem tesseract, PDF com senha etc.: guarda o arquivo sem texto
         return "", False
@@ -155,7 +156,7 @@ def sugerir_por_regras(texto: str, nome: str) -> dict:
     tipo = tipo if n >= 2 else "Outros"
     data = ""
     try:
-        import studio_exames as ex
+        ex = studio_registry.modulo("exames")
         data = ex.achar_data(texto)
     except Exception:  # noqa: BLE001
         pass
