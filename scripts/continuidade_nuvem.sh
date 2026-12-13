@@ -17,6 +17,11 @@ logado() { wr whoami 2>&1 | grep -qiE "not authenticated|not logged in" && { ech
 
 privado() {
   # A imagem do contêiner precisa do módulo de interface (repositório privado), como no fluxo do GitHub: sem ele os sites não sobem.
+  local core="${STUDIO_CORE:-$HOME/StudioLibre/Core}"
+  if [ -f "$core/studiolibre_design_system.py" ]; then   # o módulo de interface vem do Core
+    rm -rf .privado/pacote && mkdir -p .privado/pacote && cp "$core/studiolibre_design_system.py" .privado/pacote/
+    return 0
+  fi
   local origem="${STUDIO_PRIVADO_DIR:-../StudioPrivate}"
   [ -d "$origem/pacote" ] || { echo "Recusado: não achei o módulo de interface em $origem/pacote (repositório StudioPrivate ao lado, ou STUDIO_PRIVADO_DIR). Sem ele a imagem não sobe os sites."; return 1; }
   rm -rf .privado/pacote && mkdir -p .privado && cp -r "$origem/pacote" .privado/pacote

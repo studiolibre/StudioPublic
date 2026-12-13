@@ -1,7 +1,8 @@
 """Ponto de entrada do módulo de interface do StudioLibre.
 
-O módulo em si fica no repositório privado (StudioPrivate, pasta pacote/). Este arquivo só o localiza e o carrega, para que
-`import studiolibre_design_system` continue funcionando em todo o código. Ordem de busca: variável STUDIO_PRIVADO, pasta .privado/ deste
+O módulo em si fica no repositório Core (studiolibre_design_system.py na raiz) e, até o fim da migração, também no StudioPrivate (pasta
+pacote/, cópia idêntica). Este arquivo só o localiza e o carrega, para que `import studiolibre_design_system` continue funcionando em todo
+o código. Ordem de busca: variável STUDIO_CORE, a pasta Core ao lado (~/StudioLibre/Core), a variável STUDIO_PRIVADO, a pasta .privado/ deste
 repositório (usada na implantação) e a pasta StudioPrivate ao lado deste repositório.
 """
 import importlib.util
@@ -13,6 +14,9 @@ _AQUI = Path(__file__).resolve().parent
 
 
 def _localizar() -> Path:
+    for base in (os.environ.get("STUDIO_CORE"), str(Path.home() / "StudioLibre" / "Core"), str(_AQUI.parent / "Core")):
+        if base and (Path(base) / "studiolibre_design_system.py").is_file():
+            return Path(base) / "studiolibre_design_system.py"
     candidatos = []
     if os.environ.get("STUDIO_PRIVADO"):
         candidatos.append(Path(os.environ["STUDIO_PRIVADO"]))

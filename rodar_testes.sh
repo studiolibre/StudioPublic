@@ -15,7 +15,14 @@
 # Alguns testes (test_mcp.py, test_models_tools.py) precisam dos serviços no ar; os demais não usam rede.
 cd "$(dirname "$0")" || exit 1
 # O módulo de interface fica no repositório privado (StudioPrivate, ao lado deste); os testes rodam numa cópia, então o caminho vai por variável.
-if [ -z "${STUDIO_PRIVADO:-}" ]; then
+# O Core (repositório ao lado, ~/StudioLibre/Core) fornece o módulo de interface e os módulos comuns; sem ele, vale a busca antiga pelo StudioPrivate.
+if [ -z "${STUDIO_CORE:-}" ]; then
+  for d in "$HOME/StudioLibre/Core" ../Core; do
+    [ -f "$d/python_modules.txt" ] && STUDIO_CORE="$(cd "$d" && pwd)" && break
+  done
+fi
+export STUDIO_CORE
+if [ -z "${STUDIO_PRIVADO:-}" ] && [ -z "${STUDIO_CORE:-}" ]; then
   for d in ../StudioPrivate ../studioprivate; do
     [ -f "$d/pacote/studiolibre_design_system.py" ] && STUDIO_PRIVADO="$(cd "$d" && pwd)" && break
   done
