@@ -4,6 +4,7 @@ convidado não alcança); este módulo o baixa para o Mac com o gh e o Account o
 /baixar/android. O link vai no e-mail do convite."""
 import html as _html
 import json
+import os
 import subprocess
 import tempfile
 import time
@@ -15,7 +16,7 @@ import studio_usuarios as usuarios
 AQUI = Path(__file__).resolve().parent
 PASTA = studio_home.data_dir("db") / "apk"
 NOME = "studio-health-android-beta.apk"
-REPO = "studiolibre/StudioPrivate"
+REPO = os.environ.get("STUDIO_APK_REPO", "studiolibre/StudioPrivate")   # o repositório que guarda a versão beta do Android; passa a ser o do Health ao fim do corte
 TAG = "android-beta"
 PRODUTOS = {"saude"}        # produtos que têm app Android de teste
 IDADE_MAXIMA = 3600         # segundos: depois disso, tenta baixar uma versão nova
