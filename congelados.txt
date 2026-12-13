@@ -1,2 +1,21 @@
 # Caminhos já migrados para repositório próprio e a marca da última sincronização (a conferência falha se mudarem aqui).
 iosapp/Jackbridge sync-jackbridge-2026-12-12
+iosapp/Controls sync-controls-2026-12-13
+studio_controls.py sync-controls-2026-12-13
+studio_controls_api.py sync-controls-2026-12-13
+studio_shell.py sync-controls-2026-12-13
+studio_testflight.py sync-controls-2026-12-13
+studio_versoes.py sync-controls-2026-12-13
+studio_kuma.py sync-controls-2026-12-13
+studio_nuvempainel.py sync-controls-2026-12-13
+studio_convite.py sync-controls-2026-12-13
+studio_servicos.py sync-controls-2026-12-13
+studio_faq_controls.py sync-controls-2026-12-13
+studio_cfmonitor.py sync-controls-2026-12-13
+tests/controls sync-controls-2026-12-13
+tests/agent/teste_app_controls.py sync-controls-2026-12-13
+tests/account/teste_testflight.py sync-controls-2026-12-13
+tests/account/teste_convite.py sync-controls-2026-12-13
+tests/core/teste_versoes.py sync-controls-2026-12-13
+tests/core/teste_nuvempainel.py sync-controls-2026-12-13
+tests/cloudflare/teste_cfmonitor.py sync-controls-2026-12-13
