@@ -205,3 +205,10 @@ tests/health/teste_saude_soma.js sync-health-2026-12-13
 tests/health/teste_sintomas.py sync-health-2026-12-13
 tests/health/teste_sono.py sync-health-2026-12-13
 scripts/gerar_ajuda_app.py sync-health-2026-12-13
+cloudflare/continuity/worker.js sync-owner-worker-2026-12-13
+cloudflare/continuity/wrangler.jsonc sync-owner-worker-2026-12-13
+cloudflare/continuity/Dockerfile sync-owner-worker-2026-12-13
+cloudflare/continuity/entrada.py sync-owner-worker-2026-12-13
+cloudflare/continuity/requirements.txt sync-owner-worker-2026-12-13
+cloudflare/teste_continuity.mjs sync-owner-worker-2026-12-13
+cloudflare/teste_modelo.mjs sync-owner-worker-2026-12-13
