@@ -1,0 +1,2 @@
+# Caminhos já migrados para repositório próprio e a marca da última sincronização (a conferência falha se mudarem aqui).
+iosapp/Jackbridge sync-jackbridge-2026-12-12

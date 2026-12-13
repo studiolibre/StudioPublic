@@ -14,6 +14,8 @@
 #   -n, --lines N    linhas finais da saída de cada falha (padrão 40; 0 mostra tudo)
 # Alguns testes (test_mcp.py, test_models_tools.py) precisam dos serviços no ar; os demais não usam rede.
 cd "$(dirname "$0")" || exit 1
+# Caminhos já migrados para repositório próprio não podem mudar aqui (marcas em congelados.txt).
+python3 scripts/conferir_congelados.py || exit 1
 # O módulo de interface fica no repositório privado (StudioPrivate, ao lado deste); os testes rodam numa cópia, então o caminho vai por variável.
 # O Core (repositório ao lado, ~/StudioLibre/Core) fornece o módulo de interface e os módulos comuns; sem ele, vale a busca antiga pelo StudioPrivate.
 if [ -z "${STUDIO_CORE:-}" ]; then
