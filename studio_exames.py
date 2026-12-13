@@ -506,8 +506,8 @@ def texto_do_arquivo(dados: bytes, nome: str) -> tuple:
     direto = ""
     if ext == ".pdf":
         try:
-            import financas_arquivos as fa
-            direto = fa.texto_do_pdf(dados)
+            import studio_pdf_text
+            direto = studio_pdf_text.texto_do_pdf(dados)
         except Exception as ex:  # noqa: BLE001 - qualquer falha de leitura direta cai para o OCR, menos o PDF com senha
             if "senha" in str(ex).lower():
                 raise ErroExames("O PDF tem senha. Abra-o, salve uma cópia sem senha e envie de novo.")
