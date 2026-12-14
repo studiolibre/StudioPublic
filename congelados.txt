@@ -290,3 +290,7 @@ studio_vazamentos.py sync-miner-2026-12-14
 studio_email_oficial.py sync-miner-2026-12-14
 tests/miner sync-miner-2026-12-14
 tests/monitor/teste_email_prioridade.py sync-miner-2026-12-14
+studio_trading.py sync-trading-2026-12-14
+studio_trading_motor.py sync-trading-2026-12-14
+studio_faq_trading.py sync-trading-2026-12-14
+tests/trading sync-trading-2026-12-14
