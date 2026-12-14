@@ -227,7 +227,10 @@ def definir_area_inicial(area: str) -> None:
 def finance_ativo() -> bool:
     """O Studio Finance está no catálogo e não foi desligado? Só então o Miner oferece o botão que leva a ele."""
     import studio_links as links
-    import studio_servicos as servicos
     if not links.url_produto("finance", "/alertas"):
         return False
+    try:
+        import studio_servicos as servicos   # catálogo de serviços, do Controls; sem ele o endereço do produto já decide
+    except ImportError:
+        return True
     return any(s["id"] == "finance" for s in servicos.catalogo()) and "finance" not in servicos.desligados()
