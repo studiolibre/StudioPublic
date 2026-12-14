@@ -538,3 +538,8 @@ def buscar_completas(termos: list, dias: int = 7, limite: int = 150, conectar_=N
             except Exception:  # noqa: BLE001
                 pass
     return achadas
+
+
+import studio_registry as _registry  # noqa: E402
+import sys as _sys  # noqa: E402
+_registry.registrar("correio", _sys.modules[__name__])   # o Finance busca boletos nos e-mails por aqui, sem importar o Miner

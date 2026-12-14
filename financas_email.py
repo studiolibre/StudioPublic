@@ -21,7 +21,7 @@ import studio_home
 import financas_arquivos as fa
 import financas_boletos as fb
 import financas_nucleo as fn
-import studio_email_oficial as eo
+import studio_mail_utils as eo
 
 AQUI = Path(__file__).resolve().parent
 MAX_PDF = 8 * 1024 * 1024
@@ -142,8 +142,11 @@ def motivo_descarte(msg, corpo: str, pdfs: list) -> str:
 def buscar_correio(dias: int = DIAS) -> list:
     """Mensagens com boleto ou Pix das contas conectadas no Correio (qualquer provedor), com a autenticação já conferida. Vazio se não houver conta conectada."""
     try:
-        import studio_correio
-        return studio_correio.buscar_completas(["boleto", "fatura", "mensalidade", "linha digitavel", "codigo de barras", "pix copia e cola", "chave pix"], dias, LIMITE)
+        import studio_registry
+        correio = studio_registry.modulo("correio", obrigatorio=False)   # módulo do Miner, registrado no Core
+        if correio is None:
+            return []
+        return correio.buscar_completas(["boleto", "fatura", "mensalidade", "linha digitavel", "codigo de barras", "pix copia e cola", "chave pix"], dias, LIMITE)
     except Exception:  # noqa: BLE001 - o Correio nunca derruba a leitura de boletos
         return []
 

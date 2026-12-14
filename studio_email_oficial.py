@@ -25,6 +25,8 @@ import shlex
 import sys
 import urllib.request
 
+from studio_mail_utils import autenticacao, decodificar, dominio_do_remetente, ler_env  # noqa: F401  (agora no Core; mantidos aqui para quem já os usa)
+
 AQUI = os.path.dirname(os.path.abspath(__file__))
 
 # Domínios oficiais. Qualquer *.gov.br e *.jus.br também vale (ninguém consegue passar na autenticação de um domínio que não é seu).
@@ -54,63 +56,13 @@ SUSTO = ["bloque", "suspen", "cancel", "pendência", "pendencia", "regulariz", "
 PASTA_NOTAS = "Monitor de Privacidade"
 
 
-def ler_env(caminho):
-    cfg = {}
-    try:
-        for linha in open(caminho, encoding="utf-8"):
-            linha = linha.strip()
-            if not linha or linha.startswith("#") or "=" not in linha:
-                continue
-            k, v = linha.split("=", 1)
-            try:
-                partes = shlex.split(v)
-                cfg[k.strip()] = partes[0] if partes else ""
-            except ValueError:
-                cfg[k.strip()] = v.strip().strip("'\"")
-    except OSError:
-        pass
-    return cfg
-
-
 def sem_acento(s):
     import unicodedata
     return "".join(c for c in unicodedata.normalize("NFD", str(s or "")) if unicodedata.category(c) != "Mn").lower()
 
 
-def decodificar(h):
-    if not h:
-        return ""
-    try:
-        return str(email.header.make_header(email.header.decode_header(str(h)))).strip()
-    except Exception:
-        return str(h).strip()
-
-
-def dominio_do_remetente(de):
-    m = re.search(r"[\w.+-]+@([\w.-]+\.[A-Za-z]{2,})", de or "")
-    return m.group(1).lower() if m else ""
-
-
 def dominio_oficial(dom, extras):
     return any(dom == d or dom.endswith("." + d) for d in OFICIAIS + extras)
-
-
-def autenticacao(msg):
-    """Lê só o cabeçalho que o próprio Gmail (mx.google.com) escreveu; cabeçalhos iguais vindos do remetente são ignorados."""
-    conferida = getattr(msg, "auth_confiavel", None)   # e-mail vindo do módulo Correio, que já conferiu o cabeçalho do provedor da conta
-    if conferida is not None:
-        return conferida
-    for h in msg.get_all("Authentication-Results", []):
-        h = re.sub(r"\s+", " ", str(h))
-        if h.lstrip().lower().startswith("mx.google.com"):
-            r = {}
-            for chave in ("dmarc", "dkim", "spf"):
-                m = re.search(r"\b" + chave + r"=(\w+)", h)
-                r[chave] = m.group(1).lower() if m else ""
-            m = re.search(r"header\.from=([\w.-]+)", h)
-            r["from"] = m.group(1).lower() if m else ""
-            return r
-    return {"dmarc": "", "dkim": "", "spf": "", "from": ""}
 
 
 def texto_do_corpo(msg, limite=2500):
