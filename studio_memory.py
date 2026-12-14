@@ -14,6 +14,7 @@ Funciona em macOS, Linux e Windows (OCR de foto e de PDF escaneado exige o Tesse
 """
 import os
 
+import studio_registry
 import studio_servico_web as web
 
 web.carregar_env("STUDIO_BOARD_")
@@ -36,8 +37,10 @@ CSS = "pre{white-space:pre-wrap;overflow-wrap:anywhere}.lista{list-style:none;pa
 def _icloud_conhecido() -> str:
     """Apple ID já conhecido: o endereço iCloud conectado em E-mails (Studio Miner), para o usuário só informar a senha de aplicativo."""
     try:
-        import studio_correio
-        return next((x["usuario"] for x in studio_correio.contas() if x.get("provedor") == "icloud" and "@" in x.get("usuario", "")), "")
+        correio = studio_registry.modulo("correio", obrigatorio=False)   # módulo do Miner, registrado no Core
+        if correio is None:
+            return ""
+        return next((x["usuario"] for x in correio.contas() if x.get("provedor") == "icloud" and "@" in x.get("usuario", "")), "")
     except Exception:  # noqa: BLE001
         return ""
 

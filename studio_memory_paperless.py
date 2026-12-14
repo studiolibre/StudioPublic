@@ -20,6 +20,7 @@ import uuid
 from pathlib import Path
 
 import studio_memory_dados as base
+import studio_registry
 
 ErroMemory = base.ErroMemory
 PROJECT_DIR = Path(__file__).resolve().parent
@@ -346,9 +347,9 @@ def email_configurar(servidor: str, usuario: str, pasta: str, remetente: str = "
     """Cria (ou atualiza) a conta IMAP e a regra da pessoa, que lê só os anexos da pasta indicada. A senha de aplicativo fica só no Paperless (nunca é mostrada de volta)."""
     servidor, usuario, pasta, remetente = servidor.strip().lower(), usuario.strip(), (pasta or "StudioLibre").strip(), remetente.strip()
     if not servidor and "@" in usuario:   # o servidor sai do domínio do endereço, como no Studio Miner: o usuário não informa o que o sistema já sabe
-        import studio_correio
-        prov = studio_correio.DOMINIOS.get(usuario.rpartition("@")[2].lower())
-        servidor = studio_correio.PROVEDORES[prov][1] if prov else ""
+        correio = studio_registry.modulo("correio", obrigatorio=False)   # módulo do Miner, registrado no Core
+        prov = correio.DOMINIOS.get(usuario.rpartition("@")[2].lower()) if correio else None
+        servidor = correio.PROVEDORES[prov][1] if prov else ""
         if not servidor:
             raise ErroMemory("Não reconheci o provedor deste endereço. Informe o servidor IMAP (por exemplo imap.exemplo.com).")
     if not re.fullmatch(r"[a-z0-9.-]{3,100}", servidor) or "@" not in usuario or len(usuario) > 120 or not re.fullmatch(r"[\w .\-/À-ÿ]{1,60}", pasta):
