@@ -15,7 +15,8 @@ os.environ["STUDIO_DB_DIR"] = str(TMP / "db")
 os.environ["STUDIO_KNOWLEDGE_DIR"] = str(TMP / "knowledge")
 (TMP / "knowledge").mkdir()
 
-import studio_tools as t  # noqa: E402
+import studio_tools_learn as t  # noqa: E402
+import studio_tools as tt  # noqa: E402
 
 falhas = 0
 
@@ -28,7 +29,7 @@ def confere(nome, ok, extra=""):
 
 
 confere("sem banco o Learn explica em vez de quebrar", "ainda não tem dados" in t.learn_progresso() and "ainda não tem dados" in t.learn_licoes() and "ainda não tem dados" in t.learn_cards())
-confere("ferramentas fazem parte do servidor de dados e não do público", all(f in t.DADOS_TOOLS for f in (t.learn_progresso, t.learn_licoes, t.learn_cards)) and not any(f in t.PUBLIC_TOOLS for f in (t.learn_progresso, t.learn_licoes, t.learn_cards)))
+confere("ferramentas fazem parte do servidor de dados e não do público", all(f in tt.DADOS_TOOLS for f in (t.learn_progresso, t.learn_licoes, t.learn_cards)) and not any(f in tt.PUBLIC_TOOLS for f in (t.learn_progresso, t.learn_licoes, t.learn_cards)))
 
 import studio_learn_dados as d  # noqa: E402
 import studio_learn_licoes as li  # noqa: E402

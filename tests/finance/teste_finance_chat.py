@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Testa as ferramentas do Finance no chat (studio_tools.financas_*): leitura, filtros, somente leitura, desligar e banco ausente. Dados inventados."""
+"""Testa as ferramentas do Finance no chat (studio_tools_finance.financas_*): leitura, filtros, somente leitura, desligar e banco ausente. Dados inventados."""
 import sys as _sys
 from pathlib import Path as _Path
 RAIZ = next(p for p in _Path(__file__).resolve().parents if (p / "CLAUDE.md").exists())
@@ -18,7 +18,8 @@ os.environ["STUDIO_FINANCE_DIR"] = str(tmp / "dados")
 os.environ.pop("STUDIO_FINANCE_CHAT", None)
 import financas_boletos as fb  # noqa: E402
 import financas_nucleo as fn  # noqa: E402
-import studio_tools as ht  # noqa: E402
+import studio_tools_finance as ht  # noqa: E402
+import studio_tools as tt  # noqa: E402
 
 falhas = 0
 
@@ -79,8 +80,8 @@ confere("nada mudou no banco depois das consultas", fn.conectar(tmp / "dados" / 
 os.environ["STUDIO_FINANCE_CHAT"] = "0"
 confere("STUDIO_FINANCE_CHAT=0 desliga todas as ferramentas", all("desligadas" in f() for f in (ht.financas_resumo, ht.financas_recorrentes, ht.financas_boletos, ht.financas_orcamentos, ht.financas_transacoes)))
 os.environ.pop("STUDIO_FINANCE_CHAT")
-confere("as ferramentas estão no grupo de dados do chat", {"financas_resumo", "financas_transacoes", "financas_orcamentos", "financas_recorrentes", "financas_boletos"} <= {f.__name__ for f in ht.DADOS_TOOLS})
-confere("e não estão no grupo público dos convidados", not ({f.__name__ for f in ht.PUBLIC_TOOLS} & {"financas_resumo", "financas_transacoes", "financas_orcamentos", "financas_recorrentes", "financas_boletos"}))
+confere("as ferramentas estão no grupo de dados do chat", {"financas_resumo", "financas_transacoes", "financas_orcamentos", "financas_recorrentes", "financas_boletos"} <= {f.__name__ for f in tt.DADOS_TOOLS})
+confere("e não estão no grupo público dos convidados", not ({f.__name__ for f in tt.PUBLIC_TOOLS} & {"financas_resumo", "financas_transacoes", "financas_orcamentos", "financas_recorrentes", "financas_boletos"}))
 
 print("\nFALHAS:", falhas)
 sys.exit(1 if falhas else 0)
