@@ -227,3 +227,7 @@ studio_finance.py sync-finance-2026-12-14
 studio_finance_planilhas.py sync-finance-2026-12-14
 studio_tools_finance.py sync-finance-2026-12-14
 tests/finance sync-finance-2026-12-14
+games sync-games-2026-12-14
+studio_jogos.py sync-games-2026-12-14
+studio_faq_games.py sync-games-2026-12-14
+tests/games sync-games-2026-12-14
