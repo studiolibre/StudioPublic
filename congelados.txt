@@ -261,3 +261,8 @@ tests/learn sync-learn-2026-12-14
 prompts/prompt_learn_aleatorio.txt sync-learn-2026-12-14
 prompts/prompt_learn_card.txt sync-learn-2026-12-14
 prompts/prompt_learn_licao.txt sync-learn-2026-12-14
+studio_news.py sync-news-2026-12-14
+studio_news_busca.py sync-news-2026-12-14
+studio_faq_news.py sync-news-2026-12-14
+noticias_fontes.json sync-news-2026-12-14
+tests/news sync-news-2026-12-14
